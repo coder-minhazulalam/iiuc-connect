@@ -128,8 +128,8 @@ async function Directory({
     <>
       <PageHeader title="Member directory" description={DESCRIPTION} />
 
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-end">
-        <form action="/directory" method="get" role="search" className="flex flex-1 items-end gap-3">
+      <div className="flex flex-col gap-4">
+        <form action="/directory" method="get" role="search" className="flex items-center gap-3">
           {who ? <input type="hidden" name="who" value={who} /> : null}
           <label htmlFor="directory-q" className="sr-only">
             Search
@@ -142,7 +142,7 @@ async function Directory({
             maxLength={200}
             autoComplete="off"
             placeholder="Name, skill, company or batch"
-            className="field-line flex-1"
+            className="field min-w-0 flex-1 rounded-full bg-surface px-6"
           />
           <button type="submit" className="button button-primary">
             Search
@@ -156,8 +156,8 @@ async function Directory({
               aria-current={who === p.filter ? "true" : undefined}
               className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold no-underline ${
                 who === p.filter
-                  ? "border-navy bg-navy text-white"
-                  : "border-ink/40 text-ink hover:bg-ink/8"
+                  ? "border-transparent bg-accent text-on-brand"
+                  : "border-white/30 text-foreground hover:bg-white/10"
               }`}
             >
               {p.label}

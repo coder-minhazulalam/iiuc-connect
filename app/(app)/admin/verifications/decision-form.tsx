@@ -60,7 +60,7 @@ export function DecisionForm({ requestId }: { requestId: string }) {
           name="decision"
           value="reject"
           disabled={pending}
-          className="button button-quiet"
+          className="button button-quiet border-danger text-danger"
         >
           Reject
         </button>

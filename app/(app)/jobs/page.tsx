@@ -128,7 +128,7 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
             {applied.map((a) => {
               const state = APPLICATION[a.status] ?? { text: a.status, tone: "neutral" as Tone };
               return (
-                <li key={a.id} className="flex flex-col gap-2 rounded-xl bg-surface p-3">
+                <li key={a.id} className="flex flex-col gap-2 rounded-xl bg-background p-3">
                   {a.job ? (
                     <Link
                       href={`/jobs/${a.job.id}`}
@@ -166,7 +166,7 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
             {mineJobs.map((job) => (
               <li
                 key={job.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface p-3"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-background p-3"
               >
                 <Link href={`/jobs/${job.id}`} className="text-sm font-semibold break-words text-foreground">
                   {job.title}
@@ -223,11 +223,11 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
           ) : jobs.length === 0 ? (
             <EmptyState icon="briefcase" title="No open jobs yet" description="Check again soon." />
           ) : (
-            <ul className="flex flex-col">
+            <ul className="flex flex-col gap-3">
               {jobs.map((job) => (
                 <li
                   key={job.id}
-                  className="group relative flex gap-5 border-t border-border py-5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand"
+                  className="group relative flex gap-5 rounded-2xl border border-border bg-surface p-4 transition-colors duration-150 hover:border-brand/50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand sm:p-5"
                 >
                   {/* Portrait fills its box, so the box sets the size. */}
                   <div className="w-20 shrink-0 self-start sm:w-24">

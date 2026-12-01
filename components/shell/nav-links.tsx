@@ -34,8 +34,8 @@ export function TopNav({ className }: { className?: string }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-16 items-center px-4 text-sm font-semibold no-underline transition-colors duration-150",
-                  active ? "text-foreground shadow-[inset_0_-3px_0_var(--accent)]" : "text-muted hover:text-foreground",
+                  "inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold no-underline transition-colors duration-150 lg:px-4",
+                  active ? "bg-accent text-on-brand" : "text-foreground hover:bg-white/10",
                 )}
               >
                 {item.label}
@@ -54,7 +54,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-white/15 bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {[...items, profile].map((item) => {

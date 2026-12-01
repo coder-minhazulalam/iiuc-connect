@@ -67,7 +67,7 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
           ).map(([value, label]) => (
             <label
               key={value}
-              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-[var(--field-border)] px-4 has-[:checked]:border-brand has-[:checked]:bg-surface"
+              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-[var(--field-border)] px-4 has-[:checked]:border-brand has-[:checked]:bg-surface-2"
             >
               <input
                 type="radio"

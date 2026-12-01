@@ -102,13 +102,13 @@ async function Notifications({
                 key={n.id}
                 className={cn(
                   "flex flex-col gap-4 rounded-2xl border p-4 sm:flex-row sm:items-center sm:p-5",
-                  isUnread ? "border-brand/40 bg-background" : "border-border bg-surface",
+                  isUnread ? "border-brand/40 bg-surface-2" : "border-border bg-surface",
                 )}
               >
                 <span
                   className={cn(
-                    "flex size-11 shrink-0 items-center justify-center rounded-xl",
-                    isUnread ? "bg-brand/10 text-brand" : "bg-surface-2 text-muted",
+                    "flex size-11 shrink-0 items-center justify-center rounded-full",
+                    isUnread ? "bg-accent text-on-brand" : "bg-surface-2 text-muted",
                   )}
                 >
                   <Icon name={job ? "briefcase" : "calendar"} />

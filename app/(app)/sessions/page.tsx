@@ -46,20 +46,20 @@ const STATUS_TEXT: Record<string, string> = {
 };
 
 const STATUS_TONE: Record<string, string> = {
-  pending: "bg-warn/15 text-warn",
-  accepted: "bg-brand/10 text-brand",
-  scheduled: "bg-brand/10 text-brand",
-  completed: "bg-brand/10 text-brand",
-  declined: "bg-danger/10 text-danger",
-  no_show: "bg-danger/10 text-danger",
+  pending: "border-warn text-warn",
+  accepted: "border-transparent bg-accent text-on-brand",
+  scheduled: "border-transparent bg-accent text-on-brand",
+  completed: "border-transparent bg-accent text-on-brand",
+  declined: "border-danger text-danger",
+  no_show: "border-danger text-danger",
 };
 
 /** A status pill; the same tones as the shared Badge, keyed by request or session status. */
-function Badge({ status }: { status: string }) {
+function StatusBadge({ status }: { status: string }) {
   return (
     <span
-      className={`inline-flex items-center self-start rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-        STATUS_TONE[status] ?? "bg-surface-2 text-foreground"
+      className={`inline-flex items-center self-start rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+        STATUS_TONE[status] ?? "border-transparent bg-surface-2 text-foreground"
       }`}
     >
       {STATUS_TEXT[status] ?? status}
@@ -84,7 +84,7 @@ function MeetingLink({ url }: { url: string }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer nofollow"
-      className="self-start break-all"
+      className="button button-primary self-start"
     >
       Join the meeting (opens in a new tab)
     </a>
@@ -185,7 +185,7 @@ async function Sessions({
       {notice ? <Alert tone="success">{notice}</Alert> : null}
       {problem ? <Alert tone="danger">That did not work. Reload the page and try again.</Alert> : null}
 
-      <section aria-labelledby="mine-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-background p-5 sm:p-6">
+      <section aria-labelledby="mine-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7">
         <h2 id="mine-heading" className="text-xl font-semibold">
           Your requests
         </h2>
@@ -209,16 +209,16 @@ async function Sessions({
             )}
           </p>
         ) : (
-          <ul className="flex flex-col divide-y divide-border">
+          <ul className="flex flex-col gap-3">
             {asMentee.map((r) => (
-              <li key={r.id} className="flex flex-col gap-2 py-5">
+              <li key={r.id} className="flex flex-col gap-2 rounded-2xl bg-background p-4 sm:p-5">
                 <p className="font-semibold">
                   {r.slot ? formatDhaka(r.slot.starts_at) : "Time no longer available"}
                 </p>
                 <p className="break-words">
                   With {r.mentor?.full_name || "a graduate"} · {r.duration_minutes} minutes
                 </p>
-                <Badge status={r.status} />
+                <StatusBadge status={r.status} />
                 {r.status === "pending" ? (
                   <>
                     <p className="text-sm text-muted">Expires {formatDhaka(r.expires_at)}</p>
@@ -247,7 +247,7 @@ async function Sessions({
         )}
       </section>
 
-      <section aria-labelledby="sessions-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-background p-5 sm:p-6">
+      <section aria-labelledby="sessions-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7">
         <h2 id="sessions-heading" className="text-xl font-semibold">
           Your sessions
         </h2>
@@ -258,7 +258,7 @@ async function Sessions({
         ) : (sessions.data ?? []).length === 0 ? (
           <p className="leading-7 text-muted">Accepted requests become sessions here.</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-border">
+          <ul className="flex flex-col gap-3">
             {(sessions.data ?? []).map((s) => {
               const request = byId.get(s.request_id);
               const iAmMentor = s.mentor_id === user.id;
@@ -274,12 +274,12 @@ async function Sessions({
                 (f) => f.session_id === s.id && f.reviewee_id === user.id,
               );
               return (
-                <li key={s.id} className="flex flex-col gap-2 py-5">
+                <li key={s.id} className="flex flex-col gap-2 rounded-2xl bg-background p-4 sm:p-5">
                   <p className="font-semibold">{formatDhaka(s.starts_at)}</p>
                   <p className="break-words">
                     With {other} · {s.duration_minutes} minutes
                   </p>
-                  <Badge status={s.status} />
+                  <StatusBadge status={s.status} />
                   {s.status === "scheduled" && !ended ? <MeetingLink url={s.meeting_url} /> : null}
                   {s.status === "scheduled" && ended && iAmMentor ? (
                     <div className="flex flex-wrap gap-3">
@@ -326,23 +326,23 @@ async function Sessions({
       </section>
 
       {isMentor || asMentor.length > 0 ? (
-        <section aria-labelledby="incoming-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-background p-5 sm:p-6">
+        <section aria-labelledby="incoming-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7">
           <h2 id="incoming-heading" className="text-xl font-semibold">
             Requests to you
           </h2>
           {live.length === 0 ? (
             <p className="leading-7 text-muted">No requests waiting.</p>
           ) : (
-            <ul className="flex flex-col divide-y divide-border">
+            <ul className="flex flex-col gap-3">
               {live.map((r) => (
-                <li key={r.id} className="flex flex-col gap-2 py-5">
+                <li key={r.id} className="flex flex-col gap-2 rounded-2xl bg-background p-4 sm:p-5">
                   <p className="font-semibold">
                     {r.slot ? formatDhaka(r.slot.starts_at) : "Time no longer available"}
                   </p>
                   <p className="break-words">
                     From {r.mentee?.full_name || "a verified member"} · {r.duration_minutes} minutes
                   </p>
-                  <Badge status={r.status} />
+                  <StatusBadge status={r.status} />
                   <p className="text-sm break-words whitespace-pre-line">
                     <span className="font-medium">Goal:</span> {r.goal}
                   </p>
@@ -368,7 +368,7 @@ async function Sessions({
 
       {/* Only verified graduates can mentor, so nobody else is shown the section. */}
       {isMentor ? (
-      <section aria-labelledby="mentor-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-background p-5 sm:p-6">
+      <section aria-labelledby="mentor-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7">
         <h2 id="mentor-heading" className="text-xl font-semibold">
           Mentor settings
         </h2>
@@ -389,11 +389,11 @@ async function Sessions({
                 You have no weekly windows. Add one so members can request you.
               </p>
             ) : (
-              <ul className="flex flex-col divide-y divide-border">
+              <ul className="flex flex-col gap-3">
                 {(rules.data ?? []).map((rule) => (
                   <li
                     key={rule.id}
-                    className="flex flex-wrap items-center justify-between gap-3 py-3"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-background px-4 py-3"
                   >
                     <span>
                       {WEEKDAYS[rule.weekday]} {rule.start_time.slice(0, 5)} to{" "}

@@ -24,7 +24,7 @@ export function Card({
   return (
     <Tag
       className={cn(
-        "relative rounded-2xl border border-border bg-background",
+        "relative rounded-2xl border border-border bg-surface",
         padded && "p-5 sm:p-6",
         interactive &&
           "transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-transparent hover:shadow-lift has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand",

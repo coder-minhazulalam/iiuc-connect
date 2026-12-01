@@ -33,11 +33,11 @@ export default function DashboardPage() {
 function DashboardSkeleton() {
   return (
     <>
-      <Skeleton className="h-64 rounded-tr-[2.75rem]" />
+      <Skeleton className="h-80 rounded-2xl" />
       <Skeleton className="h-20" />
-      <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2">
         {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="aspect-[10/11] rounded-tr-[2.75rem]" />
+          <Skeleton key={i} className="h-36 rounded-2xl" />
         ))}
       </div>
     </>
@@ -175,14 +175,14 @@ async function AccountStatus() {
 
   return (
     <>
-      <section className="grid items-stretch gap-6 lg:grid-cols-[1.1fr_1fr]">
-        <div className="flex flex-col justify-center gap-5 lg:py-8">
+      <section className="grid items-stretch overflow-hidden rounded-2xl border border-border bg-surface lg:grid-cols-[1.25fr_1fr]">
+        <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
           <PageHeader title={copy.headline} description={signedIn} />
           <p className="max-w-prose text-lg">
             Ask someone who has been there. Thirty minutes is enough to start.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <LinkButton href="/directory" className="bg-accent text-background hover:bg-accent/90">
+            <LinkButton href="/directory">
               Browse the member directory
             </LinkButton>
             <LinkButton href="/jobs" variant="quiet">
@@ -195,7 +195,7 @@ async function AccountStatus() {
             {adminLink}
           </p>
         </div>
-        <div className="relative min-h-52 overflow-hidden lg:min-h-80 lg:[clip-path:polygon(9%_0,100%_0,100%_100%,0_100%)]">
+        <div className="relative min-h-52 overflow-hidden lg:min-h-80">
           <Image
             src="/brand/campus-aerial.webp"
             alt=""
@@ -206,9 +206,9 @@ async function AccountStatus() {
         </div>
       </section>
 
-      <ul className="flex flex-wrap gap-x-12 gap-y-3 border-y border-border py-5">
+      <ul className="grid gap-4 sm:grid-cols-3">
         {counts.map((c) => (
-          <li key={c.label} className="flex items-baseline gap-2">
+          <li key={c.label} className="flex items-baseline gap-2 rounded-2xl border border-border bg-surface px-6 py-5">
             <span className="text-4xl font-extrabold text-accent tabular-nums">{c.value}</span>
             <span className="text-muted">{c.label}</span>
           </li>
@@ -225,9 +225,9 @@ async function AccountStatus() {
         {shown.length === 0 ? (
           <p className="text-muted">No members to show yet.</p>
         ) : (
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6">
+          <ul className="grid gap-4 md:grid-cols-2">
             {shown.map((member) => (
-              <MemberCard key={member.id} member={member} mentoring={accepting.has(member.id)} />
+              <MemberCard key={member.id} member={member} mentoring={accepting.has(member.id)} row />
             ))}
           </ul>
         )}

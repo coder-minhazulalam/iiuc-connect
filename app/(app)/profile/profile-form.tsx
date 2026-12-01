@@ -236,7 +236,7 @@ export function ProfileForm({
         {VISIBILITY_OPTIONS.map((option) => (
           <label
             key={option}
-            className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--field-border)] px-4 py-3 has-[:checked]:border-brand has-[:checked]:bg-surface"
+            className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--field-border)] px-4 py-3 has-[:checked]:border-brand has-[:checked]:bg-surface-2"
           >
             <input
               type="radio"

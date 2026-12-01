@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Portrait } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { workLine } from "@/lib/directory/format";
+import { cn } from "@/lib/ui/cn";
 import type { Database } from "@/types/database.types";
 
 export type Member = Pick<
@@ -21,28 +22,33 @@ export type Member = Pick<
 
 const SHOWN_SKILLS = 3;
 
-/** One person as a portrait tile. The name is the only link; it stretches over the whole tile. */
-export function MemberCard({ member, mentoring = false }: { member: Member; mentoring?: boolean }) {
+/**
+ * One person as a portrait tile, or as a wide row card (`row`). The name is the only link; it
+ * stretches over the whole card.
+ */
+export function MemberCard({
+  member,
+  mentoring = false,
+  row = false,
+}: {
+  member: Member;
+  mentoring?: boolean;
+  row?: boolean;
+}) {
   const work = workLine(member);
   const alumni = member.affiliation === "alumni";
   const batch = [member.department, member.batch ? `batch ${member.batch}` : null]
     .filter(Boolean)
     .join(" · ");
+  const open = mentoring ? (
+    <span className="inline-flex rounded-full bg-white px-3 py-1 text-xs font-bold text-forest">
+      Open to mentor
+    </span>
+  ) : null;
 
-  return (
-    <li className="group relative flex flex-col items-start gap-1 rounded-md rounded-tr-[2.75rem] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-brand">
-      <Portrait
-        id={member.id}
-        name={member.full_name}
-        className="transition-transform duration-200 group-hover:-translate-y-1"
-      >
-        {mentoring ? (
-          <span className="inline-flex rounded-full bg-background px-3 py-1 text-xs font-bold text-brand">
-            Open to mentor
-          </span>
-        ) : null}
-      </Portrait>
-      <h2 className="mt-2 text-lg leading-snug font-bold break-words">
+  const details = (
+    <>
+      <h2 className={cn("text-lg leading-snug font-bold break-words", !row && "mt-2")}>
         <Link
           href={`/members/${member.id}`}
           className="font-extrabold text-foreground no-underline after:absolute after:inset-0 group-hover:underline"
@@ -56,9 +62,33 @@ export function MemberCard({ member, mentoring = false }: { member: Member; ment
       {member.skills.length > 0 ? (
         <p className="text-sm break-words text-muted">{member.skills.slice(0, SHOWN_SKILLS).join(" · ")}</p>
       ) : null}
-      <span className="mt-1">
+      <span className="mt-1 flex flex-wrap items-center gap-2">
         <Badge tone={alumni ? "accent" : "ink"}>{alumni ? "Alumni" : "Student"}</Badge>
+        {row ? open : null}
       </span>
+    </>
+  );
+
+  const frame =
+    "group relative has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-brand";
+
+  return row ? (
+    <li className={cn(frame, "flex items-start gap-4 rounded-2xl border border-border bg-surface p-4")}>
+      <div className="w-20 shrink-0 sm:w-24">
+        <Portrait id={member.id} name={member.full_name} className="rounded-tr-3xl [&_span]:text-2xl" />
+      </div>
+      <div className="flex min-w-0 flex-col items-start gap-1">{details}</div>
+    </li>
+  ) : (
+    <li className={cn(frame, "flex flex-col items-start gap-1 rounded-md rounded-tr-[2.75rem]")}>
+      <Portrait
+        id={member.id}
+        name={member.full_name}
+        className="transition-transform duration-200 group-hover:-translate-y-1"
+      >
+        {open}
+      </Portrait>
+      {details}
     </li>
   );
 }

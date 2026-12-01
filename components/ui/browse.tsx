@@ -18,7 +18,7 @@ export function SidePanelLayout({
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
       <div className="flex min-w-0 flex-col gap-6">{children}</div>
       <aside aria-label={panelLabel} className="lg:sticky lg:top-24 lg:self-start">
-        <div className="flex flex-col gap-6 rounded-md rounded-tr-[2.75rem] border border-border bg-surface p-6">
+        <div className="flex flex-col gap-6 rounded-md rounded-tr-[2.75rem] border border-border bg-surface p-6 sm:p-7">
           {panel}
         </div>
       </aside>

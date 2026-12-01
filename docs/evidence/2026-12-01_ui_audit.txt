@@ -1,0 +1,32 @@
+--- verified admin account, all routes
+checked /
+checked /sign-in
+checked /sign-up
+checked /forgot-password
+checked /dashboard
+checked /directory
+checked /directory?q=python
+checked /jobs
+checked /jobs/new
+checked /sessions
+checked /notifications
+checked /profile
+checked /profile?edit=1
+checked /verify
+checked /admin/verifications
+checked /members/d3000000-0000-4000-8000-000000000006
+checked /jobs/26c4916d-e84f-4447-ae7f-6071a0c17612
+0 problem(s) in 17 route(s)
+exit=0
+--- unverified account
+checked /directory
+checked /jobs
+checked /sessions
+checked /profile
+checked /verify
+0 problem(s) in 5 route(s)
+exit=0
+--- unverified account, dashboard
+checked /dashboard
+0 problem(s) in 1 route(s)
+exit=0

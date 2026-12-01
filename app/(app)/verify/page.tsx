@@ -5,6 +5,7 @@ import { Suspense, type ReactNode } from "react";
 
 import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
+import { Icon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -161,6 +162,14 @@ function Page({
 }) {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+      {step === 2 ? (
+        <span
+          aria-hidden="true"
+          className="flex size-18 items-center justify-center rounded-full bg-accent text-on-brand"
+        >
+          <Icon name="shield-check" className="size-9" />
+        </span>
+      ) : null}
       <PageHeader title={title} description={intro} />
       {step === undefined ? null : (
         <ol aria-label="Progress" className="grid grid-cols-3 gap-2">
