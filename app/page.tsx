@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 
+import { JobsDemo, NotifyDemo, PrivacyDemo, RequestDemo, SearchDemo } from "@/components/landing/demos";
 import { GlobeHero } from "@/components/landing/globe-hero";
+import { Live, Reveal, Scene } from "@/components/motion/primitives";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { SiteHeader } from "@/components/shell/site-header";
-import { Avatar } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Icon } from "@/components/ui/icons";
 
 export const metadata: Metadata = {
   description:
@@ -29,20 +27,8 @@ const steps = [
   },
 ] as const;
 
-const also = [
-  {
-    title: "A jobs board",
-    body: "Alumni post openings. Members apply with a message and an optional CV, and the poster shortlists or replies.",
-  },
-  {
-    title: "Notifications",
-    body: "You are told when a request is answered, a session is confirmed or an application changes.",
-  },
-  {
-    title: "Privacy you control",
-    body: "Choose who sees your profile: everyone, the IIUC community, or only you. Contact details stay private.",
-  },
-] as const;
+/** Glass tile used by the closing bento. `data-glow` gives it the pointer spotlight. */
+const tile = "glow-card rounded-2xl border border-white/12 bg-white/[0.04] p-6 sm:p-8";
 
 export default function HomePage() {
   return (
@@ -112,110 +98,119 @@ export default function HomePage() {
         }
       />
 
-      <main>
-        <section aria-labelledby="how-heading" className="dot-grid bg-forest px-[max(1rem,calc((100%-72rem)/2+1.5rem))] py-20 sm:py-28">
-          <h2 id="how-heading" className="max-w-2xl text-3xl font-extrabold sm:text-4xl">
-            How it works
-          </h2>
-          <ol className="mt-12 grid gap-6 md:grid-cols-3">
-            {steps.map((step, i) => (
-              <li key={step.title} className="rounded-2xl border border-white/15 bg-white/5 p-7">
-                <span className="flex size-12 items-center justify-center rounded-full bg-accent text-xl font-extrabold text-on-brand tabular-nums" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <h3 className="mt-4 text-xl font-bold">{step.title}</h3>
-                <p className="mt-2 text-lg text-muted">{step.body}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
+      <main className="overflow-x-clip">
+        {/*
+          Below the globe the page keeps its themes: places joined by a route. The line that links
+          the three steps draws itself as you scroll (--draw, set by Scene), and each step lights as
+          the line reaches it. The same dots-and-routes language as the globe, at page scale.
+        */}
+        <Scene
+          aria-labelledby="how-heading"
+          className="scene parallax-dots relative bg-forest px-[max(1rem,calc((100%-72rem)/2+1.5rem))] py-20 sm:py-28"
+        >
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-0 h-40 bg-linear-to-b from-forest-deep to-transparent" />
+          <div className="relative z-10">
+            <Reveal as="h2" id="how-heading" className="max-w-2xl text-3xl font-extrabold sm:text-4xl">
+              How it works
+            </Reveal>
+            <ol className="mt-12 grid gap-6 md:grid-cols-3">
+              {steps.map((step, i) => (
+                <Reveal
+                  as="li"
+                  key={step.title}
+                  delay={i * 110}
+                  style={{ "--k": i }}
+                  className="route-step relative rounded-2xl border bg-white/5 p-7"
+                >
+                  {i < steps.length - 1 ? <span aria-hidden="true" className="route-seg" /> : null}
+                  <span className="route-node flex size-12 items-center justify-center rounded-full text-xl font-extrabold tabular-nums" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <h3 className="mt-4 text-xl font-bold">{step.title}</h3>
+                  <p className="mt-2 text-lg text-muted">{step.body}</p>
+                </Reveal>
+              ))}
+            </ol>
+          </div>
+        </Scene>
 
-        <section className="page-glow py-20 sm:py-28">
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-24 px-4 sm:px-6">
+        {/*
+          Two small working models, each doing what the words beside it describe: a misspelt search
+          that still finds people, and a time chosen and a request sent. Each plays once on arrival.
+        */}
+        <Scene className="scene drift page-glow py-20 sm:py-28">
+          <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-24 px-4 sm:px-6">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
-              <div>
+              <Reveal from="left">
                 <h2 className="text-3xl font-extrabold sm:text-4xl">A directory you can trust</h2>
                 <p className="mt-4 max-w-lg text-lg text-muted">
                   Every member has been checked against IIUC records. Search puts the best match first
                   and forgives small typos, so a misspelt skill still finds the people who have it.
                 </p>
-              </div>
-              <div aria-hidden="true" className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 sm:p-7">
-                <p className="text-sm font-semibold text-muted">Example search</p>
-                <div className="flex min-h-12 items-center gap-3 rounded-full border border-brand bg-background px-5">
-                  <Icon name="search" className="text-muted" />
-                  <span>pythn</span>
-                </div>
-                {[
-                  ["Rahim Chowdhury", "Software engineer", "Alumni"],
-                  ["Nusrat Jahan", "Data analyst", "Alumni"],
-                ].map(([name, role, who]) => (
-                  <Card key={name} className="flex items-center gap-4 bg-background">
-                    <Avatar id={name ?? ""} name={name ?? ""} size={56} />
-                    <div className="min-w-0">
-                      <p className="font-bold">{name}</p>
-                      <p className="text-sm text-muted">{role}</p>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        <Badge tone="accent">{who}</Badge>
-                        <Badge tone="brand" icon="shield-check">Verified</Badge>
-                      </div>
-                    </div>
-                  </Card>
-                ))}
-              </div>
+              </Reveal>
+              <Reveal from="right" delay={120}>
+                <SearchDemo />
+              </Reveal>
             </div>
 
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
-              <div aria-hidden="true" className="order-2 flex flex-col gap-3 lg:order-1">
-                <p className="text-sm font-semibold text-muted">Example request</p>
-                <Card className="flex flex-col gap-4">
-                  <div className="flex items-center gap-3">
-                    <Avatar id="Sara Lee" name="Sara Lee" size={40} />
-                    <p className="font-bold">Sara Lee, mentor</p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {["Tue 8:00 pm", "Wed 9:30 pm", "Fri 7:00 pm"].map((slot, i) => (
-                      <span
-                        key={slot}
-                        className={
-                          i === 1
-                            ? "inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 text-sm font-bold text-on-brand"
-                            : "inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 px-4 text-sm font-semibold"
-                        }
-                      >
-                        <Icon name="clock" className="size-4" />
-                        {slot}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="flex min-h-12 items-center justify-center rounded-full bg-white px-5 font-bold text-forest">
-                    Request this session
-                  </div>
-                </Card>
-              </div>
-              <div className="order-1 lg:order-2">
+              <Reveal from="scale" className="order-2 lg:order-1">
+                <RequestDemo />
+              </Reveal>
+              <Reveal from="up" delay={120} className="order-1 lg:order-2">
                 <h2 className="text-3xl font-extrabold sm:text-4xl">Mentorship that fits a busy week</h2>
                 <p className="mt-4 max-w-lg text-lg text-muted">
                   Alumni publish the times they are free. You choose a slot and add a short note. They
                   accept with a meeting link, and after the session each side leaves feedback.
                 </p>
-              </div>
+              </Reveal>
             </div>
           </div>
-        </section>
+        </Scene>
 
+        {/* The rest of the product as one bento: three tiles of different weight, each with a live model. */}
         <section aria-labelledby="also-heading" className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-          <h2 id="also-heading" className="max-w-2xl text-3xl font-extrabold sm:text-4xl">
+          <Reveal as="h2" id="also-heading" className="max-w-2xl text-3xl font-extrabold sm:text-4xl">
             And the rest of what a network needs
-          </h2>
-          <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-12">
-            {also.map((item) => (
-              <li key={item.title} className="border-t-2 border-accent pt-5">
-                <h3 className="text-xl font-bold">{item.title}</h3>
-                <p className="mt-2 text-lg text-muted">{item.body}</p>
-              </li>
-            ))}
-          </ul>
+          </Reveal>
+          <div className="mt-12 grid gap-4 md:grid-cols-6">
+            <Reveal from="left" data-glow="" className={`${tile} md:col-span-4`}>
+              <Live className="grid h-full gap-6 lg:grid-cols-2 lg:content-center lg:items-center">
+                <div>
+                  <h3 className="text-xl font-bold">A jobs board</h3>
+                  <p className="mt-2 text-lg text-muted">
+                    Alumni post openings. Members apply with a message and an optional CV, and the poster
+                    shortlists or replies.
+                  </p>
+                </div>
+                <JobsDemo />
+              </Live>
+            </Reveal>
+            <Reveal from="right" delay={100} data-glow="" className={`${tile} md:col-span-2`}>
+              <Live className="flex h-full flex-col gap-5">
+                <div>
+                  <h3 className="text-xl font-bold">Notifications</h3>
+                  <p className="mt-2 text-lg text-muted">
+                    You are told when a request is answered, a session is confirmed or an application
+                    changes.
+                  </p>
+                </div>
+                <NotifyDemo />
+              </Live>
+            </Reveal>
+            <Reveal from="up" delay={60} data-glow="" className={`${tile} md:col-span-6`}>
+              <div className="grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-12">
+                <div>
+                  <h3 className="text-xl font-bold">Privacy you control</h3>
+                  <p className="mt-2 max-w-lg text-lg text-muted">
+                    Choose who sees your profile: everyone, the IIUC community, or only you. Contact
+                    details stay private.
+                  </p>
+                </div>
+                <PrivacyDemo />
+              </div>
+            </Reveal>
+          </div>
         </section>
       </main>
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { CountUp } from "@/components/motion/primitives";
 import { LinkButton } from "@/components/ui/button";
 import { Alert, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
@@ -209,7 +210,9 @@ async function AccountStatus() {
       <ul className="grid gap-4 sm:grid-cols-3">
         {counts.map((c) => (
           <li key={c.label} className="flex items-baseline gap-2 rounded-2xl border border-border bg-surface px-6 py-5">
-            <span className="text-4xl font-extrabold text-accent tabular-nums">{c.value}</span>
+            <span className="text-4xl font-extrabold text-accent tabular-nums">
+              <CountUp value={c.value ?? 0} />
+            </span>
             <span className="text-muted">{c.label}</span>
           </li>
         ))}

@@ -1,0 +1,20 @@
+== landing.py (globe regression)
+0 failed
+== ui_audit.py --admin --no-shots
+0 problem(s) in 17 route(s)
+== motion_checks (nav pill, count-up, glow, entrance, reduced motion, loops)
+PASS nav pill placed under Dashboard  [{'x': '0px', 'w': '106.84375px', 'ready': 'true', 'op': '1', 'label': 'Dashboard'}]
+PASS dashboard count shows its real value after counting  [14]
+PASS pointer glow tracks the mouse on a card  [40px]
+PASS hovered card does not move  [613.375 -> 613.375]
+PASS nav pill moved to Directory  [0px -> 110.84375px]
+PASS page entrance wrapper has the page's blocks  [10]
+PASS reduced motion: nothing left hidden  [0]
+PASS reduced motion: route is fully drawn  [1]
+PASS reduced motion: search demo shows finished state
+PASS reduced motion: request demo shows sent
+PASS reduced motion: tile loops are off  [none]
+PASS tile loop is paused while offscreen  [paused]
+PASS tile loop runs while on screen  [running]
+PASS no console or page errors
+0 failed

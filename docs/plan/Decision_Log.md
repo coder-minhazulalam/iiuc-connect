@@ -438,3 +438,15 @@ Alternatives considered: Supabase pg_cron calling the route every 5 minutes (fre
 Trade-offs accepted: Email can arrive about a day late. In-app notifications are unaffected. More than 100 notifications a day would be delayed or dropped.
 Source: `vercel.json`, `app/api/cron/send-notifications/route.ts`; Vercel deployments `dpl_8vnSViTkdSBYkLzKcTqpaqAnSzWp` and `dpl_5ieDg8JNtGggfgC37Up4iB9BxNmY`.
 Status: Made by Claude to unblock deployment; the owner may revise it.
+
+---
+
+Decision #: D-038
+Date: 2026-12-02
+Module: Frontend, whole site, motion
+Decision: One motion system for the whole site, built with CSS and about 250 lines of observers (`components/motion/primitives.tsx`), no animation library. Landing sections below the globe: a route that draws itself between the three steps as you scroll and lights each step; a typo search and a slot booking that play once on arrival (`components/landing/demos.tsx`); a three-tile bento with live models of jobs, notifications and privacy; sections that arrive from different directions; a parallax dot grid and drifting glow. App: a short staggered entrance on every signed-in and account page (`template.tsx`), a sliding pill under the active top-nav link, a tab-bar indicator, a pointer spotlight on interactive cards, button press, sheen and arrow lean, a focus glow on fields, a ringing bell, and dashboard counts that count up. The globe hero and globe section are unchanged.
+Rationale: The owner asked on 2 Dec for the later sections and the app to match the landing page's quality. Most users are on phones over slow data (PRODUCT.md), so motion is CSS transform, opacity and filter only, routine motion stays under about 350 ms, and nothing loops offscreen.
+Alternatives considered: Motion or GSAP (a dependency for what CSS expresses; none installed); scroll hijacking and pinned sections (against the brief and bad on phones); magnetic buttons and a custom cursor (only the hero buttons would qualify, and the hero was to stay untouched); a closing sign-up banner (the 26 Nov logic fix chose one sign-up link on the landing page); counters on the landing page (D-034 chose no figures).
+Trade-offs accepted: About 8 KB more client script on the landing page. Reveal hides below-the-fold content briefly by script, so a failed script leaves content visible but a slow one delays it. Reduced motion shows every finished state at once. The landing demos use illustrative names and jobs. The impeccable motion reviewer was not run.
+Source: `components/motion/primitives.tsx`, `components/landing/demos.tsx`, `app/globals.css` (motion system block), `docs/evidence/2026-12-02_motion_checks.txt`, `docs/evidence/ui/motion-*.png`.
+Status: Built on `redesign/motion`; not pushed, not merged.
