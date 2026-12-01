@@ -83,6 +83,27 @@ async function Queue({
 
       {notice ? <Alert tone="success">{notice}</Alert> : null}
 
+      <details className="group rounded-2xl border border-border bg-surface" open={requests.length > 0}>
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 font-bold marker:hidden [&::-webkit-details-marker]:hidden">
+          Before you approve
+          <Icon name="chevron-down" className="size-5 text-muted transition-transform duration-300 group-open:rotate-180" />
+        </summary>
+        <ul className="faq-answer grid gap-2 px-5 pb-5 text-muted sm:grid-cols-2">
+          {[
+            "The name on the document matches the name the member gave.",
+            "The student ID, department and batch match what they typed.",
+            "The document is readable and looks unedited.",
+            "A graduate's certificate or transcript shows a graduation year that fits their batch.",
+            "If anything is unclear, decline with a note that tells the member exactly what to fix.",
+          ].map((line) => (
+            <li key={line} className="flex gap-2">
+              <Icon name="check" className="mt-1 size-4 shrink-0 text-brand" />
+              <span>{line}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
+
       {requests.length === 0 ? (
         <EmptyState icon="shield-check" title="No requests are waiting." description="New ones appear here as members send them." />
       ) : (

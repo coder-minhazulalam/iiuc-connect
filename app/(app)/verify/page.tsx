@@ -9,7 +9,7 @@ import { Icon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { DOCUMENT_KIND_LABELS } from "@/lib/verification/claim";
+import { DOCUMENT_KIND_LABELS, EVIDENCE_MAX_BYTES } from "@/lib/verification/claim";
 
 import { withdrawClaim } from "./actions";
 import { ClaimForm } from "./claim-form";
@@ -85,6 +85,26 @@ async function VerifyContent() {
               send a new one below.
             </Alert>
           ) : null}
+          <div className="rounded-xl border border-border bg-background p-5">
+            <p className="font-bold">Have these ready</p>
+            <ul className="mt-3 grid gap-2 text-muted sm:grid-cols-2">
+              {[
+                "Your student ID",
+                "Your department and batch",
+                "Your graduation year, if you have graduated",
+                `A photo or scan of your student ID card, certificate or transcript (JPG, PNG, WebP or PDF, up to ${EVIDENCE_MAX_BYTES / 1024 / 1024} MB)`,
+              ].map((item) => (
+                <li key={item} className="flex gap-2">
+                  <Icon name="check" className="mt-1 size-4 shrink-0 text-brand" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-sm text-muted">
+              Only you and admins can see what you send. No IIUC mailbox is needed.{" "}
+              <Link href="/help#verification">More about verification</Link>
+            </p>
+          </div>
           <ClaimForm defaultName={profile.full_name} />
         </Page>
       );
@@ -140,6 +160,28 @@ async function VerifyContent() {
             ) : null}
             {profile.batch ? <Item label="Batch">{profile.batch}</Item> : null}
           </dl>
+          <div className="flex flex-col gap-3 border-t border-border pt-6">
+            <p className="font-bold">What you can do now</p>
+            <ul className="grid gap-2 sm:grid-cols-3">
+              {(
+                [
+                  ["/directory", "users", "Find a member"],
+                  ["/sessions", "calendar", profile.affiliation === "alumni" ? "Offer your time" : "Ask for a session"],
+                  ["/jobs", "briefcase", profile.affiliation === "alumni" ? "Post or browse jobs" : "Browse jobs"],
+                ] as const
+              ).map(([href, icon, label]) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className="flex min-h-14 items-center gap-3 rounded-xl border border-border bg-background px-4 font-semibold text-foreground no-underline transition-colors duration-200 hover:bg-white/[0.06]"
+                  >
+                    <Icon name={icon} className="size-5 text-brand" />
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
           <BackLink />
         </Page>
       );

@@ -203,7 +203,7 @@ with sync_playwright() as p:
     mem.goto(f"{BASE}/dashboard")
     h = mem.get_by_role("heading", level=1)
     h.wait_for()
-    check("the member's dashboard says they are a verified graduate", h.inner_text() == "You are a verified IIUC graduate", h.inner_text())
+    check("the member's dashboard greets them once verified", h.inner_text().startswith("Welcome back"), h.inner_text())
     check("all three steps are marked done", mem.locator('ol li[aria-current="step"]').count() == 0)
     mem.goto(f"{BASE}/verify")
     mem.get_by_role("heading", level=1).wait_for()

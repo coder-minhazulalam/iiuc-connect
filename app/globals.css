@@ -422,6 +422,86 @@ html {
     transform: translate3d(calc((var(--p) - 0.5) * 200px), calc((var(--p) - 0.5) * -140px), 0);
   }
 
+  /* Headings that arrive word by word (Headline). Words are visible by default; the Reveal state
+     pushes them below a mask until the section arrives. */
+  /* An answer opening inside <details> (FaqList and friends). */
+  .faq-answer {
+    animation: rise-in 320ms var(--ease-out);
+  }
+
+  [data-words] .w {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+  }
+  [data-words] .w > span {
+    display: inline-block;
+    transition: transform 850ms var(--ease-out) calc(var(--d, 0ms) + var(--i) * 70ms);
+  }
+  [data-words][data-reveal="pending"] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  [data-words][data-reveal="pending"] .w > span {
+    transform: translate3d(0, 108%, 0);
+  }
+
+  /* Panels that lean toward the pointer (Tilt sets --rx and --ry). */
+  .tilt {
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 400ms var(--ease-out);
+  }
+
+  /* The route that runs between landing sections: a dashed track, a line that fills as the gap
+     scrolls past, and a glowing dot riding its end into the next section (RouteLink). */
+  .route-link {
+    --t: clamp(0, calc((var(--p) - 0.28) * 2.6), 1);
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin-inline: auto;
+  }
+  .route-link svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+  }
+  .route-link .track {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.2);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 2 9;
+  }
+  .route-link .fill {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: calc(1 - var(--t));
+  }
+  .route-link-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 999px;
+    background: var(--brand-strong);
+    box-shadow:
+      0 0 0 6px rgb(34 197 94 / 0.22),
+      0 0 24px rgb(74 222 128 / 0.5);
+    offset-path: path("M100 0 C100 70 170 70 170 100 C170 140 100 130 100 200");
+    offset-distance: calc(var(--t) * 100%);
+    offset-rotate: 0deg;
+    opacity: clamp(0, calc(var(--t) * 10), 1);
+  }
+
   /* A card that holds still and lights where the pointer is (PointerGlow sets --mx and --my).
      The card does not move, so the pointer never slides off it. */
   .glow-card {
@@ -518,6 +598,12 @@ html {
   from {
     opacity: 0;
     transform: translate3d(0, 10px, 0);
+  }
+}
+
+@keyframes meter-in {
+  from {
+    transform: scaleX(0);
   }
 }
 

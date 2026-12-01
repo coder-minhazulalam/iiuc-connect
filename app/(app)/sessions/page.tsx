@@ -185,6 +185,26 @@ async function Sessions({
       {notice ? <Alert tone="success">{notice}</Alert> : null}
       {problem ? <Alert tone="danger">That did not work. Reload the page and try again.</Alert> : null}
 
+      <ol aria-label="How a session works" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          ["You ask", "Pick a free time, a length, and say what you want to talk about."],
+          ["They answer", "The graduate has 72 hours to accept or decline. Then the time opens up again."],
+          ["You meet", "The graduate adds a meeting link when they accept."],
+          ["You both reflect", "Afterwards each side can leave a short piece of feedback."],
+        ].map(([title, body], i) => (
+          <li key={title} className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
+            <span
+              aria-hidden="true"
+              className="grid size-8 place-items-center rounded-full bg-accent text-sm font-extrabold text-on-brand tabular-nums"
+            >
+              {i + 1}
+            </span>
+            <p className="font-bold">{title}</p>
+            <p className="text-sm leading-6 text-muted">{body}</p>
+          </li>
+        ))}
+      </ol>
+
       <section aria-labelledby="mine-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7">
         <h2 id="mine-heading" className="text-xl font-semibold">
           Your requests

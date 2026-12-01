@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Icon } from "@/components/ui/icons";
 import { Pagination } from "@/components/ui/nav";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -164,6 +165,31 @@ async function Directory({
             </Link>
           ))}
         </nav>
+        {!q.trim() ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold text-muted">Try</span>
+            {["software engineer", "python", "product", "cse", "Dhaka"].map((example) => (
+              <Link
+                key={example}
+                href={`/directory?q=${encodeURIComponent(example)}`}
+                className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 text-sm font-semibold text-foreground no-underline transition-colors duration-200 hover:bg-white/10"
+              >
+                {example}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+        <details className="group max-w-prose rounded-xl border border-border bg-surface">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 text-sm font-semibold marker:hidden [&::-webkit-details-marker]:hidden">
+            How search works
+            <Icon name="chevron-down" className="size-4 text-muted transition-transform duration-300 group-open:rotate-180" />
+          </summary>
+          <p className="faq-answer px-4 pb-4 text-sm leading-6 text-muted">
+            Type a name, skill, company, department or batch, in any mix. Results are ranked best match first: a
+            name counts for most, then skills and job title, then company and department. A small typo still finds
+            people. Members who chose &quot;Only me&quot; do not appear.
+          </p>
+        </details>
       </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">

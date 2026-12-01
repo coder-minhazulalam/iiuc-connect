@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { Portrait } from "@/components/ui/avatar";
 import { Badge, Chip } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -14,6 +15,8 @@ import { isGithubUrl, isLinkedInUrl, isPortfolioUrl } from "@/lib/profile/schema
 import { bookableAfter, formatDhaka } from "@/lib/mentorship/time";
 import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
+
+import { MemberCard, type Member as DirectoryMember } from "../../directory/member-card";
 
 import { RequestForm } from "./request-form";
 
@@ -118,9 +121,48 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
     portfolio && { href: portfolio, text: "Portfolio or personal site (opens in a new tab)" },
   ].filter((l): l is { href: string; text: string } => Boolean(l));
 
+  // Others from the same department, so a sparse profile still leads somewhere. The search is the
+  // directory's own, so visibility rules apply; the member and the viewer are left out.
+  const related: DirectoryMember[] =
+    !own && member.department
+      ? ((
+          await supabase.rpc("search_members", {
+            p_query: member.department,
+            p_limit: 5,
+            p_offset: 0,
+          })
+        ).data ?? [])
+          .filter((m) => m.id !== member.id)
+          .slice(0, 4)
+      : [];
+
+  const glance = [
+    ["Status", verified ? (alumni ? "IIUC graduate" : "IIUC student") : "Not verified yet"],
+    ["Department", member.department ? member.department.toUpperCase() : null],
+    ["Batch", member.batch ? String(member.batch) : null],
+    ["Graduated", member.graduation_year ? String(member.graduation_year) : null],
+    ["City", member.location],
+    ["Industry", member.industry],
+  ].filter((row): row is [string, string] => Boolean(row[1]));
+
   return (
     <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
-      <Portrait id={member.id} name={name} className="max-w-56 lg:row-span-2 lg:max-w-none" />
+      <div className="flex flex-col gap-4 lg:row-span-2">
+        <Portrait id={member.id} name={name} className="max-w-56 lg:max-w-none" />
+        {glance.length > 0 ? (
+          <Card className="flex flex-col gap-3">
+            <h2 className="text-sm font-bold text-muted">At a glance</h2>
+            <dl className="flex flex-col gap-3">
+              {glance.map(([label, value]) => (
+                <div key={label} className="flex items-baseline justify-between gap-4 border-t border-border pt-3 first:border-t-0 first:pt-0">
+                  <dt className="text-sm text-muted">{label}</dt>
+                  <dd className="text-right font-semibold break-words">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
+        ) : null}
+      </div>
 
       <div className="flex flex-col gap-8 lg:col-start-2">
         {own ? (
@@ -217,6 +259,18 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
           <h2 id="request-heading" className="text-2xl font-extrabold">
             Request a session
           </h2>
+          {mentor.accepting_requests && mentor.expertise_areas && mentor.expertise_areas.length > 0 ? (
+            <div className="mt-3 flex flex-col gap-2">
+              <p className="text-sm font-semibold text-muted">Can help with</p>
+              <ul className="flex flex-wrap gap-2">
+                {mentor.expertise_areas.map((area) => (
+                  <li key={area}>
+                    <Chip>{area}</Chip>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           {!mentor.accepting_requests ? (
             <p className="mt-2 text-muted">This graduate is not taking requests right now.</p>
           ) : slots && slots.length > 0 ? (
@@ -246,6 +300,19 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
           ) : (
             <p className="mt-2 text-muted">No open times right now. Check again soon.</p>
           )}
+        </section>
+      ) : null}
+
+      {related.length > 0 ? (
+        <section aria-labelledby="related-heading" className="flex flex-col gap-5 border-t border-border pt-8 lg:col-span-2">
+          <h2 id="related-heading" className="text-2xl font-extrabold">
+            More from {member.department?.toUpperCase()}
+          </h2>
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 lg:gap-x-6">
+            {related.map((m) => (
+              <MemberCard key={m.id} member={m} />
+            ))}
+          </ul>
         </section>
       ) : null}
     </div>

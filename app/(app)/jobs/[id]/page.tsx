@@ -66,7 +66,7 @@ async function Job({
   if (!z.uuid().safeParse(id).success) notFound();
 
   const supabase = await createClient();
-  const [jobResult, me, applications] = await Promise.all([
+  const [jobResult, me, applications, moreJobs] = await Promise.all([
     supabase
       .from("jobs")
       .select(
@@ -87,7 +87,17 @@ async function Job({
       )
       .eq("job_id", id)
       .order("created_at"),
+    // Other open jobs, so a closed or unsuitable one is not a dead end.
+    supabase
+      .from("jobs")
+      .select("id, title, company, job_type")
+      .eq("status", "active")
+      .neq("id", id)
+      .neq("poster_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(3),
   ]);
+  const more = moreJobs.data ?? [];
 
   if (jobResult.error) console.error("job page: job failed:", jobResult.error.code);
   const job = jobResult.data;
@@ -136,6 +146,18 @@ async function Job({
           About the job
         </h2>
         <p className="max-w-prose leading-7 break-words whitespace-pre-line">{job.description}</p>
+        <dl className="mt-2 grid gap-x-8 gap-y-3 border-t border-border pt-4 sm:grid-cols-3">
+          {[
+            ["Type", JOB_TYPE_LABEL[job.job_type]],
+            ["Where", job.location || "Not stated"],
+            ["Status", job.status === "active" ? "Taking applications" : "Closed"],
+          ].map(([label, value]) => (
+            <div key={label} className="flex flex-col gap-1">
+              <dt className="text-sm text-muted">{label}</dt>
+              <dd className="font-semibold break-words">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </Card>
     </section>
   );
@@ -320,6 +342,30 @@ async function Job({
       {notices}
       <SidePanelLayout panel={panel} panelLabel="Apply">
         {about}
+        {more.length > 0 ? (
+          <section aria-labelledby="more-heading" className="flex flex-col gap-3">
+            <h2 id="more-heading" className="text-xl font-bold">
+              Other open jobs
+            </h2>
+            <ul className="flex flex-col gap-2">
+              {more.map((j) => (
+                <Card as="li" key={j.id} interactive padded={false} className="flex items-center gap-4 p-4">
+                  <Avatar id={j.company} name={j.company} size={40} />
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      href={`/jobs/${j.id}`}
+                      className="font-bold break-words text-foreground no-underline after:absolute after:inset-0"
+                    >
+                      {j.title}
+                    </Link>
+                    <p className="text-sm break-words text-muted">{j.company}</p>
+                  </div>
+                  <Badge tone="ink">{JOB_TYPE_LABEL[j.job_type]}</Badge>
+                </Card>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         {back}
       </SidePanelLayout>
     </>

@@ -6,11 +6,13 @@ import { Suspense } from "react";
 
 import { CountUp } from "@/components/motion/primitives";
 import { LinkButton } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
-import { bookableAfter } from "@/lib/mentorship/time";
+import { bookableAfter, formatDhaka } from "@/lib/mentorship/time";
+import { notificationText } from "@/lib/notifications/text";
 import { createClient } from "@/lib/supabase/server";
 import { relativeTime } from "@/lib/ui/format";
 import {
@@ -57,7 +59,7 @@ async function AccountStatus() {
   const supabase = await createClient();
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("verification_status, role")
+    .select("verification_status, role, full_name")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -66,6 +68,7 @@ async function AccountStatus() {
   }
 
   const copy = VERIFICATION_COPY[profile.verification_status];
+  const firstName = profile.full_name?.trim().split(/\s+/)[0] ?? "";
   const signedIn = user.email ? `Signed in as ${user.email}` : undefined;
   const adminLink =
     profile.role === "admin" ? (
@@ -123,7 +126,7 @@ async function AccountStatus() {
 
   // A verified member's home: who can be asked for time, and what is new. Every query runs as
   // the member, so Row Level Security decides what comes back.
-  const [people, jobs, mentors, slots] = await Promise.all([
+  const [people, jobs, mentors, slots, mine, upcoming, recent] = await Promise.all([
     supabase.rpc("search_members", { p_query: "", p_limit: 4, p_offset: 0 }),
     supabase
       .from("jobs")
@@ -145,7 +148,47 @@ async function AccountStatus() {
       .gt("starts_at", bookableAfter())
       .order("starts_at")
       .limit(200),
+    supabase
+      .from("profiles")
+      .select("headline, bio, skills, job_title, company, location, affiliation")
+      .eq("id", user.id)
+      .maybeSingle(),
+    // Row Level Security limits these to sessions the member is part of.
+    supabase
+      .from("sessions")
+      .select("id, starts_at, duration_minutes, mentor_id, mentee_id")
+      .eq("status", "scheduled")
+      .gt("starts_at", new Date().toISOString())
+      .order("starts_at")
+      .limit(3),
+    supabase
+      .from("notifications")
+      .select("id, kind, created_at, read_at")
+      .order("created_at", { ascending: false })
+      .limit(3),
   ]);
+
+  const otherIds = [
+    ...new Set((upcoming.data ?? []).map((s) => (s.mentor_id === user.id ? s.mentee_id : s.mentor_id))),
+  ];
+  const { data: others } = otherIds.length
+    ? await supabase.from("profiles").select("id, full_name").in("id", otherIds)
+    : { data: null };
+  const nameOf = new Map((others ?? []).map((o) => [o.id, o.full_name]));
+  const graduate = mine.data?.affiliation === "alumni";
+
+  // Six fields that make a profile easy to find and worth opening; the three nearest are suggested.
+  const core: [string, boolean][] = mine.data
+    ? [
+        ["headline", Boolean(mine.data.headline)],
+        ["a short about", Boolean(mine.data.bio)],
+        ["skills", mine.data.skills.length > 0],
+        ["your job title", Boolean(mine.data.job_title)],
+        ["your company", Boolean(mine.data.company)],
+        ["your city", Boolean(mine.data.location)],
+      ]
+    : [];
+  const todo = core.filter(([, done]) => !done).map(([label]) => label);
 
   // A slot can outlive its mentor's "accepting requests" switch, and the database refuses a
   // request then, so only mentors who are accepting are offered.
@@ -178,7 +221,8 @@ async function AccountStatus() {
     <>
       <section className="grid items-stretch overflow-hidden rounded-2xl border border-border bg-surface lg:grid-cols-[1.25fr_1fr]">
         <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
-          <PageHeader title={copy.headline} description={signedIn} />
+          {/* A verified member does not need to be told again that they are verified; the headline greets them. */}
+          <PageHeader title={`Welcome back${firstName ? `, ${firstName}` : ""}`} />
           <p className="max-w-prose text-lg">
             Ask someone who has been there. Thirty minutes is enough to start.
           </p>
@@ -217,6 +261,111 @@ async function AccountStatus() {
           </li>
         ))}
       </ul>
+
+      <section aria-labelledby="week-heading" className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+        <Card className="flex flex-col gap-4">
+          <h2 id="week-heading" className="text-2xl font-extrabold">
+            Coming up
+          </h2>
+          {upcoming.data && upcoming.data.length > 0 ? (
+            <ul className="flex flex-col gap-3">
+              {upcoming.data.map((s) => (
+                <li key={s.id} className="flex items-center gap-4 rounded-xl border border-border bg-background p-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-on-brand">
+                    <Icon name="calendar" className="size-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-bold">{formatDhaka(s.starts_at)}</p>
+                    <p className="text-sm text-muted">
+                      With {nameOf.get(s.mentor_id === user.id ? s.mentee_id : s.mentor_id) || "a member"} ·{" "}
+                      {s.duration_minutes} minutes
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="flex flex-col items-start gap-3">
+              <p className="text-muted">
+                {graduate
+                  ? "No sessions booked yet. Set weekly times and students can ask for them."
+                  : "No sessions booked yet. A 15 to 30 minute chat with a graduate is a good first step."}
+              </p>
+              <LinkButton href={graduate ? "/sessions" : "/directory"} variant="quiet" icon="arrow-right">
+                {graduate ? "Set your times" : "Find a mentor"}
+              </LinkButton>
+            </div>
+          )}
+        </Card>
+
+        <Card className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-2xl font-extrabold">Your profile</h2>
+            <p className="text-sm font-semibold text-muted tabular-nums">
+              {core.length - todo.length} of {core.length}
+            </p>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Profile strength"
+            aria-valuemin={0}
+            aria-valuemax={core.length}
+            aria-valuenow={core.length - todo.length}
+            className="h-2.5 overflow-hidden rounded-full bg-white/10"
+          >
+            <div
+              style={{ transform: `scaleX(${core.length ? (core.length - todo.length) / core.length : 0})` }}
+              className="h-full origin-left rounded-full bg-accent [animation:meter-in_900ms_var(--ease-out)_backwards]"
+            />
+          </div>
+          {todo.length > 0 ? (
+            <ul className="flex flex-col gap-1">
+              {todo.slice(0, 3).map((label) => (
+                <li key={label}>
+                  <Link
+                    href="/profile?edit=1"
+                    className="flex min-h-11 items-center gap-3 rounded-xl px-2 text-foreground no-underline transition-colors duration-200 hover:bg-white/[0.06]"
+                  >
+                    <Icon name="plus" className="size-4 text-brand" />
+                    Add {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="flex items-center gap-2 font-semibold text-brand">
+              <Icon name="check" className="size-5" />
+              Your profile has the basics.
+            </p>
+          )}
+        </Card>
+      </section>
+
+      {recent.data && recent.data.length > 0 ? (
+        <section aria-labelledby="recent-heading" className="flex flex-col gap-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="recent-heading" className="text-2xl font-extrabold">
+              Latest updates
+            </h2>
+            <Link href="/notifications">All notifications</Link>
+          </div>
+          <ul className="flex flex-col gap-2">
+            {recent.data.map((n) => (
+              <li key={n.id} className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+                <span
+                  aria-hidden="true"
+                  className={`size-2.5 shrink-0 rounded-full ${n.read_at ? "bg-white/20" : "bg-accent"}`}
+                />
+                <p className="min-w-0 flex-1">
+                  {!n.read_at ? <span className="sr-only">Unread: </span> : null}
+                  {notificationText(n.kind)}
+                </p>
+                <span className="shrink-0 text-sm text-muted">{relativeTime(n.created_at)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section aria-labelledby="people-heading" className="flex flex-col gap-5">
         <div className="flex items-baseline justify-between gap-3">

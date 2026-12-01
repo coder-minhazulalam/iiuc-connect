@@ -108,6 +108,12 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
   );
 
   const jobs = open.data ?? [];
+  // A job-type filter: a plain link per type, so it needs no script and survives a reload.
+  const kind = typeof params.type === "string" && params.type in JOB_TYPE_LABEL ? params.type : null;
+  const shown = kind ? jobs.filter((j) => j.job_type === kind) : jobs;
+  const kinds = (Object.keys(JOB_TYPE_LABEL) as (keyof typeof JOB_TYPE_LABEL)[])
+    .map((key) => ({ key, count: jobs.filter((j) => j.job_type === key).length }))
+    .filter((k) => k.count > 0);
   const mineJobs = mine.data ?? [];
   const applied = applications.data ?? [];
 
@@ -156,6 +162,36 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
           </ul>
         )}
       </section>
+
+      {verified ? (
+        <section aria-labelledby="how-apply-heading" className="border-t border-border pt-6">
+          <h2 id="how-apply-heading" className="text-lg font-bold">
+            How applying works
+          </h2>
+          <ol className="mt-3 flex list-decimal flex-col gap-2 pl-5 text-sm text-muted">
+            <li>Open a job and read it through.</li>
+            <li>Add a short message and a PDF CV (both optional, CV up to 2 MB).</li>
+            <li>The person who posted it sees your name, message and profile. Only they can open your CV.</li>
+            <li>You are told in Notifications when it is shortlisted or not taken forward.</li>
+          </ol>
+        </section>
+      ) : null}
+
+      {canPost && mineJobs.length === 0 ? (
+        <section aria-labelledby="post-first-heading" className="border-t border-border pt-6">
+          <h2 id="post-first-heading" className="text-lg font-bold">
+            Hiring?
+          </h2>
+          <p className="mt-2 text-sm text-muted">
+            Post a job or internship for IIUC students and graduates. You choose who to shortlist.
+          </p>
+          <div className="mt-3">
+            <LinkButton href="/jobs/new" variant="quiet" icon="plus">
+              Post a job
+            </LinkButton>
+          </div>
+        </section>
+      ) : null}
 
       {mineJobs.length > 0 ? (
         <section aria-labelledby="posted-heading" className="border-t border-border pt-6">
@@ -208,9 +244,30 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
               Open jobs
             </h2>
             {verified && !open.error ? (
-              <p className="text-sm font-semibold text-muted tabular-nums">{jobs.length} open</p>
+              <p className="text-sm font-semibold text-muted tabular-nums">{shown.length} open</p>
             ) : null}
           </div>
+          {verified && !open.error && kinds.length > 1 ? (
+            <nav aria-label="Job type" className="flex flex-wrap gap-2">
+              {[{ key: null, label: "All", count: jobs.length }, ...kinds.map((k) => ({ key: k.key, label: JOB_TYPE_LABEL[k.key], count: k.count }))].map(
+                (pill) => (
+                  <Link
+                    key={pill.label}
+                    href={pill.key ? `/jobs?type=${pill.key}` : "/jobs"}
+                    aria-current={kind === pill.key ? "true" : undefined}
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-bold no-underline transition-colors duration-200 ${
+                      kind === pill.key
+                        ? "border-transparent bg-accent text-on-brand"
+                        : "border-white/30 text-foreground hover:bg-white/10"
+                    }`}
+                  >
+                    {pill.label}
+                    <span className="tabular-nums opacity-70">{pill.count}</span>
+                  </Link>
+                ),
+              )}
+            </nav>
+          ) : null}
           {open.error ? (
             <Alert tone="danger">{LOAD_ERROR}</Alert>
           ) : !verified ? (
@@ -220,11 +277,16 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
               description="Verify your IIUC affiliation to see and apply to jobs."
               action={<LinkButton href="/verify">Verify your affiliation</LinkButton>}
             />
-          ) : jobs.length === 0 ? (
-            <EmptyState icon="briefcase" title="No open jobs yet" description="Check again soon." />
+          ) : shown.length === 0 ? (
+            <EmptyState
+              icon="briefcase"
+              title={kind ? "No jobs of this type" : "No open jobs yet"}
+              description={kind ? "Try another type, or see all jobs." : "Graduates post jobs as they hear of them. Check again soon."}
+              action={kind ? <LinkButton href="/jobs" variant="quiet">See all jobs</LinkButton> : undefined}
+            />
           ) : (
             <ul className="flex flex-col gap-3">
-              {jobs.map((job) => (
+              {shown.map((job) => (
                 <li
                   key={job.id}
                   className="group relative flex gap-5 rounded-2xl border border-border bg-surface p-4 transition-colors duration-150 hover:border-brand/50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand sm:p-5"

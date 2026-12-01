@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -212,6 +213,66 @@ export function PinnedScene({
     >
       <div className="pinned-stage">{children}</div>
     </section>
+  );
+}
+
+/**
+ * A heading that arrives word by word from behind a mask. The words are in the page from the start
+ * (so it reads the same without script); `data-words` plus the section's Reveal state decide when
+ * they rise. The container itself does not fade or move.
+ */
+export function Headline({
+  as = "h2",
+  children,
+  className,
+  ...rest
+}: Omit<HTMLAttributes<HTMLElement>, "children" | "style"> & { as?: ElementType; children: string }) {
+  return (
+    <Reveal as={as} data-words="" className={className} {...rest}>
+      {children.split(" ").map((word, i) => (
+        <Fragment key={`${word}-${i}`}>
+          <span className="w">
+            <span style={{ "--i": i } as CSSProperties}>{word}</span>
+          </span>{" "}
+        </Fragment>
+      ))}
+    </Reveal>
+  );
+}
+
+/**
+ * Leans a panel a few degrees toward the mouse. Mouse only; reduced motion and touch do nothing.
+ * It wraps the panel rather than being the panel, so it never fights an entrance transition.
+ */
+export function Tilt({
+  className,
+  max = 4,
+  children,
+}: {
+  className?: string;
+  max?: number;
+  children: ReactNode;
+}) {
+  const reduced = useReducedMotion();
+  return (
+    <div
+      className={`tilt ${className ?? ""}`}
+      onPointerMove={(event) => {
+        if (reduced || event.pointerType !== "mouse") return;
+        const el = event.currentTarget;
+        const box = el.getBoundingClientRect();
+        const x = (event.clientX - box.left) / box.width - 0.5;
+        const y = (event.clientY - box.top) / box.height - 0.5;
+        el.style.setProperty("--rx", `${(-y * max * 2).toFixed(2)}deg`);
+        el.style.setProperty("--ry", `${(x * max * 2).toFixed(2)}deg`);
+      }}
+      onPointerLeave={(event) => {
+        event.currentTarget.style.setProperty("--rx", "0deg");
+        event.currentTarget.style.setProperty("--ry", "0deg");
+      }}
+    >
+      {children}
+    </div>
   );
 }
 
