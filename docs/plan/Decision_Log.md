@@ -450,3 +450,27 @@ Alternatives considered: Motion or GSAP (a dependency for what CSS expresses; no
 Trade-offs accepted: About 8 KB more client script on the landing page. Reveal hides below-the-fold content briefly by script, so a failed script leaves content visible but a slow one delays it. Reduced motion shows every finished state at once. The landing demos use illustrative names and jobs. The impeccable motion reviewer was not run.
 Source: `components/motion/primitives.tsx`, `components/landing/demos.tsx`, `app/globals.css` (motion system block), `docs/evidence/2026-12-02_motion_checks.txt`, `docs/evidence/ui/motion-*.png`.
 Status: Built on `redesign/motion`; not pushed, not merged.
+
+---
+
+Decision #: D-039
+Date: 2026-12-02
+Module: Frontend, landing page, motion
+Decision: "How it works" is a pinned section (`PinnedScene`): it is 260 viewport heights taller than the screen and its content sits in a sticky stage, so scrolling does not move it; it fills the green route from step 1 to 3 and the page moves on only after step 3 is lit. On phones only the current step shows its text. A route (`RouteLink`) draws between the later sections with a glowing dot riding its end; headings arrive word by word (`Headline`); panels lean toward the mouse (`Tilt`); the three landing demos became real controls (a search box over five illustrative people, clickable time slots, a visibility choice). Native scrolling is untouched; reduced motion removes the pin and shows finished states.
+Rationale: The owner asked on 2 Dec that the section hold still while the steps are covered, and that the rest of the page move and respond like the globe does.
+Alternatives considered: Hijacking the wheel or snapping (rejected: breaks keyboard, trackpad and phone scrolling); a pinned library such as GSAP ScrollTrigger (a dependency for what sticky positioning does).
+Trade-offs accepted: The pinned stretch adds about 2.6 screens of scrolling before the next section. The demos' names, roles and times are illustrative and labelled so. `overflow: hidden` must not be used on ancestors of the pinned stage (`overflow: clip` instead), or sticky stops working.
+Source: `components/motion/primitives.tsx`, `components/landing/demos.tsx`, `components/landing/route-link.tsx`, `app/globals.css`, `docs/evidence/2026-12-02_content_motion_checks.txt`.
+Status: Built on `redesign/content`; not pushed, not merged.
+
+---
+
+Decision #: D-040
+Date: 2026-12-02
+Module: Frontend, content of every page
+Decision: Fill the thin pages after a page-by-page critique (26 of 40 on Nielsen's heuristics; help and documentation scored 1). New: `/about`, `/help` (FAQ in native `<details>`, shared with a short list on the landing page), `/privacy`, a 404 page and an error page, and a footer linking them. Landing: who it is for, why the check can be trusted, questions answered in place. Signed in: the dashboard greets by name instead of announcing verification, and gains upcoming sessions, profile strength and latest updates; the profile gets a strength meter with the reason for each missing field and cards for visibility, verification and sessions; the member page gets an at-a-glance card, what a mentor can help with and more members from the same department; the job list gets a type filter and a how-to-apply panel, the job page facts and other open jobs; the directory gets example searches and a how-search-works note; sessions gets a four-step explainer; notifications' empty state shows what will arrive; verify says what to have ready and what to do next; sign-up says what happens next; admin gets a review checklist.
+Rationale: The owner said the pages felt empty and the layouts uninteresting. Research on alumni platforms (directory, jobs, mentorship, profile-completeness prompts, stating who can see what) fitted the product; the rest came from what the code enforces.
+Alternatives considered: Invented statistics, testimonials and member counts (refused: PRODUCT.md and D-034); naming the authors and supervisor on the public site (left out; the owner can add them); stating that documents are deleted 30 days after a decision (left out: the purge job has not been confirmed running).
+Trade-offs accepted: The "not an official service of the university" statement and the privacy summary are Claude's wording of facts in the Master File and code, not reviewed by the supervisor; the privacy page says it is not a formal policy. There is still no self-service account deletion, and the page says so.
+Source: `app/about`, `app/help`, `app/privacy`, `app/not-found.tsx`, `app/error.tsx`, `components/content/faq-data.tsx`, the page files listed above, `docs/evidence/2026-12-02_content_motion_checks.txt`.
+Status: Built on `redesign/content`; not pushed, not merged.
