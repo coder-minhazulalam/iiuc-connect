@@ -308,6 +308,7 @@ html {
   .route-step {
     --on: clamp(0, calc((var(--draw) * 3 - var(--k)) * 6), 1);
     border-color: rgb(74 222 128 / calc(0.14 + var(--on) * 0.4));
+    background-color: rgb(255 255 255 / calc(0.04 + var(--on) * 0.08));
   }
 
   .route-node {
@@ -343,9 +344,57 @@ html {
     }
   }
 
+  /* A pinned section: tall, with a sticky stage that holds the content still while --draw runs.
+     `overflow: clip` (not hidden) on its ancestors, or sticky would stop working. */
+  .pinned {
+    height: calc(100svh + var(--pin, 260) * 1svh);
+  }
+  .pinned-stage {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100svh;
+    padding-block: 6rem 3rem;
+  }
+  .pin-hint {
+    opacity: clamp(0, calc(1 - var(--draw) * 5), 1);
+  }
+  /* Phones: three full cards do not fit one screen, so only the current step shows its text and the
+     others fold to their titles. --cur is 1 for the step the line has just reached, else 0. */
+  @media (width < 48rem) {
+    .pinned-stage {
+      justify-content: flex-start;
+      padding-block: 5.5rem 1.5rem;
+    }
+    .route-step {
+      --cur: calc(var(--on) - clamp(0, calc((var(--draw) * 3 - var(--k) - 1) * 6), 1));
+    }
+    .route-body {
+      max-height: calc(var(--cur) * 8rem);
+      opacity: var(--cur);
+      overflow: hidden;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .route-body {
+      max-height: none;
+      opacity: 1;
+    }
+    .pinned {
+      height: auto;
+    }
+    .pinned-stage {
+      position: static;
+      height: auto;
+      padding-block: 5rem;
+    }
+  }
+
   /* Depth that follows the scroll: the dot grid and a soft glow drift at their own pace. */
   .parallax-dots {
-    overflow: hidden;
+    overflow: clip;
   }
   .parallax-dots::before {
     content: "";

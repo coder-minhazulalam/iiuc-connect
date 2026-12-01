@@ -152,6 +152,69 @@ export function Scene({
   );
 }
 
+/**
+ * A section that holds still while the page scrolls through it. It is `pin` viewport-heights taller
+ * than the screen and its content sits in a sticky stage, so scrolling does not move the content;
+ * it moves `--draw` (0 to 1, finished at 85% of the pinned distance, so the last stretch holds the
+ * finished state before the page moves on). Native scrolling is untouched: nothing is hijacked.
+ * Reduced motion drops the pin and shows the finished state.
+ */
+export function PinnedScene({
+  pin = 260,
+  className,
+  children,
+  ...rest
+}: HTMLAttributes<HTMLElement> & { pin?: number }) {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (reducedNow()) {
+      el.style.setProperty("--p", "0.5");
+      el.style.setProperty("--draw", "1");
+      return;
+    }
+    let frame = 0;
+    let near = false;
+    const update = () => {
+      frame = 0;
+      const travel = clamp(-el.getBoundingClientRect().top / Math.max(1, el.offsetHeight - window.innerHeight));
+      el.style.setProperty("--p", travel.toFixed(3));
+      el.style.setProperty("--draw", clamp(travel / 0.85).toFixed(3));
+    };
+    const wake = () => {
+      if (near && !frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        near = !!entry?.isIntersecting;
+        wake();
+      },
+      { rootMargin: "10% 0px" },
+    );
+    observer.observe(el);
+    window.addEventListener("scroll", wake, { passive: true });
+    window.addEventListener("resize", wake);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", wake);
+      window.removeEventListener("resize", wake);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return (
+    <section
+      ref={ref}
+      style={{ "--pin": pin } as CSSProperties}
+      className={`pinned scene ${className ?? ""}`}
+      {...rest}
+    >
+      <div className="pinned-stage">{children}</div>
+    </section>
+  );
+}
+
 /** Marks a region live while on screen; CSS pauses its `.loop` animations when it is not. */
 export function Live({ className, children }: { className?: string; children: ReactNode }) {
   const [ref, inView] = useInView<HTMLDivElement>({ threshold: 0.1 });

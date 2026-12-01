@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 
 import { JobsDemo, NotifyDemo, PrivacyDemo, RequestDemo, SearchDemo } from "@/components/landing/demos";
 import { GlobeHero } from "@/components/landing/globe-hero";
-import { Live, Reveal, Scene } from "@/components/motion/primitives";
+import { Live, PinnedScene, Reveal, Scene } from "@/components/motion/primitives";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { SiteHeader } from "@/components/shell/site-header";
 import { LinkButton } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icons";
 
 export const metadata: Metadata = {
   description:
@@ -104,35 +105,40 @@ export default function HomePage() {
           the three steps draws itself as you scroll (--draw, set by Scene), and each step lights as
           the line reaches it. The same dots-and-routes language as the globe, at page scale.
         */}
-        <Scene
+        <PinnedScene
+          pin={260}
           aria-labelledby="how-heading"
-          className="scene parallax-dots relative bg-forest px-[max(1rem,calc((100%-72rem)/2+1.5rem))] py-20 sm:py-28"
+          className="parallax-dots relative bg-forest"
         >
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-0 h-40 bg-linear-to-b from-forest-deep to-transparent" />
-          <div className="relative z-10">
+          <div className="relative z-10 px-[max(1rem,calc((100%-72rem)/2+1.5rem))]">
             <Reveal as="h2" id="how-heading" className="max-w-2xl text-3xl font-extrabold sm:text-4xl">
               How it works
             </Reveal>
-            <ol className="mt-12 grid gap-6 md:grid-cols-3">
+            <ol className="mt-10 grid gap-6 md:mt-12 md:grid-cols-3">
               {steps.map((step, i) => (
                 <Reveal
                   as="li"
                   key={step.title}
                   delay={i * 110}
                   style={{ "--k": i }}
-                  className="route-step relative rounded-2xl border bg-white/5 p-7"
+                  className="route-step relative rounded-2xl border p-4 sm:p-7"
                 >
                   {i < steps.length - 1 ? <span aria-hidden="true" className="route-seg" /> : null}
-                  <span className="route-node flex size-12 items-center justify-center rounded-full text-xl font-extrabold tabular-nums" aria-hidden="true">
+                  <span className="route-node flex size-10 items-center justify-center rounded-full text-lg font-extrabold tabular-nums sm:size-12 sm:text-xl" aria-hidden="true">
                     {i + 1}
                   </span>
-                  <h3 className="mt-4 text-xl font-bold">{step.title}</h3>
-                  <p className="mt-2 text-lg text-muted">{step.body}</p>
+                  <h3 className="mt-3 text-lg font-bold sm:mt-4 sm:text-xl">{step.title}</h3>
+                  <p className="route-body mt-2 text-base text-muted sm:text-lg">{step.body}</p>
                 </Reveal>
               ))}
             </ol>
+            <p aria-hidden="true" className="pin-hint mt-8 flex items-center gap-2 text-sm font-semibold text-muted">
+              <Icon name="chevron-down" className="size-5 animate-bounce" />
+              Keep scrolling and the line follows
+            </p>
           </div>
-        </Scene>
+        </PinnedScene>
 
         {/*
           Two small working models, each doing what the words beside it describe: a misspelt search
