@@ -17,7 +17,7 @@ describe("web app manifest", () => {
   });
 
   it("uses the same theme colour as the page", () => {
-    expect(m.theme_color).toBe("#0f5132");
+    expect(m.theme_color).toBe("#071812");
     expect(m.background_color).toMatch(/^#[0-9a-f]{6}$/i);
   });
 

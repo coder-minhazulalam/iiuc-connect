@@ -1,49 +1,29 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (D-031). Palette from the IIUC crest: green ribbon (brand), maroon (accent),
- * navy (ink). Every text/background pair is checked by `python scripts/contrast.py`, which holds
- * the same hex values: change them there first, then here.
+ * Design tokens (D-035): one dark forest theme, taken from the landing page. The IIUC crest keeps
+ * its own colours in the logo. Every text/background pair is checked by `python scripts/contrast.py`,
+ * which holds the same hex values: change them there first, then here.
  */
 :root {
-  --background: #ffffff;
-  --foreground: #14201a;
-  --surface: #f6f8f7;
-  --surface-2: #eef2f0;
-  --border: #dde5e0;
-  --muted: #4a5a51;
-  --brand: #0f5132;
-  --brand-strong: #0b3d26;
-  --on-brand: #ffffff;
-  --accent: #7f0218;
-  --ink: #0f0165;
-  --danger: #b42318;
-  --warn: #8a5a00;
+  color-scheme: dark;
+  --background: #071812;
+  --foreground: #ffffff;
+  --surface: #0d2b1e;
+  --surface-2: #123d29;
+  --border: #25463a;
+  --muted: #b7cdc1;
+  --brand: #4ade80;
+  --brand-strong: #86efac;
+  --on-brand: #06180e;
+  --accent: #22c55e;
+  --ink: #ffffff;
+  --danger: #fca5a5;
+  --warn: #fcd34d;
   /* Field outlines need 3:1 against the page (WCAG 1.4.11); hairlines do not. */
-  --field-border: #76887e;
-  --shadow-card: 0 1px 2px rgb(16 24 20 / 0.05), 0 4px 14px rgb(16 24 20 / 0.06);
-  --shadow-lift: 0 2px 4px rgb(16 24 20 / 0.06), 0 14px 32px rgb(16 24 20 / 0.12);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0f0c;
-    --foreground: #e8f0eb;
-    --surface: #111a15;
-    --surface-2: #18241d;
-    --border: #25352c;
-    --muted: #a9b9b0;
-    --brand: #6fcf97;
-    --brand-strong: #8fdcae;
-    --on-brand: #0a0f0c;
-    --accent: #ff8a9b;
-    --ink: #c9c4ff;
-    --danger: #ffa198;
-    --warn: #f2c36b;
-    --field-border: #5f7669;
-    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 14px rgb(0 0 0 / 0.3);
-    --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.4), 0 14px 32px rgb(0 0 0 / 0.5);
-  }
+  --field-border: #6f8f7f;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 14px rgb(0 0 0 / 0.3);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.4), 0 14px 32px rgb(0 0 0 / 0.5);
 }
 
 @theme inline {
@@ -60,10 +40,13 @@
   --color-ink: var(--ink);
   --color-danger: var(--danger);
   --color-warn: var(--warn);
-  /* The crest's navy, constant in both themes: for photo overlays and bands that stay dark. */
-  --color-navy: #0f0165;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
+  /* The landing page's night greens (D-034), constant in both themes like navy. */
+  --color-forest: #0d2b1e;
+  --color-forest-deep: #071812;
+  --color-leaf: #22c55e;
+  --color-leaf-light: #4ade80;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.5rem;
   --shadow-card: var(--shadow-card);
   --shadow-lift: var(--shadow-lift);
   /* Web font first (self-hosted by next/font); system fonts, including Bangla, as fallback. */
@@ -134,7 +117,7 @@ html {
 
   /* 3rem tall: comfortably above the 44px minimum touch target. */
   .button {
-    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold no-underline transition-[background-color,box-shadow,transform] duration-150;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-base font-semibold no-underline transition-[background-color,box-shadow,transform] duration-150;
   }
 
   .button:active:not(:disabled) {
@@ -150,11 +133,11 @@ html {
   }
 
   .button-primary {
-    @apply bg-brand text-on-brand hover:bg-brand-strong;
+    @apply bg-white text-forest hover:bg-white/90;
   }
 
   .button-quiet {
-    @apply border border-border bg-background text-foreground hover:bg-surface;
+    @apply border border-white/35 bg-transparent text-foreground hover:bg-white/10;
   }
 
   .button-ghost {
@@ -175,14 +158,74 @@ html {
     @apply border-danger;
   }
 
-  /* The editorial search line (D-032): an ink rule instead of a box. */
-  .field-line {
-    @apply block min-h-12 w-full rounded-none bg-transparent px-0 text-lg text-foreground;
-    border-bottom: 2px solid var(--ink);
+  /* The glow in the top corner of every signed-in and account page. */
+  .page-glow {
+    background-image: radial-gradient(
+      ellipse 44rem 26rem at 82% 0%,
+      rgb(34 197 94 / 0.16),
+      transparent
+    );
+    background-repeat: no-repeat;
   }
 
-  .field-line:focus {
-    border-color: var(--accent);
+  /* Landing page (D-034). --glass runs from 0 at the top to 1 once scrolled. */
+  .glass-nav {
+    --glass: 0;
+    --shrink: 6%;
+    --edge: max(1rem, calc((100vw - 72rem) / 2 + 1.5rem));
+    width: calc(100% - var(--glass) * var(--shrink));
+    height: calc(5rem - var(--glass) * 0.875rem);
+    margin-top: calc(var(--glass) * 1rem);
+    padding-inline: calc(var(--edge) * (1 - var(--glass)) + var(--glass) * 0.75rem);
+    border: 1px solid rgb(255 255 255 / calc(var(--glass) * 0.2));
+    border-radius: 999px;
+    /* Dark enough that white text stays readable over the light sections below. */
+    background: rgb(7 24 18 / calc(var(--glass) * 0.74));
+    box-shadow: 0 12px 40px rgb(0 0 0 / calc(var(--glass) * 0.28));
+    backdrop-filter: blur(calc(var(--glass) * 22px)) saturate(calc(1 + var(--glass) * 0.7));
+  }
+
+  @media (min-width: 64rem) {
+    .glass-nav {
+      --shrink: 30%;
+    }
+  }
+
+  .dot-grid {
+    background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.05) 1px, transparent 0);
+    background-size: 32px 32px;
+  }
+
+  /* Darkens behind the headline so it stays readable over the globe. */
+  .hero-shade {
+    background: radial-gradient(
+      ellipse min(600px, 90vw) 300px at 50% 50%,
+      rgb(13 43 30 / 0.82),
+      transparent
+    );
+  }
+
+  .glow {
+    position: absolute;
+    animation: 8s ease-in-out infinite;
+  }
+
+  .glow-main {
+    top: -220px;
+    left: calc(50% - 540px);
+    width: 1080px;
+    height: 720px;
+    background: radial-gradient(ellipse at 50% 35%, rgb(34 197 94 / 0.2), transparent 65%);
+    animation-name: glow-main;
+  }
+
+  .glow-accent {
+    top: 120px;
+    left: calc(50% + 40px);
+    width: 480px;
+    height: 360px;
+    background: radial-gradient(ellipse at 50% 50%, rgb(132 204 22 / 0.16), transparent 62%);
+    animation-name: glow-accent;
   }
 
   .skeleton {
@@ -205,6 +248,20 @@ html {
   to {
     background-position: -50% 0;
   }
+}
+
+@keyframes glow-main {
+  0%, 100% { transform: translate(0, 0) scale(1, 1); }
+  25% { transform: translate(90px, -30px) scale(1.2, 0.8); }
+  50% { transform: translate(10px, -70px) scale(0.85, 1.18); }
+  75% { transform: translate(-90px, 10px) scale(1.1, 0.9); }
+}
+
+@keyframes glow-accent {
+  0%, 100% { transform: translate(0, 0) scale(1, 1); }
+  25% { transform: translate(40px, -80px) scale(0.8, 1.22); }
+  50% { transform: translate(-110px, -110px) scale(1.25, 0.82); }
+  75% { transform: translate(-170px, -20px) scale(0.9, 1.12); }
 }
 
 @media (prefers-reduced-motion: reduce) {

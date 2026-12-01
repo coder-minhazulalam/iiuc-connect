@@ -13,17 +13,17 @@ export function Segmented({
   options: ReadonlyArray<{ label: string; href: string; active: boolean }>;
 }) {
   return (
-    <nav aria-label={label} className="inline-flex rounded-xl bg-surface-2 p-1">
+    <nav aria-label={label} className="inline-flex flex-wrap gap-2">
       {options.map((o) => (
         <Link
           key={o.label}
           href={o.href}
           aria-current={o.active ? "true" : undefined}
           className={cn(
-            "inline-flex min-h-10 items-center rounded-lg px-4 text-sm font-semibold no-underline transition-colors duration-150",
+            "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold no-underline transition-colors duration-150",
             o.active
-              ? "bg-background text-foreground"
-              : "text-muted hover:text-foreground",
+              ? "border-transparent bg-accent text-on-brand"
+              : "border-white/30 text-foreground hover:bg-white/10",
           )}
         >
           {o.label}

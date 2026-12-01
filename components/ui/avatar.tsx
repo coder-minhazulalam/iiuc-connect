@@ -3,14 +3,14 @@ import type { ReactNode } from "react";
 import { avatarTint, initials } from "@/lib/ui/avatar";
 import { cn } from "@/lib/ui/cn";
 
-/** Six calm tints from the palette; the same id always gets the same one. */
+/** Six greens from the theme; the same id always gets the same one. */
 const tints = [
-  "bg-brand/15 text-brand",
-  "bg-accent/12 text-accent",
-  "bg-ink/12 text-ink",
-  "bg-warn/15 text-warn",
-  "bg-accent/20 text-accent",
-  "bg-ink/20 text-ink",
+  "bg-accent text-on-brand",
+  "bg-[#d1fae5] text-on-brand",
+  "bg-surface-2 text-brand",
+  "bg-[#0f5132] text-[#d1fae5]",
+  "bg-brand text-on-brand",
+  "bg-[#bbf7d0] text-on-brand",
 ] as const;
 
 const sizes = {

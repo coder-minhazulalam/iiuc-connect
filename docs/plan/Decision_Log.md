@@ -390,3 +390,39 @@ Rationale: DB triggers create notification rows but cannot call external APIs. O
 Alternatives considered: Hooking email sends directly into Server Actions (requires spreading email logic across every mutation path, and misses events triggered by DB-side jobs like slot expiry); Supabase Edge Function (requires a separate Deno environment and deploy step).
 Trade-offs accepted: Up to 5-minute email delay. Emails are skipped for events older than 24 hours if the cron was down. `listUsers()` fetches a single page of 50 users — sufficient for thesis scale; would need pagination at higher membership.
 Status: Accepted. Needs `RESEND_API_KEY` and `NOTIFICATIONS_FROM` on Vercel to activate.
+
+---
+
+Decision #: D-034
+Date: 2026-11-27
+Module: Frontend, landing page
+Decision: Replace the search-box photo hero with a scrolling globe: the headline over a faint turning globe and the campus photo, then a section where the globe moves to the bottom right and can be dragged. The public navbar gathers into a rounded glass bar on scroll. The globe is drawn on a 2D canvas (`lib/landing/globe.ts`) with no new dependency. No member counts or statistics appear, and the city dots are labelled illustrative. Four landing-page greens were added to the theme (forest, forest-deep, leaf, leaf-light).
+Rationale: The owner chose this from design previews (option C plus D, campus photo behind the globe), asked for the motion, and chose "no figures" when told that the previews' numbers and locations were invented and could be challenged.
+Alternatives considered: Real counts from a new public database function (more work and risk two days before the freeze, and demo data would inflate them); campus photo in front of the globe; globe beside the headline; a 3D library.
+Trade-offs accepted: The landing-page search box (D-031) is gone, so search starts from the directory. The continent outlines are coarse and decorative. The page animates continuously, so there is a Pause button, and visitors who ask for reduced motion get a still globe with a Play button and no scroll animation. About 1 frame in 20 was dropped while scrolling on the development laptop's integrated graphics. The new greens are not in `scripts/contrast.py`; contrast was checked with axe only.
+Source: Design canvas "IIUC Connect Glass Scroll", option A; `docs/evidence/2026-11-27_landing_globe_checks.txt`; screenshots `docs/evidence/ui/landing-globe-*.png`.
+Status: Accepted by the owner on 27 Nov; built, not yet pushed. The reduced-motion clause is replaced by D-036.
+
+---
+
+Decision #: D-035
+Date: 2026-11-27 (written up 2026-12-01)
+Module: Frontend, whole app
+Decision: Apply the landing page's forest palette to every page as one dark theme, with glass-style cards, replacing the light and dark IIUC palette of D-031. The crest keeps its own colours in the logo.
+Rationale: The owner asked for the whole app to match the new landing page.
+Alternatives considered: Keep the new look on the landing page only (D-034).
+Trade-offs accepted: There is no light theme. Every page changed after the signed-in browser scripts last ran, so they need re-running.
+Source: `app/globals.css`, `scripts/contrast.py`, `e2e/ui_audit.py`.
+Status: Requested by the owner; built, not yet pushed.
+
+---
+
+Decision #: D-036
+Date: 2026-12-01
+Module: Frontend, landing page, accessibility
+Decision: The globe spins by default for every visitor, including those who ask for reduced motion. "Pause motion" stops it. Replaces the reduced-motion clause of D-034.
+Rationale: The owner's laptop has Windows animation effects off, so under D-034 the globe never moved there. Asked on 1 Dec to choose, the owner kept the spin.
+Alternatives considered: A still globe with a Play button under reduced motion (D-034, recommended by Claude as the closer match to the visitor's setting).
+Trade-offs accepted: The page does not honour the reduced-motion preference for the globe. The Pause button covers WCAG 2.2.2 (pause moving content), but a visitor sensitive to motion has to find and press it. An examiner may question this.
+Source: `components/landing/globe-hero.tsx`, `e2e/landing.py`.
+Status: Accepted by the owner on 1 Dec; built, not yet pushed.

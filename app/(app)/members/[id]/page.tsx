@@ -120,9 +120,9 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
 
   return (
     <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
-      <Portrait id={member.id} name={name} className="max-w-56 lg:max-w-none" />
+      <Portrait id={member.id} name={name} className="max-w-56 lg:row-span-2 lg:max-w-none" />
 
-      <div className="flex flex-col gap-8 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      <div className="flex flex-col gap-8 lg:col-start-2">
         {own ? (
           <Alert tone="info">
             This is how other members see your profile. <Link href="/profile">Edit it</Link>
@@ -212,21 +212,21 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
       {mentor ? (
         <section
           aria-labelledby="request-heading"
-          className="rounded-md rounded-tr-[2.75rem] bg-navy p-6 text-white lg:col-start-1 lg:row-start-2"
+          className="rounded-2xl border border-border bg-surface p-6 sm:p-8 lg:col-start-2"
         >
           <h2 id="request-heading" className="text-2xl font-extrabold">
             Request a session
           </h2>
           {!mentor.accepting_requests ? (
-            <p className="mt-2 text-white/85">This graduate is not taking requests right now.</p>
+            <p className="mt-2 text-muted">This graduate is not taking requests right now.</p>
           ) : slots && slots.length > 0 ? (
             <>
-              <p className="mt-2 text-sm text-white/85">
+              <p className="mt-2 text-sm text-muted">
                 All times are Bangladesh time. The graduate has 72 hours to answer.
               </p>
               <ul className="mt-4 flex flex-col gap-3">
                 {slots.map((slot) => (
-                  <li key={slot.id} className="rounded-xl bg-white/10 p-3">
+                  <li key={slot.id} className="rounded-2xl bg-background p-4">
                     <p className="flex items-center gap-2 font-bold">
                       <Icon name="clock" className="size-4" />
                       {formatDhaka(slot.starts_at)}
@@ -235,7 +235,7 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
                       <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold underline underline-offset-4">
                         Request this time
                       </summary>
-                      <div className="mt-2 rounded-xl bg-background p-4 text-foreground">
+                      <div className="mt-2 rounded-xl bg-surface p-4">
                         <RequestForm slotId={slot.id} />
                       </div>
                     </details>
@@ -244,7 +244,7 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
               </ul>
             </>
           ) : (
-            <p className="mt-2 text-white/85">No open times right now. Check again soon.</p>
+            <p className="mt-2 text-muted">No open times right now. Check again soon.</p>
           )}
         </section>
       ) : null}

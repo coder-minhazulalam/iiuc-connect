@@ -4,12 +4,10 @@ The hex values here are the source of truth for the tokens in app/globals.css.
 """
 import sys
 
-LIGHT = dict(bg="#ffffff", fg="#14201a", surface="#f6f8f7", surface2="#eef2f0", border="#dde5e0",
-             field="#76887e", muted="#4a5a51", brand="#0f5132", brand_strong="#0b3d26",
-             on_brand="#ffffff", accent="#7f0218", ink="#0f0165", danger="#b42318", warn="#8a5a00")
-DARK = dict(bg="#0a0f0c", fg="#e8f0eb", surface="#111a15", surface2="#18241d", border="#25352c",
-            field="#5f7669", muted="#a9b9b0", brand="#6fcf97", brand_strong="#8fdcae",
-            on_brand="#0a0f0c", accent="#ff8a9b", ink="#c9c4ff", danger="#ffa198", warn="#f2c36b")
+FOREST = dict(bg="#071812", fg="#ffffff", surface="#0d2b1e", surface2="#123d29", border="#25463a",
+              field="#6f8f7f", muted="#b7cdc1", brand="#4ade80", brand_strong="#86efac",
+              on_brand="#06180e", accent="#22c55e", ink="#ffffff", danger="#fca5a5", warn="#fcd34d",
+              forest="#0d2b1e", white="#ffffff")
 
 # (foreground, background, minimum ratio, what it is)
 PAIRS = [
@@ -21,7 +19,10 @@ PAIRS = [
     ("accent", "bg", 4.5, "accent text"), ("accent", "surface", 4.5, "accent on card"),
     ("ink", "bg", 4.5, "ink text"), ("ink", "surface", 4.5, "ink on card"),
     ("danger", "bg", 4.5, "error text"), ("danger", "surface", 4.5, "error on card"),
-    ("warn", "bg", 4.5, "warning text"),
+    ("warn", "bg", 4.5, "warning text"), ("warn", "surface", 4.5, "warning on card"),
+    ("on_brand", "accent", 4.5, "label on solid green"), ("forest", "white", 4.5, "primary button"),
+    ("fg", "surface2", 4.5, "text on inset"), ("brand", "surface2", 4.5, "brand on inset"),
+    ("brand_strong", "surface", 4.5, "badge text"),
     ("field", "bg", 3.0, "field outline"), ("field", "surface", 3.0, "field outline on card"),
 ]
 
@@ -39,7 +40,7 @@ def ratio(a, b):
 
 def check():
     bad = 0
-    for name, pal in (("light", LIGHT), ("dark", DARK)):
+    for name, pal in (("forest", FOREST),):
         for f, b, need, what in PAIRS:
             r = ratio(pal[f], pal[b])
             ok = r >= need

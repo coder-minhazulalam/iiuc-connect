@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 
+import { GlobeHero } from "@/components/landing/globe-hero";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { SiteHeader } from "@/components/shell/site-header";
 import { Avatar } from "@/components/ui/avatar";
@@ -47,81 +47,80 @@ const also = [
 export default function HomePage() {
   return (
     <div className="flex flex-1 flex-col bg-background">
-      <section className="relative isolate flex min-h-[90svh] flex-col overflow-hidden bg-navy">
-        <Image
-          src="/brand/campus-aerial.webp"
-          alt="An aerial view of the IIUC campus: green lawns, a mosque and academic buildings among trees."
-          fill
-          priority
-          sizes="100vw"
-          className="-z-10 object-cover"
-        />
-        <div className="absolute inset-0 -z-10 bg-linear-to-t from-navy/95 via-navy/60 to-navy/40" />
-        <SiteHeader />
-        <div className="mx-auto flex w-full max-w-6xl flex-1 items-end px-4 pt-32 pb-14 sm:px-6 sm:pb-20">
-          <div className="max-w-3xl">
-            <h1 className="text-5xl leading-[1.05] font-extrabold text-white sm:text-6xl">
-              Find your IIUC network. Get a mentor in 30 minutes.
+      <SiteHeader />
+      <GlobeHero
+        hero={
+          <div className="flex max-w-3xl flex-col items-center gap-5 text-center sm:gap-6">
+            <p className="inline-flex items-center gap-2 rounded-full border border-leaf/30 bg-forest/80 px-4 py-1.5 text-sm font-medium text-leaf-light">
+              <span aria-hidden="true" className="size-2 rounded-full bg-leaf" />
+              Verified IIUC community
+            </p>
+            <h1 className="text-4xl leading-[1.04] font-extrabold text-white [text-shadow:0_2px_24px_rgb(6_26_16/0.9)] sm:text-6xl lg:text-7xl">
+              Connect with
+              <br />
+              <span className="text-leaf">IIUC alumni.</span>
+              <br />
+              Build what&apos;s next.
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-white/90 sm:text-xl">
+            <p className="max-w-xl text-base text-white [text-shadow:0_1px_12px_rgb(6_26_16/0.95)] sm:text-lg">
               A verified network for students and graduates of International Islamic University
-              Chittagong.
+              Chittagong. Find people by skill, book a mentor and see jobs.
             </p>
-            <form
-              action="/directory"
-              method="get"
-              role="search"
-              className="mt-8 flex max-w-2xl flex-col gap-2 rounded-2xl bg-background p-2 shadow-lift sm:flex-row"
-            >
-              <label htmlFor="home-q" className="sr-only">
-                Search members
-              </label>
-              <div className="relative flex-1">
-                <Icon
-                  name="search"
-                  className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted"
-                />
-                <input
-                  id="home-q"
-                  name="q"
-                  type="search"
-                  maxLength={200}
-                  autoComplete="off"
-                  placeholder="Search people, skills or companies"
-                  className="field border-transparent pl-12"
-                />
-              </div>
-              <button type="submit" className="button button-primary button-lg">
-                Search
-              </button>
-            </form>
-            <p className="mt-3 text-sm text-white/85">
-              The directory is for members, so you will be asked to sign in first.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="flex flex-wrap justify-center gap-3">
               <LinkButton
                 href="/sign-up"
                 variant="quiet"
                 size="lg"
                 icon="arrow-right"
-                className="border-transparent bg-white text-navy hover:bg-white/90"
+                className="rounded-full border-transparent bg-white text-forest hover:bg-white/90"
               >
                 Create an account
               </LinkButton>
+              <a
+                href="#globe"
+                className="button button-lg hidden rounded-full border border-white/30 bg-forest/75 text-white hover:bg-forest sm:inline-flex"
+              >
+                See the globe
+              </a>
             </div>
           </div>
-        </div>
-      </section>
+        }
+        about={
+          <div className="mx-auto flex h-full w-full max-w-6xl items-start px-4 pt-28 sm:px-6 lg:items-center lg:pt-0">
+            <div className="flex max-w-md flex-col gap-5">
+              <h2 id="globe-heading" className="text-3xl font-extrabold text-white sm:text-5xl">
+                A network that goes where you go
+              </h2>
+              <p className="text-lg text-white/85">
+                Search verified members by name, skill, company or department, wherever they are
+                working now.
+              </p>
+              <p className="text-sm text-white/75">
+                Drag the globe to look around. Its dots are illustrative cities, not member
+                locations.
+              </p>
+              <LinkButton
+                href="/directory"
+                variant="quiet"
+                size="lg"
+                className="self-start rounded-full border-transparent bg-white text-forest hover:bg-white/90"
+              >
+                Explore the directory
+              </LinkButton>
+            </div>
+          </div>
+        }
+      />
 
       <main>
-        <section aria-labelledby="how-heading" className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+        <section aria-labelledby="how-heading" className="dot-grid bg-forest px-[max(1rem,calc((100%-72rem)/2+1.5rem))] py-20 sm:py-28">
           <h2 id="how-heading" className="max-w-2xl text-3xl font-extrabold sm:text-4xl">
             How it works
           </h2>
-          <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-12">
+          <ol className="mt-12 grid gap-6 md:grid-cols-3">
             {steps.map((step, i) => (
-              <li key={step.title} className="border-t border-border pt-6">
-                <span className="text-5xl font-extrabold text-accent tabular-nums" aria-hidden="true">
+              <li key={step.title} className="rounded-2xl border border-white/15 bg-white/5 p-7">
+                <span className="flex size-12 items-center justify-center rounded-full bg-accent text-xl font-extrabold text-on-brand tabular-nums" aria-hidden="true">
                   {i + 1}
                 </span>
                 <h3 className="mt-4 text-xl font-bold">{step.title}</h3>
@@ -131,9 +130,9 @@ export default function HomePage() {
           </ol>
         </section>
 
-        <section className="bg-surface py-20 sm:py-28">
+        <section className="page-glow py-20 sm:py-28">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-24 px-4 sm:px-6">
-            <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
               <div>
                 <h2 className="text-3xl font-extrabold sm:text-4xl">A directory you can trust</h2>
                 <p className="mt-4 max-w-lg text-lg text-muted">
@@ -141,9 +140,9 @@ export default function HomePage() {
                   and forgives small typos, so a misspelt skill still finds the people who have it.
                 </p>
               </div>
-              <div aria-hidden="true" className="flex flex-col gap-3">
+              <div aria-hidden="true" className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 sm:p-7">
                 <p className="text-sm font-semibold text-muted">Example search</p>
-                <div className="flex min-h-12 items-center gap-3 rounded-xl border border-[var(--field-border)] bg-background px-4">
+                <div className="flex min-h-12 items-center gap-3 rounded-full border border-brand bg-background px-5">
                   <Icon name="search" className="text-muted" />
                   <span>pythn</span>
                 </div>
@@ -151,12 +150,12 @@ export default function HomePage() {
                   ["Rahim Chowdhury", "Software engineer", "Alumni"],
                   ["Nusrat Jahan", "Data analyst", "Alumni"],
                 ].map(([name, role, who]) => (
-                  <Card key={name} className="flex items-center gap-4">
+                  <Card key={name} className="flex items-center gap-4 bg-background">
                     <Avatar id={name ?? ""} name={name ?? ""} size={56} />
                     <div className="min-w-0">
                       <p className="font-bold">{name}</p>
                       <p className="text-sm text-muted">{role}</p>
-                      <div className="mt-2 flex gap-2">
+                      <div className="mt-2 flex flex-wrap gap-2">
                         <Badge tone="accent">{who}</Badge>
                         <Badge tone="brand" icon="shield-check">Verified</Badge>
                       </div>
@@ -166,7 +165,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
               <div aria-hidden="true" className="order-2 flex flex-col gap-3 lg:order-1">
                 <p className="text-sm font-semibold text-muted">Example request</p>
                 <Card className="flex flex-col gap-4">
@@ -180,8 +179,8 @@ export default function HomePage() {
                         key={slot}
                         className={
                           i === 1
-                            ? "inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-on-brand"
-                            : "inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold"
+                            ? "inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-4 text-sm font-bold text-on-brand"
+                            : "inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 px-4 text-sm font-semibold"
                         }
                       >
                         <Icon name="clock" className="size-4" />
@@ -189,7 +188,7 @@ export default function HomePage() {
                       </span>
                     ))}
                   </div>
-                  <div className="flex min-h-12 items-center rounded-xl bg-brand px-5 font-semibold text-on-brand">
+                  <div className="flex min-h-12 items-center justify-center rounded-full bg-white px-5 font-bold text-forest">
                     Request this session
                   </div>
                 </Card>
@@ -211,7 +210,7 @@ export default function HomePage() {
           </h2>
           <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-12">
             {also.map((item) => (
-              <li key={item.title}>
+              <li key={item.title} className="border-t-2 border-accent pt-5">
                 <h3 className="text-xl font-bold">{item.title}</h3>
                 <p className="mt-2 text-lg text-muted">{item.body}</p>
               </li>

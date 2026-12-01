@@ -22,7 +22,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-background px-6 py-12 text-center">
+    <div className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-surface/60 px-6 py-12 text-center">
       <span className="flex size-12 items-center justify-center rounded-full bg-surface-2 text-muted">
         <Icon name={icon} className="size-6" />
       </span>

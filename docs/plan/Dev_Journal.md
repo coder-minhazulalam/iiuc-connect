@@ -289,3 +289,17 @@ Mistakes caught on the way: a collapsible rail would have hidden the Withdraw bu
 ## 2026-11-26 (morning) — Day 10 — Design previews, then design C (D-032)
 
 The owner asked for previews to choose from before more changes. Built three directions as one self-contained page and the owner chose C (editorial portraits). Applied it through the shared pieces (heading, header, portrait tile) and rebuilt the directory, member profile, dashboard and job list; other pages inherit the headings and header. Checks: lint, typecheck, 301 unit tests, build, `ui_audit.py` 0 problems on 15 routes, `search.py` 20/20. Found by the audit and fixed: the jobs list overflowed 109 px on phones (the portrait's full width beat the passed width). Found by looking: heading names rendered medium weight because the global link style overrode them, and two tile tints looked grey. A shared-component edit had silently not landed (denied by the edit gate and not retried); typecheck caught it. Not re-run: the jobs, mentorship, notifications, verify, auth, directory and security browser scripts. Test accounts deleted.
+
+## 2026-11-27 (evening) — Day 11 — Scrolling globe landing page (D-034)
+
+The owner asked for a globe like dunite.app's. Several rounds of design previews led to: campus photo behind a faint globe in the hero, a frosted fade on scroll, the globe settling bottom right where it can be dragged, and a navbar that turns into glass. Built it with a 2D canvas, no new library.
+
+Mistakes and fixes: my first previews loaded a 3D library in a way the design canvas cannot run. The next one did not spin on the owner's laptop because Windows animation effects are off and the code obeyed the reduced-motion setting without offering a way to start it. In the app, "Pause motion" did not fully stop the globe because the speed eased towards zero without reaching it (found by the browser check). On a 320 px phone the second hero button sat under the Pause button, so it is now hidden on phones. The previews carried invented member numbers and locations; none of them are in the app.
+
+Checked: lint, typecheck, 308 unit tests, production build, `e2e/landing.py` 31 of 31 (new script). Not checked: `e2e/auth.py` and the other signed-in scripts, a real phone, Firefox and Safari. Evidence: `docs/evidence/2026-11-27_landing_globe_checks.txt`.
+
+## 2026-12-01 — Pre-push review of the forest work (D-035, D-036)
+
+Reviewed the uncommitted work before pushing. The 28 Nov change that made the globe spin under reduced motion had left D-034, the code comment and two browser checks describing a still globe. The owner chose to keep the spin (D-036); aligned all three and removed the unused reduced-motion state. The tooltip check failed in 2 of 4 runs; added a 20 ms wait after each mouse move and it passed in the next three. Wrote up D-035, which the code cited but the log lacked. A dev server reported as stopped had kept running; killed it.
+
+Checked: lint, typecheck, 308 unit tests, production build, `scripts/contrast.py`, `e2e/landing.py` 31 of 31 three times. Not checked: `e2e/ui_audit.py`, signed-in scripts, a real phone, Firefox, Safari. Evidence: `docs/evidence/2026-12-01_landing_globe_checks.txt`.

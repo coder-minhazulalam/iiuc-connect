@@ -1,0 +1,105 @@
+--- run 1
+PASS globe spins by itself in the hero
+PASS navbar has no shape at the top  [[1440, 0, 'blur(0px) saturate(1)']]
+PASS Create an account links to /sign-up
+PASS Sign in links to /sign-in
+PASS globe not draggable in hero
+PASS axe 1440 hero
+PASS no horizontal overflow 1440  [0]
+PASS navbar becomes about 70% wide glass  [[1008, 16, 'blur(22px) saturate(1.7)']]
+PASS Explore the directory is clickable
+PASS globe is interactive in its section
+PASS axe 1440 globe section
+PASS cursor shows grab over the globe
+PASS cursor shows grabbing while held
+PASS dragging turns the globe
+PASS hovering a dot names the city  [Tokyo]
+PASS Pause motion stops the globe
+PASS Play motion restarts it
+INFO frame gap while scrolling (headless): median 33.3 ms, p95 50.1 ms
+PASS See the globe scrolls to the section  [1300]
+PASS no horizontal overflow 768 hero  [0]
+PASS no horizontal overflow 768 section  [0]
+PASS no horizontal overflow 375 hero  [0]
+PASS axe 375 hero
+PASS no horizontal overflow 375 section  [0]
+PASS axe 375 globe section
+PASS no horizontal overflow 320 hero  [0]
+PASS no horizontal overflow 320 section  [0]
+PASS reduced motion: globe still spins (D-036)
+PASS reduced motion: button offers Pause
+PASS reduced motion: section appears
+PASS reduced motion: Pause stops the globe
+PASS no console or page errors
+0 failed
+exit=0
+--- run 2
+PASS globe spins by itself in the hero
+PASS navbar has no shape at the top  [[1440, 0, 'blur(0px) saturate(1)']]
+PASS Create an account links to /sign-up
+PASS Sign in links to /sign-in
+PASS globe not draggable in hero
+PASS axe 1440 hero
+PASS no horizontal overflow 1440  [0]
+PASS navbar becomes about 70% wide glass  [[1008, 16, 'blur(22px) saturate(1.7)']]
+PASS Explore the directory is clickable
+PASS globe is interactive in its section
+PASS axe 1440 globe section
+PASS cursor shows grab over the globe
+PASS cursor shows grabbing while held
+PASS dragging turns the globe
+PASS hovering a dot names the city  [Tokyo]
+PASS Pause motion stops the globe
+PASS Play motion restarts it
+INFO frame gap while scrolling (headless): median 33.4 ms, p95 66.8 ms
+PASS See the globe scrolls to the section  [1300]
+PASS no horizontal overflow 768 hero  [0]
+PASS no horizontal overflow 768 section  [0]
+PASS no horizontal overflow 375 hero  [0]
+PASS axe 375 hero
+PASS no horizontal overflow 375 section  [0]
+PASS axe 375 globe section
+PASS no horizontal overflow 320 hero  [0]
+PASS no horizontal overflow 320 section  [0]
+PASS reduced motion: globe still spins (D-036)
+PASS reduced motion: button offers Pause
+PASS reduced motion: section appears
+PASS reduced motion: Pause stops the globe
+PASS no console or page errors
+0 failed
+exit=0
+--- run 3
+PASS globe spins by itself in the hero
+PASS navbar has no shape at the top  [[1440, 0, 'blur(0px) saturate(1)']]
+PASS Create an account links to /sign-up
+PASS Sign in links to /sign-in
+PASS globe not draggable in hero
+PASS axe 1440 hero
+PASS no horizontal overflow 1440  [0]
+PASS navbar becomes about 70% wide glass  [[1008, 16, 'blur(22px) saturate(1.7)']]
+PASS Explore the directory is clickable
+PASS globe is interactive in its section
+PASS axe 1440 globe section
+PASS cursor shows grab over the globe
+PASS cursor shows grabbing while held
+PASS dragging turns the globe
+PASS hovering a dot names the city  [Tokyo]
+PASS Pause motion stops the globe
+PASS Play motion restarts it
+INFO frame gap while scrolling (headless): median 33.3 ms, p95 50.0 ms
+PASS See the globe scrolls to the section  [1300]
+PASS no horizontal overflow 768 hero  [0]
+PASS no horizontal overflow 768 section  [0]
+PASS no horizontal overflow 375 hero  [0]
+PASS axe 375 hero
+PASS no horizontal overflow 375 section  [0]
+PASS axe 375 globe section
+PASS no horizontal overflow 320 hero  [0]
+PASS no horizontal overflow 320 section  [0]
+PASS reduced motion: globe still spins (D-036)
+PASS reduced motion: button offers Pause
+PASS reduced motion: section appears
+PASS reduced motion: Pause stops the globe
+PASS no console or page errors
+0 failed
+exit=0
