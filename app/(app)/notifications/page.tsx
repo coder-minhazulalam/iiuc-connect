@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
@@ -87,11 +88,40 @@ async function Notifications({
       {error ? (
         <Alert tone="danger">We could not load this. Reload the page.</Alert>
       ) : rows.length === 0 ? (
-        <EmptyState
-          icon="bell"
-          title="Nothing yet."
-          description="You will see session requests, answers and job applications here."
-        />
+        <>
+          <EmptyState
+            icon="bell"
+            title="Nothing yet."
+            description="You will see session requests, answers and job applications here."
+            action={
+              <LinkButton href="/directory" variant="quiet" icon="arrow-right">
+                Find a mentor
+              </LinkButton>
+            }
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            {(
+              [
+                ["Sessions", "calendar", ["request_received", "request_accepted", "request_declined", "request_expired"]],
+                ["Jobs", "briefcase", ["application_received", "application_shortlisted", "application_rejected"]],
+              ] as const
+            ).map(([title, icon, kinds]) => (
+              <section key={title} className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5">
+                <h2 className="flex items-center gap-2 text-lg font-bold">
+                  <Icon name={icon} className="size-5 text-brand" />
+                  {title}
+                </h2>
+                <ul className="flex flex-col gap-2 text-sm text-muted">
+                  {kinds.map((kind) => (
+                    <li key={kind} className="rounded-lg bg-background px-3 py-2">
+                      {notificationText(kind)}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </>
       ) : (
         <ul className="flex flex-col gap-3">
           {rows.map((n) => {

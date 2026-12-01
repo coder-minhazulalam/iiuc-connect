@@ -29,8 +29,20 @@ export function AuthLayout({ children }: { children: ReactNode }) {
               Students and graduates of IIUC, <span className="text-accent">in one verified place.</span>
             </p>
             <p className="mt-3 text-lg text-white/85">
-              Every member is checked against IIUC records before they appear in the directory.
+              Every member sends proof of their IIUC affiliation, and an admin checks it, before they appear in the directory.
             </p>
+            <ul className="mt-6 flex flex-col gap-3 text-white/90">
+              {[
+                "Find graduates by skill, company or department",
+                "Ask for a 15, 20 or 30 minute session",
+                "See jobs posted by graduates",
+              ].map((line) => (
+                <li key={line} className="flex items-center gap-3">
+                  <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent" />
+                  {line}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </aside>

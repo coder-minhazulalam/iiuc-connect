@@ -63,7 +63,7 @@ export function MemberCard({
         <p className="text-sm break-words text-muted">{member.skills.slice(0, SHOWN_SKILLS).join(" · ")}</p>
       ) : null}
       <span className="mt-1 flex flex-wrap items-center gap-2">
-        <Badge tone={alumni ? "accent" : "ink"}>{alumni ? "Alumni" : "Student"}</Badge>
+        <Badge tone={alumni ? "accent" : "ink"}>{alumni ? "Graduate" : "Student"}</Badge>
         {row ? open : null}
       </span>
     </>
@@ -73,7 +73,13 @@ export function MemberCard({
     "group relative has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-brand";
 
   return row ? (
-    <li className={cn(frame, "flex items-start gap-4 rounded-2xl border border-border bg-surface p-4")}>
+    <li
+      data-glow=""
+      className={cn(
+        frame,
+        "glow-card flex items-start gap-4 rounded-2xl border border-border bg-surface p-4 transition-[border-color,box-shadow] duration-200 hover:border-white/25 hover:shadow-lift",
+      )}
+    >
       <div className="w-20 shrink-0 sm:w-24">
         <Portrait id={member.id} name={member.full_name} className="rounded-tr-3xl [&_span]:text-2xl" />
       </div>

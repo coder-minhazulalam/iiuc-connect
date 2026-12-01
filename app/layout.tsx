@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 
 import { Plus_Jakarta_Sans } from "next/font/google";
 
+import { PointerGlow } from "@/components/motion/primitives";
+
 import "./globals.css";
 
 /** Self-hosted by Next at build time; the variable font keeps this to one small file. */
@@ -32,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${jakarta.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         {children}
+        <PointerGlow />
       </body>
     </html>
   );

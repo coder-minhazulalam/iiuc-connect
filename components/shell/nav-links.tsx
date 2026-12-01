@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLayoutEffect, useRef } from "react";
 
 import { Icon, type IconName } from "@/components/ui/icons";
 import { cn } from "@/lib/ui/cn";
@@ -23,9 +24,43 @@ const isActive = (pathname: string, item: Item) =>
 /** Top navigation from md up. Only one of this and TabBar is ever visible. */
 export function TopNav({ className }: { className?: string }) {
   const pathname = usePathname();
+  const nav = useRef<HTMLElement>(null);
+
+  // The pill under the active link slides to the new link instead of the highlight jumping.
+  // Position is written straight to CSS variables (no React state); the first placement skips the
+  // transition so the pill does not fly in from the left on load. Until it is placed, the active
+  // link keeps its own background (see data-ready below), so nothing is ever unmarked.
+  useLayoutEffect(() => {
+    const el = nav.current;
+    if (!el) return;
+    const place = (first: boolean) => {
+      const link = el.querySelector<HTMLElement>('[aria-current="page"]');
+      const pill = el.querySelector<HTMLElement>(".nav-pill");
+      if (!link || !pill) {
+        el.dataset.ready = "false";
+        return;
+      }
+      const box = el.getBoundingClientRect();
+      const at = link.getBoundingClientRect();
+      if (first) pill.style.transition = "none";
+      el.style.setProperty("--pill-x", `${at.left - box.left}px`);
+      el.style.setProperty("--pill-w", `${at.width}px`);
+      el.dataset.ready = "true";
+      if (first) {
+        void pill.offsetWidth;
+        pill.style.transition = "";
+      }
+    };
+    place(el.dataset.ready !== "true");
+    const onResize = () => place(true);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [pathname]);
+
   return (
-    <nav aria-label="Main" className={className}>
-      <ul className="flex items-center gap-1">
+    <nav ref={nav} aria-label="Main" className={cn("group/nav relative", className)}>
+      <span aria-hidden="true" className="nav-pill" />
+      <ul className="relative flex items-center gap-1">
         {items.map((item) => {
           const active = isActive(pathname, item);
           return (
@@ -34,8 +69,10 @@ export function TopNav({ className }: { className?: string }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold no-underline transition-colors duration-150 lg:px-4",
-                  active ? "bg-accent text-on-brand" : "text-foreground hover:bg-white/10",
+                  "inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold no-underline transition-colors duration-200 lg:px-4",
+                  active
+                    ? "bg-accent text-on-brand group-data-[ready=true]/nav:bg-transparent"
+                    : "text-foreground hover:bg-white/10",
                 )}
               >
                 {item.label}
@@ -65,11 +102,17 @@ export function TabBar() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold no-underline transition-colors duration-150",
-                  active ? "text-brand" : "text-muted",
+                  "relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold no-underline transition-colors duration-200 after:absolute after:top-0 after:left-1/2 after:h-0.5 after:w-9 after:-translate-x-1/2 after:rounded-full after:bg-brand after:transition-transform after:duration-300 after:[transition-timing-function:var(--ease-out)]",
+                  active ? "text-brand after:scale-x-100" : "text-muted after:scale-x-0",
                 )}
               >
-                <Icon name={item.icon} className={cn("size-6", active && "stroke-[2.25]")} />
+                <Icon
+                  name={item.icon}
+                  className={cn(
+                    "size-6 transition-transform duration-300 [transition-timing-function:var(--ease-out)]",
+                    active && "-translate-y-0.5 scale-110 stroke-[2.25]",
+                  )}
+                />
                 {item.tab}
               </Link>
             </li>

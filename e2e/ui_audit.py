@@ -46,7 +46,7 @@ ROOT = pathlib.Path(__file__).parent
 SHOTS = ROOT / "shots" / "ui"
 AXE = ROOT.parent / "node_modules" / "axe-core" / "axe.min.js"
 
-PUBLIC = ["/", "/sign-in", "/sign-up", "/forgot-password"]
+PUBLIC = ["/", "/sign-in", "/sign-up", "/forgot-password", "/about", "/help", "/privacy", "/no-such-page"]
 SIGNED_IN = ["/dashboard", "/directory", "/directory?q=python", "/jobs", "/jobs/new", "/sessions",
              "/notifications", "/profile", "/profile?edit=1", "/verify"]
 SIZES = {"375": (375, 812), "768": (768, 1024), "1280": (1280, 800)}

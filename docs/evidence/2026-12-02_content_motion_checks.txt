@@ -1,0 +1,52 @@
+== landing.py (globe regression)
+0 failed
+== interact_checks (landing demos, route, words, tilt)
+PASS search types the typo by itself  [pythn]
+PASS the typo finds people, forgiven  [2 results; Small typo forgiven. Best match first.]
+PASS typing 'figma' finds the designer  [['Anika Rahman']]
+PASS typing 'cse' finds two CSE people  [['Rahim Chowdhury', 'Farhan Ahmed']]
+PASS nothing matches a nonsense word
+PASS a suggestion chip fills the box
+PASS replay types the typo again  [pythn]
+PASS panel leans toward the pointer  [2.40deg]
+PASS request demo reaches 'sent' by itself
+PASS clicking a time selects it
+PASS sending shows the confirmation
+PASS the route dot advances as you scroll  [['0%', '12.22%', '76.18%']]
+PASS choosing Only me selects it
+PASS the caption follows the choice
+PASS headline words settle after arriving  [none]
+PASS everything below was revealed on arrival  [11]
+PASS no console or page errors
+PASS reduced motion: search shows the typo already
+PASS reduced motion: request already sent
+== pin_check
+PASS desktop: heading holds still while pinned  [[255, 255, 255, 255]]
+PASS desktop: line progress rises with scroll  [[0, 0.294, 0.588, 0.882, 1]]
+PASS desktop: section releases after the last step  [-845]
+PASS desktop: no page errors
+PASS phone: heading holds still while pinned  [[88, 88, 88, 88]]
+PASS phone: line progress rises with scroll  [[0, 0.294, 0.589, 0.882, 1]]
+PASS phone: section releases after the last step  [-924]
+PASS phone: no page errors
+PASS reduced motion: section is not pinned  [598]
+== motion_checks (app)
+PASS nav pill placed under Dashboard  [{'x': '0px', 'w': '106.84375px', 'ready': 'true', 'op': '1', 'label': 'Dashboard'}]
+PASS dashboard count shows its real value after counting  [14]
+PASS pointer glow tracks the mouse on a card  [40px]
+PASS hovered card does not move  [306.375 -> 306.375]
+PASS nav pill moved to Directory  [0px -> 110.84375px]
+PASS page entrance wrapper has the page's blocks  [11]
+PASS reduced motion: nothing left hidden  [0]
+PASS reduced motion: route is fully drawn  [1]
+FAIL reduced motion: search demo shows finished state
+PASS reduced motion: request demo shows sent
+PASS reduced motion: tile loops are off  [none]
+PASS tile loop is paused while offscreen  [paused]
+PASS tile loop runs while on screen  [running]
+PASS no console or page errors
+1 failed
+== motion_checks rerun
+0 failed
+== ui_audit --admin --no-shots (every route, 375/768/1280)
+0 problem(s) in 21 route(s)

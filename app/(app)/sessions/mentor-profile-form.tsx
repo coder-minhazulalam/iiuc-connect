@@ -45,7 +45,7 @@ export function MentorProfileForm({ profile }: { profile: Profile }) {
           className="field"
         />
       </Field>
-      <Field id={`${id}-bio`} label="About you" error={err("bio")}>
+      <Field id={`${id}-bio`} label="About you as a mentor" error={err("bio")}>
         <textarea
           id={`${id}-bio`}
           name="bio"

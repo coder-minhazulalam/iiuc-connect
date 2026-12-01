@@ -38,7 +38,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Suspense>
 
           <div className="ml-auto flex items-center gap-1">
-            <Link href="/notifications" className={iconLink}>
+            <Link href="/notifications" className={`${iconLink} bell`}>
               <Icon name="bell" className="size-6" />
               <span className="sr-only">Notifications</span>
               <Suspense fallback={null}>

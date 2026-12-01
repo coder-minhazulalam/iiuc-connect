@@ -28,7 +28,7 @@ export function FeedbackForm({ sessionId }: { sessionId: string }) {
         className="flex flex-col gap-2"
         aria-describedby={err("rating") ? `${id}-rating-error` : undefined}
       >
-        <legend className="text-sm font-medium">Rating</legend>
+        <legend className="text-sm font-medium">Rate this session: 1 is poor, 5 is excellent</legend>
         <div className="flex flex-wrap gap-2">
           {["1", "2", "3", "4", "5"].map((n) => (
             <label

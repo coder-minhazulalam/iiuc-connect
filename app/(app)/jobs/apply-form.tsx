@@ -38,7 +38,7 @@ export function ApplyForm({
           role="note"
           className="rounded-xl border border-border bg-surface px-4 py-3 text-sm leading-6"
         >
-          Your profile is set to private, so the poster cannot open it from your
+          Your profile is set to private, so the graduate who posted this job cannot open it from your
           application. They will see your name, your message and your CV.{" "}
           <Link href="/profile">Change who can find you</Link>
         </p>
@@ -46,7 +46,7 @@ export function ApplyForm({
       <Field
         id={`${id}-message`}
         label="A short message (optional)"
-        hint="Say why you are a good fit. The poster sees your name and this message."
+        hint="Say why you are a good fit. The graduate who posted this job sees your name and this message."
         error={error}
       >
         <textarea

@@ -438,3 +438,63 @@ Alternatives considered: Supabase pg_cron calling the route every 5 minutes (fre
 Trade-offs accepted: Email can arrive about a day late. In-app notifications are unaffected. More than 100 notifications a day would be delayed or dropped.
 Source: `vercel.json`, `app/api/cron/send-notifications/route.ts`; Vercel deployments `dpl_8vnSViTkdSBYkLzKcTqpaqAnSzWp` and `dpl_5ieDg8JNtGggfgC37Up4iB9BxNmY`.
 Status: Made by Claude to unblock deployment; the owner may revise it.
+
+---
+
+Decision #: D-038
+Date: 2026-12-02
+Module: Frontend, whole site, motion
+Decision: One motion system for the whole site, built with CSS and about 250 lines of observers (`components/motion/primitives.tsx`), no animation library. Landing sections below the globe: a route that draws itself between the three steps as you scroll and lights each step; a typo search and a slot booking that play once on arrival (`components/landing/demos.tsx`); a three-tile bento with live models of jobs, notifications and privacy; sections that arrive from different directions; a parallax dot grid and drifting glow. App: a short staggered entrance on every signed-in and account page (`template.tsx`), a sliding pill under the active top-nav link, a tab-bar indicator, a pointer spotlight on interactive cards, button press, sheen and arrow lean, a focus glow on fields, a ringing bell, and dashboard counts that count up. The globe hero and globe section are unchanged.
+Rationale: The owner asked on 2 Dec for the later sections and the app to match the landing page's quality. Most users are on phones over slow data (PRODUCT.md), so motion is CSS transform, opacity and filter only, routine motion stays under about 350 ms, and nothing loops offscreen.
+Alternatives considered: Motion or GSAP (a dependency for what CSS expresses; none installed); scroll hijacking and pinned sections (against the brief and bad on phones); magnetic buttons and a custom cursor (only the hero buttons would qualify, and the hero was to stay untouched); a closing sign-up banner (the 26 Nov logic fix chose one sign-up link on the landing page); counters on the landing page (D-034 chose no figures).
+Trade-offs accepted: About 8 KB more client script on the landing page. Reveal hides below-the-fold content briefly by script, so a failed script leaves content visible but a slow one delays it. Reduced motion shows every finished state at once. The landing demos use illustrative names and jobs. The impeccable motion reviewer was not run.
+Source: `components/motion/primitives.tsx`, `components/landing/demos.tsx`, `app/globals.css` (motion system block), `docs/evidence/2026-12-02_motion_checks.txt`, `docs/evidence/ui/motion-*.png`.
+Status: Built on `redesign/motion`; not pushed, not merged.
+
+---
+
+Decision #: D-039
+Date: 2026-12-02
+Module: Frontend, landing page, motion
+Decision: "How it works" is a pinned section (`PinnedScene`): it is 260 viewport heights taller than the screen and its content sits in a sticky stage, so scrolling does not move it; it fills the green route from step 1 to 3 and the page moves on only after step 3 is lit. On phones only the current step shows its text. A route (`RouteLink`) draws between the later sections with a glowing dot riding its end; headings arrive word by word (`Headline`); panels lean toward the mouse (`Tilt`); the three landing demos became real controls (a search box over five illustrative people, clickable time slots, a visibility choice). Native scrolling is untouched; reduced motion removes the pin and shows finished states.
+Rationale: The owner asked on 2 Dec that the section hold still while the steps are covered, and that the rest of the page move and respond like the globe does.
+Alternatives considered: Hijacking the wheel or snapping (rejected: breaks keyboard, trackpad and phone scrolling); a pinned library such as GSAP ScrollTrigger (a dependency for what sticky positioning does).
+Trade-offs accepted: The pinned stretch adds about 2.6 screens of scrolling before the next section. The demos' names, roles and times are illustrative and labelled so. `overflow: hidden` must not be used on ancestors of the pinned stage (`overflow: clip` instead), or sticky stops working.
+Source: `components/motion/primitives.tsx`, `components/landing/demos.tsx`, `components/landing/route-link.tsx`, `app/globals.css`, `docs/evidence/2026-12-02_content_motion_checks.txt`.
+Status: Built on `redesign/content`; not pushed, not merged.
+
+---
+
+Decision #: D-040
+Date: 2026-12-02
+Module: Frontend, content of every page
+Decision: Fill the thin pages after a page-by-page critique (26 of 40 on Nielsen's heuristics; help and documentation scored 1). New: `/about`, `/help` (FAQ in native `<details>`, shared with a short list on the landing page), `/privacy`, a 404 page and an error page, and a footer linking them. Landing: who it is for, why the check can be trusted, questions answered in place. Signed in: the dashboard greets by name instead of announcing verification, and gains upcoming sessions, profile strength and latest updates; the profile gets a strength meter with the reason for each missing field and cards for visibility, verification and sessions; the member page gets an at-a-glance card, what a mentor can help with and more members from the same department; the job list gets a type filter and a how-to-apply panel, the job page facts and other open jobs; the directory gets example searches and a how-search-works note; sessions gets a four-step explainer; notifications' empty state shows what will arrive; verify says what to have ready and what to do next; sign-up says what happens next; admin gets a review checklist.
+Rationale: The owner said the pages felt empty and the layouts uninteresting. Research on alumni platforms (directory, jobs, mentorship, profile-completeness prompts, stating who can see what) fitted the product; the rest came from what the code enforces.
+Alternatives considered: Invented statistics, testimonials and member counts (refused: PRODUCT.md and D-034); naming the authors and supervisor on the public site (left out; the owner can add them); stating that documents are deleted 30 days after a decision (left out: the purge job has not been confirmed running).
+Trade-offs accepted: The "not an official service of the university" statement and the privacy summary are Claude's wording of facts in the Master File and code, not reviewed by the supervisor; the privacy page says it is not a formal policy. There is still no self-service account deletion, and the page says so.
+Source: `app/about`, `app/help`, `app/privacy`, `app/not-found.tsx`, `app/error.tsx`, `components/content/faq-data.tsx`, the page files listed above, `docs/evidence/2026-12-02_content_motion_checks.txt`.
+Status: Built on `redesign/content`; not pushed, not merged.
+
+---
+
+Decision #: D-041
+Date: 2026-12-02
+Module: Frontend, landing page, accessibility
+Decision: Remove the "Pause motion" button and the hero's "See the globe" link. The globe, its glows and the other landing motion run with no visible control to stop them. The globe still stops while it is off screen, being dragged, or resting on a city.
+Rationale: The owner said on 2 Dec the two buttons "make no sense": the pause control read as clutter and "See the globe" duplicated what scrolling already does.
+Alternatives considered: Keep Pause but hide it until focused (still a control the owner did not want); honour the reduced-motion setting again with a still globe (reverses D-036, which the owner chose twice because Windows animation effects are off on their laptop).
+Trade-offs accepted: D-036 relied on the Pause button to meet WCAG 2.2.2 (a way to stop moving content that lasts over five seconds) while ignoring prefers-reduced-motion. With the button gone the globe and the background glows cannot be stopped by a visitor, so that criterion is no longer met on the landing page, and a visitor who asked for reduced motion still gets a spinning globe. A supervisor or examiner reviewing accessibility may raise it; the cheapest repair is to restore either the button or the reduced-motion rule.
+Source: `components/landing/globe-hero.tsx`, `app/page.tsx`, `e2e/landing.py`.
+Status: Accepted by the owner on 2 Dec.
+
+---
+
+Decision #: D-042
+Date: 2026-12-02
+Module: Frontend, wording of every page
+Decision: A sense and ambiguity check of the visible text of every page in every state reachable with the test accounts (about 50 views: signed out, unverified, verified student, graduate mentor, graduate poster, admin; empty, no-result and gated states). Fixed: "checked against IIUC records" (an admin checks the document a member sends, not a university record) said in four places; "alumni", "alumnus", "graduate" and the "Alumni" badge now all say graduate; the public header said "Mentors" where the app says "Sessions"; "Book 30 minutes" when sessions are 15, 20 or 30; "taking requests" now says mentors; an unsupported "most people" on the 404 page; "recorded for good" (ambiguous); "puts the three together" (no referent); a dashboard line telling graduates to "ask someone who has been there"; the sessions page and its explainer speaking only to students; a rating scale with no meaning; two different "About you" fields; the profile and dashboard counting 10 and 6 profile fields in different words (now one shared definition); "Add a short about" and similar fragments; certificate-only wording where transcripts are also accepted; "poster" for the graduate who posted a job; a duplicate "no members match" message; a search demo that announced "No match" for an empty box and a button whose accessible name held both of its labels.
+Rationale: The owner asked for a full sense and ambiguity check on every page.
+Alternatives considered: Rewording the hero headline "Connect with IIUC alumni." to "graduates" (left as the owner-approved brand headline; the paragraph under it says students and graduates).
+Trade-offs accepted: Not reviewed: the reset-password page with a valid token, emails sent by Supabase, and error messages that appear only after a failed action. The landing page's claim that student IDs and documents are never shown to other members rests on the same database rules as D-040 and was not re-tested.
+Source: `docs/evidence/2026-12-02_sense_check_runs.txt`; `lib/profile/strength.ts` and the page files.
+Status: Built on `redesign/content`; not pushed, not merged.
