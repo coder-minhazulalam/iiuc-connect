@@ -112,14 +112,7 @@ with sync_playwright() as p:
         page.screenshot(path=str(OUT / "4-tooltip.png"))
     page.mouse.move(200, 100)
 
-    page.get_by_role("button", name="Pause motion").click()
-    page.wait_for_timeout(900)
-    a = pixels(page)
-    page.wait_for_timeout(600)
-    check("Pause motion stops the globe", a == pixels(page))
-    page.get_by_role("button", name="Play motion").click()
-    page.wait_for_timeout(900)
-    check("Play motion restarts it", a != pixels(page))
+    check("no pause or play button is shown (D-041)", page.get_by_role("button", name="motion").count() == 0)
 
     gaps = page.evaluate("""() => new Promise(done => { const gaps = []; let last = performance.now(), y = 0;
         const step = t => { gaps.push(t - last); last = t; y += 12; window.scrollTo(0, 1300 - Math.abs(1300 - y % 2600));
@@ -130,9 +123,7 @@ with sync_playwright() as p:
     scroll(page, 820 + 1300 + 150)
     page.screenshot(path=str(OUT / "5-nav-over-light.png"))
     scroll(page, 0, 1500)
-    page.get_by_role("link", name="See the globe").click()
-    page.wait_for_timeout(2500)
-    check("See the globe scrolls to the section", abs(page.evaluate("scrollY") - 1300) < 5, str(page.evaluate("scrollY")))
+    check("the hero offers one action, not a 'See the globe' link", page.get_by_role("link", name="See the globe").count() == 0)
     ctx.close()
 
     for w, h in ((768, 1024), (375, 812), (320, 640)):
@@ -160,16 +151,10 @@ with sync_playwright() as p:
     a = pixels(page)
     page.wait_for_timeout(700)
     check("reduced motion: globe still spins (D-036)", a != pixels(page))
-    check("reduced motion: button offers Pause", page.get_by_role("button", name="Pause motion").count() == 1)
     page.screenshot(path=str(OUT / "reduced-hero.png"))
     scroll(page, 800, 600)
     page.screenshot(path=str(OUT / "reduced-section.png"))
     check("reduced motion: section appears", float(page.evaluate("getComputedStyle(document.querySelector('section[aria-labelledby=globe-heading]')).opacity")) > 0.99)
-    page.get_by_role("button", name="Pause motion").click()
-    page.wait_for_timeout(900)
-    a = pixels(page)
-    page.wait_for_timeout(600)
-    check("reduced motion: Pause stops the globe", a == pixels(page))
     ctx.close()
 
     check("no console or page errors", not errors, " | ".join(errors[:4]))

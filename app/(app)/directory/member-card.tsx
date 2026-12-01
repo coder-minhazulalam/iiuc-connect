@@ -63,7 +63,7 @@ export function MemberCard({
         <p className="text-sm break-words text-muted">{member.skills.slice(0, SHOWN_SKILLS).join(" · ")}</p>
       ) : null}
       <span className="mt-1 flex flex-wrap items-center gap-2">
-        <Badge tone={alumni ? "accent" : "ink"}>{alumni ? "Alumni" : "Student"}</Badge>
+        <Badge tone={alumni ? "accent" : "ink"}>{alumni ? "Graduate" : "Student"}</Badge>
         {row ? open : null}
       </span>
     </>

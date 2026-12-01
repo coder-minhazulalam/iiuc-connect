@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { bookableAfter, formatDhaka } from "@/lib/mentorship/time";
 import { notificationText } from "@/lib/notifications/text";
+import { profileStrength } from "@/lib/profile/strength";
 import { createClient } from "@/lib/supabase/server";
 import { relativeTime } from "@/lib/ui/format";
 import {
@@ -150,7 +151,9 @@ async function AccountStatus() {
       .limit(200),
     supabase
       .from("profiles")
-      .select("headline, bio, skills, job_title, company, location, affiliation")
+      .select(
+        "headline, bio, skills, job_title, company, location, industry, linkedin_url, github_url, portfolio_url, affiliation",
+      )
       .eq("id", user.id)
       .maybeSingle(),
     // Row Level Security limits these to sessions the member is part of.
@@ -177,18 +180,10 @@ async function AccountStatus() {
   const nameOf = new Map((others ?? []).map((o) => [o.id, o.full_name]));
   const graduate = mine.data?.affiliation === "alumni";
 
-  // Six fields that make a profile easy to find and worth opening; the three nearest are suggested.
-  const core: [string, boolean][] = mine.data
-    ? [
-        ["headline", Boolean(mine.data.headline)],
-        ["a short about", Boolean(mine.data.bio)],
-        ["skills", mine.data.skills.length > 0],
-        ["your job title", Boolean(mine.data.job_title)],
-        ["your company", Boolean(mine.data.company)],
-        ["your city", Boolean(mine.data.location)],
-      ]
-    : [];
-  const todo = core.filter(([, done]) => !done).map(([label]) => label);
+  // The same ten things the profile page counts; the three nearest to add are suggested.
+  const strength = mine.data ? profileStrength(mine.data) : [];
+  const todo = strength.filter((item) => !item.value);
+  const filledCount = strength.length - todo.length;
 
   // A slot can outlive its mentor's "accepting requests" switch, and the database refuses a
   // request then, so only mentors who are accepting are offered.
@@ -213,7 +208,7 @@ async function AccountStatus() {
   const counts = [
     // The search leaves out the viewer, hence "other".
     { value: people.data?.[0]?.total, label: "other members" },
-    { value: mentors.count, label: "taking requests" },
+    { value: mentors.count, label: "mentors taking requests" },
     { value: jobs.count, label: "open jobs" },
   ].filter((c) => c.value !== undefined && c.value !== null);
 
@@ -224,7 +219,9 @@ async function AccountStatus() {
           {/* A verified member does not need to be told again that they are verified; the headline greets them. */}
           <PageHeader title={`Welcome back${firstName ? `, ${firstName}` : ""}`} />
           <p className="max-w-prose text-lg">
-            Ask someone who has been there. Thirty minutes is enough to start.
+            {graduate
+              ? "Students are looking for someone who has been where they are going. Set your times and they can ask for a session."
+              : "Ask a graduate who has been where you are going. A short session is enough to start."}
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <LinkButton href="/directory">
@@ -235,7 +232,7 @@ async function AccountStatus() {
             </LinkButton>
           </div>
           <p className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/sessions">Your mentorship sessions</Link>
+            <Link href="/sessions">Your sessions</Link>
             <Link href="/profile">Edit your profile</Link>
             {adminLink}
           </p>
@@ -302,32 +299,32 @@ async function AccountStatus() {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-2xl font-extrabold">Your profile</h2>
             <p className="text-sm font-semibold text-muted tabular-nums">
-              {core.length - todo.length} of {core.length}
+              {filledCount} of {strength.length} added
             </p>
           </div>
           <div
             role="progressbar"
             aria-label="Profile strength"
             aria-valuemin={0}
-            aria-valuemax={core.length}
-            aria-valuenow={core.length - todo.length}
+            aria-valuemax={strength.length}
+            aria-valuenow={filledCount}
             className="h-2.5 overflow-hidden rounded-full bg-white/10"
           >
             <div
-              style={{ transform: `scaleX(${core.length ? (core.length - todo.length) / core.length : 0})` }}
+              style={{ transform: `scaleX(${strength.length ? filledCount / strength.length : 0})` }}
               className="h-full origin-left rounded-full bg-accent [animation:meter-in_900ms_var(--ease-out)_backwards]"
             />
           </div>
           {todo.length > 0 ? (
             <ul className="flex flex-col gap-1">
-              {todo.slice(0, 3).map((label) => (
-                <li key={label}>
+              {todo.slice(0, 3).map((item) => (
+                <li key={item.label}>
                   <Link
                     href="/profile?edit=1"
                     className="flex min-h-11 items-center gap-3 rounded-xl px-2 text-foreground no-underline transition-colors duration-200 hover:bg-white/[0.06]"
                   >
                     <Icon name="plus" className="size-4 text-brand" />
-                    Add {label}
+                    {item.add}
                   </Link>
                 </li>
               ))}
@@ -335,7 +332,7 @@ async function AccountStatus() {
           ) : (
             <p className="flex items-center gap-2 font-semibold text-brand">
               <Icon name="check" className="size-5" />
-              Your profile has the basics.
+              Everything is filled in.
             </p>
           )}
         </Card>

@@ -19,15 +19,15 @@ export const metadata: Metadata = {
 const steps = [
   {
     title: "Prove you belong",
-    body: "Sign up, confirm your email and submit your IIUC student or graduate record. An admin reviews it before you appear in the directory.",
+    body: "Sign up, confirm your email, then send your IIUC details and a document that shows them. An admin reviews it before you appear in the directory.",
   },
   {
     title: "Find the right person",
     body: "Search by name, skill, company or department. Results are ranked best match first, and a small typo still finds them.",
   },
   {
-    title: "Book 30 minutes",
-    body: "Pick a free slot from an alumnus, send a short request, and get a meeting link when they accept.",
+    title: "Book a short session",
+    body: "Pick a free time from a graduate, choose 15, 20 or 30 minutes, send a short request, and get a meeting link when they accept.",
   },
 ] as const;
 
@@ -56,8 +56,8 @@ const audiences = [
 
 const trust = [
   { icon: "shield-check", title: "Checked by a person", body: "An admin compares your document with your details before you appear in the directory." },
-  { icon: "clock", title: "Recorded for good", body: "Every change of verification status is written to a log that nobody can edit." },
-  { icon: "building", title: "Enforced in the database", body: "Who can see what is decided by database rules, not only by the screens." },
+  { icon: "clock", title: "Recorded permanently", body: "Every change of verification status is written to a log that nobody can edit." },
+  { icon: "building", title: "Built into the database", body: "The rules about who can see what are part of the database itself, not only of the screens." },
 ] as const;
 
 const TEASER = [
@@ -103,12 +103,6 @@ export default function HomePage() {
               >
                 Create an account
               </LinkButton>
-              <a
-                href="#globe"
-                className="button button-lg hidden rounded-full border border-white/30 bg-forest/75 text-white hover:bg-forest sm:inline-flex"
-              >
-                See the globe
-              </a>
             </div>
           </div>
         }
@@ -194,8 +188,9 @@ export default function HomePage() {
               <Reveal from="left">
                 <Headline className="text-3xl font-extrabold sm:text-4xl">A directory you can trust</Headline>
                 <p className="mt-4 max-w-lg text-lg text-muted">
-                  Every member has been checked against IIUC records. Search puts the best match first
-                  and forgives small typos, so a misspelt skill still finds the people who have it.
+                  Every member has sent proof of their IIUC affiliation, and an admin has checked it.
+                  Search puts the best match first and forgives small typos, so a misspelt skill still
+                  finds the people who have it.
                 </p>
               </Reveal>
               <Reveal from="right" delay={120}>
@@ -210,8 +205,9 @@ export default function HomePage() {
               <Reveal from="up" delay={120} className="order-1 lg:order-2">
                 <Headline className="text-3xl font-extrabold sm:text-4xl">Mentorship that fits a busy week</Headline>
                 <p className="mt-4 max-w-lg text-lg text-muted">
-                  Alumni publish the times they are free. You choose a slot and add a short note. They
-                  accept with a meeting link, and after the session each side leaves feedback.
+                  Graduates publish the times they are free. You choose a time and say what you want to
+                  talk about. They accept with a meeting link, and after the session each side can leave
+                  feedback.
                 </p>
               </Reveal>
             </div>
@@ -232,8 +228,8 @@ export default function HomePage() {
                 <div>
                   <h3 className="text-xl font-bold">A jobs board</h3>
                   <p className="mt-2 text-lg text-muted">
-                    Alumni post openings. Members apply with a message and an optional CV, and the poster
-                    shortlists or replies.
+                    Graduates post openings. Verified members apply with an optional message and CV, and the
+                    graduate who posted the job shortlists or turns down each application.
                   </p>
                 </div>
                 <JobsDemo />
@@ -260,8 +256,8 @@ export default function HomePage() {
                 <div>
                   <h3 className="text-xl font-bold">Privacy you control</h3>
                   <p className="mt-2 max-w-lg text-lg text-muted">
-                    Choose who sees your profile: everyone, the IIUC community, or only you. Contact
-                    details stay private.
+                    Choose who sees your profile: everyone, verified IIUC members, or only you. Your student
+                    ID and verification documents are never shown to other members.
                   </p>
                 </div>
                 <PrivacyDemo />
@@ -310,7 +306,7 @@ export default function HomePage() {
         <section aria-labelledby="trust-heading" className="border-y border-white/10 bg-forest px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto w-full max-w-6xl">
             <Headline id="trust-heading" className="max-w-3xl text-3xl font-extrabold sm:text-4xl">
-              Checked by people, recorded for good
+              Checked by people, recorded permanently
             </Headline>
             <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-12">
               {trust.map((fact, i) => (

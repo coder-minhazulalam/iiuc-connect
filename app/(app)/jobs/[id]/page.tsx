@@ -146,9 +146,8 @@ async function Job({
           About the job
         </h2>
         <p className="max-w-prose leading-7 break-words whitespace-pre-line">{job.description}</p>
-        <dl className="mt-2 grid gap-x-8 gap-y-3 border-t border-border pt-4 sm:grid-cols-3">
+        <dl className="mt-2 grid gap-x-8 gap-y-3 border-t border-border pt-4 sm:grid-cols-2">
           {[
-            ["Type", JOB_TYPE_LABEL[job.job_type]],
             ["Where", job.location || "Not stated"],
             ["Status", job.status === "active" ? "Taking applications" : "Closed"],
           ].map(([label, value]) => (

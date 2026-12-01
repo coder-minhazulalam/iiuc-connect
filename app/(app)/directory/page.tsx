@@ -197,7 +197,7 @@ async function Directory({
             {pastTheEnd
               ? "There is no page " + page + " of these results."
               : total === 0
-                ? "No members match. Try fewer or different words."
+                ? "0 members"
                 : `${total} ${total === 1 ? "member" : "members"}${
                     last > 1 ? `, page ${page} of ${last}` : ""
                   }`}

@@ -13,26 +13,13 @@ import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { memberLine } from "@/lib/directory/format";
 import { VISIBILITY_LABELS } from "@/lib/profile/schema";
+import { profileStrength } from "@/lib/profile/strength";
 import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
 import { ProfileForm } from "./profile-form";
 
 export const metadata: Metadata = { title: "Your profile" };
-
-/** Why each missing field is worth adding, in the product's own terms. */
-const TIPS: Record<string, string> = {
-  Headline: "One line under your name, the first thing people read.",
-  About: "A few sentences on what you do and what you can help with.",
-  Skills: "Search matches skills, so this is how people find you.",
-  "Job title": "Shown on your card in the directory.",
-  Company: "Shown on your card in the directory.",
-  City: "Helps people find someone near them.",
-  Industry: "Tells people which field you work in.",
-  LinkedIn: "A link to your work history.",
-  GitHub: "Lets a job poster see your code.",
-  Portfolio: "Lets a job poster see your work.",
-};
 
 export default function ProfilePage({ searchParams }: PageProps<"/profile">) {
   return (
@@ -99,18 +86,7 @@ async function Profile({
     );
   }
 
-  const details: { label: string; value: string | null }[] = [
-    { label: "Headline", value: profile.headline },
-    { label: "About", value: profile.bio },
-    { label: "Skills", value: profile.skills.join(", ") || null },
-    { label: "Job title", value: profile.job_title },
-    { label: "Company", value: profile.company },
-    { label: "City", value: profile.location },
-    { label: "Industry", value: profile.industry },
-    { label: "LinkedIn", value: profile.linkedin_url },
-    { label: "GitHub", value: profile.github_url },
-    { label: "Portfolio", value: profile.portfolio_url },
-  ];
+  const details = profileStrength(profile);
   const filled = details.filter((d) => d.value);
   const missing = details.filter((d) => !d.value);
   const ratio = filled.length / details.length;
@@ -180,9 +156,9 @@ async function Profile({
                       href="/profile?edit=1"
                       className="font-bold text-foreground no-underline after:absolute after:inset-0"
                     >
-                      Add {item.label.toLowerCase()}
+                      {item.add}
                     </Link>
-                    <p className="mt-1 text-sm text-muted">{TIPS[item.label]}</p>
+                    <p className="mt-1 text-sm text-muted">{item.tip}</p>
                   </div>
                 </Card>
               ))}
@@ -209,7 +185,7 @@ async function Profile({
         <ul className="grid gap-4 md:grid-cols-3">
           <Card as="li" className="flex flex-col gap-2">
             <Icon name="user" className="size-6 text-brand" />
-            <h2 className="text-lg font-bold">Who can see you</h2>
+            <h2 className="text-lg font-bold">Who can find you</h2>
             <p className="font-semibold">{visibility.title}</p>
             <p className="text-sm text-muted">{visibility.detail}</p>
             <Link href="/profile?edit=1" className="mt-auto pt-2 text-sm">
@@ -240,8 +216,11 @@ async function Profile({
                   ? "Set weekly time windows so students can ask for a session."
                   : "Pick a graduate marked Open to mentor and ask for 15, 20 or 30 minutes."}
             </p>
-            <Link href={verified && !graduate ? "/directory" : "/sessions"} className="mt-auto pt-2 text-sm">
-              {verified && !graduate ? "Find a mentor" : "Open Sessions"}
+            <Link
+              href={!verified ? "/verify" : graduate ? "/sessions" : "/directory"}
+              className="mt-auto pt-2 text-sm"
+            >
+              {!verified ? "Verify first" : graduate ? "Open Sessions" : "Find a mentor"}
             </Link>
           </Card>
         </ul>

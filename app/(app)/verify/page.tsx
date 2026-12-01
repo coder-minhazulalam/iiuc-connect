@@ -75,7 +75,7 @@ async function VerifyContent() {
       return (
         <Page
           title="Verify your IIUC affiliation"
-          intro="Tell us who you are and send a photo or scan of your student ID card or certificate. An admin checks it against the details you give."
+          intro="Tell us who you are and send a photo or scan of your student ID card, certificate or transcript. An admin checks that the document matches the details you give."
           step={0}
         >
           {latest?.status === "rejected" ? (

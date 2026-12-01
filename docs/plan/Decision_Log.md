@@ -474,3 +474,27 @@ Alternatives considered: Invented statistics, testimonials and member counts (re
 Trade-offs accepted: The "not an official service of the university" statement and the privacy summary are Claude's wording of facts in the Master File and code, not reviewed by the supervisor; the privacy page says it is not a formal policy. There is still no self-service account deletion, and the page says so.
 Source: `app/about`, `app/help`, `app/privacy`, `app/not-found.tsx`, `app/error.tsx`, `components/content/faq-data.tsx`, the page files listed above, `docs/evidence/2026-12-02_content_motion_checks.txt`.
 Status: Built on `redesign/content`; not pushed, not merged.
+
+---
+
+Decision #: D-041
+Date: 2026-12-02
+Module: Frontend, landing page, accessibility
+Decision: Remove the "Pause motion" button and the hero's "See the globe" link. The globe, its glows and the other landing motion run with no visible control to stop them. The globe still stops while it is off screen, being dragged, or resting on a city.
+Rationale: The owner said on 2 Dec the two buttons "make no sense": the pause control read as clutter and "See the globe" duplicated what scrolling already does.
+Alternatives considered: Keep Pause but hide it until focused (still a control the owner did not want); honour the reduced-motion setting again with a still globe (reverses D-036, which the owner chose twice because Windows animation effects are off on their laptop).
+Trade-offs accepted: D-036 relied on the Pause button to meet WCAG 2.2.2 (a way to stop moving content that lasts over five seconds) while ignoring prefers-reduced-motion. With the button gone the globe and the background glows cannot be stopped by a visitor, so that criterion is no longer met on the landing page, and a visitor who asked for reduced motion still gets a spinning globe. A supervisor or examiner reviewing accessibility may raise it; the cheapest repair is to restore either the button or the reduced-motion rule.
+Source: `components/landing/globe-hero.tsx`, `app/page.tsx`, `e2e/landing.py`.
+Status: Accepted by the owner on 2 Dec.
+
+---
+
+Decision #: D-042
+Date: 2026-12-02
+Module: Frontend, wording of every page
+Decision: A sense and ambiguity check of the visible text of every page in every state reachable with the test accounts (about 50 views: signed out, unverified, verified student, graduate mentor, graduate poster, admin; empty, no-result and gated states). Fixed: "checked against IIUC records" (an admin checks the document a member sends, not a university record) said in four places; "alumni", "alumnus", "graduate" and the "Alumni" badge now all say graduate; the public header said "Mentors" where the app says "Sessions"; "Book 30 minutes" when sessions are 15, 20 or 30; "taking requests" now says mentors; an unsupported "most people" on the 404 page; "recorded for good" (ambiguous); "puts the three together" (no referent); a dashboard line telling graduates to "ask someone who has been there"; the sessions page and its explainer speaking only to students; a rating scale with no meaning; two different "About you" fields; the profile and dashboard counting 10 and 6 profile fields in different words (now one shared definition); "Add a short about" and similar fragments; certificate-only wording where transcripts are also accepted; "poster" for the graduate who posted a job; a duplicate "no members match" message; a search demo that announced "No match" for an empty box and a button whose accessible name held both of its labels.
+Rationale: The owner asked for a full sense and ambiguity check on every page.
+Alternatives considered: Rewording the hero headline "Connect with IIUC alumni." to "graduates" (left as the owner-approved brand headline; the paragraph under it says students and graduates).
+Trade-offs accepted: Not reviewed: the reset-password page with a valid token, emails sent by Supabase, and error messages that appear only after a failed action. The landing page's claim that student IDs and documents are never shown to other members rests on the same database rules as D-040 and was not re-tested.
+Source: `docs/evidence/2026-12-02_sense_check_runs.txt`; `lib/profile/strength.ts` and the page files.
+Status: Built on `redesign/content`; not pushed, not merged.

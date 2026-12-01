@@ -8,7 +8,7 @@ export default function NotFound() {
   return (
     <InfoPage
       title="That page is not here"
-      intro="The address may have a typo, or the page may have moved. Here is where most people were headed."
+      intro="The address may have a typo, or the page may have moved. These are good places to start."
     >
       <p aria-hidden="true" className="pointer-events-none mt-10 text-[9rem] leading-none font-extrabold text-leaf/20 select-none sm:text-[14rem]">
         404

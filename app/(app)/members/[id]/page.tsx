@@ -179,7 +179,7 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
           <div className="flex flex-wrap items-center gap-2">
             {verified ? (
               <>
-                <Badge tone={alumni ? "accent" : "ink"}>{alumni ? "Alumni" : "Student"}</Badge>
+                <Badge tone={alumni ? "accent" : "ink"}>{alumni ? "Graduate" : "Student"}</Badge>
                 <Badge tone="brand" icon="shield-check">
                   Verified
                 </Badge>

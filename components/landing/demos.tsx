@@ -148,11 +148,14 @@ export function SearchDemo() {
           )}
         >
           {shown.length > 0 ? <Icon name="check" className="size-4" /> : null}
-          {shown.length === 0
-            ? "No match. Try a skill, a role or a department."
-            : forgiven
-              ? "Small typo forgiven. Best match first."
-              : "Best match first."}
+          {/* Nothing is announced until there is something to say: an empty box is not "no match". */}
+          {!showResults || !value.trim()
+            ? ""
+            : shown.length === 0
+              ? "No match. Try a skill, a role or a department."
+              : forgiven
+                ? "Small typo forgiven. Best match first."
+                : "Best match first."}
         </p>
         <ul className="flex min-h-[15rem] flex-col gap-3">
           {shown.map((person, i) => (
@@ -167,7 +170,7 @@ export function SearchDemo() {
                   <p className="font-bold">{person.name}</p>
                   <p className="text-sm text-muted">{person.role}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
-                    <Badge tone="accent">Alumni</Badge>
+                    <Badge tone="accent">Graduate</Badge>
                     <Badge tone="brand" icon="shield-check">
                       Verified
                     </Badge>
@@ -248,10 +251,10 @@ export function RequestDemo() {
               state.sent ? "bg-accent text-on-brand" : "bg-white text-forest hover:bg-white/90",
             )}
           >
-            <span className={cn("col-start-1 row-start-1 transition-[opacity,transform] duration-300", state.sent ? "-translate-y-3 opacity-0" : "opacity-100")}>
+            <span aria-hidden={state.sent} className={cn("col-start-1 row-start-1 transition-[opacity,transform] duration-300", state.sent ? "-translate-y-3 opacity-0" : "opacity-100")}>
               Request this session
             </span>
-            <span className={cn("col-start-1 row-start-1 flex items-center gap-2 transition-[opacity,transform] duration-300", state.sent ? "opacity-100" : "translate-y-3 opacity-0")}>
+            <span aria-hidden={!state.sent} className={cn("col-start-1 row-start-1 flex items-center gap-2 transition-[opacity,transform] duration-300", state.sent ? "opacity-100" : "translate-y-3 opacity-0")}>
               <Icon name="check" className="size-5" />
               Request sent. Press to undo
             </span>

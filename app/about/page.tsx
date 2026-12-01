@@ -57,8 +57,9 @@ export default function AboutPage() {
             network, nobody can tell whether the person writing is who they say.
           </p>
           <p>
-            IIUC Connect puts the three together: a directory, short sessions and a jobs board, open only to
-            people who have been checked.
+            IIUC Connect answers all three: a directory to find graduates, short sessions to talk to them, a jobs
+            board, and a check so you know who you are dealing with. All of it is open only to people who have been
+            checked.
           </p>
         </Reveal>
       </section>

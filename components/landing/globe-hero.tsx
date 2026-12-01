@@ -34,10 +34,10 @@ type Tip = { name: string; country: string; left: number; top: number };
 /**
  * The landing page's first two screens. One sticky stage; scrolling fades the hero out, moves the
  * globe to the bottom right and brings in the section about it. The globe spins for everyone,
- * including reduced-motion visitors (D-036); "Pause motion" stops it.
+ * including reduced-motion visitors (D-036, D-041); it stops only while it is off screen, being
+ * dragged, or resting on a city.
  */
 export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }) {
-  const [paused, setPaused] = useState(false);
   const [tip, setTip] = useState<Tip | null>(null);
 
   const track = useRef<HTMLDivElement>(null);
@@ -61,12 +61,7 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
     onMark: false,
     drag: null as { x: number; y: number } | null,
     globe: { x: 0, y: 0, r: 1 },
-    paused: false,
   });
-
-  useEffect(() => {
-    sim.current.paused = paused;
-  }, [paused]);
 
   useEffect(() => {
     const trackEl = track.current;
@@ -146,12 +141,12 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
 
       const cruising = mix(SPIN.hero, SPIN.free, travel);
       const hovering = s.onMark ? 0 : SPIN.hover;
-      const target = s.paused ? 0 : s.over ? hovering : cruising;
-      const ease = Math.min(1, dt * (s.onMark || s.paused ? 12 : 3));
+      const target = s.over ? hovering : cruising;
+      const ease = Math.min(1, dt * (s.onMark ? 12 : 3));
       s.speed = s.drag ? 0 : s.speed + (target - s.speed) * ease;
       if (Math.abs(target - s.speed) < 0.05) s.speed = target;
       s.view.lon -= s.speed * dt;
-      s.marks = drawGlobe(ctx, canvasEl.width, dots, s.view, s.paused ? 0 : time);
+      s.marks = drawGlobe(ctx, canvasEl.width, dots, s.view, time);
     };
 
     // Draw only while the stage is on screen.
@@ -230,8 +225,6 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
     if (sim.current.onMark) clearTip();
   }
 
-  const playState = { animationPlayState: paused ? "paused" : "running" };
-
   return (
     <div ref={track} className="relative h-[calc(100svh+1300px)] bg-forest-deep motion-reduce:h-[200svh]">
       <div id="globe" ref={anchor} className="absolute top-[1300px] motion-reduce:top-[100svh]" />
@@ -253,8 +246,8 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
           <div className="absolute inset-0 bg-linear-to-b from-forest/45 to-forest/70" />
         </div>
         <div ref={glows} aria-hidden="true" className="absolute inset-0">
-          <div className="glow glow-main" style={playState} />
-          <div className="glow glow-accent" style={playState} />
+          <div className="glow glow-main" />
+          <div className="glow glow-accent" />
         </div>
         <canvas
           ref={canvas}
@@ -298,13 +291,6 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
             <p className="text-xs text-white">{tip.country}</p>
           </div>
         ) : null}
-        <button
-          type="button"
-          onClick={() => setPaused(!paused)}
-          className="absolute bottom-4 left-4 min-h-11 cursor-pointer rounded-full border border-white/30 bg-forest/85 px-4 text-sm font-semibold text-white"
-        >
-          {paused ? "Play motion" : "Pause motion"}
-        </button>
       </div>
     </div>
   );

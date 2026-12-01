@@ -1,0 +1,11 @@
+== landing.py
+PASS no pause or play button is shown (D-041)
+PASS the hero offers one action, not a 'See the globe' link
+0 failed
+== interact_checks
+PASS no console or page errors
+== pin_check
+== motion_checks
+0 failed
+== ui_audit --admin --no-shots
+0 problem(s) in 21 route(s)
