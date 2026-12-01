@@ -19,11 +19,12 @@ const NOTIFICATION_TEXT: Record<string, string> = {
   application_withdrawn: "An applicant withdrew from your job.",
 };
 
-const BATCH = 50;
+const BATCH = 100; // Resend's free daily limit; the job runs once a day (D-037)
+const WINDOW_MS = 2 * 86_400_000; // two days, because Hobby cron times drift
 
 /**
  * Sends email notifications for any notification rows that have not yet been
- * emailed. Called by Vercel Cron every 5 minutes (see vercel.json).
+ * emailed. Called by Vercel Cron once a day (see vercel.json).
  * Requires CRON_SECRET, SUPABASE_SECRET_KEY, RESEND_API_KEY and
  * NOTIFICATIONS_FROM. Returns { skipped: true } instead of an error when the
  * email vars are absent, so the job is safe to deploy before the sender is set.
@@ -48,12 +49,12 @@ export async function GET(request: NextRequest) {
     { auth: { persistSession: false, autoRefreshToken: false } },
   );
 
-  // Rows created in the last 24 h that have not been emailed yet.
+  // Recent rows that have not been emailed yet.
   const { data: rows, error } = await supabase
     .from("notifications")
     .select("id, user_id, kind")
     .is("emailed_at", null)
-    .gte("created_at", new Date(Date.now() - 86_400_000).toISOString())
+    .gte("created_at", new Date(Date.now() - WINDOW_MS).toISOString())
     .order("created_at")
     .limit(BATCH);
 

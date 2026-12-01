@@ -426,3 +426,15 @@ Alternatives considered: A still globe with a Play button under reduced motion (
 Trade-offs accepted: The page does not honour the reduced-motion preference for the globe. The Pause button covers WCAG 2.2.2 (pause moving content), but a visitor sensitive to motion has to find and press it. An examiner may question this.
 Source: `components/landing/globe-hero.tsx`, `e2e/landing.py`.
 Status: Accepted by the owner on 1 Dec; built, not yet pushed.
+
+---
+
+Decision #: D-037
+Date: 2026-12-01
+Module: Notifications, deployment
+Decision: Run the email notification cron once a day (03:00 UTC) instead of every 5 minutes (D-033). Look back two days and send at most 100 per run.
+Rationale: Vercel's Hobby plan allows only daily cron jobs and rejected every deployment carrying the 5-minute schedule, including production at `eda46f7`.
+Alternatives considered: Supabase pg_cron calling the route every 5 minutes (free, but needs the cron secret stored in the database and new setup four days before the pre-defense); Vercel Pro (paid, against the free-tier rule); removing the email job.
+Trade-offs accepted: Email can arrive about a day late. In-app notifications are unaffected. More than 100 notifications a day would be delayed or dropped.
+Source: `vercel.json`, `app/api/cron/send-notifications/route.ts`; Vercel deployments `dpl_8vnSViTkdSBYkLzKcTqpaqAnSzWp` and `dpl_5ieDg8JNtGggfgC37Up4iB9BxNmY`.
+Status: Made by Claude to unblock deployment; the owner may revise it.
