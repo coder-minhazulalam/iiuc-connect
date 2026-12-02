@@ -37,10 +37,12 @@ describe("globe", () => {
     expect(dots.length).toBeLessThan(5000);
   });
 
-  it("keeps the hero globe below the navbar", () => {
+  it("keeps the settled globe below the navbar and the hero globe centred", () => {
     for (const [w, h] of [[1440, 820], [1920, 920], [1024, 768], [768, 1024], [375, 812]] as const) {
-      const { hero } = placement(w, h);
-      expect(hero.y - hero.r).toBeGreaterThan(149.99);
+      const { hero, section } = placement(w, h);
+      expect(section.y - section.r).toBeGreaterThan(149.99);
+      expect(hero.x).toBe(w / 2);
+      expect(hero.y).toBe(h * 0.55);
     }
   });
 

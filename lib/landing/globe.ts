@@ -182,7 +182,7 @@ export function drawGlobe(
   return marks;
 }
 
-/** Space kept clear at the top of the hero for the floating navbar, in px. */
+/** Space kept clear at the top of the settled globe for the floating navbar, in px. */
 const NAV_CLEARANCE = 150;
 
 /** Where the globe sits in the hero (progress 0) and in the section after it (progress 1). */
@@ -190,12 +190,12 @@ export function placement(width: number, height: number) {
   const wide = width >= 1024;
   const end = wide ? Math.min(height * 0.55, width * 0.32) : Math.min(width * 0.62, height * 0.36);
   const start = Math.min(width * 0.62, height * 0.43);
-  // The globe's top edge stays below the floating navbar (about 140px tall, with its gap).
-  const heroY = Math.max(height * 0.55, NAV_CLEARANCE + start);
+  // The settled globe sits low and to the right; its top edge stays below the floating navbar.
+  const below = (y: number) => Math.max(y, NAV_CLEARANCE + end);
   return {
-    hero: { x: width / 2, y: heroY, r: start },
+    hero: { x: width / 2, y: height * 0.55, r: start },
     section: wide
-      ? { x: width - end * 0.7, y: height - end * 0.7, r: end }
-      : { x: width * 0.5 + end * 0.12, y: height - end * 0.4, r: end },
+      ? { x: width - end * 0.6, y: below(height - end * 0.7), r: end }
+      : { x: width * 0.5 + end * 0.12, y: below(height - end * 0.4), r: end },
   };
 }
