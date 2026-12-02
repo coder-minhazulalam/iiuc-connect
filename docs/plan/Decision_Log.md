@@ -621,3 +621,15 @@ Alternatives considered: removing admin read from the policies (a schema change 
 Trade-offs accepted: A nonsense search still shows the closest person, now labelled. A search with only meaning matches, such as a synonym, carries the same label. "Opened" is known only to the browser, so it guards against a slip, not against an admin who calls the action directly. Admins still can read other members' rows through the database.
 Source: `app/(app)/sessions/page.tsx`, `app/(app)/dashboard/page.tsx`, `app/(app)/directory/page.tsx`, `app/(app)/admin/verifications/`, `lib/search/related.ts`, `lib/verification/decision.ts`.
 Status: See `docs/evidence/2026-12-03_review_p1_fixes.txt`. Owner decision, 3 December: keep the label; no higher similarity floor.
+
+---
+
+Decision #: D-053
+Date: 2026-12-03
+Module: Verification requests, account deletion
+Decision: The guard on decided verification requests lets `reviewer_id` be cleared when nothing else in the row changes. Everything else about a decided request stays refused.
+Rationale: The foreign key is "on delete set null", and the guard refused that write, so an admin who had decided a claim could not be deleted. The audit log guard already allows the same thing.
+Alternatives considered: keeping a copy of the admin's account (blocks deletion); also requiring that the old reviewer no longer exists (stricter, more to reason about; members have no grant on the column).
+Trade-offs accepted: The database owner or service role can clear a reviewer without deleting the account. After deletion the claim no longer says who decided it, and neither does the audit event.
+Source: `supabase/migrations/20261203100000_reviewer_account_deletion.sql`, `supabase/tests/012_reviewer_deletion.test.sql`. Owner approved applying it to the shared database on 3 December.
+Status: Applied. See `docs/evidence/2026-12-03_reviewer_deletion_checks.txt`.

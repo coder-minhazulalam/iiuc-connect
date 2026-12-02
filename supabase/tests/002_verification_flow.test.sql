@@ -220,7 +220,7 @@ update storage.objects set name = 'c0000000-0000-4000-8000-000000000002/evidence
  where bucket_id = 'verification-documents';
 
 insert into _tap_out (line) select extensions.is(
-  (select array_agg(name) from storage.objects where bucket_id = 'verification-documents'),
+  (select array_agg(name) from storage.objects where bucket_id = 'verification-documents' and name like 'c0000000-%'),
   array['c0000000-0000-4000-8000-000000000002/evidence/front.jpg'],
   'a member can read, but not rename, their uploaded evidence');
 
@@ -263,7 +263,7 @@ insert into _tap_out (line) select extensions.is(
   'an admin can see the claim''s document records');
 
 insert into _tap_out (line) select extensions.is(
-  (select count(*)::int from storage.objects where bucket_id = 'verification-documents'),
+  (select count(*)::int from storage.objects where bucket_id = 'verification-documents' and name like 'c0000000-%'),
   1,
   'an admin can read uploaded evidence');
 

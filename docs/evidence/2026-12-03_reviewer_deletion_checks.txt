@@ -1,0 +1,12 @@
+D-053 checks, 3 December 2026. Hosted development database, each pgTAP run in a rolled-back transaction.
+
+012_reviewer_deletion before the migration   5 of 8 passed; 4, 5 and 7 failed (deletion refused, 22023)
+012_reviewer_deletion after the migration    8 of 8 passed
+002_verification_flow after the migration    55 of 55 passed (run without its comments; two storage
+                                             assertions narrowed to the test's own files, now in the file)
+Security advisors                            one warning, leaked password protection disabled (Auth setting,
+                                             not from this change)
+Afterwards                                   no @test.invalid users left
+
+Not run: the other pgTAP files (001, 003, 005 to 011); the change touches only the guard on
+verification_requests. Performance advisors not run. No app code changed.

@@ -116,4 +116,4 @@ Done: each kind of page has its own drawing. The audit and design review of 22 p
 
 Fixed: admin seeing others' sessions, privacy wording, unlabelled nonsense search results, one-tap approval, test entries in the demo data. Still open from the review: the looping motion has no pause control (an owner decision, D-043), and the P2 and P3 findings. The `e2e` scripts that use the hidden test accounts (`mentorship.py`, `jobs.py`, `notifications.py`) need those profiles set back to `iiuc_community` first.
 
-Found while cleaning up: an admin account that has decided a verification request cannot be deleted. The foreign key tries to clear `reviewer_id` and the guard in `20261122085521_verification_flow.sql` refuses to change a decided request. Deleting the applicant first worked. Not fixed (needs a migration).
+Found while cleaning up: an admin account that has decided a verification request cannot be deleted. The foreign key tries to clear `reviewer_id` and the guard in `20261122085521_verification_flow.sql` refuses to change a decided request. Deleting the applicant first worked. Fixed the same day (D-053).

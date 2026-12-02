@@ -375,3 +375,7 @@ The owner said the same curve repeated everywhere, twice on sign-up. Proposed a 
 ## 2026-12-03 — First-priority review findings fixed (D-052)
 
 Wrote `e2e/review_p1.py` first: on the old build 3 strangers' sessions were listed for an admin, one tap approved the test applicant and a nonsense search counted "1 member". Fixed and reran. Mistake: one of my checks counted the profile to-do list beside "Coming up" and so failed on correct code; narrowed it. Did not raise the search floor, because the 2 December evaluation shows it costs about half the real matches. Hid test profiles and closed test jobs instead of deleting them.
+
+## 2026-12-03 — A reviewing admin can now be deleted (D-053)
+
+Wrote `012_reviewer_deletion.test.sql` first; 3 of 8 failed with the error seen during the cleanup. Replaced the guard function; 8 of 8 pass. Two storage assertions in `002` counted every file in the bucket and now count only the test's own, because the shared database holds other uploads.
