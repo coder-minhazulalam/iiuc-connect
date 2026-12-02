@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 
 import { PointerGlow } from "@/components/motion/primitives";
+import { SmoothScroll } from "@/components/motion/smooth-scroll";
 
 import "./globals.css";
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col bg-background text-foreground">
         {children}
         <PointerGlow />
+        <SmoothScroll />
       </body>
     </html>
   );

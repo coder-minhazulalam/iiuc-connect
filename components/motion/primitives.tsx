@@ -11,7 +11,10 @@ import {
   type ElementType,
   type HTMLAttributes,
   type ReactNode,
+  type RefObject,
 } from "react";
+
+import { approach } from "@/lib/ui/approach";
 
 /**
  * The site's motion toolkit (D-038). Everything is plain CSS plus a few small observers: no
@@ -101,16 +104,16 @@ export function Reveal({ as: Tag = "div", from = "up", delay = 0, style, childre
 }
 
 /**
- * A section that reports how far it has travelled through the viewport as CSS variables:
- * `--p` (0 to 1 over its whole pass, for parallax) and `--draw` (0 to 1 while its top half crosses
- * the screen, for things that draw themselves). Both default to the finished state in CSS.
+ * Keeps `--p` and `--draw` on an element in step with the scroll. `measure` says where they should
+ * be; the values shown ease toward that (see `approach`), so a wheel jump plays as a glide. The
+ * first measurement and anything that happens offscreen are applied at once. The loop runs only
+ * until the values settle.
  */
-export function Scene({
-  as: Tag = "section",
-  children,
-  ...rest
-}: HTMLAttributes<HTMLElement> & { as?: ElementType }) {
-  const ref = useRef<HTMLElement>(null);
+function useScrollVars(
+  ref: RefObject<HTMLElement | null>,
+  measure: (el: HTMLElement) => { p: number; draw: number },
+  rootMargin: string,
+) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -120,24 +123,37 @@ export function Scene({
       return;
     }
     let frame = 0;
+    let last = 0;
     let near = false;
-    const update = () => {
-      frame = 0;
-      const box = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      el.style.setProperty("--p", clamp((vh - box.top) / (vh + box.height)).toFixed(3));
-      el.style.setProperty("--draw", clamp((vh * 0.8 - box.top) / (Math.max(1, box.height) * 0.55)).toFixed(3));
+    let shown = measure(el);
+    const write = () => {
+      el.style.setProperty("--p", shown.p.toFixed(4));
+      el.style.setProperty("--draw", shown.draw.toFixed(4));
+    };
+    const step = (now: number) => {
+      const dt = last ? Math.min(0.05, Math.max(0, (now - last) / 1000)) : 1 / 60;
+      const target = measure(el);
+      shown = near
+        ? { p: approach(shown.p, target.p, dt), draw: approach(shown.draw, target.draw, dt) }
+        : target;
+      write();
+      const settled = shown.p === target.p && shown.draw === target.draw;
+      last = settled ? 0 : now;
+      frame = settled ? 0 : requestAnimationFrame(step);
+    };
+    const run = () => {
+      if (!frame) frame = requestAnimationFrame(step);
     };
     const wake = () => {
-      if (near && !frame) frame = requestAnimationFrame(update);
+      if (near) run();
     };
-    update();
+    write();
     const observer = new IntersectionObserver(
       ([entry]) => {
         near = !!entry?.isIntersecting;
-        wake();
+        run();
       },
-      { rootMargin: "20% 0px" },
+      { rootMargin },
     );
     observer.observe(el);
     window.addEventListener("scroll", wake, { passive: true });
@@ -148,7 +164,35 @@ export function Scene({
       window.removeEventListener("resize", wake);
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [ref, measure, rootMargin]);
+}
+
+function passThrough(el: HTMLElement) {
+  const box = el.getBoundingClientRect();
+  const vh = window.innerHeight;
+  return {
+    p: clamp((vh - box.top) / (vh + box.height)),
+    draw: clamp((vh * 0.8 - box.top) / (Math.max(1, box.height) * 0.55)),
+  };
+}
+
+function pinTravel(el: HTMLElement) {
+  const travel = clamp(-el.getBoundingClientRect().top / Math.max(1, el.offsetHeight - window.innerHeight));
+  return { p: travel, draw: clamp(travel / 0.85) };
+}
+
+/**
+ * A section that reports how far it has travelled through the viewport as CSS variables:
+ * `--p` (0 to 1 over its whole pass, for parallax) and `--draw` (0 to 1 while its top half crosses
+ * the screen, for things that draw themselves). Both default to the finished state in CSS.
+ */
+export function Scene({
+  as: Tag = "section",
+  children,
+  ...rest
+}: HTMLAttributes<HTMLElement> & { as?: ElementType }) {
+  const ref = useRef<HTMLElement>(null);
+  useScrollVars(ref, passThrough, "20% 0px");
   return (
     <Tag ref={ref} {...rest}>
       {children}
@@ -170,43 +214,7 @@ export function PinnedScene({
   ...rest
 }: HTMLAttributes<HTMLElement> & { pin?: number }) {
   const ref = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (reducedNow()) {
-      el.style.setProperty("--p", "0.5");
-      el.style.setProperty("--draw", "1");
-      return;
-    }
-    let frame = 0;
-    let near = false;
-    const update = () => {
-      frame = 0;
-      const travel = clamp(-el.getBoundingClientRect().top / Math.max(1, el.offsetHeight - window.innerHeight));
-      el.style.setProperty("--p", travel.toFixed(3));
-      el.style.setProperty("--draw", clamp(travel / 0.85).toFixed(3));
-    };
-    const wake = () => {
-      if (near && !frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        near = !!entry?.isIntersecting;
-        wake();
-      },
-      { rootMargin: "10% 0px" },
-    );
-    observer.observe(el);
-    window.addEventListener("scroll", wake, { passive: true });
-    window.addEventListener("resize", wake);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", wake);
-      window.removeEventListener("resize", wake);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
+  useScrollVars(ref, pinTravel, "10% 0px");
   return (
     <section
       ref={ref}

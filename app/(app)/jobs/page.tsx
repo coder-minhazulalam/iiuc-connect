@@ -289,7 +289,7 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
               {shown.map((job) => (
                 <li
                   key={job.id}
-                  className="group relative flex gap-5 rounded-2xl border border-border bg-surface p-4 transition-colors duration-150 hover:border-brand/50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand sm:p-5"
+                  className="group relative flex gap-5 rounded-2xl border border-border bg-surface p-4 transition-colors duration-300 hover:border-brand/50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand sm:p-5"
                 >
                   {/* Portrait fills its box, so the box sets the size. */}
                   <div className="w-20 shrink-0 self-start sm:w-24">

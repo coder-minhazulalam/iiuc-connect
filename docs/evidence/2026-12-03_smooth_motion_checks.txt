@@ -1,0 +1,14 @@
+2026-12-03 smooth motion checks (D-049), local
+
+Before: route-link progress per instant 100px scroll step (770x682): 0, 0, 0, 0.16, 0.44, 0.75, 1; dot centre 7px left and 7px above the line tip.
+
+After, production build, headless Chromium:
+  unit tests 335/335 (23 files); lint, typecheck, build pass
+  e2e/landing.py: 0 failed
+    one wheel jump in the route between sections: 45 distinct frames of 45
+    one wheel jump in the pinned steps: 45 distinct frames of 45
+    one mouse-wheel step of 300px: 26 scroll positions, ended at 300
+    dot to line tip: 0.0px
+  e2e/ui_audit.py (axe, overflow) on /sign-in /sign-up /about /help /privacy: 0 problems
+  probe: <details> open and close each pass through 17 heights; an inner scrolling box keeps its
+  wheel; Home during a glide wins; wheel clamps at the bottom; a programmatic scroll ends the glide

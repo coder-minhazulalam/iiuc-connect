@@ -120,6 +120,39 @@ with sync_playwright() as p:
         window.scrollTo(0, 0); requestAnimationFrame(step) })""")
     print(f"INFO frame gap while scrolling (headless): median {gaps[0]:.1f} ms, p95 {gaps[1]:.1f} ms")
 
+    # One instant 100px jump (a wheel notch with OS animations off) must play as many frames.
+    def jump(selector, start):
+        page.evaluate(f"""() => {{ const el = document.querySelector('{selector}');
+            window.scrollTo({{top: el.getBoundingClientRect().top + scrollY + ({start}), behavior: 'instant'}}) }}""")
+        page.wait_for_timeout(2000)
+        return page.evaluate(f"""() => new Promise(done => {{ const el = document.querySelector('{selector}'), seen = new Set(); let n = 0;
+            window.scrollBy({{top: 100, behavior: 'instant'}});
+            const tick = () => {{ seen.add(el.style.getPropertyValue('--draw') + '/' + el.style.getPropertyValue('--p'));
+                if (++n < 45) requestAnimationFrame(tick); else done(seen.size) }};
+            requestAnimationFrame(tick) }})""")
+
+    for selector, start, label in ((".route-link", -400, "route between sections"), (".pinned", 500, "pinned steps")):
+        frames = jump(selector, start)
+        check(f"one wheel jump glides in the {label}", frames >= 15, f"{frames} distinct frames")
+
+    page.evaluate("() => window.scrollTo({top: 0, behavior: 'instant'})")
+    page.wait_for_timeout(1500)
+    page.evaluate("""() => { window.__ys = new Set(); const t = () => { window.__ys.add(scrollY); if (window.__ys.size < 500) requestAnimationFrame(t) }; requestAnimationFrame(t) }""")
+    page.mouse.move(700, 400)
+    page.mouse.wheel(0, 300)
+    page.wait_for_timeout(1500)
+    ys = page.evaluate("() => [window.__ys.size, scrollY]")
+    check("a mouse-wheel step scrolls as a glide (D-049)", ys[0] >= 15 and abs(ys[1] - 300) <= 2, f"{ys[0]} positions, ended at {ys[1]}")
+
+    off = page.evaluate("""() => { const el = document.querySelector('.route-link'); el.style.setProperty('--p', '0.43');
+        const dot = el.querySelector('.route-link-dot').getBoundingClientRect(), box = el.getBoundingClientRect(), path = el.querySelector('.fill');
+        const tip = path.getPointAtLength(path.getTotalLength() * (0.43 - 0.18) * 2);
+        return Math.hypot(dot.x + dot.width / 2 - box.x - tip.x, dot.y + dot.height / 2 - box.y - tip.y) }""")
+    check("the dot sits on the end of the line", off < 1.5, f"{off:.1f}px off")
+    page.evaluate("""() => window.scrollTo({top: document.querySelector('.route-link').getBoundingClientRect().top + scrollY - 250, behavior: 'instant'})""")
+    page.wait_for_timeout(1500)
+    page.screenshot(path=str(OUT / "6-route-link.png"))
+
     scroll(page, 820 + 1300 + 150)
     page.screenshot(path=str(OUT / "5-nav-over-light.png"))
     scroll(page, 0, 1500)

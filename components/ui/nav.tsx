@@ -20,7 +20,7 @@ export function Segmented({
           href={o.href}
           aria-current={o.active ? "true" : undefined}
           className={cn(
-            "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold no-underline transition-colors duration-150",
+            "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold no-underline transition-colors duration-300",
             o.active
               ? "border-transparent bg-accent text-on-brand"
               : "border-white/30 text-foreground hover:bg-white/10",

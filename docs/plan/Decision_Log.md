@@ -572,3 +572,14 @@ Trade-offs accepted: Not covered: completed sessions and feedback (past slots ar
 Source: `app/(app)/directory/search-form.tsx`, `app/(app)/directory/page.tsx`, `supabase/demo/demo_data_more.sql`, `supabase/demo/demo_cleanup.sql`.
 Status: Seed applied to the hosted development database (79 members now visible). Not pushed.
 
+---
+
+Decision #: D-049
+Date: 2026-12-03
+Module: Motion, site-wide (extends D-038, D-043)
+Decision: Scroll-driven values (`--p`, `--draw`) ease toward the scroll position instead of copying it (`lib/ui/approach.ts`, one hook shared by `Scene` and `PinnedScene`). The mouse wheel scrolls as a glide through a small component of our own (`components/motion/smooth-scroll.tsx`); touch, trackpad streams, keyboard, scrollbar, Ctrl+wheel and scrolling boxes stay native. Hover colours, `transition` classes (300 ms, one ease-out), reveals, page entrances and `<details>` open and close are softened. The route between landing sections draws over a longer stretch on the globe's smootherstep curve. Two visual faults in the same place fixed: the dot sat 10px off the end of its line, and the glow under the first route began as a hard horizontal edge.
+Rationale: The owner saw the route line play as three frames. Measured: with 100px wheel jumps its progress took the values 0.16, 0.44, 0.75, 1. Chrome smooths the wheel itself unless the OS has animation effects off, which D-043 records for the owner's laptop. The owner then asked for the smoothness of the hero-to-globe transition (which already eased) everywhere.
+Alternatives considered: the Lenis library (better tested across devices, but a new dependency and D-038 chose none); only easing the scroll-driven values (the page itself would still jump); CSS `scroll-behavior: smooth` (does not affect the wheel).
+Trade-offs accepted: Intercepting the wheel overrides an OS preference and adds about a third of a second of settling, on top of the choice already made in D-043. A precision touchpad that sends steps of 40px or more is glided too. `<details>` glides only in browsers with `::details-content` and `interpolate-size`; others open at once. Keyboard scrolling and in-page anchor jumps are not smoothed.
+Source: `lib/ui/approach.ts`, `lib/ui/wheel.ts`, `components/motion/`, `app/globals.css`, `e2e/landing.py`.
+Status: Checked on a local production build in headless Chromium (`docs/evidence/2026-12-03_smooth_motion_checks.txt`). Not checked: the owner's laptop, a real touchpad or phone, Firefox, Safari, signed-in pages.

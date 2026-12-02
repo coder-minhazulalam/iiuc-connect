@@ -56,6 +56,9 @@
     var(--font-jakarta), system-ui, -apple-system, "Segoe UI", Roboto,
     "Noto Sans", "Noto Sans Bengali", "Nirmala UI", "Helvetica Neue", Arial,
     sans-serif;
+  /* Every `transition` class glides on the same curve and takes long enough to be seen (D-049). */
+  --default-transition-duration: 300ms;
+  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body {
@@ -106,6 +109,38 @@ html {
   a:hover {
     text-decoration-thickness: 2px;
   }
+
+  /* Hover and open states fade rather than snap, with or without a `transition` class. */
+  a,
+  button,
+  summary {
+    transition:
+      color 300ms var(--ease-out),
+      background-color 300ms var(--ease-out),
+      border-color 300ms var(--ease-out),
+      opacity 300ms var(--ease-out),
+      text-decoration-thickness 300ms var(--ease-out);
+  }
+
+  /* <details> opens and closes by gliding. Browsers without ::details-content open it at once. */
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size 450ms var(--ease-out),
+      opacity 450ms var(--ease-out),
+      content-visibility 450ms allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
 }
 
 @layer components {
@@ -119,7 +154,7 @@ html {
 
   /* 3rem tall: comfortably above the 44px minimum touch target. */
   .button {
-    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-base font-semibold no-underline transition-[background-color,box-shadow,transform] duration-150;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-base font-semibold no-underline transition-[background-color,box-shadow,transform] duration-300 ease-(--ease-out);
   }
 
   /* Pressed: the whole button gives a little, so the click is felt before the page answers. */
@@ -173,7 +208,7 @@ html {
 
   /* 16px text stops iOS Safari zooming the page when a field is focused. */
   .field {
-    @apply block min-h-12 w-full rounded-xl bg-background px-4 text-base text-foreground transition-[color,background-color,border-color,box-shadow] duration-200;
+    @apply block min-h-12 w-full rounded-xl bg-background px-4 text-base text-foreground transition-[color,background-color,border-color,box-shadow] duration-300 ease-(--ease-out);
     border: 1px solid var(--field-border);
   }
 
@@ -194,6 +229,16 @@ html {
       transparent
     );
     background-repeat: no-repeat;
+  }
+
+  /* Further down a page the glow needs room above it: centred on the top edge, it starts as a hard
+     line against the block before. */
+  .scene.page-glow {
+    background-image: radial-gradient(
+      ellipse 44rem 26rem at 82% 26rem,
+      rgb(34 197 94 / 0.16),
+      transparent
+    );
   }
 
   /* Landing page (D-034). --glass runs from 0 at the top to 1 once scrolled. */
@@ -261,7 +306,7 @@ html {
   /* A signed-in or account page arrives: its blocks rise in turn, lists a beat after. Short, because
      people are here to do something. Applied by app/(app)/template.tsx and app/(auth)/template.tsx. */
   .page-enter > * {
-    animation: rise-in 320ms var(--ease-out) backwards;
+    animation: rise-in 560ms var(--ease-out) backwards;
   }
   .page-enter > :nth-child(2) { animation-delay: 50ms; }
   .page-enter > :nth-child(3) { animation-delay: 100ms; }
@@ -271,7 +316,7 @@ html {
 
   .page-enter > * ul > li,
   .page-enter > * ol > li {
-    animation: rise-in 360ms var(--ease-out) backwards;
+    animation: rise-in 600ms var(--ease-out) backwards;
   }
   .page-enter > * :is(ul, ol) > li:nth-child(1) { animation-delay: 90ms; }
   .page-enter > * :is(ul, ol) > li:nth-child(2) { animation-delay: 130ms; }
@@ -284,9 +329,9 @@ html {
      is visible. Each element names the direction it arrives from. */
   [data-reveal] {
     transition:
-      opacity 700ms var(--ease-out) var(--d, 0ms),
-      transform 700ms var(--ease-out) var(--d, 0ms),
-      filter 700ms var(--ease-out) var(--d, 0ms);
+      opacity 850ms var(--ease-out) var(--d, 0ms),
+      transform 850ms var(--ease-out) var(--d, 0ms),
+      filter 850ms var(--ease-out) var(--d, 0ms);
   }
   [data-reveal="pending"] {
     opacity: 0;
@@ -412,7 +457,7 @@ html {
      pushes them below a mask until the section arrives. */
   /* An answer opening inside <details> (FaqList and friends). */
   .faq-answer {
-    animation: rise-in 320ms var(--ease-out);
+    animation: rise-in 500ms var(--ease-out);
   }
 
   [data-words] .w {
@@ -444,7 +489,9 @@ html {
   /* The route that runs between landing sections: a dashed track, a line that fills as the gap
      scrolls past, and a glowing dot riding its end into the next section (RouteLink). */
   .route-link {
-    --t: clamp(0, calc((var(--p) - 0.28) * 2.6), 1);
+    --u: clamp(0, calc((var(--p) - 0.18) * 2), 1);
+    /* The globe's curve (smootherstep): the line sets off and arrives softly. */
+    --t: calc(var(--u) * var(--u) * var(--u) * (var(--u) * (var(--u) * 6 - 15) + 10));
     position: relative;
     width: 200px;
     height: 200px;
@@ -476,7 +523,6 @@ html {
     left: 0;
     width: 14px;
     height: 14px;
-    margin: -7px 0 0 -7px;
     border-radius: 999px;
     background: var(--brand-strong);
     box-shadow:

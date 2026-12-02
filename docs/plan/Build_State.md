@@ -1,6 +1,6 @@
 # IIUC Connect — Build State
 
-Updated: 2026-12-02 · Feature freeze: 29 Nov 2026 (passed) · Pre-defense: 5 December 2026 · Days to pre-defense: 3
+Updated: 2026-12-03 · Feature freeze: 29 Nov 2026 (passed) · Pre-defense: 5 December 2026 · Days to pre-defense: 2
 
 ## Today's position
 
@@ -9,6 +9,8 @@ Accounts, verification, directory, mentorship, jobs, in-app notifications, and a
 On 2 Dec night the directory search got two fixes for misspelt words (D-044) and now also finds members by meaning (D-045): a Supabase Edge Function `embed` runs gte-small, `search_members_hybrid` merges keyword and meaning matches, and the directory falls back to words only if the embedding step fails. Applied to the development database, not pushed; 14 new and 38 old pgTAP assertions pass there, `e2e/search.py` was not extended. Tightened the same night (D-046): profiles with no content get no embedding and meaning-only results are capped at 10. The supervisor's AI-use policy is unanswered, so this should not go into the report until it is.
 
 Later on 2 Dec the meaning match was made stricter (D-047): scores are now measured after removing the average profile, because a fixed cosine floor let unrelated people through on short queries such as "ai". The development database now also holds 64 labelled demo members, 10 mentors, 14 jobs, 13 applications and 5 mentorship requests (`supabase/demo/demo_data_more.sql`, removed by `demo_cleanup.sql`), and the directory search box stays on screen while results load (D-048). The `embed` function embeds headline, role, company, industry, skills and bio only. Not yet pushed.
+
+On 3 Dec scroll-driven motion was made to glide (it played in three frames with OS animations off), the mouse wheel now scrolls smoothly and transitions were softened site-wide (D-049). Still to be tried on the owner's laptop and a phone.
 
 ## Key identifiers
 

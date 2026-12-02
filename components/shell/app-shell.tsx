@@ -9,7 +9,7 @@ import { Icon } from "@/components/ui/icons";
 import { TabBar, TopNav } from "./nav-links";
 
 const iconLink =
-  "relative inline-flex size-11 items-center justify-center rounded-full text-foreground no-underline transition-colors duration-150 hover:bg-white/10";
+  "relative inline-flex size-11 items-center justify-center rounded-full text-foreground no-underline transition-colors duration-300 hover:bg-white/10";
 
 /**
  * The frame of every signed-in page: sticky top bar, bottom tab bar on phones, one wide

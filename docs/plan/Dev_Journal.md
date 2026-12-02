@@ -348,3 +348,10 @@ Mistakes and fixes: a first migration failed because `avg(vector)` lives in the 
 
 Checked: see D-047 and D-048. Not checked: a real phone, `e2e/search.py`, the live site, a production build. Cleaned up: the throwaway evaluation account is deleted at the end of this session; the demo data stays for testers.
 
+## 2026-12-03 — Three-frame animation, smooth motion everywhere (D-049)
+
+The owner sent a screenshot of the line between two landing sections: it played in three frames. Measured before changing anything: each 100px wheel jump moved its progress from 0.16 to 0.44 to 0.75 to 1. Eased the scroll-driven values, and while there found the dot 10px off the line (a margin doubled by `offset-path`) and a hard edge in the glow below. The owner then asked for the hero transition's smoothness across the site, so added wheel gliding and softer transitions.
+
+Mistakes and fixes: the dev server kept serving the old stylesheet after the edit, even after a restart, so the first dot check failed; verified against a production build instead. Cause of the stale CSS not investigated.
+
+Checked: see D-049. Not checked: the owner's laptop, real devices, other browsers, signed-in pages, the live site.
