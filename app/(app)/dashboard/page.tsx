@@ -24,7 +24,7 @@ import {
 
 import { MemberCard, type Member } from "../directory/member-card";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "Home" };
 
 export default function DashboardPage() {
   return (
@@ -226,14 +226,14 @@ async function AccountStatus() {
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <LinkButton href="/directory">
-              Browse the member directory
+              Find people
             </LinkButton>
             <LinkButton href="/jobs" variant="quiet">
               See open jobs
             </LinkButton>
           </div>
           <p className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/sessions">Your sessions</Link>
+            <Link href="/sessions">Your mentoring</Link>
             <Link href="/profile">Edit your profile</Link>
             {adminLink}
           </p>

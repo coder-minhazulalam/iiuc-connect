@@ -155,7 +155,7 @@ async function Queue({
 
       <Link href="/dashboard" className="inline-flex items-center gap-2 self-start">
         <Icon name="arrow-right" className="rotate-180" />
-        Back to your dashboard
+        Back to Home
       </Link>
     </div>
   );

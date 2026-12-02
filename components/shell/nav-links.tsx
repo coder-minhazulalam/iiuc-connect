@@ -10,9 +10,9 @@ import { cn } from "@/lib/ui/cn";
 type Item = { href: string; label: string; tab: string; icon: IconName; match: string[] };
 
 const items: Item[] = [
-  { href: "/dashboard", label: "Dashboard", tab: "Home", icon: "home", match: ["/dashboard"] },
-  { href: "/directory", label: "Directory", tab: "Directory", icon: "users", match: ["/directory", "/members"] },
-  { href: "/sessions", label: "Sessions", tab: "Sessions", icon: "calendar", match: ["/sessions"] },
+  { href: "/dashboard", label: "Home", tab: "Home", icon: "home", match: ["/dashboard"] },
+  { href: "/directory", label: "People", tab: "People", icon: "users", match: ["/directory", "/members"] },
+  { href: "/sessions", label: "Mentoring", tab: "Mentoring", icon: "calendar", match: ["/sessions"] },
   { href: "/jobs", label: "Jobs", tab: "Jobs", icon: "briefcase", match: ["/jobs"] },
 ];
 

@@ -15,7 +15,7 @@ export const faqGroups: FaqGroup[] = [
         a: (
           <p>
             Students and graduates of International Islamic University Chittagong. Anyone can create an
-            account, but the directory, sessions and jobs are open only to members whose affiliation has been
+            account, but People, Mentoring and Jobs are open only to members whose affiliation has been
             verified.
           </p>
         ),
@@ -66,7 +66,7 @@ export const faqGroups: FaqGroup[] = [
         a: (
           <p>
             An admin reviews each request by hand, so there is no fixed time. The result appears on your verify page
-            and your dashboard.
+            and your Home page.
           </p>
         ),
       },
@@ -95,7 +95,7 @@ export const faqGroups: FaqGroup[] = [
   },
   {
     id: "directory",
-    title: "Directory and privacy",
+    title: "People and privacy",
     items: [
       {
         q: "Who can see my profile?",
@@ -123,8 +123,8 @@ export const faqGroups: FaqGroup[] = [
         ),
       },
       {
-        q: "How do I stay out of the directory?",
-        a: <p>Set your profile visibility to &quot;Only me&quot;. You will not appear in the directory.</p>,
+        q: "How do I stop others finding me?",
+        a: <p>Set your profile visibility to &quot;Only me&quot;. Other members will not find you.</p>,
       },
     ],
   },
@@ -158,7 +158,7 @@ export const faqGroups: FaqGroup[] = [
         q: "Can I cancel?",
         a: (
           <p>
-            Yes. You can cancel a request or a session from <Link href="/sessions">Sessions</Link>.
+            Yes. You can cancel a request or a session from <Link href="/sessions">Mentoring</Link>.
           </p>
         ),
       },
@@ -166,7 +166,7 @@ export const faqGroups: FaqGroup[] = [
         q: "How do I become a mentor?",
         a: (
           <p>
-            Verified graduates can turn on mentoring on the <Link href="/sessions">Sessions</Link> page, set weekly time
+            Verified graduates can turn on mentoring on the <Link href="/sessions">Mentoring</Link> page, set weekly time
             windows and choose a weekly limit. After a session each side can leave feedback.
           </p>
         ),

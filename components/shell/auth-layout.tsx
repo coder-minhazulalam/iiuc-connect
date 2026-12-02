@@ -39,7 +39,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
               </span>
             </p>
             <p className="mt-3 text-lg text-white/85">
-              Every member sends proof of their IIUC affiliation, and an admin checks it, before they appear in the directory.
+              Every member sends proof of their IIUC affiliation, and an admin checks it, before other members can find them.
             </p>
             <ul className="cascade mt-6 flex flex-col gap-3 text-white/90">
               {[

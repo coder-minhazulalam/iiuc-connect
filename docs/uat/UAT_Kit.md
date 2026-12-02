@@ -57,7 +57,7 @@ Task cards use plain words and never the names of buttons. The person reads the 
 | # | Card text | Success means | Cap |
 |---|---|---|---|
 | S1 | "You want career advice from a graduate. Ask one of them for a session." | Request sent for a free slot | 5 min |
-| S2 | "Find out whether they answered." (observer accepts or declines the request from the mentor demo account) | Finds the answer on the sessions page or in notifications | 3 min |
+| S2 | "Find out whether they answered." (observer accepts or declines the request from the mentor demo account) | Finds the answer on the Mentoring page or in notifications | 3 min |
 | S3 | "Find a job that suits you and apply with a short message." | Application sent | 5 min |
 
 ### Alumni (T1 to T3 on the sheet)

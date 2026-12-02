@@ -1,6 +1,6 @@
 # IIUC Connect: rules for Claude Code
 
-CSE thesis by Maruf Khan and Md Minhajul Alam (supervisor Jamil As-ad). Pre-defense **5 Dec 2026**, feature freeze **29 Nov 2026**. Free tiers only.
+CSE thesis by Maruf Khan and Md Minhajul Alam (supervisor Jamil As-ad). Pre-defense moved on 3 Dec 2026 to about **early January 2027** (exact date to be confirmed). **No feature freeze**: keep building (D-054). Free tiers only.
 
 ## Read first, every session
 

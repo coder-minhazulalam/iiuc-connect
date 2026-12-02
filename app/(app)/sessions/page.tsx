@@ -17,7 +17,7 @@ import { MentorProfileForm } from "./mentor-profile-form";
 import { RespondForm } from "./respond-form";
 import { RuleForm } from "./rule-form";
 
-export const metadata: Metadata = { title: "Sessions" };
+export const metadata: Metadata = { title: "Mentoring" };
 
 // Fixed messages looked up by code, so nothing from the URL is shown as text.
 const NOTICES = {
@@ -183,7 +183,7 @@ async function Sessions({
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
       <PageHeader motif="meet"
-        title="Sessions"
+        title="Mentoring"
         description={
           isMentor
             ? "Short one-to-one sessions of 15, 20 or 30 minutes. Students ask for a time you have set below, and you accept or decline. All times are Bangladesh time."
@@ -235,12 +235,12 @@ async function Sessions({
             You have not asked for a session yet.{" "}
             {verified ? (
               <>
-                Find a graduate in the <Link href="/directory">member directory</Link>{" "}
+                Find a graduate in the <Link href="/directory">People page</Link>{" "}
                 and open their page to see their open times.
               </>
             ) : (
               <>
-                Sessions are for verified members.{" "}
+                Mentoring is for verified members.{" "}
                 <Link href="/verify">Verify your affiliation</Link>
               </>
             )}

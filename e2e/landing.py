@@ -76,8 +76,8 @@ with sync_playwright() as p:
     w1 = style(page, nav)
     vw = page.evaluate("document.documentElement.clientWidth")
     check("navbar becomes about 70% wide glass", abs(w1[0] / vw - 0.7) < 0.02 and "blur" in w1[2], str(w1))
-    hit = page.evaluate("() => { const l = [...document.querySelectorAll('section a')].find(a => a.textContent.includes('Explore')); const r = l.getBoundingClientRect(); return l.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2)) }")
-    check("Explore the directory is clickable", hit)
+    hit = page.evaluate("() => { const l = [...document.querySelectorAll('section a')].find(a => a.textContent.includes('Find people')); const r = l.getBoundingClientRect(); return l.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2)) }")
+    check("Find people is clickable", hit)
     check("globe is interactive in its section", style(page, "() => document.querySelector('canvas').style.pointerEvents") == "auto")
     axe(page, "1440 globe section")
 

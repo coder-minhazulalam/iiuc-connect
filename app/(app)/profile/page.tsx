@@ -110,7 +110,7 @@ async function Profile({
               <p className="text-muted">{memberLine(profile)}</p>
             </div>
           ) : (
-            <Alert tone="info" title="Not in the directory yet">
+            <Alert tone="info" title="Others cannot find you yet">
               Other members can find you once your IIUC affiliation is verified.{" "}
               <Link href="/verify">Verify your affiliation</Link>
             </Alert>
@@ -207,11 +207,11 @@ async function Profile({
           </Card>
           <Card as="li" className="flex flex-col gap-2">
             <Icon name="calendar" className="size-6 text-brand" />
-            <h2 className="text-lg font-bold">Sessions</h2>
+            <h2 className="text-lg font-bold">Mentoring</h2>
             <p className="font-semibold">{!verified ? "After verification" : graduate ? "Offer your time" : "Ask for advice"}</p>
             <p className="text-sm text-muted">
               {!verified
-                ? "Sessions open once you are verified."
+                ? "Mentoring opens once you are verified."
                 : graduate
                   ? "Set weekly time windows so students can ask for a session."
                   : "Pick a graduate marked Open to mentor and ask for 15, 20 or 30 minutes."}
@@ -220,7 +220,7 @@ async function Profile({
               href={!verified ? "/verify" : graduate ? "/sessions" : "/directory"}
               className="mt-auto pt-2 text-sm"
             >
-              {!verified ? "Verify first" : graduate ? "Open Sessions" : "Find a mentor"}
+              {!verified ? "Verify first" : graduate ? "Open Mentoring" : "Find a mentor"}
             </Link>
           </Card>
         </ul>

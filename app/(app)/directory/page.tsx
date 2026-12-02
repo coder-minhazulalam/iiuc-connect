@@ -21,7 +21,7 @@ import { isVerified } from "@/lib/verification/status";
 import { MemberCard } from "./member-card";
 import { SearchForm } from "./search-form";
 
-export const metadata: Metadata = { title: "Member directory" };
+export const metadata: Metadata = { title: "People" };
 
 const DESCRIPTION = "Verified IIUC students and graduates who have chosen to be listed.";
 
@@ -38,7 +38,7 @@ export default function DirectoryPage({
 function DirectorySkeleton() {
   return (
     <>
-      <PageHeader motif="network" title="Member directory" description={DESCRIPTION} />
+      <PageHeader motif="network" title="People" description={DESCRIPTION} />
       <Skeleton className="h-12" />
       <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
         {Array.from({ length: 8 }, (_, i) => (
@@ -65,9 +65,9 @@ async function Directory({
   if (!me || !isVerified(me.verification_status)) {
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-        <PageHeader motif="network" title="Member directory" />
+        <PageHeader motif="network" title="People" />
         <Alert tone="info" title="Verification comes first">
-          The directory is for members whose IIUC affiliation is verified, so everyone in it can
+          Only members whose IIUC affiliation is verified can use this page, so everyone on it can
           trust who they find.
         </Alert>
         <div>
@@ -110,7 +110,7 @@ async function Directory({
   // A page past the end is an empty result, not a failure.
   const pastTheEnd = !error && page > 1 && members.length === 0;
   if (error) {
-    return <Alert tone="danger">We could not load the directory. Refresh the page to try again.</Alert>;
+    return <Alert tone="danger">We could not load people. Refresh the page to try again.</Alert>;
   }
 
   const total = members[0]?.total ?? 0;
@@ -147,7 +147,7 @@ async function Directory({
 
   return (
     <>
-      <PageHeader motif="network" title="Member directory" description={DESCRIPTION} />
+      <PageHeader motif="network" title="People" description={DESCRIPTION} />
 
       <div className="flex flex-col gap-4">
         <SearchForm key={`${q}|${who ?? ""}`} q={q} who={who} />

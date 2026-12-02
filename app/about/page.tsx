@@ -27,8 +27,8 @@ const steps = [
     body: "An admin compares the document with what you wrote, then approves it or declines it with a reason you can act on. Made a mistake? Withdraw the request and send a corrected one.",
   },
   {
-    title: "You join the directory",
-    body: "Verified members can search the directory by name, skill or what someone does, ask for mentorship sessions and apply to jobs. Only verified graduates can post jobs and offer sessions.",
+    title: "Other members can find you",
+    body: "Verified members can search People by name, skill or what someone does, ask for mentorship sessions and apply to jobs. Only verified graduates can post jobs and offer sessions.",
   },
 ] as const;
 
@@ -58,7 +58,7 @@ export default function AboutPage() {
             network, nobody can tell whether the person writing is who they say.
           </p>
           <p>
-            IIUC Connect answers all three: a directory to find graduates, short sessions to talk to them, a jobs
+            IIUC Connect answers all three: a People page to find graduates, short sessions to talk to them, a jobs
             board, and a check so you know who you are dealing with. All of it is open only to people who have been
             checked.
           </p>

@@ -102,7 +102,7 @@ async function Notifications({
           <div className="cascade grid gap-4 sm:grid-cols-2">
             {(
               [
-                ["Sessions", "calendar", ["request_received", "request_accepted", "request_declined", "request_expired"]],
+                ["Mentoring", "calendar", ["request_received", "request_accepted", "request_declined", "request_expired"]],
                 ["Jobs", "briefcase", ["application_received", "application_shortlisted", "application_rejected"]],
               ] as const
             ).map(([title, icon, kinds]) => (

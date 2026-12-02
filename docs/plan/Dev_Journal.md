@@ -379,3 +379,7 @@ Wrote `e2e/review_p1.py` first: on the old build 3 strangers' sessions were list
 ## 2026-12-03 — A reviewing admin can now be deleted (D-053)
 
 Wrote `012_reviewer_deletion.test.sql` first; 3 of 8 failed with the error seen during the cleanup. Replaced the guard function; 8 of 8 pass. Two storage assertions in `002` counted every file in the bucket and now count only the test's own, because the shared database holds other uploads.
+
+## 2026-12-03 — Freeze lifted; sections renamed (D-054)
+
+Wrote `e2e/names.py` first: 21 checks failed on the old names, 0 after the rename. `landing.py` then crashed because it still looked for the "Explore" button; fixed the script and it passed. Updated the user-test kit where it named the sessions page.

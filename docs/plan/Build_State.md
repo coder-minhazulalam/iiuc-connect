@@ -1,6 +1,6 @@
 # IIUC Connect — Build State
 
-Updated: 2026-12-03 · Feature freeze: 29 Nov 2026 (passed) · Pre-defense: 5 December 2026 · Days to pre-defense: 2
+Updated: 2026-12-03 · No feature freeze (lifted by the owner, D-054) · Pre-defense: about early January 2027, exact date to be confirmed
 
 ## Today's position
 

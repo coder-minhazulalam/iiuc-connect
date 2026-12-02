@@ -633,3 +633,15 @@ Alternatives considered: keeping a copy of the admin's account (blocks deletion)
 Trade-offs accepted: The database owner or service role can clear a reviewer without deleting the account. After deletion the claim no longer says who decided it, and neither does the audit event.
 Source: `supabase/migrations/20261203100000_reviewer_account_deletion.sql`, `supabase/tests/012_reviewer_deletion.test.sql`. Owner approved applying it to the shared database on 3 December.
 Status: Applied. See `docs/evidence/2026-12-03_reviewer_deletion_checks.txt`.
+
+---
+
+Decision #: D-054
+Date: 2026-12-03
+Module: Schedule, scope, section names
+Decision: Owner: "there is no freezer, build build and build, pre defense is now one month later". The feature freeze is lifted and the pre-defense moves about a month (written as early January 2027 until the date is confirmed). Scope widens beyond the Master File: People filters, profile photos, more job fields, Events with RSVP, a shared reporting and moderation module, Community, then messaging. First step, done: the menu and page names are Home (was Dashboard), People (was Directory or Member directory) and Mentoring (was Sessions). Web addresses, file names and the word "session" for a booked meeting are unchanged.
+Rationale: Short words a student understands; the phone tab bar already called the first one Home.
+Alternatives considered: Network (suggests a connect button that does not exist); Career Hub (too long for a tab); Campus Life (says less than Events); renaming the addresses too (breaks saved links and stored notification links).
+Trade-offs accepted: Addresses still read /dashboard, /directory and /sessions. Community was listed as future work and messaging was not planned, so both need moderation work and a report amendment.
+Source: `components/shell/`, page titles under `app/`, `e2e/names.py`.
+Status: Names done. See `docs/evidence/2026-12-03_section_names_checks.txt`.

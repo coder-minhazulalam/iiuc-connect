@@ -8,7 +8,7 @@ import { FaqList } from "@/components/ui/faq";
 export const metadata: Metadata = {
   title: "Help and questions",
   description:
-    "Answers about verification, the directory, mentorship sessions, jobs and your privacy on IIUC Connect.",
+    "Answers about verification, finding people, mentorship sessions, jobs and your privacy on IIUC Connect.",
 };
 
 export default function HelpPage() {

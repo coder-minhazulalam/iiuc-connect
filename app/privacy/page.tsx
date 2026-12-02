@@ -20,7 +20,7 @@ const summary: { icon: IconName; title: string; body: string }[] = [
 const kept = [
   ["Your account", "Your email address and a password. The password is handled by our sign-in provider; we never see it."],
   ["Your profile", "Whatever you add: name, headline, about, skills, job title, company, city, industry and links."],
-  ["Search summary", "A list of numbers made from your profile text, so the directory can find you by meaning. It is made on the same server that stores your data and is never sent to another company. It is removed when your profile is set to \"Only me\" or is not verified."],
+  ["Search summary", "A list of numbers made from your profile text, so the People search can find you by meaning. It is made on the same server that stores your data and is never sent to another company. It is removed when your profile is set to \"Only me\" or is not verified."],
   ["Verification", "The details you give (student ID, department, batch, graduation year), the document you attach, and the admin's decision. Every change of status is recorded in a log nobody can edit."],
   ["Mentorship", "Mentor settings, session requests (goal and questions), meeting links, session outcomes and feedback."],
   ["Jobs", "Jobs you post, applications you send with their messages, and any CV you attach."],
@@ -113,7 +113,7 @@ export default function PrivacyPage() {
           <ul className="mt-3 flex flex-col gap-2 leading-7 text-muted">
             <li>Change who sees your profile on <Link href="/profile">your profile</Link>.</li>
             <li>Withdraw a verification request, an application, or cancel a session before it happens.</li>
-            <li>Leave the directory by choosing &quot;Only me&quot;.</li>
+            <li>Stop showing up under People by choosing &quot;Only me&quot;.</li>
             <li>There is no self-service account deletion yet.</li>
           </ul>
         </Reveal>

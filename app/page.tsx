@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 const steps = [
   {
     title: "Prove you belong",
-    body: "Sign up, confirm your email, then send your IIUC details and a document that shows them. An admin reviews it before you appear in the directory.",
+    body: "Sign up, confirm your email, then send your IIUC details and a document that shows them. An admin reviews it before other members can find you.",
   },
   {
     title: "Find the right person",
@@ -55,7 +55,7 @@ const audiences = [
 ] as const;
 
 const trust = [
-  { icon: "shield-check", title: "Checked by a person", body: "An admin compares your document with your details before you appear in the directory." },
+  { icon: "shield-check", title: "Checked by a person", body: "An admin compares your document with your details before other members can find you." },
   { icon: "clock", title: "Recorded permanently", body: "Every change of verification status is written to a log that nobody can edit." },
   { icon: "building", title: "Built into the database", body: "The rules about who can see what are part of the database itself, not only of the screens." },
 ] as const;
@@ -126,7 +126,7 @@ export default function HomePage() {
                 size="lg"
                 className="self-start rounded-full border-transparent bg-white text-forest hover:bg-white/90"
               >
-                Explore the directory
+                Find people
               </LinkButton>
             </div>
           </div>
@@ -186,7 +186,7 @@ export default function HomePage() {
           <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-24 px-4 sm:px-6">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
               <Reveal from="left">
-                <Headline className="text-3xl font-extrabold sm:text-4xl">A directory you can trust</Headline>
+                <Headline className="text-3xl font-extrabold sm:text-4xl">People you can trust</Headline>
                 <p className="mt-4 max-w-lg text-lg text-muted">
                   Every member has sent proof of their IIUC affiliation, and an admin has checked it.
                   Search puts the best match first and forgives small typos, so a misspelt skill still

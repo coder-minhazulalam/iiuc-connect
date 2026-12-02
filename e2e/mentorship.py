@@ -101,7 +101,7 @@ def sign_in(page, c):
 
 def open_sessions(page):
     page.goto(f"{BASE}/sessions")
-    page.get_by_role("heading", level=1, name="Sessions").wait_for(timeout=30000)
+    page.get_by_role("heading", level=1, name="Mentoring").wait_for(timeout=30000)
     page.wait_for_timeout(1200)
 
 

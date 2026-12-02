@@ -271,7 +271,7 @@ export function RequestDemo() {
 const visibility = [
   ["Everyone", "Even visitors who are not signed in can read your name, headline and work details."],
   ["IIUC members", "Only members whose affiliation is verified can find you."],
-  ["Only me", "You will not appear in the directory."],
+  ["Only me", "Other members will not find you."],
 ] as const;
 
 /** The profile visibility choice. It cycles by itself while on screen until the visitor picks one. */

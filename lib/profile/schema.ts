@@ -27,7 +27,7 @@ export const VISIBILITY_LABELS: Record<
   },
   private: {
     title: "Only me",
-    detail: "You will not appear in the directory.",
+    detail: "Other members will not find you.",
   },
 };
 

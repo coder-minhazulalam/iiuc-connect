@@ -104,7 +104,7 @@ export function DecisionForm({
             Approve {name}, student ID {studentId}?
           </p>
           <p className="text-sm text-muted">
-            They become a verified member and can appear in the directory. There is no undo on this page.
+            They become a verified member and other members can find them. There is no undo on this page.
           </p>
           <input type="hidden" name="confirmed" value="yes" />
           <div className="flex flex-col gap-3 sm:flex-row">

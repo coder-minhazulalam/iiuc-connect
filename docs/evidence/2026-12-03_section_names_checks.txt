@@ -1,0 +1,14 @@
+D-054 section names, 3 December 2026. Local dev server, headless Chromium, hosted development database.
+
+e2e/names.py before the change      21 failed
+e2e/names.py after                  0 failed (menus on desktop and 375 px, page titles, headings,
+                                    no "dashboard" or "directory" on 13 pages, no sideways scroll)
+e2e/ui_audit.py --admin --no-shots  0 problems on 21 routes (temporary account)
+e2e/landing.py                      0 failed (after updating its button lookup)
+lint, typecheck, build              passed
+unit tests                          25 files, 343 tests passed
+Temporary account deleted.
+
+Not run: e2e/directory.py and e2e/mentorship.py (strings updated; they need seeded accounts and the
+hidden test profiles), signup.py, verify.py, jobs.py, notifications.py, search.py; real devices; other
+browsers; the live site by hand. No database change.

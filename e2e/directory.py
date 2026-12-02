@@ -106,8 +106,8 @@ with sync_playwright() as p:
     vctx, v = new_ctx()
     sign_in(v, VIEWER)
     body = v.inner_text("main")
-    check("dashboard links to the directory and the profile editor", "Browse the member directory" in body and "Edit your profile" in body)
-    check("the shared nav has Directory and Profile", v.get_by_role("navigation", name="Main").get_by_role("link", name="Directory").is_visible())
+    check("dashboard links to the directory and the profile editor", "Find people" in body and "Edit your profile" in body)
+    check("the shared nav has People and Profile", v.get_by_role("navigation", name="Main").get_by_role("link", name="People").is_visible())
 
     # Browsing and paging
     first = search(v)

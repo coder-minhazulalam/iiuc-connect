@@ -113,7 +113,7 @@ async function VerifyContent() {
       return (
         <Page
           title="Your request is being reviewed"
-          intro="An admin will check it soon. The result appears here and on your dashboard."
+          intro="An admin will check it soon. The result appears here and on your Home page."
           step={1}
         >
           {latest ? (
@@ -250,7 +250,7 @@ function Item({ label, children }: { label: string; children: ReactNode }) {
 function BackLink() {
   return (
     <Link href="/dashboard" className="self-start">
-      Back to your dashboard
+      Back to Home
     </Link>
   );
 }
