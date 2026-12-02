@@ -37,6 +37,13 @@ describe("globe", () => {
     expect(dots.length).toBeLessThan(5000);
   });
 
+  it("keeps the hero globe below the navbar", () => {
+    for (const [w, h] of [[1440, 820], [1920, 920], [1024, 768], [768, 1024], [375, 812]] as const) {
+      const { hero } = placement(w, h);
+      expect(hero.y - hero.r).toBeGreaterThan(149.99);
+    }
+  });
+
   it("starts centred and ends towards the bottom right at every screen size", () => {
     for (const [w, h] of [[1440, 820], [1024, 768], [768, 1024], [375, 812]] as const) {
       const { hero, section } = placement(w, h);
