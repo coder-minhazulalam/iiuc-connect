@@ -79,7 +79,7 @@ async function AccountStatus() {
   if (!isVerified(profile.verification_status)) {
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
-        <PageHeader title={copy.headline} description={signedIn} />
+        <PageHeader motif="arc" title={copy.headline} description={signedIn} />
         <section aria-labelledby="steps-heading" className="flex flex-col gap-6 border-t border-border pt-6">
           <h2 id="steps-heading" className="text-2xl font-extrabold">
             Your verification
@@ -217,7 +217,7 @@ async function AccountStatus() {
       <section className="grid items-stretch overflow-hidden rounded-2xl border border-border bg-surface lg:grid-cols-[1.25fr_1fr]">
         <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
           {/* A verified member does not need to be told again that they are verified; the headline greets them. */}
-          <PageHeader title={`Welcome back${firstName ? `, ${firstName}` : ""}`} />
+          <PageHeader motif="arc" title={`Welcome back${firstName ? `, ${firstName}` : ""}`} />
           <p className="max-w-prose text-lg">
             {graduate
               ? "Students are looking for someone who has been where they are going. Set your times and they can ask for a session."

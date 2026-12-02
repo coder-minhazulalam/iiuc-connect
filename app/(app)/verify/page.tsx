@@ -214,17 +214,18 @@ function Page({
       ) : null}
       <PageHeader title={title} description={intro} />
       {step === undefined ? null : (
-        <ol aria-label="Progress" className="cascade grid grid-cols-3 gap-2">
+        <ol aria-label="Progress" className="steps-line grid grid-cols-3 gap-2 pt-2">
           {PROGRESS.map((label, i) => (
             <li
               key={label}
               aria-current={i === step ? "step" : undefined}
-              className={`flex flex-col gap-2 border-t-4 pt-2 text-sm font-semibold ${
+              data-reached={i <= step ? "" : undefined}
+              className={`flex flex-col gap-2 border-t-4 border-border pt-3 text-sm font-semibold ${
                 i < step || (i === step && step === 2)
-                  ? "border-brand text-brand"
+                  ? "text-brand"
                   : i === step
-                    ? "border-brand text-foreground"
-                    : "border-border text-muted"
+                    ? "text-foreground"
+                    : "text-muted"
               }`}
             >
               {label}

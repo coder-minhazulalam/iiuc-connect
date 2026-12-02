@@ -367,3 +367,7 @@ Mistakes and fixes: the full audit found two problems on the first pass: the das
 Checked: see the evidence file. Not checked: the four signed-in flow scripts, real devices, other browsers.
 
 After the checks: the repository is public and `e2e/ui_audit.py` holds that account's password, on the database the live site uses, so anyone could have signed in as an admin. Demoted it to member and banned it (reversible; not deleted, since this session did not create it). Whether it was used by anyone else before this was not investigated. Seven other `e2e-*` accounts remain, none admin.
+
+## 2026-12-03 — A different drawing for each page (D-051)
+
+The owner said the same curve repeated everywhere, twice on sign-up. Proposed a page-by-page table; approved. Replaced the repeated mark with per-page drawings, gave the landing gaps three shapes, and removed the line from empty states. Mistake and fix: the first orbit was lopsided because the arc end points did not lie on the ellipse's axis. Also ran an impeccable audit and design review of all pages (`docs/evidence/2026-12-03_audit_and_critique.md`), on the code as it was before this change.

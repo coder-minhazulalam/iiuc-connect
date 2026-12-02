@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Ambient } from "@/components/motion/ambient";
-import { RisingWords, RouteMark } from "@/components/ui/rising";
+import { Motif, type MotifName } from "@/components/ui/motif";
 
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
@@ -13,10 +13,12 @@ import { SiteHeader } from "./site-header";
 export function InfoPage({
   title,
   intro,
+  motif,
   children,
 }: {
   title: string;
   intro?: ReactNode;
+  motif?: MotifName;
   children: ReactNode;
 }) {
   return (
@@ -27,9 +29,9 @@ export function InfoPage({
         <div className="mx-auto w-full max-w-6xl px-4 pt-32 pb-20 sm:px-6 sm:pt-40 sm:pb-28">
           <header className="page-enter max-w-3xl">
             <h1 className="text-4xl leading-[1.05] font-extrabold text-ink sm:text-6xl">
-              <RisingWords text={title} />
+              <span className="wipe-title">{title}</span>
             </h1>
-            <RouteMark className="mt-4" />
+            {motif ? <Motif name={motif} className="mt-5" /> : null}
             {intro ? <p className="mt-5 max-w-2xl text-lg text-muted sm:text-xl">{intro}</p> : null}
           </header>
           {children}

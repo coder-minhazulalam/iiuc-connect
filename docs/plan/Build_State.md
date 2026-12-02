@@ -107,3 +107,7 @@ On 3 Dec scroll-driven motion was made to glide (it played in three frames with 
 ## 3 Dec: site-wide visual layer (D-050)
 
 All pages now carry the landing page's motion and motif. Open: try it on the owner's laptop and a phone before 5 Dec; run the signed-in flow scripts; delete or disable the other `e2e-*` accounts still on the development database (verified, not admins; the repository is public and holds test passwords). The leftover admin test account `e2e-ui-audit@example.com` was demoted to member and banned on 3 Dec; to reuse it, clear `auth.users.banned_until` and delete it afterwards.
+
+## 3 Dec: per-page drawings (D-051) and a full review
+
+Done: each kind of page has its own drawing. The audit and design review of 22 pages is in `docs/evidence/2026-12-03_audit_and_critique.md`; nothing from it is fixed yet. Most urgent before 5 Dec: the Sessions and dashboard pages show an admin other members' sessions as their own, and the privacy page does not say that admins can read applications and session requests.

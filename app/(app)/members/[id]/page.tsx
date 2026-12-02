@@ -8,7 +8,7 @@ import { Portrait } from "@/components/ui/avatar";
 import { Badge, Chip } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
-import { RisingWords, RouteMark } from "@/components/ui/rising";
+import { Motif } from "@/components/ui/motif";
 import { Icon } from "@/components/ui/icons";
 import { getCurrentUser } from "@/lib/auth/session";
 import { memberLine, workLine } from "@/lib/directory/format";
@@ -174,9 +174,9 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
 
         <header className="flex flex-col gap-3">
           <h1 className="text-4xl leading-[1.05] font-extrabold break-words text-ink sm:text-6xl">
-            <RisingWords text={name} />
+            <span className="slide-title block">{name}</span>
           </h1>
-          <RouteMark />
+          <Motif name="underline" />
           {member.headline ? <p className="text-xl break-words">{member.headline}</p> : null}
           <div className="flex flex-wrap items-center gap-2">
             {verified ? (

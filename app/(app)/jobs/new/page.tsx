@@ -38,7 +38,7 @@ async function NewJob() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <PageHeader
+      <PageHeader motif="stairs"
         title="Post a job"
         description={
           canPost

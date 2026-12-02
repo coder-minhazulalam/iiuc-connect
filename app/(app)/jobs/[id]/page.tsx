@@ -10,7 +10,7 @@ import { SidePanelLayout } from "@/components/ui/browse";
 import { Card } from "@/components/ui/card";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
-import { RisingWords, RouteMark } from "@/components/ui/rising";
+import { Motif } from "@/components/ui/motif";
 import { getCurrentUser } from "@/lib/auth/session";
 import { JOB_TYPE_LABEL } from "@/lib/jobs/schemas";
 import { createClient } from "@/lib/supabase/server";
@@ -120,9 +120,9 @@ async function Job({
       <div className="flex min-w-0 flex-col gap-3">
         <div>
           <h1 className="text-3xl font-extrabold break-words sm:text-4xl">
-            <RisingWords text={job.title} />
+            <span className="slide-title block">{job.title}</span>
           </h1>
-          <RouteMark className="mt-2" />
+          <Motif name="stairs" className="mt-2" />
           <p className="mt-1 text-lg break-words text-muted">{job.company}</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">

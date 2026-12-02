@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 export default function HelpPage() {
   return (
     <InfoPage
+      motif="bubble"
       title="Help and questions"
       intro="Short answers, in the order you are likely to need them. Pick a topic on the left, or read straight down."
     >

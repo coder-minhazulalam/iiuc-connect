@@ -3,7 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Ambient } from "@/components/motion/ambient";
-import { RisingWords, RouteMark } from "@/components/ui/rising";
+import { Motif } from "@/components/ui/motif";
+import { RisingWords } from "@/components/ui/rising";
 
 /**
  * Sign-in, sign-up and password pages. From lg the campus photo takes the left half; below that
@@ -30,7 +31,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             <span className="text-xl font-extrabold tracking-tight">IIUC Connect</span>
           </Link>
           <div className="max-w-md">
-            <RouteMark className="mb-5" />
+            <Motif name="orbit" className="mb-6" />
             <p className="text-3xl leading-tight font-extrabold">
               <RisingWords text="Students and graduates of IIUC," />{" "}
               <span className="text-accent">
@@ -63,7 +64,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           IIUC Connect
         </Link>
         <main className="m-auto my-8 flex w-full max-w-lg flex-col gap-6 rounded-2xl border border-border bg-surface/85 p-6 sm:p-10 lg:my-auto">
-          <RouteMark />
+          <Motif name="orbit" className="motif-orbit-small self-center lg:hidden" />
           {children}
         </main>
       </div>

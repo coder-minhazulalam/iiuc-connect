@@ -177,7 +177,7 @@ async function Sessions({
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
-      <PageHeader
+      <PageHeader motif="meet"
         title="Sessions"
         description={
           isMentor

@@ -35,7 +35,7 @@ export default function NotificationsPage({ searchParams }: PageProps<"/notifica
 function NotificationsSkeleton() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <PageHeader title="Notifications" description={DESCRIPTION} />
+      <PageHeader motif="ripple" title="Notifications" description={DESCRIPTION} />
       {Array.from({ length: 4 }, (_, i) => (
         <Skeleton key={i} className="h-24 rounded-2xl" />
       ))}
@@ -65,7 +65,7 @@ async function Notifications({
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <PageHeader
+      <PageHeader motif="ripple"
         title="Notifications"
         description={DESCRIPTION}
         actions={

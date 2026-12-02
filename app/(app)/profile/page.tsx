@@ -54,7 +54,7 @@ async function Profile({
   if (params.edit === "1") {
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-        <PageHeader
+        <PageHeader motif="ring"
           title="Edit your profile"
           description={
             verified
@@ -101,7 +101,7 @@ async function Profile({
         {params.saved === "1" ? <Alert tone="success">Profile saved.</Alert> : null}
 
         <div className="flex flex-col gap-3">
-          <PageHeader title={profile.full_name || "Your profile"} />
+          <PageHeader motif="ring" title={profile.full_name || "Your profile"} />
           {verified ? (
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="brand" icon="shield-check">

@@ -7,6 +7,7 @@ import { LinkButton } from "@/components/ui/button";
 export default function NotFound() {
   return (
     <InfoPage
+      motif="broken"
       title="That page is not here"
       intro="The address may have a typo, or the page may have moved. These are good places to start."
     >

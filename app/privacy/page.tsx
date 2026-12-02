@@ -40,6 +40,7 @@ const seen = [
 export default function PrivacyPage() {
   return (
     <InfoPage
+      motif="shield"
       title="Privacy, in plain words"
       intro="What IIUC Connect keeps, who can see it, where it lives, and what you can change."
     >

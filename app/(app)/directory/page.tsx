@@ -37,7 +37,7 @@ export default function DirectoryPage({
 function DirectorySkeleton() {
   return (
     <>
-      <PageHeader title="Member directory" description={DESCRIPTION} />
+      <PageHeader motif="network" title="Member directory" description={DESCRIPTION} />
       <Skeleton className="h-12" />
       <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
         {Array.from({ length: 8 }, (_, i) => (
@@ -64,7 +64,7 @@ async function Directory({
   if (!me || !isVerified(me.verification_status)) {
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-        <PageHeader title="Member directory" />
+        <PageHeader motif="network" title="Member directory" />
         <Alert tone="info" title="Verification comes first">
           The directory is for members whose IIUC affiliation is verified, so everyone in it can
           trust who they find.
@@ -145,7 +145,7 @@ async function Directory({
 
   return (
     <>
-      <PageHeader title="Member directory" description={DESCRIPTION} />
+      <PageHeader motif="network" title="Member directory" description={DESCRIPTION} />
 
       <div className="flex flex-col gap-4">
         <SearchForm key={`${q}|${who ?? ""}`} q={q} who={who} />

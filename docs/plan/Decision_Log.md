@@ -597,3 +597,15 @@ Alternatives considered: redesigning each page by hand (too slow before the pre-
 Trade-offs accepted: Made after the 29 Nov feature freeze, two days before the pre-defense; visual only, no database or server logic changed. More continuous motion widens the accessibility gap recorded in D-041 and D-043: nothing can be paused, and the OS reduced-motion setting is ignored. Items below the fold stay hidden until scrolled to, so printing or full-page capture without scrolling can show gaps.
 Source: `components/`, `app/globals.css`, the pages under `app/`, `docs/superpowers/specs/2026-12-03-site-energy-design.md`.
 Status: Checked on a local production build (`docs/evidence/2026-12-03_site_energy_checks.txt`). Not checked: real phones, Firefox, Safari, the live site by hand, `e2e/directory.py`, `jobs.py`, `mentorship.py`, `notifications.py`.
+
+---
+
+Decision #: D-051
+Date: 2026-12-03
+Module: Visual design, every page (changes the shared motif of D-050)
+Decision: The one route curve repeated across the site is replaced by a different drawing for each kind of page, at most one per screen: a rising arc (dashboard), linking dots (directory), climbing steps (jobs), two meeting dots (sessions), ripples (notifications), a closing ring (profile), an underline drawn from the far end (member pages), a check (admin), a shield (privacy), a speech bubble (help), a broken route (not found) and orbits (sign-in pages). Empty states drop the line and move their own icon. Titles enter three ways: rising words (app), a side slide (detail pages), a highlighter wipe (reading pages). The landing page keeps its first curve and gains two other shapes; About uses squared connectors; Privacy uses a plain rule. Verification progress lights up to the member's real stage.
+Rationale: The owner found the same shape repeated everywhere dull, and twice on sign-up; the design review said a motif used everywhere stops meaning anything.
+Alternatives considered: removing the motif from app pages (the review's suggestion; the owner wants them alive); mirroring the one curve per page (still reads as the same thing); an animation library (reverses D-038).
+Trade-offs accepted: After the feature freeze, two days before the pre-defense; visual only. More drawings to maintain. The new drawings play once, so they add no looping motion, but the older loops and the ignored reduced-motion setting (D-043) remain.
+Source: `components/ui/motif.tsx`, `components/ui/page-header.tsx`, `components/landing/route-link.tsx`, `app/globals.css`, the pages under `app/`.
+Status: See `docs/evidence/2026-12-03_motif_variations_checks.txt`.

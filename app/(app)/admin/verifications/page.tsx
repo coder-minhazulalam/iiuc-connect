@@ -73,7 +73,7 @@ async function Queue({
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <PageHeader
+      <PageHeader motif="check"
         title="Verification requests"
         description="Compare each document with the details the member gave. Approve only when they match."
         actions={

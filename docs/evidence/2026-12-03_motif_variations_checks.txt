@@ -1,0 +1,21 @@
+D-051 checks, 3 December 2026. Local production build (npm run build + start), headless Chromium.
+
+npm run lint                       passed
+npm run typecheck                  passed
+npm test                           23 files, 335 tests passed
+npm run build                      passed
+e2e/landing.py                     0 failed (includes: three gaps have three shapes; each dot is
+                                   0.08 to 0.15 px from the end of its own line). Run before the final
+                                   orbit and dashboard-arc position fix, which touch no landing code.
+e2e/ui_audit.py --admin            0 problems on 21 routes (axe serious/critical, overflow), with a
+                                   temporary admin account that was deleted afterwards
+per-page drawing check             22 routes at 1280, 375 and 320 px: at most one visible drawing per
+                                   screen, no horizontal overflow, no console errors
+screenshots                        inspected by eye at 1280 and 375
+
+Found and fixed on the way: the first orbit drawing was lopsided and spilled out of its box (the arc
+end points did not lie on the ellipse's long axis).
+
+Not checked: real phones, the owner's laptop, Firefox, Safari, the live site by hand, the motion
+itself by eye (screenshots show the finished state), e2e/directory.py, jobs.py, mentorship.py,
+notifications.py. The first of the two commits was not built on its own.

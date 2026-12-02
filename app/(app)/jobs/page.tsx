@@ -50,7 +50,7 @@ export default function JobsPage({ searchParams }: PageProps<"/jobs">) {
 function JobsSkeleton() {
   return (
     <>
-      <PageHeader title="Jobs" description={DESCRIPTION} />
+      <PageHeader motif="stairs" title="Jobs" description={DESCRIPTION} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
         <div className="grid gap-4 sm:grid-cols-2">
           {Array.from({ length: 4 }, (_, i) => (
@@ -221,7 +221,7 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
 
   return (
     <>
-      <PageHeader
+      <PageHeader motif="stairs"
         title="Jobs"
         description={DESCRIPTION}
         actions={
