@@ -4,7 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { CountUp } from "@/components/motion/primitives";
+import { CountUp, Headline, Reveal } from "@/components/motion/primitives";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
@@ -243,23 +243,26 @@ async function AccountStatus() {
             alt=""
             fill
             sizes="(min-width: 1024px) 34rem, 100vw"
-            className="object-cover"
+            className="ken-burns object-cover"
           />
+          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-surface/80 via-transparent to-transparent lg:bg-linear-to-r lg:from-surface lg:via-surface/10" />
+          <div aria-hidden="true" className="glow glow-accent" />
         </div>
       </section>
 
       <ul className="grid gap-4 sm:grid-cols-3">
         {counts.map((c) => (
-          <li key={c.label} className="flex items-baseline gap-2 rounded-2xl border border-border bg-surface px-6 py-5">
+          <Reveal as="li" from="rise" key={c.label} data-glow="" className="glow-card flex items-baseline gap-2 rounded-2xl border border-border bg-surface px-6 py-5">
             <span className="text-4xl font-extrabold text-accent tabular-nums">
               <CountUp value={c.value ?? 0} />
             </span>
             <span className="text-muted">{c.label}</span>
-          </li>
+          </Reveal>
         ))}
       </ul>
 
       <section aria-labelledby="week-heading" className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+        <Reveal from="left" className="grid">
         <Card className="flex flex-col gap-4">
           <h2 id="week-heading" className="text-2xl font-extrabold">
             Coming up
@@ -294,7 +297,9 @@ async function AccountStatus() {
             </div>
           )}
         </Card>
+        </Reveal>
 
+        <Reveal from="right" delay={100} className="grid">
         <Card className="flex flex-col gap-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-2xl font-extrabold">Your profile</h2>
@@ -336,19 +341,20 @@ async function AccountStatus() {
             </p>
           )}
         </Card>
+        </Reveal>
       </section>
 
       {recent.data && recent.data.length > 0 ? (
         <section aria-labelledby="recent-heading" className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 id="recent-heading" className="text-2xl font-extrabold">
+            <Headline id="recent-heading" className="text-2xl font-extrabold">
               Latest updates
-            </h2>
+            </Headline>
             <Link href="/notifications">All notifications</Link>
           </div>
           <ul className="flex flex-col gap-2">
             {recent.data.map((n) => (
-              <li key={n.id} className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+              <Reveal as="li" from="rise" key={n.id} className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3">
                 <span
                   aria-hidden="true"
                   className={`size-2.5 shrink-0 rounded-full ${n.read_at ? "bg-white/20" : "bg-accent"}`}
@@ -358,7 +364,7 @@ async function AccountStatus() {
                   {notificationText(n.kind)}
                 </p>
                 <span className="shrink-0 text-sm text-muted">{relativeTime(n.created_at)}</span>
-              </li>
+              </Reveal>
             ))}
           </ul>
         </section>
@@ -384,9 +390,9 @@ async function AccountStatus() {
 
       <section aria-labelledby="latest-jobs-heading" className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 id="latest-jobs-heading" className="text-2xl font-extrabold">
+          <Headline id="latest-jobs-heading" className="text-2xl font-extrabold">
             Latest jobs
-          </h2>
+          </Headline>
           <Link href="/jobs">All jobs</Link>
         </div>
         {jobs.error || !jobs.data || jobs.data.length === 0 ? (
@@ -394,10 +400,10 @@ async function AccountStatus() {
         ) : (
           <ul className="flex flex-col">
             {jobs.data.map((job) => (
-              <li key={job.id} className="border-t border-border">
+              <Reveal as="li" from="rise" key={job.id} className="border-t border-border">
                 <Link
                   href={`/jobs/${job.id}`}
-                  className="group flex min-h-20 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 text-foreground no-underline"
+                  className="row-link group flex min-h-20 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 text-foreground no-underline"
                 >
                   <span className="min-w-0">
                     <span className="block text-lg font-bold break-words group-hover:underline">
@@ -407,7 +413,7 @@ async function AccountStatus() {
                   </span>
                   <span className="text-sm text-muted">{relativeTime(job.created_at)}</span>
                 </Link>
-              </li>
+              </Reveal>
             ))}
           </ul>
         )}

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/ui/cn";
 
 import { Icon, type IconName } from "./icons";
+import { RouteMark } from "./rising";
 
 /** A shimmering placeholder. Size it with classes; it is hidden from assistive technology. */
 export function Skeleton({ className }: { className?: string }) {
@@ -23,9 +24,10 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-surface/60 px-6 py-12 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-surface-2 text-muted">
+      <span className="beacon flex size-12 items-center justify-center rounded-full bg-surface-2 text-brand">
         <Icon name={icon} className="size-6" />
       </span>
+      <RouteMark className="mt-5" />
       <h2 className="mt-4 text-lg font-bold">{title}</h2>
       {description ? <p className="mt-1 max-w-md text-muted">{description}</p> : null}
       {action ? <div className="mt-5">{action}</div> : null}

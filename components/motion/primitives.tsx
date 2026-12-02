@@ -67,7 +67,7 @@ export function useInView<T extends Element>({ once = false, threshold = 0.25 } 
 type RevealProps = Omit<HTMLAttributes<HTMLElement>, "style"> & {
   as?: ElementType;
   /** Direction the element arrives from, so sections do not all enter the same way. */
-  from?: "up" | "left" | "right" | "scale";
+  from?: "up" | "left" | "right" | "scale" | "rise";
   /** Milliseconds to wait once it is in view. */
   delay?: number;
   style?: CSSProperties & Record<`--${string}`, string | number>;
@@ -97,7 +97,8 @@ export function Reveal({ as: Tag = "div", from = "up", delay = 0, style, childre
     return () => observer.disconnect();
   }, []);
   return (
-    <Tag ref={ref} data-from={from} style={{ "--d": `${delay}ms`, ...style }} {...rest}>
+    // Without a delay, --d is left to the stylesheet, which staggers neighbouring list items.
+    <Tag ref={ref} data-from={from} style={delay ? { "--d": `${delay}ms`, ...style } : style} {...rest}>
       {children}
     </Tag>
   );

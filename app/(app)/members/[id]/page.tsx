@@ -8,6 +8,7 @@ import { Portrait } from "@/components/ui/avatar";
 import { Badge, Chip } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
+import { RisingWords, RouteMark } from "@/components/ui/rising";
 import { Icon } from "@/components/ui/icons";
 import { getCurrentUser } from "@/lib/auth/session";
 import { memberLine, workLine } from "@/lib/directory/format";
@@ -152,7 +153,7 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
         {glance.length > 0 ? (
           <Card className="flex flex-col gap-3">
             <h2 className="text-sm font-bold text-muted">At a glance</h2>
-            <dl className="flex flex-col gap-3">
+            <dl className="cascade flex flex-col gap-3">
               {glance.map(([label, value]) => (
                 <div key={label} className="flex items-baseline justify-between gap-4 border-t border-border pt-3 first:border-t-0 first:pt-0">
                   <dt className="text-sm text-muted">{label}</dt>
@@ -173,8 +174,9 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
 
         <header className="flex flex-col gap-3">
           <h1 className="text-4xl leading-[1.05] font-extrabold break-words text-ink sm:text-6xl">
-            {name}
+            <RisingWords text={name} />
           </h1>
+          <RouteMark />
           {member.headline ? <p className="text-xl break-words">{member.headline}</p> : null}
           <div className="flex flex-wrap items-center gap-2">
             {verified ? (
@@ -212,7 +214,7 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
             <h2 id="skills-heading" className="text-2xl font-extrabold">
               Skills
             </h2>
-            <ul className="flex flex-wrap gap-2">
+            <ul className="cascade flex flex-wrap gap-2">
               {member.skills.map((skill) => (
                 <li key={skill}>
                   <Chip>{skill}</Chip>

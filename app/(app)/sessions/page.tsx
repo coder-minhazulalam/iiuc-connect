@@ -189,7 +189,7 @@ async function Sessions({
       {notice ? <Alert tone="success">{notice}</Alert> : null}
       {problem ? <Alert tone="danger">That did not work. Reload the page and try again.</Alert> : null}
 
-      <ol aria-label="How a session works" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ol aria-label="How a session works" className="journey cascade grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {(isMentor
           ? [
               ["A student asks", "They pick one of your free times and say what they want to talk about."],

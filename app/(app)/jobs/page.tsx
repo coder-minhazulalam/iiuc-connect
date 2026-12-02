@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { Portrait } from "@/components/ui/avatar";
 import { Badge, type Tone } from "@/components/ui/badge";
+import { Reveal } from "@/components/motion/primitives";
 import { SidePanelLayout } from "@/components/ui/browse";
 import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
@@ -255,14 +256,14 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
                     key={pill.label}
                     href={pill.key ? `/jobs?type=${pill.key}` : "/jobs"}
                     aria-current={kind === pill.key ? "true" : undefined}
-                    className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-bold no-underline transition-colors duration-200 ${
+                    className={`pill inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-bold no-underline ${
                       kind === pill.key
                         ? "border-transparent bg-accent text-on-brand"
                         : "border-white/30 text-foreground hover:bg-white/10"
                     }`}
                   >
                     {pill.label}
-                    <span className="tabular-nums opacity-70">{pill.count}</span>
+                    <span className="font-medium tabular-nums">{pill.count}</span>
                   </Link>
                 ),
               )}
@@ -287,9 +288,10 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
           ) : (
             <ul className="flex flex-col gap-3">
               {shown.map((job) => (
-                <li
-                  key={job.id}
-                  className="group relative flex gap-5 rounded-2xl border border-border bg-surface p-4 transition-colors duration-300 hover:border-brand/50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand sm:p-5"
+                <Reveal as="li" from="rise" key={job.id}>
+                <div
+                  data-glow=""
+                  className="glow-card group relative flex gap-5 rounded-2xl border border-border bg-surface p-4 transition-[border-color,box-shadow] duration-300 hover:border-brand/50 hover:shadow-lift has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand sm:p-5"
                 >
                   {/* Portrait fills its box, so the box sets the size. */}
                   <div className="w-20 shrink-0 self-start sm:w-24">
@@ -323,7 +325,8 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
                       </span>
                     </div>
                   </div>
-                </li>
+                </div>
+                </Reveal>
               ))}
             </ul>
           )}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Reveal } from "@/components/motion/primitives";
 import { Portrait } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { workLine } from "@/lib/directory/format";
@@ -72,29 +73,34 @@ export function MemberCard({
   const frame =
     "group relative has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-brand";
 
+  // The outer item carries the arrival, the inner box the card, so their transitions never clash.
   return row ? (
-    <li
-      data-glow=""
-      className={cn(
-        frame,
-        "glow-card flex items-start gap-4 rounded-2xl border border-border bg-surface p-4 transition-[border-color,box-shadow] duration-200 hover:border-white/25 hover:shadow-lift",
-      )}
-    >
-      <div className="w-20 shrink-0 sm:w-24">
-        <Portrait id={member.id} name={member.full_name} className="rounded-tr-3xl [&_span]:text-2xl" />
-      </div>
-      <div className="flex min-w-0 flex-col items-start gap-1">{details}</div>
-    </li>
-  ) : (
-    <li className={cn(frame, "flex flex-col items-start gap-1 rounded-md rounded-tr-[2.75rem]")}>
-      <Portrait
-        id={member.id}
-        name={member.full_name}
-        className="transition-transform duration-200 group-hover:-translate-y-1"
+    <Reveal as="li" from="rise">
+      <div
+        data-glow=""
+        className={cn(
+          frame,
+          "glow-card flex h-full items-start gap-4 rounded-2xl border border-border bg-surface p-4 transition-[border-color,box-shadow] duration-300 hover:border-brand/50 hover:shadow-lift",
+        )}
       >
-        {open}
-      </Portrait>
-      {details}
-    </li>
+        <div className="w-20 shrink-0 sm:w-24">
+          <Portrait id={member.id} name={member.full_name} className="rounded-tr-3xl [&_span]:text-2xl" />
+        </div>
+        <div className="flex min-w-0 flex-col items-start gap-1">{details}</div>
+      </div>
+    </Reveal>
+  ) : (
+    <Reveal as="li" from="rise">
+      <div className={cn(frame, "flex flex-col items-start gap-1 rounded-md rounded-tr-[2.75rem]")}>
+        <Portrait
+          id={member.id}
+          name={member.full_name}
+          className="transition-[translate,box-shadow] duration-300 group-hover:-translate-y-1.5 group-hover:shadow-lift"
+        >
+          {open}
+        </Portrait>
+        {details}
+      </div>
+    </Reveal>
   );
 }

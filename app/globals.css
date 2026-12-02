@@ -591,6 +591,225 @@ html {
   .badge-pop { animation: badge-pop 8s var(--ease-out) infinite; }
   .notice { animation: notice 8s var(--ease-out) infinite backwards; }
 
+  /* ---- Energy layer (D-050): the landing page's language on every page ----------------------- */
+
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .ambient-contained {
+    position: absolute;
+  }
+  .ambient-dots {
+    position: absolute;
+    inset: -32px 0 0 -32px;
+    background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.06) 1px, transparent 0);
+    background-size: 32px 32px;
+    animation: dots-drift 14s linear infinite;
+  }
+  .ambient-glow {
+    position: absolute;
+    border-radius: 999px;
+  }
+  .ambient-glow-a {
+    top: -14rem;
+    right: -12rem;
+    width: 52rem;
+    height: 38rem;
+    background: radial-gradient(closest-side, rgb(34 197 94 / 0.17), transparent);
+    animation: wander-a 19s ease-in-out infinite;
+  }
+  .ambient-glow-b {
+    bottom: -16rem;
+    left: -14rem;
+    width: 46rem;
+    height: 34rem;
+    background: radial-gradient(closest-side, rgb(132 204 22 / 0.11), transparent);
+    animation: wander-b 23s ease-in-out infinite;
+  }
+
+  .rise-words .w {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+  }
+  .rise-words .w > span {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    animation: word-up 900ms var(--ease-out) calc(var(--i) * 80ms) backwards;
+  }
+
+  .route-mark {
+    display: block;
+    position: relative;
+    width: 168px;
+    height: 24px;
+  }
+  .route-mark svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+  }
+  .route-mark .track {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.22);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 2 8;
+  }
+  .route-mark .fill {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 1 1;
+    animation: route-draw 1600ms cubic-bezier(0.45, 0, 0.2, 1) 300ms backwards;
+  }
+  .route-mark-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--brand-strong);
+    box-shadow: 0 0 0 4px rgb(34 197 94 / 0.22), 0 0 16px rgb(74 222 128 / 0.55);
+    offset-path: path("M4 12 C34 -2 58 24 92 12 S138 2 164 12");
+    offset-distance: 100%;
+    offset-rotate: 0deg;
+    animation: route-ride 1600ms cubic-bezier(0.45, 0, 0.2, 1) 300ms backwards;
+  }
+
+  /* The initials block gets texture and depth: a dot field and an arc of route in its own ink. */
+  .portrait::before,
+  .portrait::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+  .portrait::before {
+    inset: 0;
+    background-image: radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0);
+    background-size: 14px 14px;
+    opacity: 0.2;
+    mask-image: linear-gradient(210deg, #000, transparent 68%);
+  }
+  .portrait::after {
+    right: -45%;
+    bottom: -45%;
+    width: 110%;
+    aspect-ratio: 1;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    box-shadow: 0 0 0 14px color-mix(in srgb, currentColor 22%, transparent);
+    opacity: 0.2;
+    transition: transform 700ms var(--ease-out);
+  }
+  .portrait > span {
+    position: relative;
+    transition: transform 500ms var(--ease-out);
+  }
+  .group:hover .portrait::after {
+    transform: scale(1.22);
+  }
+  .group:hover .portrait > span {
+    transform: scale(1.09);
+  }
+
+  /* A list item arriving: no blur, so long lists stay cheap on phones. Neighbours arrive in turn. */
+  [data-reveal="pending"][data-from="rise"] {
+    filter: none;
+    transform: translate3d(0, 26px, 0) scale(0.97);
+  }
+  [data-from="rise"]:nth-child(4n + 2) { --d: 80ms; }
+  [data-from="rise"]:nth-child(4n + 3) { --d: 160ms; }
+  [data-from="rise"]:nth-child(4n + 4) { --d: 240ms; }
+
+  /* Filter and topic pills answer the pointer. */
+  .pill {
+    transition:
+      translate 300ms var(--ease-out),
+      background-color 300ms var(--ease-out),
+      border-color 300ms var(--ease-out);
+  }
+  .pill:hover {
+    translate: 0 -2px;
+    border-color: var(--brand);
+  }
+
+  /* A row that leans toward where it leads. */
+  .row-link > * {
+    transition: translate 350ms var(--ease-out), color 300ms var(--ease-out);
+  }
+  .row-link:hover > :first-child {
+    translate: 0.5rem 0;
+  }
+  .row-link:hover > :last-child {
+    color: var(--brand);
+  }
+
+  /* The campus photo breathes, as it does behind the globe. */
+  .ken-burns {
+    animation: ken-burns 18s ease-in-out infinite alternate;
+  }
+
+  .beacon {
+    position: relative;
+  }
+  .beacon::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 2px solid var(--brand);
+    border-radius: inherit;
+    pointer-events: none;
+    animation: beacon 2.4s var(--ease-out) infinite;
+  }
+
+  /* Children arrive one after another (facts, chips, short lists). */
+  .cascade > * {
+    animation: rise-in 600ms var(--ease-out) backwards;
+  }
+  .cascade > :nth-child(1) { animation-delay: 120ms; }
+  .cascade > :nth-child(2) { animation-delay: 190ms; }
+  .cascade > :nth-child(3) { animation-delay: 260ms; }
+  .cascade > :nth-child(4) { animation-delay: 330ms; }
+  .cascade > :nth-child(5) { animation-delay: 400ms; }
+  .cascade > :nth-child(n + 6) { animation-delay: 460ms; }
+
+  /* Numbered steps as a route: each number lights in turn and the line runs to the next. */
+  .journey > li {
+    position: relative;
+  }
+  .journey > li > :first-child {
+    animation: node-light 700ms var(--ease-out) backwards;
+  }
+  .journey > li:nth-child(2) > :first-child { animation-delay: 450ms; }
+  .journey > li:nth-child(3) > :first-child { animation-delay: 900ms; }
+  .journey > li:nth-child(4) > :first-child { animation-delay: 1350ms; }
+  @media (min-width: 64rem) {
+    .journey > li:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: calc(2rem - 1px);
+      left: 3.5rem;
+      width: calc(100% - 2.25rem);
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--brand-strong));
+      transform-origin: left center;
+      animation: meter-in 450ms ease-in-out 150ms backwards;
+    }
+    .journey > li:nth-child(2)::after { animation-delay: 600ms; }
+    .journey > li:nth-child(3)::after { animation-delay: 1050ms; }
+  }
+
   .skeleton {
     @apply rounded-xl bg-surface-2;
     background-image: linear-gradient(
@@ -625,6 +844,53 @@ html {
   25% { transform: translate(40px, -80px) scale(0.8, 1.22); }
   50% { transform: translate(-110px, -110px) scale(1.25, 0.82); }
   75% { transform: translate(-170px, -20px) scale(0.9, 1.12); }
+}
+
+@keyframes dots-drift {
+  to {
+    transform: translate3d(32px, 32px, 0);
+  }
+}
+
+@keyframes wander-a {
+  50% { transform: translate3d(-14rem, 7rem, 0) scale(1.18, 0.88); }
+}
+
+@keyframes wander-b {
+  50% { transform: translate3d(16rem, -8rem, 0) scale(0.86, 1.16); }
+}
+
+@keyframes word-up {
+  from {
+    transform: translate3d(0, 108%, 0);
+  }
+}
+
+@keyframes route-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes route-ride {
+  from {
+    offset-distance: 0%;
+  }
+}
+
+@keyframes ken-burns {
+  from { transform: scale(1); }
+  to { transform: scale(1.14) translate3d(-2%, -1.5%, 0); }
+}
+
+@keyframes beacon {
+  from { opacity: 0.8; transform: scale(1); }
+  70%, to { opacity: 0; transform: scale(1.7); }
+}
+
+@keyframes node-light {
+  from { opacity: 0.25; transform: scale(0.5); }
+  60% { opacity: 1; transform: scale(1.18); }
 }
 
 @keyframes rise-in {

@@ -155,7 +155,7 @@ async function Directory({
               key={p.label}
               href={href(1, p.filter)}
               aria-current={who === p.filter ? "true" : undefined}
-              className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold no-underline ${
+              className={`pill inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold no-underline ${
                 who === p.filter
                   ? "border-transparent bg-accent text-on-brand"
                   : "border-white/30 text-foreground hover:bg-white/10"
@@ -167,13 +167,13 @@ async function Directory({
         </nav>
         {degraded ? <Alert tone="info">Showing word matches only for now.</Alert> : null}
         {!q.trim() ? (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="cascade flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold text-muted">Try</span>
             {["software engineer", "python", "product", "cse", "Dhaka"].map((example) => (
               <Link
                 key={example}
                 href={`/directory?q=${encodeURIComponent(example)}`}
-                className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 text-sm font-semibold text-foreground no-underline transition-colors duration-200 hover:bg-white/10"
+                className="pill inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 text-sm font-semibold text-foreground no-underline hover:bg-white/10"
               >
                 {example}
               </Link>

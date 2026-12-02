@@ -38,7 +38,7 @@ export function Portrait({
   return (
     <div
       className={cn(
-        "relative flex aspect-[10/11] w-full items-center justify-center overflow-hidden rounded-md rounded-tr-[2.75rem]",
+        "portrait relative flex aspect-[10/11] w-full items-center justify-center overflow-hidden rounded-md rounded-tr-[2.75rem]",
         tints[avatarTint(id)],
         className,
       )}
@@ -46,7 +46,7 @@ export function Portrait({
       <span aria-hidden="true" className="text-5xl font-extrabold tracking-tight select-none sm:text-6xl">
         {initials(name)}
       </span>
-      {children ? <div className="absolute bottom-3 left-3">{children}</div> : null}
+      {children ? <div className="absolute bottom-3 left-3 z-10">{children}</div> : null}
     </div>
   );
 }

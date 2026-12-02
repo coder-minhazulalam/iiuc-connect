@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 
 import { signOut } from "@/app/(auth)/actions";
 import { UnreadCount } from "@/app/(app)/unread-count";
+import { Ambient } from "@/components/motion/ambient";
 import { Icon } from "@/components/ui/icons";
 
 import { TabBar, TopNav } from "./nav-links";
@@ -18,7 +19,8 @@ const iconLink =
  */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="page-glow flex min-h-full flex-1 flex-col bg-background">
+    <div className="page-glow relative isolate flex min-h-full flex-1 flex-col overflow-x-clip bg-background">
+      <Ambient />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-surface-2 focus:px-5 focus:py-3 focus:font-semibold focus:text-foreground focus:shadow-lift"
