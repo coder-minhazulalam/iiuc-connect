@@ -22,8 +22,31 @@ async function embed(text: string): Promise<number[]> {
   return Array.from(out as ArrayLike<number>);
 }
 
-type Row = { id: string; search_text: string; bio: string | null };
-const textOf = (r: Row) => `${r.search_text} ${(r.bio ?? "").slice(0, 600)}`.trim();
+type Row = {
+  id: string;
+  search_text: string;
+  bio: string | null;
+  headline: string | null;
+  job_title: string | null;
+  company: string | null;
+  industry: string | null;
+  skills: string[] | null;
+};
+const COLUMNS = "id, search_text, bio, headline, job_title, company, industry, skills";
+
+// What a profile means, without the parts that carry no meaning: a name, a batch number, a city
+// or a department code made every profile look alike to the model (D-047).
+const textOf = (r: Row) =>
+  [
+    r.headline,
+    [r.job_title, r.company].filter(Boolean).join(" at "),
+    r.industry,
+    (r.skills ?? []).join(", "),
+    (r.bio ?? "").slice(0, 600),
+  ]
+    .map((part) => (part ?? "").trim())
+    .filter(Boolean)
+    .join(". ");
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
@@ -68,7 +91,7 @@ Deno.serve(async (req) => {
   if (body.mode === "self") {
     const { data: me } = await admin
       .from("profiles")
-      .select("id, search_text, bio, verification_status, visibility")
+      .select(`${COLUMNS}, verification_status, visibility`)
       .eq("id", who.user.id)
       .maybeSingle();
     if (!me || me.visibility === "private" || !ELIGIBLE.includes(me.verification_status)) {
@@ -80,7 +103,7 @@ Deno.serve(async (req) => {
   if (body.mode === "stale") {
     const { data: rows } = await admin
       .from("profiles")
-      .select("id, search_text, bio")
+      .select(COLUMNS)
       .eq("embedding_stale", true)
       .neq("visibility", "private")
       .in("verification_status", ELIGIBLE)

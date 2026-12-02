@@ -18,6 +18,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
 import { MemberCard } from "./member-card";
+import { SearchForm } from "./search-form";
 
 export const metadata: Metadata = { title: "Member directory" };
 
@@ -147,25 +148,7 @@ async function Directory({
       <PageHeader title="Member directory" description={DESCRIPTION} />
 
       <div className="flex flex-col gap-4">
-        <form action="/directory" method="get" role="search" className="flex items-center gap-3">
-          {who ? <input type="hidden" name="who" value={who} /> : null}
-          <label htmlFor="directory-q" className="sr-only">
-            Search
-          </label>
-          <input
-            id="directory-q"
-            name="q"
-            type="search"
-            defaultValue={q}
-            maxLength={200}
-            autoComplete="off"
-            placeholder="Name, skill, company or batch"
-            className="field min-w-0 flex-1 rounded-full bg-surface px-6"
-          />
-          <button type="submit" className="button button-primary">
-            Search
-          </button>
-        </form>
+        <SearchForm key={`${q}|${who ?? ""}`} q={q} who={who} />
         <nav aria-label="Show" className="flex flex-wrap gap-2">
           {pills.map((p) => (
             <Link

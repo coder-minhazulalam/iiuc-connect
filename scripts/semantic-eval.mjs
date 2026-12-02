@@ -1,12 +1,19 @@
-// Evaluates keyword-only against hybrid search on the 64 synthetic profiles seeded for D-045
-// (ids f9200000-0000-4000-8000-0000000000NN, eight topics of eight in order). Needs E2E_EMAIL and
-// E2E_PASSWORD of a verified throwaway account, like embed-backfill.mjs.
+// Evaluates the meaning-match rule of the hybrid directory search on the 64 labelled demo members
+// from supabase/demo/demo_data_more.sql (ids d4000000-0000-4000-8000-0000000000NN, eight fields of
+// eight in order). Needs E2E_EMAIL and E2E_PASSWORD of a verified throwaway account, like
+// embed-backfill.mjs.
 //
 //   node scripts/semantic-eval.mjs
 //
-// Metric: normalised P@10 = relevant profiles in the top 10 / min(10, relevant profiles), where
-// a profile is relevant when its topic is one the query is labelled with (8 per topic).
-// Queries 1 to 10 choose the similarity threshold; queries 11 to 20 are reported.
+// It calls the real search_members_hybrid for every query at several values of p_min_centred (the
+// floor on the centred similarity, D-047) and reports, over the first 10 rows returned:
+//   recall = labelled-relevant rows in the top 10 / min(10, relevant people that exist)
+//   noise  = labelled meaning-only rows from another field, anywhere in the list
+// "Labelled" means a demo_data_more member; the six older demo members are ignored in both
+// metrics because their relevance is not labelled. Field labels are coarse: a founder of a
+// coaching centre counts as "noise" for "entrepreneur", so noise is an upper bound.
+// Queries 1 to 10 choose the floor; queries 11 to 20 are reported. The noise queries have no
+// right answer: the fewer meaning-only rows they return, the better.
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 
@@ -17,6 +24,7 @@ const env = Object.fromEntries(
     .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).trim()]),
 );
 const TOPICS = ["law", "software", "medicine", "business", "civil", "teaching", "design", "telecom"];
+const labelled = (id) => id.startsWith("d4000000-");
 const topicOf = (id) => TOPICS[Math.floor((Number(id.slice(-2)) - 1) / 8)];
 
 const QUERIES = [
@@ -24,11 +32,12 @@ const QUERIES = [
   ["accountant", "business"], ["bridge builder", "civil"], ["network technician", "telecom"],
   ["graphic artist", "design"], ["court", "law"], ["hospital", "medicine"],
   // reported
-  ["programmer", "software"], ["attorney", "law"], ["surgeon", "medicine"], ["entrepreneur", "business"],
+  ["programmer", "software"], ["attorney", "law"], ["pharmacist", "medicine"], ["entrepreneur", "business"],
   ["school lecturer", "teaching"], ["construction site manager", "civil"], ["mobile signal", "telecom"],
   ["ui ux", "design"], ["machine learning", "software"], ["financial analyst", "business"],
 ];
-const THRESHOLDS = [0.7, 0.74, 0.78, 0.8, 0.82, 0.84, 0.86, 0.88, 0.9];
+const NOISE = ["ai", "zq", "xylophone", "pizza recipe", "weather forecast", "football", "a", "cat"];
+const FLOORS = [0.08, 0.1, 0.12, 0.15, 0.18, 0.2];
 
 const supabase = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: false },
@@ -39,47 +48,47 @@ const signed = await supabase.auth.signInWithPassword({
 });
 if (signed.error) throw new Error(signed.error.message);
 
-const timed = async (fn) => {
-  const t = performance.now();
-  const out = await fn();
-  return [out, Math.round(performance.now() - t)];
+const vectors = new Map();
+for (const q of [...QUERIES.map((x) => x[0]), ...NOISE]) {
+  const emb = await supabase.functions.invoke("embed", { body: { mode: "query", text: q } });
+  if (emb.error) throw new Error(`embed failed for "${q}"`);
+  vectors.set(q, `[${emb.data.embedding.join(",")}]`);
+}
+const search = async (q, floor) => {
+  const r = await supabase.rpc("search_members_hybrid", {
+    p_query: q, p_embedding: vectors.get(q), p_limit: 50, p_min_centred: floor,
+  });
+  if (r.error) throw new Error(r.error.message);
+  return r.data;
 };
-const p10 = (rows, topic) =>
-  rows.slice(0, 10).filter((r) => r.id.startsWith("f9200000-") && topicOf(r.id) === topic).length / 8;
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
-const results = [];
-for (const [q, topic] of QUERIES) {
-  const [emb, embedMs] = await timed(() => supabase.functions.invoke("embed", { body: { mode: "query", text: q } }));
-  if (emb.error) throw new Error(`embed failed for "${q}"`);
-  const vec = `[${emb.data.embedding.join(",")}]`;
-  const [kw, kwMs] = await timed(() => supabase.rpc("search_members", { p_query: q, p_limit: 50 }));
-  const row = { q, topic, embedMs, kwMs, keyword: p10(kw.data, topic), hybrid: {}, hybridMs: 0 };
-  for (const t of THRESHOLDS) {
-    const [h, ms] = await timed(() =>
-      supabase.rpc("search_members_hybrid", { p_query: q, p_embedding: vec, p_limit: 50, p_min_similarity: t }),
-    );
-    if (h.error) throw new Error(h.error.message);
-    row.hybrid[t] = p10(h.data.slice(0, 10), topic);
-    row.hybridMs = Math.max(row.hybridMs, ms);
-  }
-  results.push(row);
-  console.log(`${q.padEnd(28)} embed ${String(embedMs).padStart(5)} ms  keyword ${row.keyword.toFixed(3)}  ` +
-    THRESHOLDS.map((t) => `${t}:${row.hybrid[t].toFixed(2)}`).join(" "));
+const table = new Map();
+for (const f of FLOORS) {
+  const res = new Map();
+  for (const [q] of [...QUERIES, ...NOISE.map((n) => [n])]) res.set(q, await search(q, f));
+  table.set(f, res);
 }
-
-const tune = results.slice(0, 10);
-const test = results.slice(10);
-console.log("\nTuning set (queries 1-10), mean normalised P@10");
-console.log(`  keyword-only ${mean(tune.map((r) => r.keyword)).toFixed(3)}`);
-for (const t of THRESHOLDS) console.log(`  hybrid @ ${t}: ${mean(tune.map((r) => r.hybrid[t])).toFixed(3)}`);
-const best = THRESHOLDS.reduce((a, t) => (mean(tune.map((r) => r.hybrid[t])) >= mean(tune.map((r) => r.hybrid[a])) ? t : a));
-console.log(`Chosen threshold (best on tuning set, ties to the higher): ${best}`);
-console.log("\nReported set (queries 11-20)");
-console.log(`  keyword-only ${mean(test.map((r) => r.keyword)).toFixed(3)}`);
-console.log(`  hybrid @ ${best}: ${mean(test.map((r) => r.hybrid[best])).toFixed(3)}`);
-const sorted = (xs) => [...xs].sort((a, b) => a - b);
-const p95 = (xs) => sorted(xs)[Math.min(xs.length - 1, Math.ceil(xs.length * 0.95) - 1)];
-console.log(`\nLatency over ${results.length} queries (ms): embed median ${sorted(results.map((r) => r.embedMs))[10]}, ` +
-  `embed p95 ${p95(results.map((r) => r.embedMs))}, keyword p95 ${p95(results.map((r) => r.kwMs))}, ` +
-  `hybrid p95 ${p95(results.map((r) => r.hybridMs))}`);
+const score = (f, [q, topic]) => {
+  const rows = table.get(f).get(q);
+  const recall = rows.slice(0, 10).filter((r) => labelled(r.id) && topicOf(r.id) === topic).length / 8;
+  const noise = rows.filter((r) => r.match_kind === "meaning" && labelled(r.id) && topicOf(r.id) !== topic).length;
+  return { recall, noise };
+};
+console.log("floor   tuning recall  noise   reported recall  noise   noise-queries meaning rows (mean)");
+for (const f of FLOORS) {
+  const t = QUERIES.slice(0, 10).map((x) => score(f, x));
+  const r = QUERIES.slice(10).map((x) => score(f, x));
+  const n = NOISE.map((q) => table.get(f).get(q).filter((x) => x.match_kind === "meaning").length);
+  console.log(
+    `${f.toFixed(2)}  ${mean(t.map((x) => x.recall)).toFixed(3).padStart(12)} ${mean(t.map((x) => x.noise)).toFixed(2).padStart(7)} ` +
+      `${mean(r.map((x) => x.recall)).toFixed(3).padStart(15)} ${mean(r.map((x) => x.noise)).toFixed(2).padStart(7)} ${mean(n).toFixed(2).padStart(12)}`,
+  );
+}
+console.log("\nDefault floor 0.15, per query (recall / noise rows):");
+for (const x of QUERIES) {
+  const s = score(0.15, x);
+  console.log(`  ${x[0].padEnd(26)} ${s.recall.toFixed(2)} / ${s.noise}`);
+}
+console.log("\nNoise queries at 0.15, meaning-only rows returned:");
+for (const q of NOISE) console.log(`  ${q.padEnd(16)} ${table.get(0.15).get(q).filter((x) => x.match_kind === "meaning").length}`);

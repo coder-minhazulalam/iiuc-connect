@@ -776,6 +776,7 @@ export type Database = {
         Args: {
           p_embedding: string
           p_limit?: number
+          p_min_centred?: number
           p_min_similarity?: number
           p_offset?: number
           p_query: string

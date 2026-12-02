@@ -1,0 +1,90 @@
+Semantic search, centred match (D-047). 2 Dec 2026, hosted development database.
+Model: gte-small (Supabase). Data: 64 labelled demo profiles (supabase/demo/demo_data_more.sql, eight fields of
+eight) plus the six older demo members, 70 vectors in all. Queries: 20 labelled (1-10 choose the rule, 11-20 are
+reported) and 8 "noise" queries that have no right answer. Script: scripts/semantic-eval.mjs.
+
+Metrics, over the rows returned:
+  recall = labelled-relevant rows in the top 10 / min(10, relevant people that exist)
+  noise  = labelled meaning-only rows from another field, anywhere in the list (an UPPER bound: field labels are
+           coarse, so a coaching-centre founder counts as noise for "entrepreneur")
+Limits: synthetic profiles written by the same person who wrote the queries; one embedding model; small sample;
+the six older demo members are unlabelled and ignored in both metrics; no confidence intervals.
+
+----------------------------------------------------------------------------------------------------------------
+1. Before: raw cosine floor 0.80 (the rule shipped in D-045/D-046), same data
+----------------------------------------------------------------------------------------------------------------
+Embedding text = whole search_text (name, department, batch, location ...) + bio  (measured first):
+  rule F0.80      tuning recall 0.725  noise 2.60   reported recall 0.688  noise 3.00   noise queries 2.00 rows
+Embedding text = headline, role, company, industry, skills, bio only (deployed 2 Dec, embed v3):
+  rule F0.80      tuning recall 0.725  noise 3.20   reported recall 0.675  noise 3.10   noise queries 3.00 rows
+=> choosing what to embed made no measurable difference to the raw rule (noise rose slightly). Kept, but it is not
+   what fixed the problem.
+Why a fixed floor fails: every profile sits at 0.78 to 0.84 from any short query. "ai" returned ten people:
+  0.848 ML engineer, 0.832 CSE student, then 0.816 ... 0.801 for a backend developer, a user researcher,
+  an interior visualiser, a lab scientist, a law student.
+
+----------------------------------------------------------------------------------------------------------------
+2. Rules tried offline (cosine computed client side from the stored vectors)
+----------------------------------------------------------------------------------------------------------------
+rule                tuning recall  noise   reported recall  noise   noise-queries mean rows
+raw >= 0.80 (now)        0.725    3.20          0.675    3.10       3.00
+raw >= 0.82              0.537    1.30          0.550    1.40       0.25
+raw >= 0.83              0.412    0.50          0.475    0.80       0.25
+z >= 1.5                 0.575    0.70          0.487    0.90       3.88
+z >= 2.0                 0.388    0.10          0.400    0.10       1.63
+z >= 2.5                 0.250    0.10          0.225    0.00       0.63
+centred >= 0.15          0.563    0.80          0.600    1.10       0.75
+centred >= 0.25          0.325    0.10          0.325    0.10       0.13
+A margin below the best meaning-only similarity (F0.80 + M0.03) cut recall to 0.55 / 0.50: worse than centring.
+("centred" = cosine of (profile - average profile) and (query - average profile); z = raw similarity in standard
+deviations above the mean over all visible profiles.)
+
+----------------------------------------------------------------------------------------------------------------
+3. After: search_members_hybrid with centred match (migration 20261202140000), run through the real function
+----------------------------------------------------------------------------------------------------------------
+floor   tuning recall  noise   reported recall  noise   noise-queries meaning rows (mean)
+0.08         0.775    3.30           0.762    2.50         5.63
+0.10         0.762    2.20           0.725    2.40         3.50
+0.12         0.700    1.70           0.650    1.90         1.88
+0.15         0.563    0.80           0.600    1.10         0.75
+0.18         0.487    0.30           0.512    0.50         0.63
+0.20         0.463    0.10           0.450    0.30         0.38
+
+Default floor 0.15, per query (recall / noise rows):
+  lawyer                     0.88 / 0
+  doctor                     0.50 / 0
+  coder                      0.00 / 1
+  teacher                    0.88 / 1
+  accountant                 0.25 / 3
+  bridge builder             0.50 / 2
+  network technician         0.75 / 0
+  graphic artist             0.75 / 1
+  court                      0.63 / 0
+  hospital                   0.50 / 0
+  programmer                 0.63 / 1
+  attorney                   0.88 / 0
+  pharmacist                 0.63 / 0
+  entrepreneur               0.25 / 2
+  school lecturer            0.88 / 2
+  construction site manager  0.75 / 2
+  mobile signal              0.50 / 1
+  ui ux                      0.88 / 1
+  machine learning           0.13 / 2
+  financial analyst          0.50 / 0
+
+Noise queries at 0.15, meaning-only rows returned:
+  ai               2
+  zq               0
+  xylophone        1
+  pizza recipe     0
+  weather forecast 0
+  football         3
+  a                0
+  cat              0
+
+Default is 0.15 (precision first, as the owner asked). 0.12 is the gentler alternative: recall 0.700 / 0.650,
+noise 1.70 / 1.90, noise queries 1.88 rows, i.e. about the old recall with roughly half the noise.
+Known weak spots at 0.15: "coder" finds none of the eight software people (recall 0.00) and one other row;
+"machine learning" 0.13; "accountant" and "entrepreneur" 0.25. "football" and "xylophone" still return 3 and 1
+rows. "ai" returns the ML engineer and the CSE student by meaning, plus a legal-aid lawyer by the keyword side
+(prefix match on "aid"), which this change does not touch.

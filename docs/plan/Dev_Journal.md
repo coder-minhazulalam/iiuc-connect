@@ -339,3 +339,12 @@ Mistakes and fixes: my first pgTAP run was stopped by the owner and I had to con
 Checked: see D-045. Not checked: `e2e/search.py` with a meaning-only query, the profile-save path by hand, a production build, a real phone. Cleaned up: the throwaway test account and 64 synthetic profiles are deleted; the 16 demo members have embeddings. Evidence: `docs/evidence/2026-12-02_semantic_search_eval.txt`.
 
 Later that night: ran the semantic search against the demo members with a throwaway account and found it loose on sparse profiles ("teacher" returned eight people, mostly students and a blank profile). I first proposed a higher threshold, then rejected my own proposal on checking the evaluation numbers (0.82 loses a third of P@10) and fixed the cause instead: blank profiles get no embedding and meaning-only rows are capped at 10 (D-046). "teacher" now returns 3. Residual looseness on short demo texts remains and is recorded. Test account deleted.
+
+## 2026-12-02 (late) — "ai" showed unrelated people; centred match (D-047), search box (D-048)
+
+The owner searched "ai" and saw people with no link to it, and asked whether the search box disappearing during loading was right (it was not). First checked the cause instead of guessing: keyword search returned nobody for "ai", so every row was a meaning match, scoring 0.79 to 0.84, with a law student at 0.797. The older evaluation set had been deleted, so wrote 64 labelled demo members (also the extra demo data the owner asked for) and a new evaluation that counts irrelevant rows as well as relevant ones; the old P@10 ignored them. A margin below the best score lost too much recall; changing the embedded text did nothing measurable; centring the vectors helped most. Applied it as a migration, with the offline numbers matching the real function exactly.
+
+Mistakes and fixes: a first migration failed because `avg(vector)` lives in the `extensions` schema and the function has an empty search path (nothing was half-applied). A throwaway user inserted straight into `auth.users` could not sign in ("Database error querying schema"); signing up through the API and confirming by SQL worked. Seeding a mentor's decision needed the mentor's `auth.uid()`, set with `set_config` in a do block.
+
+Checked: see D-047 and D-048. Not checked: a real phone, `e2e/search.py`, the live site, a production build. Cleaned up: the throwaway evaluation account is deleted at the end of this session; the demo data stays for testers.
+
