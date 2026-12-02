@@ -9,8 +9,10 @@ e2e/landing.py                     0 failed (includes: three gaps have three sha
                                    orbit and dashboard-arc position fix, which touch no landing code.
 e2e/ui_audit.py --admin            0 problems on 21 routes (axe serious/critical, overflow), with a
                                    temporary admin account that was deleted afterwards
-per-page drawing check             22 routes at 1280, 375 and 320 px: at most one visible drawing per
-                                   screen, no horizontal overflow, no console errors
+per-page drawing check             20 routes (7 public, 13 signed in; the landing page is covered by
+                                   landing.py, /reset-password was not in it) at 1280, 375 and 320 px:
+                                   at most one visible drawing per screen, no horizontal overflow, no
+                                   console errors
 screenshots                        inspected by eye at 1280 and 375
 
 Found and fixed on the way: the first orbit drawing was lopsided and spilled out of its box (the arc
