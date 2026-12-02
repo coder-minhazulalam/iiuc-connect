@@ -196,7 +196,11 @@ with sync_playwright() as p:
     adm.goto(f"{BASE}/admin/verifications")
     adm.get_by_role("heading", name="Rahim Uddin").wait_for(timeout=15000)
     check("the admin queue shows a graduate claim", "Graduate, 2019" in adm.inner_text("main"))
-    adm.get_by_role("button", name="Approve").click()
+    with actx.expect_page() as doc:
+        adm.get_by_role("link", name=re.compile(r"opens in a new tab")).first.click()
+    doc.value.close()
+    adm.get_by_role("button", name="Approve", exact=True).click()
+    adm.get_by_role("button", name="Yes, approve").click()
     adm.get_by_text("Request approved.").wait_for(timeout=15000)
     check("approving shows a confirmation", True)
 

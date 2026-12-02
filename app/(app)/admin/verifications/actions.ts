@@ -1,22 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { z } from "zod";
 
 import { getCurrentAdmin } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
+import { decisionSchema } from "@/lib/verification/decision";
 import type { DecisionFormState } from "@/lib/verification/form-state";
-
-const decisionSchema = z
-  .object({
-    requestId: z.uuid(),
-    decision: z.enum(["approve", "reject"]),
-    notes: z.string().trim().max(1000, { error: "Use 1000 characters or fewer." }),
-  })
-  .refine((d) => d.decision === "approve" || d.notes.length > 0, {
-    path: ["notes"],
-    error: "Write the reason. The member will see it.",
-  });
 
 export async function decideClaim(
   _previous: DecisionFormState,
@@ -30,6 +19,7 @@ export async function decideClaim(
     requestId: formData.get("requestId"),
     decision: formData.get("decision"),
     notes: formData.get("notes") ?? "",
+    confirmed: formData.get("confirmed") ?? "",
   });
   if (!parsed.success) {
     return {

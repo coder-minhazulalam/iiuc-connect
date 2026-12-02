@@ -37,7 +37,7 @@ const private_ = [
   ["Verification documents", "You and admins."],
   ["Your profile", "Whoever your visibility setting allows: verified IIUC members, everyone including visitors who are not signed in, or only you."],
   ["A CV you attach to a job", "You and the person who posted the job."],
-  ["Session requests", "You and the other person in the request."],
+  ["Session requests", "You, the other person in the request, and admins."],
   ["Notifications", "You only."],
 ] as const;
 

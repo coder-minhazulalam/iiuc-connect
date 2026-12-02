@@ -111,3 +111,7 @@ All pages now carry the landing page's motion and motif. Open: try it on the own
 ## 3 Dec: per-page drawings (D-051) and a full review
 
 Done: each kind of page has its own drawing. The audit and design review of 22 pages is in `docs/evidence/2026-12-03_audit_and_critique.md`; nothing from it is fixed yet. Most urgent before 5 Dec: the Sessions and dashboard pages show an admin other members' sessions as their own, and the privacy page does not say that admins can read applications and session requests.
+
+## 3 Dec: first-priority review findings (D-052)
+
+Fixed: admin seeing others' sessions, privacy wording, unlabelled nonsense search results, one-tap approval, test entries in the demo data. Still open from the review: the looping motion has no pause control (an owner decision, D-043), and the P2 and P3 findings. The `e2e` scripts that use the hidden test accounts (`mentorship.py`, `jobs.py`, `notifications.py`) need those profiles set back to `iiuc_community` first.

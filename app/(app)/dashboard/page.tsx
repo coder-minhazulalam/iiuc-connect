@@ -156,10 +156,11 @@ async function AccountStatus() {
       )
       .eq("id", user.id)
       .maybeSingle(),
-    // Row Level Security limits these to sessions the member is part of.
+    // Row Level Security lets an admin read every session, so ask for the viewer's own (D-052).
     supabase
       .from("sessions")
       .select("id, starts_at, duration_minutes, mentor_id, mentee_id")
+      .or(`mentor_id.eq.${user.id},mentee_id.eq.${user.id}`)
       .eq("status", "scheduled")
       .gt("starts_at", new Date().toISOString())
       .order("starts_at")

@@ -31,9 +31,9 @@ const seen = [
   ["Your student ID", "You and admins."],
   ["Verification documents", "You and admins."],
   ["Profile details", "Whoever your visibility setting allows: verified IIUC members, everyone including visitors who are not signed in, or only you."],
-  ["A job application and its message", "You and the person who posted the job. They can open your profile."],
+  ["A job application and its message", "You, the person who posted the job, and admins. The poster can open your profile."],
   ["A CV", "You and the person who posted the job. Admins cannot open it."],
-  ["Session requests and feedback", "You and the other person in the session."],
+  ["Session requests and feedback", "You, the other person in the session, and admins."],
   ["Notifications", "You only."],
 ] as const;
 

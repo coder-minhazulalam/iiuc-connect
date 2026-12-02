@@ -609,3 +609,15 @@ Alternatives considered: removing the motif from app pages (the review's suggest
 Trade-offs accepted: After the feature freeze, two days before the pre-defense; visual only. More drawings to maintain. The new drawings play once, so they add no looping motion, but the older loops and the ignored reduced-motion setting (D-043) remain.
 Source: `components/ui/motif.tsx`, `components/ui/page-header.tsx`, `components/landing/route-link.tsx`, `app/globals.css`, the pages under `app/`.
 Status: See `docs/evidence/2026-12-03_motif_variations_checks.txt`.
+
+---
+
+Decision #: D-052
+Date: 2026-12-03
+Module: Sessions, dashboard, directory search, verification queue, privacy copy (first-priority review findings)
+Decision: (1) The Sessions page and the dashboard ask for the viewer's own requests, sessions and feedback instead of relying on row security, which lets an admin read everyone's. (2) Privacy and About say that admins can read applications, session requests and feedback; admin read access is kept. (3) A search where nothing matched the words is labelled "No exact match", with a note that the people shown are only the closest by meaning. (4) Approving a verification takes an opened document and a second step naming the member; the server also refuses an unconfirmed approval. (5) Seven test profiles were set to "Only me" and three test jobs closed on the development database; nothing was deleted.
+Rationale: Each was found by the 3 December review; the first two made the screens disagree with the database.
+Alternatives considered: removing admin read from the policies (a schema change two days before the pre-defense, and admins need it to deal with abuse); a higher similarity floor for search (on the labelled evaluation 0.20 still returns noise and cuts recall from 0.56 and 0.60 to 0.46 and 0.45; 0.25 cuts it to 0.33); hiding meaning-only results behind a link (would hide the "lawyer finds a law student" behaviour).
+Trade-offs accepted: A nonsense search still shows the closest person, now labelled. A search with only meaning matches, such as a synonym, carries the same label. "Opened" is known only to the browser, so it guards against a slip, not against an admin who calls the action directly. Admins still can read other members' rows through the database.
+Source: `app/(app)/sessions/page.tsx`, `app/(app)/dashboard/page.tsx`, `app/(app)/directory/page.tsx`, `app/(app)/admin/verifications/`, `lib/search/related.ts`, `lib/verification/decision.ts`.
+Status: See `docs/evidence/2026-12-03_review_p1_fixes.txt`.

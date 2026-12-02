@@ -1,0 +1,26 @@
+D-052 checks, 3 December 2026. Local production build, headless Chromium, hosted development database.
+
+Before the fix   e2e/review_p1.py: 8 failed (strangers' sessions listed, privacy and About silent on
+                 admins, nonsense search counted as "1 member", one tap approved the applicant).
+                 One of those 8 used a selector later corrected (it also counted the profile list).
+Unit tests       two new files failed first (modules missing), then passed; 25 files, 343 tests pass
+lint, typecheck, build   passed (typecheck first failed on a nullable student ID; fixed)
+After the fix    e2e/review_p1.py: 0 failed
+own rows         with one session of its own, the same admin sees exactly that one under Your
+                 requests, Your sessions and Coming up, with its meeting link
+approval         opened document, confirm, "Request approved."; axe clean and no overflow at 375 px
+                 on the confirmation and the labelled search
+e2e/ui_audit.py --admin --no-shots   0 problems on 21 routes
+
+Test data (development database). Set to visibility "private" (undo: set back to 'iiuc_community'):
+  e2e30000-...-000000000001, e2e20000-...-000000000001, -000000000002, -000000000003,
+  e2e70000-...-000000000001, fdbc6fad-d9df-41bc-a78a-bac998aab4df, d4e70dfb-a3e4-47ef-9602-7bf4a4fe01de
+Jobs set to "closed" (undo: status 'active'):
+  d9c77e80-139d-493f-b1a7-d84f222813fc, a9bc7456-b1dc-47ec-8dca-1b02849b001b,
+  26c4916d-e84f-4447-ae7f-6071a0c17612
+Temporary accounts used for these checks were deleted. No file was uploaded; the test claim pointed
+at an old leftover test image.
+
+Not checked: e2e/verify.py (updated for the confirmation step but not run, it uploads files),
+mentorship.py, jobs.py, notifications.py, directory.py, search.py, real devices, other browsers,
+the live site by hand. No database schema or policy changed, so pgTAP and the advisors were not run.

@@ -138,31 +138,16 @@ async function Queue({
                 </p>
               </div>
 
-              <ul className="flex flex-col gap-2">
-                {request.verification_documents.map((document) => {
-                  const href = urlFor.get(document.storage_path);
-                  return (
-                    <li key={document.id}>
-                      {href ? (
-                        <a href={href} target="_blank" rel="noreferrer">
-                          {DOCUMENT_KIND_LABELS[document.kind]} (opens in a new
-                          tab)
-                        </a>
-                      ) : (
-                        <span className="text-danger">
-                          {DOCUMENT_KIND_LABELS[document.kind]} could not be
-                          loaded
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-                {request.verification_documents.length === 0 ? (
-                  <li className="text-danger">No document attached</li>
-                ) : null}
-              </ul>
-
-              <DecisionForm requestId={request.id} />
+              <DecisionForm
+                requestId={request.id}
+                name={request.profiles?.full_name || "this member"}
+                studentId={request.claimed_student_id ?? "not given"}
+                documents={request.verification_documents.map((document) => ({
+                  id: document.id,
+                  label: DOCUMENT_KIND_LABELS[document.kind],
+                  href: urlFor.get(document.storage_path) ?? null,
+                }))}
+              />
             </Card>
           ))}
         </ul>

@@ -107,6 +107,8 @@ async function Sessions({
 
   const supabase = await createClient();
   const nowMs = new Date().getTime();
+  // Row Level Security lets an admin read every row, so "yours" has to be asked for (D-052).
+  const myRequestsOrSessions = `mentor_id.eq.${user.id},mentee_id.eq.${user.id}`;
 
   const [mentor, rules, requests, sessions, feedback, me] = await Promise.all([
     supabase
@@ -125,6 +127,7 @@ async function Sessions({
       .select(
         "id, status, mentee_id, mentor_id, duration_minutes, goal, question_1, question_2, meeting_url, expires_at, slot:mentor_slots(starts_at), mentee:profiles!mentorship_requests_mentee_id_fkey(full_name), mentor:profiles!mentorship_requests_mentor_id_fkey(full_name)",
       )
+      .or(myRequestsOrSessions)
       .order("created_at", { ascending: false })
       .limit(50),
     supabase
@@ -132,11 +135,13 @@ async function Sessions({
       .select(
         "id, status, mentor_id, mentee_id, starts_at, duration_minutes, meeting_url, outcome_at, request_id",
       )
+      .or(myRequestsOrSessions)
       .order("starts_at", { ascending: false })
       .limit(50),
     supabase
       .from("session_feedback")
-      .select("session_id, reviewer_id, reviewee_id, rating, comment"),
+      .select("session_id, reviewer_id, reviewee_id, rating, comment")
+      .or(`reviewer_id.eq.${user.id},reviewee_id.eq.${user.id}`),
     supabase
       .from("profiles")
       .select("affiliation, verification_status")

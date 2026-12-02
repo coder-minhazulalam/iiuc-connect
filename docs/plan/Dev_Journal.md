@@ -371,3 +371,7 @@ After the checks: the repository is public and `e2e/ui_audit.py` holds that acco
 ## 2026-12-03 — A different drawing for each page (D-051)
 
 The owner said the same curve repeated everywhere, twice on sign-up. Proposed a page-by-page table; approved. Replaced the repeated mark with per-page drawings, gave the landing gaps three shapes, and removed the line from empty states. Mistake and fix: the first orbit was lopsided because the arc end points did not lie on the ellipse's axis. Also ran an impeccable audit and design review of all pages (`docs/evidence/2026-12-03_audit_and_critique.md`), on the code as it was before this change.
+
+## 2026-12-03 — First-priority review findings fixed (D-052)
+
+Wrote `e2e/review_p1.py` first: on the old build 3 strangers' sessions were listed for an admin, one tap approved the test applicant and a nonsense search counted "1 member". Fixed and reran. Mistake: one of my checks counted the profile to-do list beside "Coming up" and so failed on correct code; narrowed it. Did not raise the search floor, because the 2 December evaluation shows it costs about half the real matches. Hid test profiles and closed test jobs instead of deleting them.

@@ -13,6 +13,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { PAGE_SIZE, parsePage, parseWho } from "@/lib/directory/query";
 import { publicEnv } from "@/lib/env";
 import { searchDirectory } from "@/lib/search/directory";
+import { onlyRelated } from "@/lib/search/related";
 import { healStaleEmbeddings } from "@/lib/search/heal";
 import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
@@ -113,6 +114,7 @@ async function Directory({
   }
 
   const total = members[0]?.total ?? 0;
+  const related = onlyRelated(q, page, members);
   const last = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const href = (target: number, filter: typeof who = who) => {
     const search = new URLSearchParams();
@@ -201,12 +203,20 @@ async function Directory({
               ? "There is no page " + page + " of these results."
               : total === 0
                 ? "0 members"
+                : related
+                ? `No exact match. ${total} related by meaning`
                 : `${total} ${total === 1 ? "member" : "members"}${
                     last > 1 ? `, page ${page} of ${last}` : ""
                   }`}
           </p>
           {pastTheEnd ? <Link href={href(1)}>Go to the first page</Link> : null}
         </div>
+
+        {related ? (
+          <Alert tone="info" title="No member matches those words">
+            These are only the closest by meaning, and may have nothing to do with what you typed.
+          </Alert>
+        ) : null}
 
         {members && members.length > 0 ? (
           <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
