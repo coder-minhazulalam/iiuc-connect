@@ -1,4 +1,4 @@
-"""The People filters (D-055), against the demo data.
+"""The Network page filters (D-055), against the demo data.
 
     FILTERS_EMAIL=... FILTERS_PASSWORD=... python e2e/filters.py     # against a server on :3000
 

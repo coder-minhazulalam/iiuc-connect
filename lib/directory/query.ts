@@ -13,7 +13,7 @@ export function parseWho(input: unknown): Who | null {
   return input === "student" || input === "alumni" ? input : null;
 }
 
-/** The text filters on the People page, in the order they are shown (D-055). */
+/** The text filters on the Network page, in the order they are shown (D-055). */
 export const FILTER_FIELDS = ["department", "batch", "year", "location", "industry"] as const;
 export type FilterField = (typeof FILTER_FIELDS)[number];
 export type Filters = Record<FilterField, string> & { mentoring: boolean };
@@ -57,7 +57,7 @@ export function dbFilters(filters: Filters): Record<string, string> | null {
   return Object.keys(chosen).length > 0 ? chosen : null;
 }
 
-/** The address of the People page for a search. Only what is chosen appears in it. */
+/** The address of the Network page for a search. Only what is chosen appears in it. */
 export function directoryHref({
   q,
   who,

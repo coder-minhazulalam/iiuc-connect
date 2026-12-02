@@ -1,4 +1,4 @@
-"""The section names in the menus and page headings (D-054).
+"""The section names in the menus and page headings (D-054, D-056).
 
     NAMES_EMAIL=... NAMES_PASSWORD=... python e2e/names.py     # against a server on :3000
 
@@ -45,7 +45,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 1280, "height": 900})
     goto(page, "/")
     header = page.locator("header").first.inner_text()
-    check("public header says People and Mentoring", "People" in header and "Mentoring" in header, " ".join(header.split()))
+    check("public header says Network and Mentoring", "Network" in header and "Mentoring" in header, " ".join(header.split()))
     for path in ("/", "/about", "/help", "/privacy", "/sign-up", "/sign-in"):
         goto(page, path)
         no_old_words(page, path)
@@ -58,11 +58,11 @@ with sync_playwright() as p:
     form.locator('button[type="submit"]').click()
     page.wait_for_url(re.compile(r"/dashboard"), timeout=30000)
 
-    wanted = ["Home", "People", "Mentoring", "Jobs"]
+    wanted = ["Home", "Network", "Mentoring", "Jobs"]
     goto(page, "/dashboard")
     got = nav_names(page)
-    check("top menu reads Home, People, Mentoring, Jobs", got[:4] == wanted, ", ".join(got))
-    for path, title in (("/dashboard", "Home"), ("/directory", "People"), ("/sessions", "Mentoring")):
+    check("top menu reads Home, Network, Mentoring, Jobs", got[:4] == wanted, ", ".join(got))
+    for path, title in (("/dashboard", "Home"), ("/directory", "Network"), ("/sessions", "Mentoring")):
         goto(page, path)
         check(f"{path} tab title", page.title().startswith(title), page.title())
         if path != "/dashboard":  # the home page greets the member by name
@@ -75,7 +75,7 @@ with sync_playwright() as p:
     page.set_viewport_size({"width": 375, "height": 800})
     goto(page, "/dashboard")
     got = nav_names(page)
-    check("phone menu reads Home, People, Mentoring, Jobs, Profile", got == wanted + ["Profile"], ", ".join(got))
+    check("phone menu reads Home, Network, Mentoring, Jobs, Profile", got == wanted + ["Profile"], ", ".join(got))
     for path in ("/dashboard", "/directory", "/sessions"):
         goto(page, path)
         wide = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")

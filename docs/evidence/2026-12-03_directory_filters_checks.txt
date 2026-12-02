@@ -41,3 +41,32 @@ PASS no browser errors
 1280 /directory?location=Chattogram&mentoring=1 open violations: 0 overflow: 0
 1280 /directory?location=Nowhere closed violations: 0 overflow: 0
 problems: 0
+
+== CI run 46987355114 on branch sprint-filters (filters commit): verify success; database success, 12 pgTAP files, 439 tests, including 009, 010, 011 and 013
+
+== e2e/names.py after renaming People to Network (D-056); 5 checks failed before the change
+PASS public header says Network and Mentoring  [IIUC Connect Network Mentoring Jobs Sign in]
+PASS / no longer says dashboard or directory
+PASS /about no longer says dashboard or directory
+PASS /help no longer says dashboard or directory
+PASS /privacy no longer says dashboard or directory
+PASS /sign-up no longer says dashboard or directory
+PASS /sign-in no longer says dashboard or directory
+PASS top menu reads Home, Network, Mentoring, Jobs  [Home, Network, Mentoring, Jobs]
+PASS /dashboard tab title  [Home · IIUC Connect]
+PASS /directory tab title  [Network · IIUC Connect]
+PASS /directory heading is Network  [Network]
+PASS /sessions tab title  [Mentoring · IIUC Connect]
+PASS /sessions heading is Mentoring  [Mentoring]
+PASS /dashboard no longer says dashboard or directory
+PASS /directory no longer says dashboard or directory
+PASS /sessions no longer says dashboard or directory
+PASS /profile no longer says dashboard or directory
+PASS /notifications no longer says dashboard or directory
+PASS /jobs no longer says dashboard or directory
+PASS /verify no longer says dashboard or directory
+PASS phone menu reads Home, Network, Mentoring, Jobs, Profile  [Home, Network, Mentoring, Jobs, Profile]
+PASS /dashboard fits at 375 px  [0px over]
+PASS /directory fits at 375 px  [0px over]
+PASS /sessions fits at 375 px  [0px over]
+0 failed

@@ -12,7 +12,7 @@ Later on 2 Dec the meaning match was made stricter (D-047): scores are now measu
 
 On 3 Dec scroll-driven motion was made to glide (it played in three frames with OS animations off), the mouse wheel now scrolls smoothly and transitions were softened site-wide (D-049). Still to be tried on the owner's laptop and a phone.
 
-Piece 1 of the new build order, the directory filters (D-055), is built: department, batch, graduation year, location, industry and open to mentor. Next: profile photos, after checking the free-tier storage limits. `e2e/directory.py` was not rerun: it needs seeded accounts, one of them an admin, with passwords that are public in this repository, on the database behind the live site.
+The section called People is now Network (D-056). Piece 1 of the new build order, the directory filters (D-055), is built: department, batch, graduation year, location, industry and open to mentor. Next: profile photos, after checking the free-tier storage limits. `e2e/directory.py` was not rerun: it needs seeded accounts, one of them an admin, with passwords that are public in this repository, on the database behind the live site.
 
 ## Key identifiers
 

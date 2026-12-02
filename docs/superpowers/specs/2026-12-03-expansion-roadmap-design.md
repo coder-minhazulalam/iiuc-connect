@@ -22,7 +22,7 @@ Not planned: paid tickets (payments stay future work), a photo gallery before st
 
 Before designing 2 and 7, check the current free-tier limits for Supabase storage and Realtime.
 
-Menu: the phone bar keeps Home, People, Mentoring, Jobs, Profile until Community exists. Then Profile moves to the top bar, Community takes its place, and Events is reached from Home and the desktop menu.
+Menu: the phone bar keeps Home, Network, Mentoring, Jobs, Profile until Community exists. Then Profile moves to the top bar, Community takes its place, and Events is reached from Home and the desktop menu.
 
 ## Piece 1: People filters
 

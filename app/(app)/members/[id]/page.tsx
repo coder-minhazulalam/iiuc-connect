@@ -249,7 +249,7 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
 
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {own && member.affiliation === "alumni" ? <Link href="/sessions">Manage your mentoring</Link> : null}
-          <Link href="/directory">Back to People</Link>
+          <Link href="/directory">Back to Network</Link>
         </div>
       </div>
 

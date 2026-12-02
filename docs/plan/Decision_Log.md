@@ -657,3 +657,15 @@ Alternatives considered: Six separate arguments (long, repeated signatures); fil
 Trade-offs accepted: Spellings of the same thing ("cse", "Computer Science") stay separate choices. At most 200 choices per list. Words typed in the search box but not yet submitted are dropped when "Apply filters" is pressed. The spec asked for the filters to work without JavaScript: NOT MET. The form is a plain GET form, but with script off no signed-in page body is shown, because it is streamed (seen on /directory and /jobs).
 Source: `supabase/migrations/20261203120000_directory_filters.sql`, `supabase/tests/013_directory_filters.test.sql`, `app/(app)/directory/`, `lib/directory/query.ts`, `e2e/filters.py`.
 Status: Built. See `docs/evidence/2026-12-03_directory_filters_checks.txt`.
+
+---
+
+Decision #: D-056
+Date: 2026-12-03
+Module: Section names
+Decision: The section called "People" since D-054 is now called "Network". The address stays /directory. Ordinary sentences that use the word "people" are unchanged.
+Rationale: The owner said "People" sounds bad. "Network" is the name from the owner's own feature list.
+Alternatives considered: Members; Connect (repeats the product name); keeping People. D-054 had set Network aside because it suggests a connect button, which does not exist until messaging is built.
+Trade-offs accepted: Until connection requests exist, the name promises slightly more than the page does.
+Source: `components/shell/`, page titles under `app/`, `e2e/names.py`.
+Status: Done. See `docs/evidence/2026-12-03_directory_filters_checks.txt`.

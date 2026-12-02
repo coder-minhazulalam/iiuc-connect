@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 const links = [
-  { href: "/directory", label: "People" },
+  { href: "/directory", label: "Network" },
   { href: "/sessions", label: "Mentoring" },
   { href: "/jobs", label: "Jobs" },
 ] as const;

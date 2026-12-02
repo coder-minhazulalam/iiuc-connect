@@ -235,7 +235,7 @@ async function Sessions({
             You have not asked for a session yet.{" "}
             {verified ? (
               <>
-                Find a graduate in the <Link href="/directory">People page</Link>{" "}
+                Find a graduate in the <Link href="/directory">Network page</Link>{" "}
                 and open their page to see their open times.
               </>
             ) : (
