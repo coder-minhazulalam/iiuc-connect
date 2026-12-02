@@ -22,14 +22,14 @@ create temp table _tap_out (seq serial primary key, line text not null);
 grant all on _tap_out to public;
 grant all on sequence _tap_out_seq_seq to public;
 
-insert into _tap_out (line) select extensions.plan(35);
+insert into _tap_out (line) select extensions.plan(38);
 
 -- Fixtures (all verified students unless noted):
 -- 01 Vera Viewer (the caller)         02 Rahim Chowdhury (alumni, name + skill)
 -- 03 Nusrat Jahan (bio mentions Rahim) 04 Dana Python (name)
 -- 05 Sara Lee (skill python)           06 Tom Roy (bio python)
 -- 07 Hidden Python (private)           08 Una Python (not verified)
--- 09 Karim Uddin                       10 Admin Anna (admin, not verified)
+-- 09 Poster Karim                    10 Admin Anna (admin, not verified)
 insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at)
 select ('f9000000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid,
        '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
@@ -51,7 +51,7 @@ update public.profiles set full_name = 'Sara Lee', skills = '{python}' where id 
 update public.profiles set full_name = 'Tom Roy', bio = 'I enjoy python on weekends.' where id = 'f9000000-0000-4000-8000-000000000006';
 update public.profiles set full_name = 'Hidden Python', skills = '{python}', visibility = 'private' where id = 'f9000000-0000-4000-8000-000000000007';
 update public.profiles set full_name = 'Una Python', skills = '{python}' where id = 'f9000000-0000-4000-8000-000000000008';
-update public.profiles set full_name = 'Karim Uddin', skills = '{react}' where id = 'f9000000-0000-4000-8000-000000000009';
+update public.profiles set full_name = 'Poster Karim', skills = '{react}' where id = 'f9000000-0000-4000-8000-000000000009';
 update public.profiles set full_name = 'Admin Anna', role = 'admin' where id = 'f9000000-0000-4000-8000-000000000010';
 
 update public.profiles set affiliation = 'alumni'  where id = 'f9000000-0000-4000-8000-000000000002';
@@ -138,6 +138,20 @@ insert into _tap_out (line) select extensions.ok(
       and max(rank) filter (where full_name = 'Sara Lee')   > max(rank) filter (where full_name = 'Tom Roy')
      from public.search_members('pythn')),
   'a misspelt word ("pythn") still ranks name, then skill, then bio');
+
+insert into _tap_out (line) select extensions.is(
+  (select full_name from public.search_members('rahmi') limit 1),
+  'Rahim Chowdhury', 'two swapped letters in a five-letter word ("rahmi") still find Rahim');
+
+-- A correct start of a skill must beat a name that is only close ("poster" is within two
+-- edits of "postgre"), or the best match is buried.
+insert into _tap_out (line) select extensions.is(
+  (select full_name from public.search_members('postgre') limit 1),
+  'Rahim Chowdhury', 'the start of a real skill ("postgre") outranks a name that is only close');
+
+insert into _tap_out (line) select extensions.ok(
+  exists (select 1 from public.search_members('postgre') where full_name = 'Poster Karim'),
+  'the close name is still offered, just lower');
 
 insert into _tap_out (line) select extensions.ok(
   exists (select 1 from public.search_members('rah') where full_name = 'Rahim Chowdhury'),
