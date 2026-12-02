@@ -27,7 +27,7 @@ const steps = [
   },
   {
     title: "You join the directory",
-    body: "Verified members can search the directory, ask for mentorship sessions and apply to jobs. Only verified graduates can post jobs and offer sessions.",
+    body: "Verified members can search the directory by name, skill or what someone does, ask for mentorship sessions and apply to jobs. Only verified graduates can post jobs and offer sessions.",
   },
 ] as const;
 

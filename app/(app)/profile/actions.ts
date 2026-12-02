@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 
 import { getCurrentUser } from "@/lib/auth/session";
@@ -96,6 +97,12 @@ export async function saveProfile(
       values,
     };
   }
+
+  // Refresh this member's search embedding after the response. A failure only leaves it
+  // stale; the directory page heals stale profiles in the background (D-045).
+  after(async () => {
+    await supabase.functions.invoke("embed", { body: { mode: "self" } }).catch(() => undefined);
+  });
 
   redirect("/profile?saved=1");
 }

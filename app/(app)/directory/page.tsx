@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { Suspense } from "react";
 
 import { LinkButton } from "@/components/ui/button";
@@ -10,6 +11,9 @@ import { Pagination } from "@/components/ui/nav";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { PAGE_SIZE, parsePage, parseWho } from "@/lib/directory/query";
+import { publicEnv } from "@/lib/env";
+import { searchDirectory } from "@/lib/search/directory";
+import { healStaleEmbeddings } from "@/lib/search/heal";
 import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
@@ -78,15 +82,28 @@ async function Directory({
   const page = parsePage(params.page);
   const from = (page - 1) * PAGE_SIZE;
 
-  // search_members ranks by weight and tolerates typos. It runs as the viewer,
+  // searchDirectory ranks by weight, tolerates typos and also finds members by meaning (D-045);
+  // it falls back to words only if the meaning step is unavailable. It runs as the viewer,
   // so Row Level Security applies, and it hides private and unverified
   // profiles and the viewer themselves (an admin can read private ones).
-  const { data: members, error } = await supabase.rpc("search_members", {
-    p_query: q,
-    p_who: who ?? undefined,
-    p_limit: PAGE_SIZE,
-    p_offset: from,
+  const { rows: members, error, degraded } = await searchDirectory(supabase, {
+    q,
+    who,
+    limit: PAGE_SIZE,
+    offset: from,
   });
+
+  // Embed a few profiles that changed or were just verified, after the page is sent. The token
+  // is read now because request cookies cannot be read inside after().
+  const { data: auth } = await supabase.auth.getSession();
+  const token = auth.session?.access_token ?? null;
+  after(() =>
+    healStaleEmbeddings({
+      url: publicEnv.NEXT_PUBLIC_SUPABASE_URL,
+      key: publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      token,
+    }),
+  );
 
   // A page past the end is an empty result, not a failure.
   const pastTheEnd = !error && page > 1 && members.length === 0;
@@ -165,6 +182,7 @@ async function Directory({
             </Link>
           ))}
         </nav>
+        {degraded ? <Alert tone="info">Showing word matches only for now.</Alert> : null}
         {!q.trim() ? (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold text-muted">Try</span>
@@ -187,7 +205,9 @@ async function Directory({
           <p className="faq-answer px-4 pb-4 text-sm leading-6 text-muted">
             Type a name, skill, company, department or batch, in any mix. Results are ranked best match first: a
             name counts for most, then skills and job title, then company and department. A small typo still finds
-            people. Members who chose &quot;Only me&quot; do not appear.
+            people, and so does a different word with the same meaning: &quot;lawyer&quot; can find someone who
+            studies law. Those matches come after the exact ones. Members who chose &quot;Only me&quot; do not
+            appear.
           </p>
         </details>
       </div>

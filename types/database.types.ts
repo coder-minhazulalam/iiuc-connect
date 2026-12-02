@@ -369,6 +369,8 @@ export type Database = {
           company: string | null
           created_at: string
           department: string | null
+          embedding: string | null
+          embedding_stale: boolean
           full_name: string
           github_url: string | null
           graduation_year: number | null
@@ -397,6 +399,8 @@ export type Database = {
           company?: string | null
           created_at?: string
           department?: string | null
+          embedding?: string | null
+          embedding_stale?: boolean
           full_name?: string
           github_url?: string | null
           graduation_year?: number | null
@@ -425,6 +429,8 @@ export type Database = {
           company?: string | null
           created_at?: string
           department?: string | null
+          embedding?: string | null
+          embedding_stale?: boolean
           full_name?: string
           github_url?: string | null
           graduation_year?: number | null
@@ -761,6 +767,32 @@ export type Database = {
           id: string
           job_title: string
           location: string
+          rank: number
+          skills: string[]
+          total: number
+        }[]
+      }
+      search_members_hybrid: {
+        Args: {
+          p_embedding: string
+          p_limit?: number
+          p_min_similarity?: number
+          p_offset?: number
+          p_query: string
+          p_who?: Database["public"]["Enums"]["affiliation"]
+        }
+        Returns: {
+          affiliation: Database["public"]["Enums"]["affiliation"]
+          batch: string
+          company: string
+          department: string
+          full_name: string
+          graduation_year: number
+          headline: string
+          id: string
+          job_title: string
+          location: string
+          match_kind: string
           rank: number
           skills: string[]
           total: number

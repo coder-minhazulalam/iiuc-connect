@@ -116,7 +116,9 @@ export const faqGroups: FaqGroup[] = [
         a: (
           <p>
             Type a name, skill, company, department or batch. Results are ranked best match first, and a small typo
-            still finds people.
+            still finds people. Search also understands meaning: &quot;lawyer&quot; can find someone who studies
+            law, shown after the exact matches. It runs on the same server that stores the site&apos;s data, not
+            on another company&apos;s.
           </p>
         ),
       },

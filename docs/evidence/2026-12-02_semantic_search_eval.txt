@@ -1,0 +1,77 @@
+﻿lawyer                       embed   491 ms  keyword 0.000  0.7:1.00 0.74:1.00 0.78:1.00 0.8:1.00 0.82:0.75 0.84:0.50 0.86:0.00 0.88:0.00 0.9:0.00
+doctor                       embed   413 ms  keyword 0.000  0.7:0.75 0.74:0.75 0.78:0.75 0.8:0.75 0.82:0.25 0.84:0.00 0.86:0.00 0.88:0.00 0.9:0.00
+coder                        embed   371 ms  keyword 0.000  0.7:0.50 0.74:0.50 0.78:0.50 0.8:0.50 0.82:0.00 0.84:0.00 0.86:0.00 0.88:0.00 0.9:0.00
+teacher                      embed   398 ms  keyword 0.500  0.7:0.88 0.74:0.88 0.78:0.88 0.8:0.88 0.82:0.88 0.84:0.75 0.86:0.50 0.88:0.50 0.9:0.50
+accountant                   embed  1084 ms  keyword 0.125  0.7:0.50 0.74:0.50 0.78:0.50 0.8:0.25 0.82:0.25 0.84:0.13 0.86:0.13 0.88:0.13 0.9:0.13
+bridge builder               embed   358 ms  keyword 0.000  0.7:0.75 0.74:0.75 0.78:0.75 0.8:0.50 0.82:0.13 0.84:0.13 0.86:0.00 0.88:0.00 0.9:0.00
+network technician           embed   499 ms  keyword 0.125  0.7:0.75 0.74:0.75 0.78:0.75 0.8:0.75 0.82:0.63 0.84:0.25 0.86:0.25 0.88:0.13 0.9:0.13
+graphic artist               embed   512 ms  keyword 0.000  0.7:0.75 0.74:0.75 0.78:0.75 0.8:0.75 0.82:0.50 0.84:0.25 0.86:0.25 0.88:0.00 0.9:0.00
+court                        embed   509 ms  keyword 0.250  0.7:0.75 0.74:0.75 0.78:0.75 0.8:0.63 0.82:0.50 0.84:0.25 0.86:0.25 0.88:0.25 0.9:0.25
+hospital                     embed   512 ms  keyword 0.375  0.7:0.75 0.74:0.75 0.78:0.75 0.8:0.63 0.82:0.38 0.84:0.38 0.86:0.38 0.88:0.38 0.9:0.38
+programmer                   embed   492 ms  keyword 0.000  0.7:0.63 0.74:0.63 0.78:0.63 0.8:0.63 0.82:0.63 0.84:0.25 0.86:0.00 0.88:0.00 0.9:0.00
+attorney                     embed   540 ms  keyword 0.000  0.7:0.88 0.74:0.88 0.78:0.88 0.8:0.88 0.82:0.50 0.84:0.00 0.86:0.00 0.88:0.00 0.9:0.00
+surgeon                      embed   442 ms  keyword 0.375  0.7:0.63 0.74:0.63 0.78:0.63 0.8:0.63 0.82:0.38 0.84:0.38 0.86:0.38 0.88:0.38 0.9:0.38
+entrepreneur                 embed   371 ms  keyword 0.000  0.7:0.38 0.74:0.38 0.78:0.38 0.8:0.25 0.82:0.13 0.84:0.13 0.86:0.13 0.88:0.13 0.9:0.00
+school lecturer              embed   571 ms  keyword 0.000  0.7:0.75 0.74:0.75 0.78:0.75 0.8:0.75 0.82:0.75 0.84:0.75 0.86:0.25 0.88:0.13 0.9:0.00
+construction site manager    embed   580 ms  keyword 0.000  0.7:0.63 0.74:0.63 0.78:0.63 0.8:0.63 0.82:0.38 0.84:0.25 0.86:0.13 0.88:0.00 0.9:0.00
+mobile signal                embed   595 ms  keyword 0.000  0.7:0.75 0.74:0.75 0.78:0.75 0.8:0.63 0.82:0.50 0.84:0.25 0.86:0.00 0.88:0.00 0.9:0.00
+ui ux                        embed   475 ms  keyword 0.000  0.7:0.38 0.74:0.38 0.78:0.38 0.8:0.25 0.82:0.13 0.84:0.13 0.86:0.13 0.88:0.00 0.9:0.00
+machine learning             embed   421 ms  keyword 0.125  0.7:0.50 0.74:0.50 0.78:0.50 0.8:0.25 0.82:0.13 0.84:0.13 0.86:0.13 0.88:0.13 0.9:0.13
+financial analyst            embed   507 ms  keyword 0.125  0.7:0.50 0.74:0.50 0.78:0.50 0.8:0.50 0.82:0.50 0.84:0.13 0.86:0.13 0.88:0.13 0.9:0.13
+
+Tuning set (queries 1-10), mean normalised P@10
+  keyword-only 0.138
+  hybrid @ 0.7: 0.738
+  hybrid @ 0.74: 0.738
+  hybrid @ 0.78: 0.738
+  hybrid @ 0.8: 0.662
+  hybrid @ 0.82: 0.425
+  hybrid @ 0.84: 0.263
+  hybrid @ 0.86: 0.175
+  hybrid @ 0.88: 0.138
+  hybrid @ 0.9: 0.138
+Chosen threshold (best on tuning set, ties to the higher): 0.78
+
+Reported set (queries 11-20)
+  keyword-only 0.063
+  hybrid @ 0.78: 0.600
+
+Latency over 20 queries (ms): embed median 499, embed p95 595, keyword p95 204, hybrid p95 425
+
+=============================================================================
+Noise check (same day, same data, queries that should NOT pull in unrelated people)
+Format: keyword result count, then hybrid result count at each threshold (meaning-only in brackets)
+=============================================================================
+xylophone          keyword  0  0.78: 0 (0)   0.8: 0 (0)   0.84: 0 (0)
+pizza recipe       keyword  0  0.78: 0 (0)   0.8: 0 (0)   0.84: 0 (0)
+zq                 keyword  0  0.78: 7 (7)   0.8: 0 (0)   0.84: 0 (0)
+Rahim              keyword  1  0.78: 8 (7)   0.8: 1 (0)   0.84: 1 (0)
+Eval Person 07     keyword  1  0.78: 50 (49) 0.8: 50 (49) 0.84: 26 (25)   (all synthetic names look alike)
+Pathao             keyword  2  0.78: 10 (8)  0.8: 2 (0)   0.84: 2 (0)
+dhaka              keyword  4  0.78: 19 (15) 0.8: 10 (6)  0.84: 5 (1)
+lawyer in Dhaka    keyword  0  0.78: 26 (26) 0.8: 15 (15) 0.84: 1 (1)
+bkahs              keyword  2  0.78: 14 (12) 0.8: 3 (1)   0.84: 2 (0)
+
+=============================================================================
+Decision and limits (D-045)
+=============================================================================
+Model: gte-small (Supabase), 384 dimensions, cosine similarity. 64 synthetic verified profiles,
+8 topics of 8, plus the 16 demo members present in the database at the time (not labelled, so
+they count as non-relevant if they appear). 20 hand-written queries, labelled by the author.
+
+Best normalised P@10 on the tuning set (queries 1-10) was at thresholds 0.70 to 0.78 (0.738).
+The noise check above shows 0.78 pulls unrelated people into short and name-like queries, so
+the threshold is set to 0.80, the existing default of search_members_hybrid. The noise queries
+are not in the reported set. Results at 0.80 (read from the table above):
+  tuning set  (queries 1-10):  keyword-only 0.138, hybrid 0.662
+  reported set (queries 11-20): keyword-only 0.063, hybrid 0.540
+  (the run's own "Reported set" lines above print the 0.78 figure, 0.600, the best-on-tuning choice)
+
+Limits: small, synthetic, English-only, labelled by one person who also wrote the profiles, so
+the wording of profiles and queries was not independent. Do not read these numbers as the
+performance on real members. Several queries share words with some of their profiles (for
+example "teacher", "hospital", "court"), which helps the keyword baseline.
+
+Latency (20 queries, hosted free tier, 2 Dec): embed call median 499 ms, p95 595 ms (warm);
+the first call after idle took 2.9 s (cold start, measured earlier the same day).
+Keyword search p95 204 ms, hybrid p95 425 ms, measured from this laptop through the API.
