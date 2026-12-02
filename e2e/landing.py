@@ -154,6 +154,23 @@ with sync_playwright() as p:
     page.wait_for_timeout(1500)
     page.screenshot(path=str(OUT / "6-route-link.png"))
 
+    # D-051: every gap has its own shape, and every dot sits on the end of its own line.
+    gaps_found = page.evaluate("""() => [...document.querySelectorAll('.route-link')].map(el => {
+        el.style.setProperty('--p', '0.335');
+        const u = (0.335 - 0.05) / 0.75, t = u * u * u * (u * (u * 6 - 15) + 10), box = el.getBoundingClientRect();
+        const dots = el.querySelectorAll('.route-link-dot');
+        const off = [...el.querySelectorAll('.fill')].map((path, i) => {
+            const tip = path.getPointAtLength(path.getTotalLength() * t), d = dots[i].getBoundingClientRect();
+            return Math.hypot(d.x + d.width / 2 - box.x - tip.x, d.y + d.height / 2 - box.y - tip.y) });
+        return [[...el.querySelectorAll('.fill')].map(p => p.getAttribute('d')).join(' '), Math.max(...off)] })""")
+    check("each gap between sections has its own shape", len({g[0] for g in gaps_found}) == len(gaps_found) == 3, str(len(gaps_found)))
+    check("every dot sits on its own line", all(g[1] < 1.5 for g in gaps_found), str([round(g[1], 2) for g in gaps_found]))
+    for i in range(len(gaps_found)):
+        page.evaluate(f"""() => {{ const el = document.querySelectorAll('.route-link')[{i}];
+            window.scrollTo({{top: el.getBoundingClientRect().top + scrollY - 120, behavior: 'instant'}}) }}""")
+        page.wait_for_timeout(1800)
+        page.screenshot(path=str(OUT / f"7-gap-{i + 1}.png"))
+
     scroll(page, 820 + 1300 + 150)
     page.screenshot(path=str(OUT / "5-nav-over-light.png"))
     scroll(page, 0, 1500)

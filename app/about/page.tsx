@@ -66,7 +66,7 @@ export default function AboutPage() {
       </section>
 
       <div className="my-6">
-        <RouteLink />
+        <RouteLink shape="right" />
       </div>
 
       <div className="grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
@@ -122,7 +122,7 @@ export default function AboutPage() {
       </div>
 
       <div className="my-6">
-        <RouteLink />
+        <RouteLink shape="left" />
       </div>
 
       <section aria-labelledby="private-heading">

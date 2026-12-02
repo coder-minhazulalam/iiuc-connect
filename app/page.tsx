@@ -214,7 +214,7 @@ export default function HomePage() {
           </div>
         </Scene>
 
-        <RouteLink />
+        <RouteLink shape="tick" />
 
         {/* The rest of the product as one bento: three tiles of different weight, each with a live model. */}
         <section aria-labelledby="also-heading" className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
@@ -267,7 +267,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <RouteLink />
+        <RouteLink shape="merge" />
 
         {/* Who it is for: two panels that answer "what is in it for me" for each kind of member. */}
         <section aria-labelledby="who-heading" className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6 sm:pb-28">

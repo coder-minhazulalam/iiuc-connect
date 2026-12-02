@@ -529,7 +529,6 @@ html {
     box-shadow:
       0 0 0 6px rgb(34 197 94 / 0.22),
       0 0 24px rgb(74 222 128 / 0.5);
-    offset-path: path("M100 0 C100 70 170 70 170 100 C170 140 100 130 100 200");
     offset-distance: calc(var(--t) * 100%);
     offset-rotate: 0deg;
     opacity: clamp(0, calc(var(--t) * 10), 1);

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { RouteLink } from "@/components/landing/route-link";
 import { Headline, Reveal } from "@/components/motion/primitives";
 import { InfoPage } from "@/components/shell/info-page";
 import { Icon, type IconName } from "@/components/ui/icons";
@@ -54,9 +53,7 @@ export default function PrivacyPage() {
         ))}
       </ul>
 
-      <div className="my-6">
-        <RouteLink />
-      </div>
+      <hr className="my-16 border-white/12 sm:my-20" />
 
       <section aria-labelledby="kept-heading" className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
         <div>
@@ -77,9 +74,7 @@ export default function PrivacyPage() {
         </dl>
       </section>
 
-      <div className="my-6">
-        <RouteLink />
-      </div>
+      <hr className="my-16 border-white/12 sm:my-20" />
 
       <section aria-labelledby="seen-heading" className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
         <div>
