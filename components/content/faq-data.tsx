@@ -15,7 +15,7 @@ export const faqGroups: FaqGroup[] = [
         a: (
           <p>
             Students and graduates of International Islamic University Chittagong. Anyone can create an
-            account, but People, Mentoring and Jobs are open only to members whose affiliation has been
+            account, but Network, Mentoring and Jobs are open only to members whose affiliation has been
             verified.
           </p>
         ),

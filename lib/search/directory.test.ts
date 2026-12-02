@@ -58,6 +58,19 @@ describe("searchDirectory", () => {
     expect(out).toEqual({ rows: [row], error: false, degraded: true });
   });
 
+  it("passes the filters to whichever function runs", async () => {
+    const filters = { batch: "45" };
+    const blank = stub({});
+    await searchDirectory(blank.client as never, { ...args(""), filters });
+    expect(blank.rpc).toHaveBeenCalledWith("search_members", expect.objectContaining({ p_filters: filters }));
+    const typed = stub({});
+    await searchDirectory(typed.client as never, { ...args("lawyer d"), filters });
+    expect(typed.rpc).toHaveBeenCalledWith("search_members_hybrid", expect.objectContaining({ p_filters: filters }));
+    const failed = stub({ embed: "fail" });
+    await searchDirectory(failed.client as never, { ...args("lawyer e"), filters });
+    expect(failed.rpc).toHaveBeenCalledWith("search_members", expect.objectContaining({ p_filters: filters }));
+  });
+
   it("reports an error when the keyword search itself fails", async () => {
     const s = stub({ keyword: { data: null, error: { code: "x" } } });
     const out = await searchDirectory(s.client as never, args(""));

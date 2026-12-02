@@ -1,0 +1,72 @@
+Directory filters (D-055), checks on 3 December 2026
+
+Database: 013_directory_filters 22/22 in a rolled-back transaction. 009, 010 and 011: run by the CI database job (all migrations and pgTAP on a throwaway database), see the push of this commit.
+Search without filters unchanged: scripts/semantic-eval.mjs output identical before and after the migration; md5 of both functions' results for 20 queries identical.
+Unit tests 351 passed (25 files); lint, typecheck and build pass.
+Security advisors: one warning, leaked-password protection disabled (older, a dashboard setting).
+Not met: use without JavaScript. Not run: e2e/directory.py (needs seeded accounts including an admin with a public password).
+
+== e2e/filters.py (dev server, temporary account, demo data)
+PASS with no filters people are listed  [72]
+PASS the panel offers all six filters
+PASS location narrows the list  [39 of 72]
+PASS the address holds only what was chosen  [http://localhost:3000/directory?location=Chattogram]
+PASS a chip shows the filter
+PASS page 1 is full  [20]
+PASS page 2 keeps the filter  [http://localhost:3000/directory?location=Chattogram&page=2]
+PASS page 2 holds the rest, with nobody repeated  [19]
+PASS the Graduates pill keeps the filter  [http://localhost:3000/directory?who=alumni&location=Chattogram]
+PASS a new search keeps the filter and the pill  [http://localhost:3000/directory?q=engineer&who=alumni&location=Chattogram]
+PASS the search stays inside the filtered people  [2 of 21]
+PASS open to mentor keeps the words and other filters  [http://localhost:3000/directory?q=cse&location=Dhaka&mentoring=1]
+PASS every card shown is open to mentor  [4]
+PASS removing a chip drops only that filter  [http://localhost:3000/directory?q=cse&location=Dhaka]
+PASS Clear filters keeps the words and the pill  [http://localhost:3000/directory?q=engineer&who=alumni]
+PASS every card under batch 45 says batch 45  [17]
+PASS a filter nobody matches shows the empty state
+PASS a bad year in the address is ignored
+PASS the empty state clears the filters  [72]
+PASS fits at 375 px with the panel open and a very long value  [0px over]
+PASS filter controls are at least 44 px tall  [0]
+PASS no browser errors
+0 failed
+
+== axe-core (WCAG 2.0 to 2.2 A and AA) and overflow on /directory
+375 /directory closed violations: 0 overflow: 0
+375 /directory open violations: 0 overflow: 0
+375 /directory?location=Chattogram&mentoring=1 open violations: 0 overflow: 0
+375 /directory?location=Nowhere closed violations: 0 overflow: 0
+1280 /directory closed violations: 0 overflow: 0
+1280 /directory open violations: 0 overflow: 0
+1280 /directory?location=Chattogram&mentoring=1 open violations: 0 overflow: 0
+1280 /directory?location=Nowhere closed violations: 0 overflow: 0
+problems: 0
+
+== CI run 46987355114 on branch sprint-filters (filters commit): verify success; database success, 12 pgTAP files, 439 tests, including 009, 010, 011 and 013
+
+== e2e/names.py after renaming People to Network (D-056); 5 checks failed before the change
+PASS public header says Network and Mentoring  [IIUC Connect Network Mentoring Jobs Sign in]
+PASS / no longer says dashboard or directory
+PASS /about no longer says dashboard or directory
+PASS /help no longer says dashboard or directory
+PASS /privacy no longer says dashboard or directory
+PASS /sign-up no longer says dashboard or directory
+PASS /sign-in no longer says dashboard or directory
+PASS top menu reads Home, Network, Mentoring, Jobs  [Home, Network, Mentoring, Jobs]
+PASS /dashboard tab title  [Home · IIUC Connect]
+PASS /directory tab title  [Network · IIUC Connect]
+PASS /directory heading is Network  [Network]
+PASS /sessions tab title  [Mentoring · IIUC Connect]
+PASS /sessions heading is Mentoring  [Mentoring]
+PASS /dashboard no longer says dashboard or directory
+PASS /directory no longer says dashboard or directory
+PASS /sessions no longer says dashboard or directory
+PASS /profile no longer says dashboard or directory
+PASS /notifications no longer says dashboard or directory
+PASS /jobs no longer says dashboard or directory
+PASS /verify no longer says dashboard or directory
+PASS phone menu reads Home, Network, Mentoring, Jobs, Profile  [Home, Network, Mentoring, Jobs, Profile]
+PASS /dashboard fits at 375 px  [0px over]
+PASS /directory fits at 375 px  [0px over]
+PASS /sessions fits at 375 px  [0px over]
+0 failed

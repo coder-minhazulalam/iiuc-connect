@@ -749,8 +749,16 @@ export type Database = {
         Args: { p_document_ids: string[] }
         Returns: number
       }
+      directory_filter_options: {
+        Args: never
+        Returns: {
+          field: string
+          value: string
+        }[]
+      }
       search_members: {
         Args: {
+          p_filters?: Json
           p_limit?: number
           p_offset?: number
           p_query?: string
@@ -774,6 +782,7 @@ export type Database = {
       }
       search_members_hybrid: {
         Args: {
+          p_filters?: Json
           p_embedding: string
           p_limit?: number
           p_min_centred?: number

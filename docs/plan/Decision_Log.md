@@ -645,3 +645,27 @@ Alternatives considered: Network (suggests a connect button that does not exist)
 Trade-offs accepted: Addresses still read /dashboard, /directory and /sessions. Community was listed as future work and messaging was not planned, so both need moderation work and a report amendment.
 Source: `components/shell/`, page titles under `app/`, `e2e/names.py`.
 Status: Names done. See `docs/evidence/2026-12-03_section_names_checks.txt`.
+
+---
+
+Decision #: D-055
+Date: 2026-12-03
+Module: People filters (department, batch, graduation year, location, industry, open to mentor)
+Decision: Both search functions take one new optional `p_filters` (jsonb) argument, applied before ranking and before the result caps. A private helper `private.profile_passes` holds the rule: a text filter matches the whole value, ignoring capitals and outer spaces. `directory_filter_options()` offers only values held by verified, listed members other than the caller, under the caller's own row security. The filters are a panel under the search box, live in the address and show as removable chips.
+Rationale: The Master File (6.4) lists these filters and only the student and graduate choice existed. One argument keeps both functions short and leaves old callers working.
+Alternatives considered: Six separate arguments (long, repeated signatures); filtering in the app after the search (wrong totals and pages); free-text filter boxes (members cannot know the stored spellings).
+Trade-offs accepted: Spellings of the same thing ("cse", "Computer Science") stay separate choices. At most 200 choices per list. Words typed in the search box but not yet submitted are dropped when "Apply filters" is pressed. The spec asked for the filters to work without JavaScript: NOT MET. The form is a plain GET form, but with script off no signed-in page body is shown, because it is streamed (seen on /directory and /jobs).
+Source: `supabase/migrations/20261203120000_directory_filters.sql`, `supabase/tests/013_directory_filters.test.sql`, `app/(app)/directory/`, `lib/directory/query.ts`, `e2e/filters.py`.
+Status: Built. See `docs/evidence/2026-12-03_directory_filters_checks.txt`.
+
+---
+
+Decision #: D-056
+Date: 2026-12-03
+Module: Section names
+Decision: The section called "People" since D-054 is now called "Network". The address stays /directory. Ordinary sentences that use the word "people" are unchanged.
+Rationale: The owner said "People" sounds bad. "Network" is the name from the owner's own feature list.
+Alternatives considered: Members; Connect (repeats the product name); keeping People. D-054 had set Network aside because it suggests a connect button, which does not exist until messaging is built.
+Trade-offs accepted: Until connection requests exist, the name promises slightly more than the page does.
+Source: `components/shell/`, page titles under `app/`, `e2e/names.py`.
+Status: Done. See `docs/evidence/2026-12-03_directory_filters_checks.txt`.

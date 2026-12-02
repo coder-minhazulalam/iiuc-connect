@@ -12,6 +12,8 @@ type Args = {
   who: Database["public"]["Enums"]["affiliation"] | null;
   limit: number;
   offset: number;
+  /** From dbFilters(); null or left out means no filters. */
+  filters?: Record<string, string> | null;
 };
 
 export type DirectoryResult = {
@@ -34,6 +36,7 @@ export async function searchDirectory(supabase: Client, args: Args): Promise<Dir
       p_who: args.who ?? undefined,
       p_limit: args.limit,
       p_offset: args.offset,
+      p_filters: args.filters ?? undefined,
     });
     return error || !data
       ? { rows: [], error: true, degraded: false }
@@ -51,6 +54,7 @@ export async function searchDirectory(supabase: Client, args: Args): Promise<Dir
     p_who: args.who ?? undefined,
     p_limit: args.limit,
     p_offset: args.offset,
+    p_filters: args.filters ?? undefined,
   });
   if (error || !data) {
     console.error("hybrid search failed:", error?.code);

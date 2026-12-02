@@ -383,3 +383,11 @@ Wrote `012_reviewer_deletion.test.sql` first; 3 of 8 failed with the error seen 
 ## 2026-12-03 — Freeze lifted; sections renamed (D-054)
 
 Wrote `e2e/names.py` first: 21 checks failed on the old names, 0 after the rename. `landing.py` then crashed because it still looked for the "Explore" button; fixed the script and it passed. Updated the user-test kit where it named the sessions page.
+
+## 2026-12-03 — Directory filters (D-055)
+
+Tests first: 013 (database) and the unit tests failed before the code existed. The first run of 013 after the migration passed 20 of 22 because the test people had no profile text and so no meaning vector. Search without filters is unchanged: the evaluation output and the result fingerprints for 20 queries are identical before and after. The browser check first failed on its own mistakes (wrong card selector, a mentor search with no matches). Found that signed-in page bodies are not shown with JavaScript off, so that part of the design is not met.
+
+## 2026-12-03 — People renamed to Network (D-056)
+
+The owner did not like "People". Changed `e2e/names.py` first (5 checks failed), then the labels (0 failed). The CI database job on the filters commit passed all 12 pgTAP files, 439 tests.
