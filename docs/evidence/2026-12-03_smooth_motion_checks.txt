@@ -12,3 +12,9 @@ After, production build, headless Chromium:
   e2e/ui_audit.py (axe, overflow) on /sign-in /sign-up /about /help /privacy: 0 problems
   probe: <details> open and close each pass through 17 heights; an inner scrolling box keeps its
   wheel; Home during a glide wins; wheel clamps at the bottom; a programmatic scroll ends the glide
+
+Follow-up: route line draws from --p 0.05 to 0.8 (was 0.18 to 0.68). Production build, headless Chromium.
+  scroll distance per full draw: 1440x820 760px; 770x682 660px; 375x812 760px
+  element bottom (px from viewport top) when the line finishes: 200, 162, 192
+  lint, typecheck, build pass; unit tests 335/335
+  e2e/landing.py: 0 failed; dot 0.1px off the line tip at an off-centre point (u = 0.38)
