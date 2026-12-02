@@ -1,6 +1,6 @@
 # Expansion after the freeze was lifted: build order and first design
 
-3 December 2026 (D-054). Status: proposed, waiting for the owner's yes. Times are rough estimates.
+3 December 2026 (D-054). Status: build order accepted on 3 December. Times are rough estimates.
 
 Each piece is finished completely before the next starts: schema, row security, pgTAP, server code, screens with loading, empty and error states, browser check, logs.
 
@@ -25,6 +25,8 @@ Before designing 2 and 7, check the current free-tier limits for Supabase storag
 Menu: the phone bar keeps Home, People, Mentoring, Jobs, Profile until Community exists. Then Profile moves to the top bar, Community takes its place, and Events is reached from Home and the desktop menu.
 
 ## Piece 1: People filters
+
+Status: built on 3 December (D-055). One point below is not met: the pages are streamed, so nothing in the page body is shown with JavaScript off.
 
 The plan (Master File 6.4) lists these filters; only All, Students and Graduates were built.
 

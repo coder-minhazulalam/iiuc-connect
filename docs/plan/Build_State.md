@@ -12,6 +12,8 @@ Later on 2 Dec the meaning match was made stricter (D-047): scores are now measu
 
 On 3 Dec scroll-driven motion was made to glide (it played in three frames with OS animations off), the mouse wheel now scrolls smoothly and transitions were softened site-wide (D-049). Still to be tried on the owner's laptop and a phone.
 
+Piece 1 of the new build order, the directory filters (D-055), is built: department, batch, graduation year, location, industry and open to mentor. Next: profile photos, after checking the free-tier storage limits. `e2e/directory.py` was not rerun: it needs seeded accounts, one of them an admin, with passwords that are public in this repository, on the database behind the live site.
+
 ## Key identifiers
 
 | Thing | Value |
@@ -21,7 +23,7 @@ On 3 Dec scroll-driven motion was made to glide (it played in three frames with 
 | Supabase project | `iiuc-connect`, ref `zhogqnudiosaqihzvkiq`, Singapore, free plan; the development database (D-016), kept empty between runs |
 | Vercel project | `iiuc-connect`, id `prj_Pm4jRUeatW9D3bYDXO7DIi2Mj5wl`, team `maruf khan's projects` |
 | Framework | Next.js 16.4.6, React 19.3, Tailwind 4, Node 22+ |
-| Latest migration | `20261202140000_semantic_centred` |
+| Latest migration | `20261203120000_directory_filters` |
 | CI | GitHub Actions: `verify` (lint, typecheck, test, build) and `database` (all migrations, pgTAP). Supabase CLI pinned to 3.3.0 |
 
 ## Plan against actual (dates from Master File v2.1, section 12)

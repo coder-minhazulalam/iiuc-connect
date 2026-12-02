@@ -3,12 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { directoryHref, FILTER_FIELDS, type Filters, type Who } from "@/lib/directory/query";
+
 /**
  * The directory search box. It navigates inside a transition, so the box, the typed text and
  * the previous results stay on screen while the new results load (the page's Suspense
  * fallback would otherwise replace everything, including this form).
  */
-export function SearchForm({ q, who }: { q: string; who: string | null }) {
+export function SearchForm({ q, who, filters }: { q: string; who: Who | null; filters: Filters }) {
   const router = useRouter();
   const [value, setValue] = useState(q);
   const [pending, startTransition] = useTransition();
@@ -21,14 +23,14 @@ export function SearchForm({ q, who }: { q: string; who: string | null }) {
       className="flex items-center gap-3"
       onSubmit={(event) => {
         event.preventDefault();
-        const search = new URLSearchParams();
-        if (value.trim()) search.set("q", value.trim());
-        if (who) search.set("who", who);
-        const text = search.toString();
-        startTransition(() => router.push(text ? `/directory?${text}` : "/directory"));
+        startTransition(() => router.push(directoryHref({ q: value, who, filters })));
       }}
     >
       {who ? <input type="hidden" name="who" value={who} /> : null}
+      {FILTER_FIELDS.map((field) =>
+        filters[field] ? <input key={field} type="hidden" name={field} value={filters[field]} /> : null,
+      )}
+      {filters.mentoring ? <input type="hidden" name="mentoring" value="1" /> : null}
       <label htmlFor="directory-q" className="sr-only">
         Search
       </label>

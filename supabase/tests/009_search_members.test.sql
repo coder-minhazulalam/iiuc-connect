@@ -66,7 +66,7 @@ insert into _tap_out (line) select extensions.is(
   0, 'every profile has a weighted search vector');
 
 insert into _tap_out (line) select extensions.is(
-  (select prosecdef from pg_proc where oid = 'public.search_members(text, public.affiliation, integer, integer)'::regprocedure),
+  (select prosecdef from pg_proc where oid = 'public.search_members(text, public.affiliation, integer, integer, jsonb)'::regprocedure),
   false, 'search_members runs with the caller''s rights, so Row Level Security applies');
 
 insert into _tap_out (line) select extensions.ok(
@@ -88,11 +88,11 @@ insert into _tap_out (line) select extensions.ok(
 update public.profiles set skills = '{postgresql}' where id = 'f9000000-0000-4000-8000-000000000002';
 
 insert into _tap_out (line) select extensions.is(
-  (select has_function_privilege('anon', 'public.search_members(text, public.affiliation, integer, integer)', 'execute')),
+  (select has_function_privilege('anon', 'public.search_members(text, public.affiliation, integer, integer, jsonb)', 'execute')),
   false, 'anon cannot execute the search');
 
 insert into _tap_out (line) select extensions.is(
-  (select has_function_privilege('authenticated', 'public.search_members(text, public.affiliation, integer, integer)', 'execute')),
+  (select has_function_privilege('authenticated', 'public.search_members(text, public.affiliation, integer, integer, jsonb)', 'execute')),
   true, 'signed-in users can execute the search');
 
 -- -----------------------------------------------------------------------------

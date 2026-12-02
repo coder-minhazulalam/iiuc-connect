@@ -10,7 +10,18 @@ import { Icon } from "@/components/ui/icons";
 import { Pagination } from "@/components/ui/nav";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
-import { PAGE_SIZE, parsePage, parseWho } from "@/lib/directory/query";
+import {
+  dbFilters,
+  directoryHref,
+  FILTER_FIELDS,
+  FILTER_LABELS,
+  type FilterField,
+  NO_FILTERS,
+  PAGE_SIZE,
+  parseFilters,
+  parsePage,
+  parseWho,
+} from "@/lib/directory/query";
 import { publicEnv } from "@/lib/env";
 import { searchDirectory } from "@/lib/search/directory";
 import { onlyRelated } from "@/lib/search/related";
@@ -18,6 +29,7 @@ import { healStaleEmbeddings } from "@/lib/search/heal";
 import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
+import { FilterPanel } from "./filter-panel";
 import { MemberCard } from "./member-card";
 import { SearchForm } from "./search-form";
 
@@ -81,6 +93,8 @@ async function Directory({
 
   const q = typeof params.q === "string" ? params.q.slice(0, 200) : "";
   const who = parseWho(params.who);
+  const filters = parseFilters(params);
+  const chosen = dbFilters(filters);
   const page = parsePage(params.page);
   const from = (page - 1) * PAGE_SIZE;
 
@@ -88,12 +102,12 @@ async function Directory({
   // it falls back to words only if the meaning step is unavailable. It runs as the viewer,
   // so Row Level Security applies, and it hides private and unverified
   // profiles and the viewer themselves (an admin can read private ones).
-  const { rows: members, error, degraded } = await searchDirectory(supabase, {
-    q,
-    who,
-    limit: PAGE_SIZE,
-    offset: from,
-  });
+  const [{ rows: members, error, degraded }, options] = await Promise.all([
+    searchDirectory(supabase, { q, who, filters: chosen, limit: PAGE_SIZE, offset: from }),
+    // The values the filters offer. A failure only hides the panel; the search still works.
+    supabase.rpc("directory_filter_options"),
+  ]);
+  if (options.error) console.error("directory filter options failed:", options.error.code);
 
   // Embed a few profiles that changed or were just verified, after the page is sent. The token
   // is read now because request cookies cannot be read inside after().
@@ -116,14 +130,23 @@ async function Directory({
   const total = members[0]?.total ?? 0;
   const related = onlyRelated(q, page, members);
   const last = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const href = (target: number, filter: typeof who = who) => {
-    const search = new URLSearchParams();
-    if (q.trim()) search.set("q", q.trim());
-    if (filter) search.set("who", filter);
-    if (target > 1) search.set("page", String(target));
-    const text = search.toString();
-    return text ? `/directory?${text}` : "/directory";
-  };
+  const href = (target: number, filter: typeof who = who) =>
+    directoryHref({ q, who: filter, filters, page: target });
+
+  const choices = Object.fromEntries(
+    FILTER_FIELDS.map((field) => [
+      field,
+      (options.data ?? []).filter((o) => o.field === field).map((o) => o.value),
+    ]),
+  ) as Record<FilterField, string[]>;
+  const chips = [
+    ...FILTER_FIELDS.filter((field) => filters[field]).map((field) => ({
+      label: `${FILTER_LABELS[field]}: ${filters[field]}`,
+      without: { ...filters, [field]: "" },
+    })),
+    ...(filters.mentoring ? [{ label: "Open to mentor", without: { ...filters, mentoring: false } }] : []),
+  ];
+  const unfiltered = directoryHref({ q, who, filters: NO_FILTERS });
 
   // Who on this page takes mentoring requests, for the marker on their tile. Row Level
   // Security hides settings the viewer may not read; a failure only drops the marker.
@@ -150,7 +173,7 @@ async function Directory({
       <PageHeader motif="network" title="People" description={DESCRIPTION} />
 
       <div className="flex flex-col gap-4">
-        <SearchForm key={`${q}|${who ?? ""}`} q={q} who={who} />
+        <SearchForm key={`search ${href(1)}`} q={q} who={who} filters={filters} />
         <nav aria-label="Show" className="flex flex-wrap gap-2">
           {pills.map((p) => (
             <Link
@@ -167,6 +190,32 @@ async function Directory({
             </Link>
           ))}
         </nav>
+        {options.error ? (
+          <p className="text-sm text-muted">Filters are unavailable right now. Search still works.</p>
+        ) : (
+          <FilterPanel key={`filters ${href(1)}`} q={q} who={who} filters={filters} choices={choices} />
+        )}
+        {chips.length > 0 ? (
+          <ul aria-label="Chosen filters" className="flex flex-wrap items-center gap-2">
+            {chips.map((chip) => (
+              <li key={chip.label}>
+                <Link
+                  href={directoryHref({ q, who, filters: chip.without })}
+                  aria-label={`Remove filter ${chip.label}`}
+                  className="pill inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-brand/60 bg-surface px-4 text-sm font-semibold break-all text-foreground no-underline hover:bg-white/10"
+                >
+                  {chip.label}
+                  <span aria-hidden="true">×</span>
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link href={unfiltered} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold">
+                Clear filters
+              </Link>
+            </li>
+          </ul>
+        ) : null}
         {degraded ? <Alert tone="info">Showing word matches only for now.</Alert> : null}
         {!q.trim() ? (
           <div className="cascade flex flex-wrap items-center gap-2">
@@ -174,7 +223,7 @@ async function Directory({
             {["software engineer", "python", "product", "cse", "Dhaka"].map((example) => (
               <Link
                 key={example}
-                href={`/directory?q=${encodeURIComponent(example)}`}
+                href={directoryHref({ q: example, who, filters })}
                 className="pill inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 text-sm font-semibold text-foreground no-underline hover:bg-white/10"
               >
                 {example}
@@ -191,7 +240,8 @@ async function Directory({
             Type a name, skill, company, department or batch, in any mix. Results are ranked best match first: a
             name counts for most, then skills and job title, then company and department. A small typo still finds
             people, and so does a different word with the same meaning: &quot;lawyer&quot; can find someone who
-            studies law. Those matches come after the exact ones. Members who chose &quot;Only me&quot; do not
+            studies law. Those matches come after the exact ones. Filters narrow the results to members whose
+            profile has exactly that value, whatever the capitals. Members who chose &quot;Only me&quot; do not
             appear.
           </p>
         </details>
@@ -228,10 +278,14 @@ async function Directory({
           <EmptyState
             icon="users"
             title="Nobody found"
-            description="Try fewer words, or a skill or company instead of a name."
+            description={
+              chosen
+                ? "Nobody matches all of these filters. Remove one and look again."
+                : "Try fewer words, or a skill or company instead of a name."
+            }
             action={
-              <LinkButton href="/directory" variant="quiet">
-                Clear the search
+              <LinkButton href={chosen ? unfiltered : "/directory"} variant="quiet">
+                {chosen ? "Clear filters" : "Clear the search"}
               </LinkButton>
             }
           />

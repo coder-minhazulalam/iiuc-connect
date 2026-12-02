@@ -111,7 +111,7 @@ insert into _tap_out (line) select extensions.is(
   true, 'a profile that gains content is marked stale');
 
 insert into _tap_out (line) select extensions.is(
-  (select has_function_privilege('anon', 'public.search_members_hybrid(text, extensions.vector, public.affiliation, integer, integer, real, real)', 'execute')),
+  (select has_function_privilege('anon', 'public.search_members_hybrid(text, extensions.vector, public.affiliation, integer, integer, real, real, jsonb)', 'execute')),
   false, 'anon cannot execute the hybrid search');
 
 -- -----------------------------------------------------------------------------
