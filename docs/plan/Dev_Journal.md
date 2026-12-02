@@ -355,3 +355,5 @@ The owner sent a screenshot of the line between two landing sections: it played 
 Mistakes and fixes: the dev server kept serving the old stylesheet after the edit, even after a restart, so the first dot check failed; verified against a production build instead. Cause of the stale CSS not investigated.
 
 Checked: see D-049. Not checked: the owner's laptop, real devices, other browsers, signed-in pages, the live site.
+
+Later: the owner asked for the route line to be slower. Widened its scroll range (see the D-049 follow-up). The dot check in `landing.py` had repeated the old formula and passed only because the curve is 0.5 at 0.5; it now tests an off-centre point. Checked: lint, typecheck, 335 unit tests, build, `landing.py` 0 failed. Not checked: the owner's laptop, the live site.

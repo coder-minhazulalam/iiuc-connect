@@ -489,7 +489,8 @@ html {
   /* The route that runs between landing sections: a dashed track, a line that fills as the gap
      scrolls past, and a glowing dot riding its end into the next section (RouteLink). */
   .route-link {
-    --u: clamp(0, calc((var(--p) - 0.18) * 2), 1);
+    /* Drawn from --p 0.05 to 0.8: about as long as the gap stays in view below the navbar. */
+    --u: clamp(0, calc((var(--p) - 0.05) / 0.75), 1);
     /* The globe's curve (smootherstep): the line sets off and arrives softly. */
     --t: calc(var(--u) * var(--u) * var(--u) * (var(--u) * (var(--u) * 6 - 15) + 10));
     position: relative;

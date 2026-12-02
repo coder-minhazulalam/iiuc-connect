@@ -144,9 +144,10 @@ with sync_playwright() as p:
     ys = page.evaluate("() => [window.__ys.size, scrollY]")
     check("a mouse-wheel step scrolls as a glide (D-049)", ys[0] >= 15 and abs(ys[1] - 300) <= 2, f"{ys[0]} positions, ended at {ys[1]}")
 
-    off = page.evaluate("""() => { const el = document.querySelector('.route-link'); el.style.setProperty('--p', '0.43');
+    off = page.evaluate("""() => { const el = document.querySelector('.route-link'); el.style.setProperty('--p', '0.335');
         const dot = el.querySelector('.route-link-dot').getBoundingClientRect(), box = el.getBoundingClientRect(), path = el.querySelector('.fill');
-        const tip = path.getPointAtLength(path.getTotalLength() * (0.43 - 0.18) * 2);
+        const u = (0.335 - 0.05) / 0.75, t = u * u * u * (u * (u * 6 - 15) + 10);
+        const tip = path.getPointAtLength(path.getTotalLength() * t);
         return Math.hypot(dot.x + dot.width / 2 - box.x - tip.x, dot.y + dot.height / 2 - box.y - tip.y) }""")
     check("the dot sits on the end of the line", off < 1.5, f"{off:.1f}px off")
     page.evaluate("""() => window.scrollTo({top: document.querySelector('.route-link').getBoundingClientRect().top + scrollY - 250, behavior: 'instant'})""")
