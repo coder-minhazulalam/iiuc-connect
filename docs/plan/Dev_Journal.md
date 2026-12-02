@@ -365,3 +365,5 @@ The owner asked for all pages to match the landing page. Proposed upgrading shar
 Mistakes and fixes: the full audit found two problems on the first pass: the dashboard overflowed sideways on narrow screens (a side-entry reveal), fixed by clipping the shell; and the count on the active job filter failed contrast (older styling, now visible with more demo data), fixed by removing its opacity. The audit account `e2e-ui-audit@example.com` was found still in the development database from 27 Nov, with the admin role.
 
 Checked: see the evidence file. Not checked: the four signed-in flow scripts, real devices, other browsers.
+
+After the checks: the repository is public and `e2e/ui_audit.py` holds that account's password, on the database the live site uses, so anyone could have signed in as an admin. Demoted it to member and banned it (reversible; not deleted, since this session did not create it). Whether it was used by anyone else before this was not investigated. Seven other `e2e-*` accounts remain, none admin.

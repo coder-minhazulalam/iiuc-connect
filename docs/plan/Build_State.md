@@ -106,4 +106,4 @@ On 3 Dec scroll-driven motion was made to glide (it played in three frames with 
 
 ## 3 Dec: site-wide visual layer (D-050)
 
-All pages now carry the landing page's motion and motif. Open: try it on the owner's laptop and a phone before 5 Dec; run the signed-in flow scripts; remove or demote the leftover admin test account `e2e-ui-audit@example.com` on the development database.
+All pages now carry the landing page's motion and motif. Open: try it on the owner's laptop and a phone before 5 Dec; run the signed-in flow scripts; delete or disable the other `e2e-*` accounts still on the development database (verified, not admins; the repository is public and holds test passwords). The leftover admin test account `e2e-ui-audit@example.com` was demoted to member and banned on 3 Dec; to reuse it, clear `auth.users.banned_until` and delete it afterwards.
