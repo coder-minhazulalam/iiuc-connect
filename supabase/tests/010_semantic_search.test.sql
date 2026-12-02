@@ -26,25 +26,37 @@ grant select on _vec to public;
 insert into _vec
 select d, (array_fill(0::real, array[d - 1]) || array[1::real] || array_fill(0::real, array[384 - d]))::extensions.vector
   from generate_series(1, 2) d;
+-- dimension 3: close to "law" (cosine 0.98) but not equal, for the extra law fixtures
+insert into _vec values (3, (array[1::real, 0.2::real] || array_fill(0::real, array[382]))::extensions.vector);
 
-insert into _tap_out (line) select extensions.plan(14);
+insert into _tap_out (line) select extensions.plan(18);
 
 -- 01 Vera (caller)  02 Lena Law (law)  03 Sam Soft (software)  04 Priv Law (private)
 -- 05 Una Law (not verified)  06 Kim Keyword (headline "lawyer", software vector)
+-- 07 Blank Person (verified, no headline, job title, company, bio or skills)
+-- 08-19 Extra Law 1-12 (law-like vectors, to test the cap on meaning-only rows)
 insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at)
 select ('f9100000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid,
        '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
        'v' || n || '@test.invalid', now()
-  from generate_series(1, 6) n;
+  from generate_series(1, 19) n;
 select private.transition_verification(('f9100000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid,
                                        'verified_student', null, 'test', null)
-  from generate_series(1, 6) n where n <> 5;
+  from generate_series(1, 19) n where n <> 5;
 update public.profiles set full_name = 'Vera Viewer' where id = 'f9100000-0000-4000-8000-000000000001';
 update public.profiles set full_name = 'Lena Law', headline = 'Law student' where id = 'f9100000-0000-4000-8000-000000000002';
 update public.profiles set full_name = 'Sam Soft', headline = 'Software engineer' where id = 'f9100000-0000-4000-8000-000000000003';
 update public.profiles set full_name = 'Priv Law', headline = 'Law student', visibility = 'private' where id = 'f9100000-0000-4000-8000-000000000004';
 update public.profiles set full_name = 'Una Law', headline = 'Law student' where id = 'f9100000-0000-4000-8000-000000000005';
 update public.profiles set full_name = 'Kim Keyword', headline = 'Became a lawyer' where id = 'f9100000-0000-4000-8000-000000000006';
+
+update public.profiles set full_name = 'Blank Person' where id = 'f9100000-0000-4000-8000-000000000007';
+update public.profiles set full_name = 'Extra Law ' || (right(id::text, 2)::int - 7), headline = 'Law student'
+ where id::text between 'f9100000-0000-4000-8000-000000000008' and 'f9100000-0000-4000-8000-000000000019';
+update public.profiles set embedding = (select v from _vec where dim = 3)
+ where id::text between 'f9100000-0000-4000-8000-000000000008' and 'f9100000-0000-4000-8000-000000000019';
+update public.profiles set embedding = (select v from _vec where dim = 1), embedding_stale = false
+ where id = 'f9100000-0000-4000-8000-000000000007';
 
 update public.profiles set embedding = (select v from _vec where dim = 1) where id in
   ('f9100000-0000-4000-8000-000000000002', 'f9100000-0000-4000-8000-000000000004', 'f9100000-0000-4000-8000-000000000005');
@@ -86,6 +98,19 @@ insert into _tap_out (line) select extensions.is(
   true, 'an unverified profile cannot hold an embedding');
 
 insert into _tap_out (line) select extensions.is(
+  (select embedding is null from public.profiles where id = 'f9100000-0000-4000-8000-000000000007'),
+  true, 'a profile with no content cannot hold an embedding');
+
+insert into _tap_out (line) select extensions.is(
+  (select embedding_stale from public.profiles where id = 'f9100000-0000-4000-8000-000000000007'),
+  false, 'a profile with no content is not marked stale');
+
+update public.profiles set headline = 'Studies law' where id = 'f9100000-0000-4000-8000-000000000007';
+insert into _tap_out (line) select extensions.is(
+  (select embedding_stale from public.profiles where id = 'f9100000-0000-4000-8000-000000000007'),
+  true, 'a profile that gains content is marked stale');
+
+insert into _tap_out (line) select extensions.is(
   (select has_function_privilege('anon', 'public.search_members_hybrid(text, extensions.vector, public.affiliation, integer, integer, real)', 'execute')),
   false, 'anon cannot execute the hybrid search');
 
@@ -111,6 +136,11 @@ insert into _tap_out (line) select extensions.is(
   (select count(*)::int from public.search_members_hybrid('lawyer', (select v from _vec where dim = 1))
     where full_name in ('Priv Law', 'Una Law', 'Vera Viewer', 'Sam Soft')),
   0, 'private, unverified, the caller and a dissimilar profile are not returned');
+
+insert into _tap_out (line) select extensions.is(
+  (select count(*)::int from public.search_members_hybrid('lawyer', (select v from _vec where dim = 1), null, 50, 0)
+    where match_kind = 'meaning'),
+  10, 'at most ten meaning-only rows are returned, the closest first');
 
 insert into _tap_out (line) select extensions.is(
   (select count(*)::int from public.search_members_hybrid('lawyer', null)),
