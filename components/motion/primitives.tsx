@@ -22,17 +22,20 @@ import {
  *  - only transform, opacity and filter move.
  */
 
-const REDUCED = "(prefers-reduced-motion: reduce)";
-const reducedNow = () => window.matchMedia(REDUCED).matches;
+/**
+ * D-043: the site does not follow the OS reduced-motion setting. Windows "animation effects: off"
+ * (the owner's laptop, D-036) made every desktop browser report it, so the pinned scenes, reveals
+ * and demos showed their finished state and never moved. The site's motion is scroll-driven and
+ * short, and runs for everyone, as the globe already did (D-036, D-041).
+ */
+const reducedNow = () => false;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
-function watchReduced(onChange: () => void) {
-  const query = window.matchMedia(REDUCED);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
+function watchReduced() {
+  return () => {};
 }
 
-/** True when the visitor asked for reduced motion. Server and first paint say false. */
+/** Always false (D-043). Kept so callers need no change if the policy is reversed. */
 export function useReducedMotion() {
   return useSyncExternalStore(watchReduced, reducedNow, () => false);
 }

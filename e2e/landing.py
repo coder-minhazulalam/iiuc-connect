@@ -152,9 +152,9 @@ with sync_playwright() as p:
     page.wait_for_timeout(700)
     check("reduced motion: globe still spins (D-036)", a != pixels(page))
     page.screenshot(path=str(OUT / "reduced-hero.png"))
-    scroll(page, 800, 600)
+    scroll(page, 1300)
     page.screenshot(path=str(OUT / "reduced-section.png"))
-    check("reduced motion: section appears", float(page.evaluate("getComputedStyle(document.querySelector('section[aria-labelledby=globe-heading]')).opacity")) > 0.99)
+    check("reduced motion: the page animates like any other (D-043): section appears", float(page.evaluate("getComputedStyle(document.querySelector('section[aria-labelledby=globe-heading]')).opacity")) > 0.99)
     ctx.close()
 
     check("no console or page errors", not errors, " | ".join(errors[:4]))

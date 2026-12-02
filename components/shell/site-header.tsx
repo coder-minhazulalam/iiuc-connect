@@ -19,12 +19,11 @@ export function SiteHeader() {
   const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frameId = 0;
     let shown: number | null = null;
     const step = () => {
       const goal = Math.min(1, window.scrollY / 340);
-      shown = shown === null || reduced.matches ? goal : shown + (goal - shown) * 0.12;
+      shown = shown === null ? goal : shown + (goal - shown) * 0.12;
       if (Math.abs(goal - shown) < 0.002) shown = goal;
       bar.current?.style.setProperty("--glass", shown.toFixed(3));
       frameId = shown === goal ? 0 : requestAnimationFrame(step);

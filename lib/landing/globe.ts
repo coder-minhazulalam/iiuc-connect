@@ -191,6 +191,6 @@ export function placement(width: number, height: number) {
     hero: { x: width / 2, y: height * 0.55, r: start },
     section: wide
       ? { x: width - end * 0.7, y: height - end * 0.7, r: end }
-      : { x: width - end * 0.55, y: height - end * 0.4, r: end },
+      : { x: width * 0.5 + end * 0.12, y: height - end * 0.4, r: end },
   };
 }

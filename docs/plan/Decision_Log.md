@@ -498,3 +498,15 @@ Alternatives considered: Rewording the hero headline "Connect with IIUC alumni."
 Trade-offs accepted: Not reviewed: the reset-password page with a valid token, emails sent by Supabase, and error messages that appear only after a failed action. The landing page's claim that student IDs and documents are never shown to other members rests on the same database rules as D-040 and was not re-tested.
 Source: `docs/evidence/2026-12-02_sense_check_runs.txt`; `lib/profile/strength.ts` and the page files.
 Status: Built on `redesign/content`; not pushed, not merged.
+
+---
+
+Decision #: D-043
+Date: 2026-12-02
+Module: Frontend, whole site, accessibility
+Decision: The site no longer follows the OS "reduce motion" setting. The pinned "How it works" scene, scroll reveals, count-ups, demos' autoplay, header glass easing and the landing track length behave the same for every visitor. The two reduced-motion CSS blocks, the `motion-reduce:` classes and the reduced-motion branches in `components/motion/primitives.tsx` and `site-header.tsx` are switched off (`useReducedMotion` always returns false). On phones the globe's resting place in the globe section moved from the right edge to near the centre.
+Rationale: The owner's laptop has Windows animation effects off, so every desktop browser reported reduced motion: the designs showed in their finished state and nothing moved, while the phone (setting on) ran everything. Measured on 2 Dec: the browser pane reported `prefers-reduced-motion: reduce` and the pinned section collapsed to its static state. This extends D-036 and D-041, which already did the same for the globe.
+Alternatives considered: Keep honouring the setting and ask the owner to turn Windows animation effects on (correct for accessibility, but visitors on such machines would see the same static site, and the owner chose the opposite twice); honour it only for the loops (not chosen: the owner wants the full motion on desktop).
+Trade-offs accepted: Visitors who asked their OS for less motion still get scroll-driven motion, count-ups and autoplay demos with no way to stop them (WCAG 2.3.3 is AAA, 2.2.2 applies to autoplay over 5 seconds). An examiner may question this. The reverse is one line in `primitives.tsx` plus restoring the CSS.
+Source: `components/motion/primitives.tsx`, `components/shell/site-header.tsx`, `components/landing/globe-hero.tsx`, `app/globals.css`, `lib/landing/globe.ts`, `e2e/landing.py`.
+Status: Built on `main` working tree; checks run: lint, typecheck, 308 unit tests, `e2e/landing.py` 31 of 31 (after updating its reduced-motion check). Not pushed.

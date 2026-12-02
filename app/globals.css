@@ -377,20 +377,6 @@ html {
       overflow: hidden;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .route-body {
-      max-height: none;
-      opacity: 1;
-    }
-    .pinned {
-      height: auto;
-    }
-    .pinned-stage {
-      position: static;
-      height: auto;
-      padding-block: 5rem;
-    }
-  }
 
   /* Depth that follows the scroll: the dot grid and a soft glow drift at their own pace. */
   .parallax-dots {
@@ -640,22 +626,4 @@ html {
   82%, 100% { opacity: 0; transform: translate3d(0, -6px, 0); }
 }
 
-/* Reduced motion: everything shows its finished state at once. Feedback that confirms an action
-   (colour, the pill's position) still changes; it just does not travel. */
-@media (prefers-reduced-motion: reduce) {
-  [data-reveal="pending"] {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
+/* No reduced-motion overrides: the site's motion runs for everyone (D-043). */

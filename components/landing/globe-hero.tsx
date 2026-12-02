@@ -226,8 +226,8 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
   }
 
   return (
-    <div ref={track} className="relative h-[calc(100svh+1300px)] bg-forest-deep motion-reduce:h-[200svh]">
-      <div id="globe" ref={anchor} className="absolute top-[1300px] motion-reduce:top-[100svh]" />
+    <div ref={track} className="relative h-[calc(100svh+1300px)] bg-forest-deep">
+      <div id="globe" ref={anchor} className="absolute top-[1300px]" />
       <div
         ref={stage}
         className="sticky top-0 isolate h-svh overflow-hidden bg-forest text-white [&_:focus-visible]:outline-white"
