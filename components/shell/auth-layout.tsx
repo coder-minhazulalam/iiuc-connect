@@ -2,6 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Ambient } from "@/components/motion/ambient";
+import { RisingWords, RouteMark } from "@/components/ui/rising";
+
 /**
  * Sign-in, sign-up and password pages. From lg the campus photo takes the left half; below that
  * the form has the whole screen. The page supplies its own h1 and form.
@@ -16,22 +19,28 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           fill
           priority
           sizes="50vw"
-          className="object-cover opacity-55"
+          className="ken-burns object-cover opacity-55"
         />
         <div className="absolute inset-0 bg-linear-to-t from-forest-deep/95 via-forest-deep/60 to-forest/35" />
+        <div aria-hidden="true" className="glow glow-main" />
+        <div aria-hidden="true" className="glow glow-accent" />
         <div className="relative z-10 flex h-full flex-col justify-between p-12 text-white">
           <Link href="/" className="flex items-center gap-3 text-white no-underline hover:no-underline">
             <Image src="/brand/iiuc-crest.webp" alt="" width={44} height={46} className="h-11 w-auto" />
             <span className="text-xl font-extrabold tracking-tight">IIUC Connect</span>
           </Link>
           <div className="max-w-md">
+            <RouteMark className="mb-5" />
             <p className="text-3xl leading-tight font-extrabold">
-              Students and graduates of IIUC, <span className="text-accent">in one verified place.</span>
+              <RisingWords text="Students and graduates of IIUC," />{" "}
+              <span className="text-accent">
+                <RisingWords text="in one verified place." />
+              </span>
             </p>
             <p className="mt-3 text-lg text-white/85">
               Every member sends proof of their IIUC affiliation, and an admin checks it, before they appear in the directory.
             </p>
-            <ul className="mt-6 flex flex-col gap-3 text-white/90">
+            <ul className="cascade mt-6 flex flex-col gap-3 text-white/90">
               {[
                 "Find graduates by skill, company or department",
                 "Ask for a 15, 20 or 30 minute session",
@@ -47,12 +56,14 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="page-glow flex flex-col bg-background px-4 py-8 sm:px-10">
+      <div className="page-glow relative isolate flex flex-col overflow-hidden bg-background px-4 py-8 sm:px-10">
+        <Ambient contained />
         <Link href="/" className="wordmark flex items-center gap-2.5 self-start lg:hidden">
           <Image src="/brand/iiuc-crest.webp" alt="" width={32} height={34} className="h-8 w-auto" />
           IIUC Connect
         </Link>
         <main className="m-auto my-8 flex w-full max-w-lg flex-col gap-6 rounded-2xl border border-border bg-surface/85 p-6 sm:p-10 lg:my-auto">
+          <RouteMark />
           {children}
         </main>
       </div>

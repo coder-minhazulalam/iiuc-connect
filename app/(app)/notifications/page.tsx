@@ -99,7 +99,7 @@ async function Notifications({
               </LinkButton>
             }
           />
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="cascade grid gap-4 sm:grid-cols-2">
             {(
               [
                 ["Sessions", "calendar", ["request_received", "request_accepted", "request_declined", "request_expired"]],
@@ -138,7 +138,7 @@ async function Notifications({
                 <span
                   className={cn(
                     "flex size-11 shrink-0 items-center justify-center rounded-full",
-                    isUnread ? "bg-accent text-on-brand" : "bg-surface-2 text-muted",
+                    isUnread ? "beacon bg-accent text-on-brand" : "bg-surface-2 text-muted",
                   )}
                 >
                   <Icon name={job ? "briefcase" : "calendar"} />

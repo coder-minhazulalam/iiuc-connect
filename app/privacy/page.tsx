@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { RouteLink } from "@/components/landing/route-link";
 import { Headline, Reveal } from "@/components/motion/primitives";
 import { InfoPage } from "@/components/shell/info-page";
 import { Icon, type IconName } from "@/components/ui/icons";
@@ -53,7 +54,11 @@ export default function PrivacyPage() {
         ))}
       </ul>
 
-      <section aria-labelledby="kept-heading" className="mt-24 grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+      <div className="my-6">
+        <RouteLink />
+      </div>
+
+      <section aria-labelledby="kept-heading" className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
         <div>
           <Headline id="kept-heading" className="text-3xl font-extrabold sm:text-4xl">
             What we keep
@@ -72,7 +77,11 @@ export default function PrivacyPage() {
         </dl>
       </section>
 
-      <section aria-labelledby="seen-heading" className="mt-24 grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+      <div className="my-6">
+        <RouteLink />
+      </div>
+
+      <section aria-labelledby="seen-heading" className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
         <div>
           <Headline id="seen-heading" className="text-3xl font-extrabold sm:text-4xl">
             Who can see it

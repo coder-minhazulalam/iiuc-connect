@@ -357,3 +357,11 @@ Mistakes and fixes: the dev server kept serving the old stylesheet after the edi
 Checked: see D-049. Not checked: the owner's laptop, real devices, other browsers, signed-in pages, the live site.
 
 Later: the owner asked for the route line to be slower. Widened its scroll range (see the D-049 follow-up). The dot check in `landing.py` had repeated the old formula and passed only because the curve is 0.5 at 0.5; it now tests an off-centre point. Checked: lint, typecheck, 335 unit tests, build, `landing.py` 0 failed. Not checked: the owner's laptop, the live site.
+
+## 2026-12-03 — The landing page's energy on every page (D-050)
+
+The owner asked for all pages to match the landing page. Proposed upgrading shared parts in four steps and stated the freeze risk; approved. Built the shared layer and the demo pages first and pushed them, then the public, account and remaining pages.
+
+Mistakes and fixes: the full audit found two problems on the first pass: the dashboard overflowed sideways on narrow screens (a side-entry reveal), fixed by clipping the shell; and the count on the active job filter failed contrast (older styling, now visible with more demo data), fixed by removing its opacity. The audit account `e2e-ui-audit@example.com` was found still in the development database from 27 Nov, with the admin role.
+
+Checked: see the evidence file. Not checked: the four signed-in flow scripts, real devices, other browsers.

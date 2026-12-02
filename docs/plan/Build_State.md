@@ -103,3 +103,7 @@ On 3 Dec scroll-driven motion was made to glide (it played in three frames with 
 - Supabase free projects pause when idle; keep it active through the defense.
 - Email deliverability on a free sender.
 - AI-use policy unknown; must be settled before the report is written.
+
+## 3 Dec: site-wide visual layer (D-050)
+
+All pages now carry the landing page's motion and motif. Open: try it on the owner's laptop and a phone before 5 Dec; run the signed-in flow scripts; remove or demote the leftover admin test account `e2e-ui-audit@example.com` on the development database.

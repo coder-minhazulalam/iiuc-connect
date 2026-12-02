@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { RouteLink } from "@/components/landing/route-link";
 import { Headline, Reveal } from "@/components/motion/primitives";
 import { InfoPage } from "@/components/shell/info-page";
 import { LinkButton } from "@/components/ui/button";
@@ -64,7 +65,11 @@ export default function AboutPage() {
         </Reveal>
       </section>
 
-      <div className="mt-24 grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
+      <div className="my-6">
+        <RouteLink />
+      </div>
+
+      <div className="grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
         <section aria-labelledby="verify-heading">
           <Headline id="verify-heading" className="text-3xl font-extrabold sm:text-4xl">
             How a member gets verified
@@ -116,7 +121,11 @@ export default function AboutPage() {
         </Reveal>
       </div>
 
-      <section aria-labelledby="private-heading" className="mt-24">
+      <div className="my-6">
+        <RouteLink />
+      </div>
+
+      <section aria-labelledby="private-heading">
         <Headline id="private-heading" className="max-w-2xl text-3xl font-extrabold sm:text-4xl">
           Who can see what
         </Headline>

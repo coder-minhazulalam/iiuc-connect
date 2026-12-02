@@ -585,3 +585,15 @@ Source: `lib/ui/approach.ts`, `lib/ui/wheel.ts`, `components/motion/`, `app/glob
 Status: Checked on a local production build in headless Chromium (`docs/evidence/2026-12-03_smooth_motion_checks.txt`). Not checked: the owner's laptop, a real touchpad or phone, Firefox, Safari, signed-in pages.
 
 Follow-up to D-049 (2026-12-03): the owner found the route line smooth but fast. It now draws from `--p` 0.05 to 0.8 instead of 0.18 to 0.68, about 1.5 times the scroll distance (measured 760px at 1440x820 and 375x812, 660px at 770x682). The easing rate is unchanged, since lowering it would add lag without slowing the draw per pixel. Going slower still needs a taller gap between sections.
+
+---
+
+Decision #: D-050
+Date: 2026-12-03
+Module: Visual design, every page (extends D-038, D-043, D-049)
+Decision: The landing page's language is applied to all other pages through shared parts: a drifting dot grid and two wandering glows (`components/motion/ambient.tsx`), headings that rise word by word with a short route drawing under them (`components/ui/rising.tsx`), textured initials tiles, an animated empty state, list items that arrive on scroll, staggered facts and chips, lit step connectors on Sessions, a slowly zooming campus photo on the dashboard and account pages, and the scroll-drawn route between sections on About and Privacy. CSS and the existing `Reveal` only; no new library.
+Rationale: The owner asked for every page to feel as alive as the landing page and approved this design.
+Alternatives considered: redesigning each page by hand (too slow before the pre-defense); an animation library (heavier on phones, reverses D-038); extending pointer tilt to app cards (breaks the rule that cards never move under the pointer).
+Trade-offs accepted: Made after the 29 Nov feature freeze, two days before the pre-defense; visual only, no database or server logic changed. More continuous motion widens the accessibility gap recorded in D-041 and D-043: nothing can be paused, and the OS reduced-motion setting is ignored. Items below the fold stay hidden until scrolled to, so printing or full-page capture without scrolling can show gaps.
+Source: `components/`, `app/globals.css`, the pages under `app/`, `docs/superpowers/specs/2026-12-03-site-energy-design.md`.
+Status: Checked on a local production build (`docs/evidence/2026-12-03_site_energy_checks.txt`). Not checked: real phones, Firefox, Safari, the live site by hand, `e2e/directory.py`, `jobs.py`, `mentorship.py`, `notifications.py`.

@@ -10,6 +10,7 @@ import { SidePanelLayout } from "@/components/ui/browse";
 import { Card } from "@/components/ui/card";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
+import { RisingWords, RouteMark } from "@/components/ui/rising";
 import { getCurrentUser } from "@/lib/auth/session";
 import { JOB_TYPE_LABEL } from "@/lib/jobs/schemas";
 import { createClient } from "@/lib/supabase/server";
@@ -118,7 +119,10 @@ async function Job({
       <Avatar id={job.company} name={job.company} size={96} />
       <div className="flex min-w-0 flex-col gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold break-words sm:text-4xl">{job.title}</h1>
+          <h1 className="text-3xl font-extrabold break-words sm:text-4xl">
+            <RisingWords text={job.title} />
+          </h1>
+          <RouteMark className="mt-2" />
           <p className="mt-1 text-lg break-words text-muted">{job.company}</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">

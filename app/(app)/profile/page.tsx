@@ -145,7 +145,7 @@ async function Profile({
             />
           </div>
           {missing.length > 0 ? (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="cascade grid gap-3 sm:grid-cols-2">
               {missing.slice(0, 6).map((item) => (
                 <Card as="li" key={item.label} interactive padded={false} className="flex items-start gap-3 bg-background p-4">
                   <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border border-white/25">
@@ -172,7 +172,7 @@ async function Profile({
         </Card>
 
         {filled.length > 0 ? (
-          <dl className="flex flex-col border-t border-border">
+          <dl className="cascade flex flex-col border-t border-border">
             {filled.map((d) => (
               <div key={d.label} className="grid gap-1 border-b border-border py-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
                 <dt className="text-sm font-semibold text-muted">{d.label}</dt>
@@ -182,7 +182,7 @@ async function Profile({
           </dl>
         ) : null}
 
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="cascade grid gap-4 md:grid-cols-3">
           <Card as="li" className="flex flex-col gap-2">
             <Icon name="user" className="size-6 text-brand" />
             <h2 className="text-lg font-bold">Who can find you</h2>

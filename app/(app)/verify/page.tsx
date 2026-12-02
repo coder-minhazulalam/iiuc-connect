@@ -87,7 +87,7 @@ async function VerifyContent() {
           ) : null}
           <div className="rounded-xl border border-border bg-background p-5">
             <p className="font-bold">Have these ready</p>
-            <ul className="mt-3 grid gap-2 text-muted sm:grid-cols-2">
+            <ul className="cascade mt-3 grid gap-2 text-muted sm:grid-cols-2">
               {[
                 "Your student ID",
                 "Your department and batch",
@@ -162,7 +162,7 @@ async function VerifyContent() {
           </dl>
           <div className="flex flex-col gap-3 border-t border-border pt-6">
             <p className="font-bold">What you can do now</p>
-            <ul className="grid gap-2 sm:grid-cols-3">
+            <ul className="cascade grid gap-2 sm:grid-cols-3">
               {(
                 [
                   ["/directory", "users", "Find a member"],
@@ -207,14 +207,14 @@ function Page({
       {step === 2 ? (
         <span
           aria-hidden="true"
-          className="flex size-18 items-center justify-center rounded-full bg-accent text-on-brand"
+          className="beacon flex size-18 items-center justify-center rounded-full bg-accent text-on-brand"
         >
           <Icon name="shield-check" className="size-9" />
         </span>
       ) : null}
       <PageHeader title={title} description={intro} />
       {step === undefined ? null : (
-        <ol aria-label="Progress" className="grid grid-cols-3 gap-2">
+        <ol aria-label="Progress" className="cascade grid grid-cols-3 gap-2">
           {PROGRESS.map((label, i) => (
             <li
               key={label}

@@ -1,0 +1,15 @@
+2026-12-03 site-wide visual layer (D-050), local production build, headless Chromium
+
+lint, typecheck, production build: pass; unit tests 335/335
+e2e/ui_audit.py --admin --no-shots (axe serious/critical, horizontal overflow, 375/768/1280):
+  first pass on 21 routes: 8 findings (dashboard overflow 20px at 375, 12px at 768; contrast of the
+  count on the active job filter)
+  after fixes: 0 problems in 21 routes
+e2e/landing.py: 0 failed
+Scrolled through /dashboard /directory /jobs /sessions /about /sign-up /privacy /profile /notifications:
+  no list item left hidden, no console errors
+Phone size (375x812): search "python" returned 7 members, visible; member page opened; back kept the
+  results with nothing hidden in view; no page errors
+Frame time while scripted scrolling, CPU slowed 4x, median / p95 ms, with and without the energy layer:
+  /directory 17/17 and 17/17; /dashboard 17/17 and 17/17 (desktop GPU: not a measure of a cheap phone)
+Not run: e2e/directory.py, jobs.py, mentorship.py, notifications.py, perf_signed_in.py

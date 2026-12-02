@@ -19,12 +19,12 @@ export default function HelpPage() {
     >
       <div className="mt-16 grid gap-12 lg:grid-cols-[14rem_1fr] lg:gap-16">
         <nav aria-label="Topics" className="lg:sticky lg:top-28 lg:self-start">
-          <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
+          <ul className="cascade flex flex-wrap gap-2 lg:flex-col lg:gap-1">
             {faqGroups.map((group) => (
               <li key={group.id}>
                 <a
                   href={`#${group.id}`}
-                  className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 text-sm font-semibold text-foreground no-underline transition-colors duration-200 hover:bg-white/10 lg:w-full lg:border-transparent"
+                  className="pill inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 text-sm font-semibold text-foreground no-underline hover:bg-white/10 lg:w-full lg:border-transparent"
                 >
                   {group.title}
                 </a>
