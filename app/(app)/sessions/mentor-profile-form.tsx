@@ -2,6 +2,7 @@
 
 import { useActionState, useId } from "react";
 
+import { ErrorSummary } from "@/components/form/error-summary";
 import type { MentorshipField, MentorshipFormState } from "@/lib/mentorship/form-state";
 
 import { Field, aria } from "../field";
@@ -25,12 +26,16 @@ export function MentorProfileForm({ profile }: { profile: Profile }) {
   const failed = state.status === "error";
 
   return (
-    <form action={formAction} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-5">
-      {state.message ? (
-        <p role="alert" className="text-sm leading-6 text-danger">
-          {state.message}
-        </p>
-      ) : null}
+    <form action={formAction} className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-5">
+      <ErrorSummary
+        message={state.message}
+        errors={state.fieldErrors}
+        fields={[
+          ["expertiseAreas", `${id}-areas`, "Areas you can help with"],
+          ["bio", `${id}-bio`, "About you as a mentor"],
+          ["maxSessions", `${id}-max`, "Most sessions per week"],
+        ]}
+      />
       <Field
         id={`${id}-areas`}
         label="Areas you can help with"
@@ -56,6 +61,7 @@ export function MentorProfileForm({ profile }: { profile: Profile }) {
           className="field py-3"
         />
       </Field>
+      <div className="grid items-end gap-5 sm:grid-cols-2">
       <Field id={`${id}-max`} label="Most sessions per week" error={err("maxSessions")}>
         <select
           id={`${id}-max`}
@@ -71,18 +77,20 @@ export function MentorProfileForm({ profile }: { profile: Profile }) {
           ))}
         </select>
       </Field>
-      <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
+      <label className="choice justify-between">
+        I am taking requests
         <input
           type="checkbox"
           name="accepting"
           defaultChecked={failed ? state.values?.accepting === "on" : (profile?.accepting_requests ?? true)}
-          className="size-5"
         />
-        I am taking requests
       </label>
-      <button type="submit" disabled={pending} className="button button-primary self-start">
-        {pending ? "Saving…" : "Save mentor profile"}
-      </button>
+      </div>
+      <div className="form-footer">
+        <button type="submit" disabled={pending} className="button button-primary">
+          {pending ? "Saving…" : "Save mentor profile"}
+        </button>
+      </div>
     </form>
   );
 }

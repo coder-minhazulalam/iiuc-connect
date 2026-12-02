@@ -2,6 +2,7 @@
 
 import { useActionState, useId } from "react";
 
+import { ErrorSummary } from "@/components/form/error-summary";
 import type { MentorshipField, MentorshipFormState } from "@/lib/mentorship/form-state";
 import { DURATIONS } from "@/lib/mentorship/schemas";
 
@@ -17,13 +18,18 @@ export function RequestForm({ slotId }: { slotId: string }) {
   const err = (f: MentorshipField) => state.fieldErrors?.[f]?.[0];
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form action={formAction} className="flex flex-col gap-5">
       <input type="hidden" name="slotId" value={slotId} />
-      {state.message ? (
-        <p role="alert" className="text-sm leading-6 text-danger">
-          {state.message}
-        </p>
-      ) : null}
+      <ErrorSummary
+        message={state.message}
+        errors={state.fieldErrors}
+        fields={[
+          ["duration", `${id}-duration`, "Length"],
+          ["goal", `${id}-goal`, "What do you want from this session?"],
+          ["question1", `${id}-q1`, "Your first question"],
+          ["question2", `${id}-q2`, "A second question"],
+        ]}
+      />
       <Field id={`${id}-duration`} label="Length" error={err("duration")}>
         <select
           id={`${id}-duration`}
@@ -75,9 +81,11 @@ export function RequestForm({ slotId }: { slotId: string }) {
           className="field"
         />
       </Field>
-      <button type="submit" disabled={pending} className="button button-primary self-start">
-        {pending ? "Sending…" : "Request this session"}
-      </button>
+      <div className="form-footer">
+        <button type="submit" disabled={pending} className="button button-primary">
+          {pending ? "Sending…" : "Request this session"}
+        </button>
+      </div>
     </form>
   );
 }

@@ -43,7 +43,7 @@ export function ResetPasswordForm() {
           maxLength={72}
           autoComplete="new-password"
           {...aria(`${id}-password`, errors.password?.[0], true)}
-          className="field"
+          className="field min-h-13"
         />
       </Field>
 
@@ -60,14 +60,14 @@ export function ResetPasswordForm() {
           maxLength={72}
           autoComplete="new-password"
           {...aria(`${id}-confirm`, errors.confirm?.[0], false)}
-          className="field"
+          className="field min-h-13"
         />
       </Field>
 
       <button
         type="submit"
         disabled={pending}
-        className="button button-primary w-full"
+        className="button button-primary min-h-13 w-full"
       >
         {pending ? "Saving…" : "Save new password"}
       </button>

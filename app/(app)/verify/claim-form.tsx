@@ -2,6 +2,8 @@
 
 import { useActionState, useId, useState } from "react";
 
+import { ErrorSummary } from "@/components/form/error-summary";
+import { FileDrop } from "@/components/form/file-drop";
 import {
   DOCUMENT_KINDS,
   DOCUMENT_KIND_LABELS,
@@ -27,16 +29,24 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
   const [affiliation, setAffiliation] = useState(values.affiliation ?? "student");
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
-      {state.message ? (
-        <p
-          role="alert"
-          className="rounded-xl border border-danger px-4 py-3 text-sm leading-6 text-danger"
-        >
-          {state.message}
-        </p>
-      ) : null}
+    <form action={formAction} className="flex flex-col gap-6">
+      <ErrorSummary
+        message={state.message}
+        errors={state.fieldErrors}
+        fields={[
+          ["fullName", `${id}-name`, "Full name"],
+          ["affiliation", `${id}-affiliation`, "I am"],
+          ["studentId", `${id}-sid`, "Student ID"],
+          ["department", `${id}-dept`, "Department"],
+          ["batch", `${id}-batch`, "Batch"],
+          ["graduationYear", `${id}-year`, "Year you graduated"],
+          ["documentKind", `${id}-kind`, "Document"],
+          ["document", `${id}-file`, "Photo or scan"],
+        ]}
+      />
 
+      <div className="form-section">
+        <h2 className="form-title">About you</h2>
       <Field
         id={`${id}-name`}
         label="Full name"
@@ -57,36 +67,37 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
       </Field>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-medium">I am</legend>
-        <div className="grid grid-cols-2 gap-3">
+        <legend className="mb-2 text-sm font-bold">I am</legend>
+        <div className="form-grid gap-3">
           {(
             [
               ["student", "A current student"],
               ["alumni", "A graduate"],
             ] as const
           ).map(([value, label]) => (
-            <label
-              key={value}
-              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-[var(--field-border)] px-4 has-[:checked]:border-brand has-[:checked]:bg-surface-2"
-            >
+            <label key={value} className="choice">
               <input
+                id={value === "student" ? `${id}-affiliation` : undefined}
                 type="radio"
                 name="affiliation"
                 value={value}
                 required
                 checked={affiliation === value}
                 onChange={() => setAffiliation(value)}
-                className="size-4 accent-[var(--brand)]"
               />
-              <span className="text-sm font-medium">{label}</span>
+              <span>{label}</span>
             </label>
           ))}
         </div>
         {errors.affiliation?.[0] ? (
-          <p className="text-sm text-danger">{errors.affiliation[0]}</p>
+          <p className="text-sm font-semibold text-danger">{errors.affiliation[0]}</p>
         ) : null}
       </fieldset>
+      </div>
 
+      <div className="form-section">
+        <h2 className="form-title">Your studies</h2>
+        <div className="form-grid">
       <Field
         id={`${id}-sid`}
         label="Student ID"
@@ -107,7 +118,6 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
         />
       </Field>
 
-      <div className="grid gap-5 sm:grid-cols-2">
         <Field
           id={`${id}-dept`}
           label="Department"
@@ -138,7 +148,6 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
             className="field"
           />
         </Field>
-      </div>
 
       {affiliation === "alumni" ? (
         <Field
@@ -161,7 +170,11 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
           />
         </Field>
       ) : null}
+        </div>
+      </div>
 
+      <div className="form-section">
+        <h2 className="form-title">Your document</h2>
       <Field
         id={`${id}-kind`}
         label="Document"
@@ -189,6 +202,7 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
         hint={`JPG, PNG, WebP or PDF, up to ${EVIDENCE_MAX_BYTES / 1024 / 1024} MB. Only you and IIUC Connect admins can see it.${state.status === "error" ? " Choose the file again." : ""}`}
         error={errors.document?.[0]}
       >
+        <FileDrop>
         <input
           id={`${id}-file`}
           name="document"
@@ -196,17 +210,18 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
           required
           accept="image/jpeg,image/png,image/webp,application/pdf"
           {...aria(`${id}-file`, errors.document?.[0], true)}
-          className="field py-3 file:mr-4 file:rounded-lg file:border-0 file:bg-surface file:px-3 file:py-2 file:text-sm file:font-medium file:text-foreground"
+          className="field px-2 py-2.5 sm:px-4 file:mr-2 sm:file:mr-4 file:rounded-lg file:border-0 file:bg-surface file:px-3 file:py-2 file:text-sm file:font-medium file:text-foreground"
         />
+        </FileDrop>
       </Field>
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="button button-primary mt-1 w-full sm:w-auto sm:self-start"
-      >
-        {pending ? "Sending…" : "Send for review"}
-      </button>
+      </div>
+
+      <div className="form-footer">
+        <button type="submit" disabled={pending} className="button button-primary">
+          {pending ? "Sending…" : "Send for review"}
+        </button>
+      </div>
     </form>
   );
 }

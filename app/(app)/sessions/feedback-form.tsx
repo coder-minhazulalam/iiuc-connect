@@ -17,7 +17,7 @@ export function FeedbackForm({ sessionId }: { sessionId: string }) {
   const err = (f: MentorshipField) => state.fieldErrors?.[f]?.[0];
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="sessionId" value={sessionId} />
       {state.message ? (
         <p role="alert" className="text-sm leading-6 text-danger">
@@ -28,13 +28,10 @@ export function FeedbackForm({ sessionId }: { sessionId: string }) {
         className="flex flex-col gap-2"
         aria-describedby={err("rating") ? `${id}-rating-error` : undefined}
       >
-        <legend className="text-sm font-medium">Rate this session: 1 is poor, 5 is excellent</legend>
-        <div className="flex flex-wrap gap-2">
+        <legend className="mb-2 text-sm font-bold">Rate this session: 1 is poor, 5 is excellent</legend>
+        <div className="grid max-w-sm grid-cols-5 gap-2">
           {["1", "2", "3", "4", "5"].map((n) => (
-            <label
-              key={n}
-              className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-border px-3 text-sm"
-            >
+            <label key={n} className="rate">
               <input
                 type="radio"
                 name="rating"

@@ -669,3 +669,15 @@ Alternatives considered: Members; Connect (repeats the product name); keeping Pe
 Trade-offs accepted: Until connection requests exist, the name promises slightly more than the page does.
 Source: `components/shell/`, page titles under `app/`, `e2e/names.py`.
 Status: Done. See `docs/evidence/2026-12-03_directory_filters_checks.txt`.
+
+---
+
+Decision #: D-057
+Date: 2026-12-03
+Module: Forms
+Decision: The member-facing forms get one layout: named groups of fields, labels above controls with hints under the label, two columns only where the values are short, radio buttons shown as full-width choices (the job type is now four of them), one error summary that links to each wrong field, a marked area for dropping files, and the main button below a rule. Only the form components and their styles changed; page files, navigation and headings did not.
+Rationale: The owner said the forms and their alignment and layout were not good, approved a design drawn first, and asked that nothing but the forms change.
+Alternatives considered: Following the design boards exactly (section titles in a side column, a card with a tinted footer, a Cancel button in the footer, a sticky button on phones, a character counter on the job text). Not done: the pages are at most 768 px wide, they already have their own cards and back links, and the rest meant changing pages or adding behaviour.
+Trade-offs accepted: The result is plainer than the boards. Dropping a file needs script; choosing one works without it. The admin decision form, search box and filter panel were not redesigned (dropdowns there get the new arrow).
+Source: `app/(app)/field.tsx`, the form components under `app/`, `components/form/`, `app/globals.css`, `e2e/forms.py`.
+Status: Done. See `docs/evidence/2026-12-03_forms_checks.txt`.

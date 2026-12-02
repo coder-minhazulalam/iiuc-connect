@@ -391,3 +391,7 @@ Tests first: 013 (database) and the unit tests failed before the code existed. T
 ## 2026-12-03 — People renamed to Network (D-056)
 
 The owner did not like "People". Changed `e2e/names.py` first (5 checks failed), then the labels (0 failed). The CI database job on the filters commit passed all 12 pgTAP files, 439 tests.
+
+## 2026-12-03 — Forms redesigned (D-057)
+
+The owner asked for better forms, saw a design, then said to build it and change nothing but the forms. Wrote `e2e/forms.py` first; it records every field, so the old and new forms could be compared: the only difference is the job type, now four radio buttons. Mistakes and fixes: the first run after the change failed 12 checks because the dev server was serving old styles after a build (cleared `.next/dev`); screenshots showed the "Add this window" button wrapping out of line, an unstyled CV button and a cut-off "No file chosen" on phones, which the checks had not caught. Evidence: `docs/evidence/2026-12-03_forms_checks.txt`.

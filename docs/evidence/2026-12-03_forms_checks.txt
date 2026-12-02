@@ -1,0 +1,30 @@
+D-057 forms redesign, 3 December 2026. Local dev server, headless Chromium, hosted development database,
+three temporary accounts (deleted afterwards).
+
+e2e/forms.py on the old forms        main 10 failed, feedback 1 failed; all failures were checks of the
+                                     new layout, every behaviour check passed
+e2e/forms.py after, main             104 PASS, 0 failed
+e2e/forms.py after, feedback         9 PASS, 0 failed
+  covers, at 375 and 1280 px: no sideways scroll, controls at least 44 px tall, axe;
+  profile, mentoring, job, verify, apply, request, respond and rating are submitted;
+  error summary, focus on the named field, kept values, dropped files, level weekly-time row
+Field inventory, old against new      name, type, required, value, label and options identical on
+(sign-in, sign-up, forgot, profile,   every form listed, except the job type: one dropdown became
+mentoring, verify, apply, request,    four radio buttons with the same name and the same four values
+respond, job, feedback)
+e2e/filters.py                       22 PASS, 0 failed
+e2e/names.py                         24 PASS, 0 failed
+e2e/landing.py                       0 failed
+lint, typecheck, build               passed
+unit tests                           25 files, 351 tests passed
+
+After the last full forms.py run one class change narrowed the padding of the two file inputs on
+phones. Checked with a 375 px screenshot of the apply form's file area (no sideways scroll) and the
+checks in the last five lines above; forms.py was not run again.
+
+Not run: the reset-password form and the resend-confirmation button in a browser; submitting sign-up
+and forgot-password (rendered and measured only); the admin decision form (not changed); other
+browsers; real phones; a screen reader; the live site by hand. No database change.
+
+Left behind: 10 files uploaded by the temporary accounts (5 CVs, 5 verification documents). The daily
+purge job removes files with no matching record once they are a day old; not yet observed.

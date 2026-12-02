@@ -17,7 +17,7 @@ export function RespondForm({ requestId }: { requestId: string }) {
   const err = (f: MentorshipField) => state.fieldErrors?.[f]?.[0];
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="requestId" value={requestId} />
       {state.message ? (
         <p role="alert" className="text-sm leading-6 text-danger">

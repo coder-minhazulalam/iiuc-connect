@@ -18,9 +18,9 @@ export function RuleForm() {
   const err = (f: MentorshipField) => state.fieldErrors?.[f]?.[0];
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form action={formAction} className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
       {state.message ? (
-        <p role="alert" className="text-sm leading-6 text-danger">
+        <p role="alert" className="col-span-full text-sm leading-6 text-danger">
           {state.message}
         </p>
       ) : null}
@@ -39,8 +39,7 @@ export function RuleForm() {
           ))}
         </select>
       </Field>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field id={`${id}-from`} label="From" hint="Bangladesh time" error={err("startTime")}>
+        <Field id={`${id}-from`} label="From" hint="Bangladesh time" hintBelow error={err("startTime")}>
           <select
             id={`${id}-from`}
             name="startTime"
@@ -55,7 +54,7 @@ export function RuleForm() {
             ))}
           </select>
         </Field>
-        <Field id={`${id}-to`} label="To" hint="Bangladesh time" error={err("endTime")}>
+        <Field id={`${id}-to`} label="To" hint="Bangladesh time" hintBelow error={err("endTime")}>
           <select
             id={`${id}-to`}
             name="endTime"
@@ -70,8 +69,7 @@ export function RuleForm() {
             ))}
           </select>
         </Field>
-      </div>
-      <button type="submit" disabled={pending} className="button button-primary self-start">
+      <button type="submit" disabled={pending} className="button button-primary whitespace-nowrap lg:mt-7">
         {pending ? "Adding…" : "Add this window"}
       </button>
     </form>

@@ -218,7 +218,56 @@ html {
   }
 
   .field[aria-invalid="true"] {
-    @apply border-danger;
+    @apply border-2 border-danger;
+  }
+
+  /* Forms (D-057). A dropdown draws its own arrow, so it sits the same distance in everywhere. */
+  select.field {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23b7cdc1' stroke-width='2'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+  }
+
+  /* A named part of a long form, ruled off from the part before it. */
+  .form-section {
+    @apply flex min-w-0 flex-col gap-5 border-t border-border pt-6 first-of-type:border-t-0 first-of-type:pt-0;
+  }
+
+  .form-title {
+    @apply text-lg leading-snug font-extrabold;
+  }
+
+  /* Related fields side by side from the small breakpoint up. */
+  .form-grid {
+    @apply grid gap-5 sm:grid-cols-2;
+  }
+
+  .form-footer {
+    @apply flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-end;
+  }
+
+  /* One option of a radio group (or a switch), drawn as a box that fills when chosen. */
+  .choice {
+    @apply flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-(--field-border) px-4 py-3 text-sm font-semibold has-checked:border-brand has-checked:bg-surface-2;
+  }
+
+  .choice input {
+    @apply size-5 shrink-0 accent-(--brand);
+  }
+
+  /* A rating: the radio covers its whole button, so it stays a real, checkable radio. */
+  .rate {
+    @apply relative flex min-h-12 items-center justify-center rounded-xl border border-(--field-border) text-base font-extrabold has-checked:border-accent has-checked:bg-accent has-checked:text-on-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand;
+  }
+
+  .rate input {
+    @apply absolute inset-0 cursor-pointer opacity-0;
+  }
+
+  .drop {
+    @apply flex flex-col gap-3 rounded-2xl border border-dashed border-(--field-border) p-4 transition-[border-color,background-color] data-over:border-brand data-over:bg-surface-2;
   }
 
   /* The glow in the top corner of every signed-in and account page. */

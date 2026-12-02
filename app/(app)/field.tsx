@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { cn } from "@/lib/ui/cn";
+
 /** aria wiring shared by every input: points at the hint and any error. */
 export function aria(id: string, error: string | undefined, hasHint: boolean) {
   const described = [error ? `${id}-error` : null, hasHint ? `${id}-hint` : null]
@@ -17,30 +19,39 @@ export function Field({
   label,
   hint,
   error,
+  className,
+  hintBelow = false,
   children,
 }: {
   id: string;
   label: string;
   hint?: string;
   error?: string;
+  className?: string;
+  /** For a row where only some fields have a hint: below, so the labels stay level too. */
+  hintBelow?: boolean;
   children: ReactNode;
 }) {
+  const note = hint ? (
+    <p id={`${id}-hint`} className={cn("text-sm text-muted", !hintBelow && "-mt-1")}>
+      {hint}
+    </p>
+  ) : null;
+
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-sm font-medium">
+    <div className={cn("flex min-w-0 flex-col gap-2", className)}>
+      <label htmlFor={id} className="text-sm font-bold">
         {label}
       </label>
+      {/* Under the label, not under the control, so controls that share a row stay level. */}
+      {hintBelow ? null : note}
       {children}
       {error ? (
-        <p id={`${id}-error`} className="text-sm text-danger">
+        <p id={`${id}-error`} className="text-sm font-semibold text-danger">
           {error}
         </p>
       ) : null}
-      {hint ? (
-        <p id={`${id}-hint`} className="text-sm text-muted">
-          {hint}
-        </p>
-      ) : null}
+      {hintBelow ? note : null}
     </div>
   );
 }

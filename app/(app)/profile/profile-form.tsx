@@ -2,6 +2,7 @@
 
 import { useActionState, useId } from "react";
 
+import { ErrorSummary } from "@/components/form/error-summary";
 import type { ProfileFormState } from "@/lib/profile/form-state";
 import {
   MAX_SKILLS,
@@ -48,15 +49,25 @@ export function ProfileForm({
     (state.values?.[key] as ProfileValues[K] | undefined) ?? initial[key];
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
-      {state.message ? (
-        <p
-          role="alert"
-          className="rounded-xl border border-danger px-4 py-3 text-sm leading-6 text-danger"
-        >
-          {state.message}
-        </p>
-      ) : null}
+    <form action={formAction} className="flex flex-col gap-6">
+      <ErrorSummary
+        message={state.message}
+        errors={state.fieldErrors}
+        fields={[
+          ["fullName", `${id}-name`, "Full name"],
+          ["headline", `${id}-headline`, "Headline"],
+          ["jobTitle", `${id}-job`, "Job title"],
+          ["company", `${id}-company`, "Company"],
+          ["location", `${id}-loc`, "City"],
+          ["industry", `${id}-industry`, "Industry"],
+          ["skills", `${id}-skills`, "Skills"],
+          ["bio", `${id}-bio`, "About you"],
+          ["linkedinUrl", `${id}-li`, "LinkedIn address"],
+          ["githubUrl", `${id}-gh`, "GitHub address"],
+          ["portfolioUrl", `${id}-pf`, "Portfolio or personal site"],
+          ["visibility", `${id}-visibility`, "Who can find you"],
+        ]}
+      />
 
       {nameLocked ? null : (
         <Field
@@ -79,7 +90,11 @@ export function ProfileForm({
         </Field>
       )}
 
+      <div className="form-section">
+        <h2 className="form-title">Work</h2>
+        <div className="form-grid">
       <Field
+        className="sm:col-span-2"
         id={`${id}-headline`}
         label="Headline"
         hint="One line, for example: Backend engineer at Acme."
@@ -96,7 +111,6 @@ export function ProfileForm({
         />
       </Field>
 
-      <div className="grid gap-5 sm:grid-cols-2">
         <Field id={`${id}-job`} label="Job title" error={errors.jobTitle?.[0]}>
           <input
             id={`${id}-job`}
@@ -144,8 +158,11 @@ export function ProfileForm({
             className="field"
           />
         </Field>
+        </div>
       </div>
 
+      <div className="form-section">
+        <h2 className="form-title">About you</h2>
       <Field
         id={`${id}-skills`}
         label="Skills"
@@ -174,6 +191,10 @@ export function ProfileForm({
         />
       </Field>
 
+      </div>
+
+      <div className="form-section">
+        <h2 className="form-title">Links</h2>
       <Field
         id={`${id}-li`}
         label="LinkedIn address"
@@ -230,44 +251,44 @@ export function ProfileForm({
           className="field"
         />
       </Field>
+      </div>
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="text-sm font-medium">Who can find you</legend>
-        {VISIBILITY_OPTIONS.map((option) => (
-          <label
-            key={option}
-            className="flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--field-border)] px-4 py-3 has-[:checked]:border-brand has-[:checked]:bg-surface-2"
-          >
-            <input
-              type="radio"
-              name="visibility"
-              value={option}
-              required
-              defaultChecked={value("visibility") === option}
-              className="mt-1 size-4 accent-[var(--brand)]"
-            />
-            <span className="flex flex-col gap-0.5">
-              <span className="text-sm font-medium">
-                {VISIBILITY_LABELS[option].title}
+      <fieldset className="form-section">
+        <legend className="form-title float-left w-full">Who can find you</legend>
+        <div className="flex flex-col gap-3">
+          {VISIBILITY_OPTIONS.map((option, index) => (
+            <label key={option} className="choice items-start">
+              <input
+                id={index === 0 ? `${id}-visibility` : undefined}
+                type="radio"
+                name="visibility"
+                value={option}
+                required
+                defaultChecked={value("visibility") === option}
+                className="mt-0.5"
+              />
+              <span className="flex flex-col gap-0.5">
+                <span className="text-sm font-bold">
+                  {VISIBILITY_LABELS[option].title}
+                </span>
+                <span className="text-sm font-medium text-muted">
+                  {VISIBILITY_LABELS[option].detail}
+                </span>
               </span>
-              <span className="text-sm text-muted">
-                {VISIBILITY_LABELS[option].detail}
-              </span>
-            </span>
-          </label>
-        ))}
-        {errors.visibility?.[0] ? (
-          <p className="text-sm text-danger">{errors.visibility[0]}</p>
-        ) : null}
+            </label>
+          ))}
+          {errors.visibility?.[0] ? (
+            <p className="text-sm font-semibold text-danger">{errors.visibility[0]}</p>
+          ) : null}
+        </div>
       </fieldset>
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="button button-primary mt-1 w-full sm:w-auto sm:self-start"
-      >
-        {pending ? "Saving…" : "Save profile"}
-      </button>
+      <div className="form-footer">
+        <p className="text-sm text-muted sm:mr-auto">Nothing changes until you save.</p>
+        <button type="submit" disabled={pending} className="button button-primary">
+          {pending ? "Saving…" : "Save profile"}
+        </button>
+      </div>
     </form>
   );
 }

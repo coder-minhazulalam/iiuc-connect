@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useId } from "react";
 
+import { FileDrop } from "@/components/form/file-drop";
 import type { JobFormState } from "@/lib/jobs/form-state";
 
 import { Field, aria } from "../field";
@@ -26,7 +27,7 @@ export function ApplyForm({
   const cvError = state.fieldErrors?.cv?.[0];
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form action={formAction} className="flex flex-col gap-5">
       <input type="hidden" name="jobId" value={jobId} />
       {state.message ? (
         <p role="alert" className="text-sm leading-6 text-danger">
@@ -65,14 +66,16 @@ export function ApplyForm({
         hint="A PDF up to 2 MB. Send a CV that fits this job. Only you and the person who posted the job can open it."
         error={cvError}
       >
+        <FileDrop>
         <input
           id={`${id}-cv`}
           name="cv"
           type="file"
           accept="application/pdf,.pdf"
           {...aria(`${id}-cv`, cvError, true)}
-          className="field py-2"
+          className="field px-2 py-2.5 sm:px-4 file:mr-2 sm:file:mr-4 file:rounded-lg file:border-0 file:bg-surface file:px-3 file:py-2 file:text-sm file:font-medium file:text-foreground"
         />
+        </FileDrop>
       </Field>
       <button type="submit" disabled={pending} className="button button-primary self-start">
         {pending ? "Sending…" : "Apply to this job"}

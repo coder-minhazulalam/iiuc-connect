@@ -99,7 +99,7 @@ export function AuthForm({ mode, next, notice }: AuthFormProps) {
         {next ? <input type="hidden" name="next" value={next} /> : null}
 
         <div className="flex flex-col gap-2">
-          <label htmlFor={emailId} className="text-sm font-medium">
+          <label htmlFor={emailId} className="text-sm font-bold">
             Email
           </label>
           <input
@@ -113,7 +113,7 @@ export function AuthForm({ mode, next, notice }: AuthFormProps) {
             defaultValue={state.email}
             aria-invalid={emailError ? true : undefined}
             aria-describedby={emailError ? `${emailId}-error` : undefined}
-            className="field"
+            className="field min-h-13"
           />
           {emailError ? (
             <p id={`${emailId}-error`} className="text-sm text-danger">
@@ -123,7 +123,7 @@ export function AuthForm({ mode, next, notice }: AuthFormProps) {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor={passwordId} className="text-sm font-medium">
+          <label htmlFor={passwordId} className="text-sm font-bold">
             Password
           </label>
           <div className="relative">
@@ -143,7 +143,7 @@ export function AuthForm({ mode, next, notice }: AuthFormProps) {
                     ? `${passwordId}-hint`
                     : undefined
               }
-              className="field pr-18"
+              className="field min-h-13 pr-18"
             />
             <button
               type="button"
@@ -169,7 +169,7 @@ export function AuthForm({ mode, next, notice }: AuthFormProps) {
         <button
           type="submit"
           disabled={pending}
-          className="button button-primary mt-1 w-full"
+          className="button button-primary mt-1 min-h-13 w-full"
         >
           {isSignUp
             ? pending
@@ -180,7 +180,7 @@ export function AuthForm({ mode, next, notice }: AuthFormProps) {
               : "Sign in"}
         </button>
 
-        <p className="text-sm text-muted">
+        <p className="border-t border-border pt-4 text-center text-sm leading-7 text-muted">
           {isSignUp ? (
             <>
               Already have an account? <Link href="/sign-in">Sign in</Link>

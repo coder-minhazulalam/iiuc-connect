@@ -67,19 +67,19 @@ export function ForgotPasswordForm({ notice }: { notice?: string }) {
           spellCheck={false}
           defaultValue={state.email}
           {...aria(`${id}-email`, error, false)}
-          className="field"
+          className="field min-h-13"
         />
       </Field>
 
       <button
         type="submit"
         disabled={pending}
-        className="button button-primary w-full"
+        className="button button-primary min-h-13 w-full"
       >
         {pending ? "Sending…" : "Send reset link"}
       </button>
 
-      <p className="text-sm text-muted">
+      <p className="border-t border-border pt-4 text-center text-sm text-muted">
         Remembered it? <Link href="/sign-in">Sign in</Link>
       </p>
     </form>
