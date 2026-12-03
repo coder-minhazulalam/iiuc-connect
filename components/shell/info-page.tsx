@@ -34,7 +34,7 @@ export function InfoPage({
             {motif ? <Motif name={motif} className="mt-5" /> : null}
             {intro ? <p className="mt-5 max-w-2xl text-lg text-muted sm:text-xl">{intro}</p> : null}
           </header>
-          {children}
+          <div className="mt-14">{children}</div>
         </div>
       </main>
       <SiteFooter />

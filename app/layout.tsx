@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 
 import { Plus_Jakarta_Sans } from "next/font/google";
 
 import { PointerGlow } from "@/components/motion/primitives";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
+import { NavigationLoader } from "@/components/ui/navigation-loader";
 
 import "./globals.css";
 
@@ -35,6 +37,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${jakarta.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         {children}
+        <Suspense fallback={null}>
+          <NavigationLoader />
+        </Suspense>
         <PointerGlow />
         <SmoothScroll />
       </body>

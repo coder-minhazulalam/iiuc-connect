@@ -1,19 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
-const links = [
-  { href: "/directory", label: "Network" },
-  { href: "/sessions", label: "Mentoring" },
-  { href: "/jobs", label: "Jobs" },
-] as const;
+import { BrandLogo } from "@/components/ui/brand-logo";
+import { Icon } from "@/components/ui/icons";
 
 /**
  * Top bar of the public landing page. Shapeless over the top of the hero; on scroll it gathers into
- * a rounded glass bar (`.glass-nav`, driven by --glass from 0 to 1). It offers only "Sign in": the
- * page's one "Create an account" is in the hero.
+ * a rounded glass bar (`.glass-nav`, driven by --glass from 0 to 1).
  */
 export function SiteHeader() {
   const bar = useRef<HTMLDivElement>(null);
@@ -47,26 +42,22 @@ export function SiteHeader() {
       >
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-white no-underline hover:no-underline"
+          aria-label="IIUC Connect"
+          className="flex items-center no-underline hover:no-underline"
         >
-          <Image src="/brand/iiuc-crest.webp" alt="" width={36} height={38} priority className="h-9 w-auto" />
-          IIUC Connect
+          <BrandLogo className="h-12 w-auto sm:h-14" />
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-8">
-          {links.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="hidden min-h-11 items-center text-sm font-semibold text-white no-underline hover:underline md:inline-flex"
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav aria-label="Main" className="flex items-center">
           <Link
             href="/sign-in"
-            className="inline-flex min-h-11 items-center rounded-full border border-white/60 px-5 font-semibold text-white no-underline hover:bg-white/15 hover:no-underline"
+            className="group relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full border border-leaf/40 bg-forest/75 px-5 text-sm font-semibold text-white no-underline shadow-[0_0_20px_rgba(34,197,94,0.18)] backdrop-blur-md transition-all duration-300 hover:border-leaf-light hover:bg-forest hover:shadow-[0_0_26px_rgba(74,222,128,0.35)] hover:no-underline"
           >
-            Sign in
+            <span aria-hidden="true" className="size-2 rounded-full bg-leaf animate-pulse" />
+            <span>Join the Community</span>
+            <Icon
+              name="arrow-right"
+              className="size-4 text-leaf-light transition-transform duration-200 group-hover:translate-x-1"
+            />
           </Link>
         </nav>
       </div>

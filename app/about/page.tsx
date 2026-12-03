@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense, type ReactNode } from "react";
 
 import { RouteLink } from "@/components/landing/route-link";
 import { Headline, Reveal } from "@/components/motion/primitives";
+import { AppShell } from "@/components/shell/app-shell";
 import { InfoPage } from "@/components/shell/info-page";
 import { LinkButton } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons";
+import { getCurrentUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "About",
@@ -41,12 +44,37 @@ const private_ = [
   ["Notifications", "You only."],
 ] as const;
 
-export default function AboutPage() {
+const ABOUT_TITLE = "A verified network for IIUC";
+const ABOUT_INTRO =
+  "IIUC Connect lets students and graduates of International Islamic University Chittagong find each other, book short mentorship sessions and see jobs. Every member is checked first.";
+
+async function AboutShell({ children }: { children: ReactNode }) {
+  const user = await getCurrentUser();
+  if (user) {
+    return (
+      <AppShell>
+        <div className="mx-auto w-full max-w-6xl py-6">
+          <header className="page-enter max-w-3xl">
+            <h1 className="text-4xl leading-[1.05] font-extrabold text-ink sm:text-5xl">
+              <span className="wipe-title">{ABOUT_TITLE}</span>
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg text-muted sm:text-xl">{ABOUT_INTRO}</p>
+          </header>
+          <div className="mt-14">{children}</div>
+        </div>
+      </AppShell>
+    );
+  }
   return (
-    <InfoPage
-      title="A verified network for IIUC"
-      intro="IIUC Connect lets students and graduates of International Islamic University Chittagong find each other, book short mentorship sessions and see jobs. Every member is checked first."
-    >
+    <InfoPage title={ABOUT_TITLE} intro={ABOUT_INTRO}>
+      {children}
+    </InfoPage>
+  );
+}
+
+export default function AboutPage() {
+  const content = (
+    <>
       <section aria-labelledby="why-heading" className="mt-20 max-w-3xl">
         <Headline id="why-heading" className="text-3xl font-extrabold sm:text-4xl">
           Why it exists
@@ -164,6 +192,12 @@ export default function AboutPage() {
           </LinkButton>
         </div>
       </Reveal>
-    </InfoPage>
+    </>
+  );
+
+  return (
+    <Suspense fallback={<InfoPage title={ABOUT_TITLE} intro={ABOUT_INTRO}>{content}</InfoPage>}>
+      <AboutShell>{content}</AboutShell>
+    </Suspense>
   );
 }

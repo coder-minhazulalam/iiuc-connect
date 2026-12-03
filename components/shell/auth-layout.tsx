@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Ambient } from "@/components/motion/ambient";
-import { Motif } from "@/components/ui/motif";
+import { BrandLogo } from "@/components/ui/brand-logo";
 import { RisingWords } from "@/components/ui/rising";
 
 /**
@@ -26,12 +26,10 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <div aria-hidden="true" className="glow glow-main" />
         <div aria-hidden="true" className="glow glow-accent" />
         <div className="relative z-10 flex h-full flex-col justify-between p-12 text-white">
-          <Link href="/" className="flex items-center gap-3 text-white no-underline hover:no-underline">
-            <Image src="/brand/iiuc-crest.webp" alt="" width={44} height={46} className="h-11 w-auto" />
-            <span className="text-xl font-extrabold tracking-tight">IIUC Connect</span>
+          <Link href="/" aria-label="IIUC Connect" className="flex items-center no-underline hover:no-underline">
+            <BrandLogo className="h-16 w-auto" />
           </Link>
           <div className="max-w-md">
-            <Motif name="orbit" className="mb-6" />
             <p className="text-3xl leading-tight font-extrabold">
               <RisingWords text="Students and graduates of IIUC," />{" "}
               <span className="text-accent">
@@ -59,12 +57,10 @@ export function AuthLayout({ children }: { children: ReactNode }) {
 
       <div className="page-glow relative isolate flex flex-col overflow-hidden bg-background px-4 py-8 sm:px-10">
         <Ambient contained />
-        <Link href="/" className="wordmark flex items-center gap-2.5 self-start lg:hidden">
-          <Image src="/brand/iiuc-crest.webp" alt="" width={32} height={34} className="h-8 w-auto" />
-          IIUC Connect
-        </Link>
         <main className="m-auto my-8 flex w-full max-w-lg flex-col gap-6 rounded-2xl border border-border bg-surface/85 p-6 sm:p-10 lg:my-auto">
-          <Motif name="orbit" className="motif-orbit-small self-center lg:hidden" />
+          <Link href="/" aria-label="IIUC Connect" className="self-center lg:hidden">
+            <BrandLogo iconOnly className="h-16 w-auto" />
+          </Link>
           {children}
         </main>
       </div>
