@@ -28,7 +28,8 @@ const NOTICES = {
   accepted: "Request accepted.",
   declined: "Request declined.",
   cancelled: "Cancelled.",
-  closed: "Session closed.",
+  closed: "Saved. Thank you for saying how it went.",
+  already: "The other person had already answered, so theirs stands.",
   rated: "Thank you. Your rating is saved.",
   saved: "Mentor profile saved.",
   rule: "Window added. Slots will appear in a moment.",
@@ -45,7 +46,7 @@ const STATUS_TEXT: Record<string, string> = {
   cancelled: "Cancelled",
   scheduled: "Scheduled",
   completed: "Completed",
-  no_show: "No-show",
+  no_show: "Did not take place",
 };
 
 const STATUS_TONE: Record<string, string> = {
@@ -136,7 +137,7 @@ async function Sessions({
     supabase
       .from("sessions")
       .select(
-        "id, status, mentor_id, mentee_id, starts_at, duration_minutes, meeting_url, outcome_at, request_id",
+        "id, status, mentor_id, mentee_id, starts_at, duration_minutes, meeting_url, outcome_at, closed_by, request_id",
       )
       .or(myRequestsOrSessions)
       .order("starts_at", { ascending: false })
@@ -359,7 +360,7 @@ async function Sessions({
                   </p>
                   <StatusBadge status={s.status} />
                   {s.status === "scheduled" && !ended ? <MeetingLink url={s.meeting_url} /> : null}
-                  {s.status === "scheduled" && ended && iAmMentor ? (
+                  {s.status === "scheduled" && ended ? (
                     <div className="flex flex-wrap gap-3">
                       {(["completed", "no_show"] as const).map((outcome) => (
                         <form action={markOutcome} key={outcome}>
@@ -369,16 +370,24 @@ async function Sessions({
                             type="submit"
                             className="button button-quiet min-h-11 px-4 text-sm"
                           >
-                            {outcome === "completed" ? "Mark completed" : "Mark no-show"}
+                            {outcome === "completed" ? "It took place" : "It did not take place"}
                           </button>
                         </form>
                       ))}
                     </div>
                   ) : null}
-                  {s.status === "scheduled" && ended && !iAmMentor ? (
+                  {s.status === "scheduled" && ended ? (
                     <p className="text-sm text-muted">
-                      Waiting for the graduate to close this session.
+                      Either of you can answer. With no answer it closes 3 days after it ended.
                     </p>
+                  ) : null}
+                  {s.status === "no_show" ? (
+                    <p className="text-sm text-muted">
+                      {s.closed_by === user.id ? "You" : other} said it did not take place.
+                    </p>
+                  ) : null}
+                  {s.status === "completed" && !s.closed_by ? (
+                    <p className="text-sm text-muted">Nobody said how it went, so it closed by itself.</p>
                   ) : null}
                   {s.status === "completed" && !mine ? <FeedbackForm sessionId={s.id} /> : null}
                   {mine ? (

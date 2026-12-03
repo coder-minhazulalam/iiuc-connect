@@ -48,7 +48,7 @@ async function Queue({
   const { data: requests, error } = await supabase
     .from("verification_requests")
     .select(
-      "id, created_at, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender, claimed_graduation_year, profiles!verification_requests_user_id_fkey(full_name), verification_documents(id, kind, storage_path)",
+      "id, created_at, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender, claimed_graduation_year, profiles!verification_requests_user_id_fkey(full_name, verification_status), verification_documents(id, kind, storage_path)",
     )
     .eq("status", "pending")
     .order("created_at", { ascending: true });
@@ -142,6 +142,11 @@ async function Queue({
                   {" · batch "}
                   {request.claimed_batch}
                 </p>
+                {request.profiles?.verification_status === "verified_student" ? (
+                  <p className="font-semibold text-brand">
+                    Already verified as a student. Approving makes them a graduate, who can mentor and post jobs.
+                  </p>
+                ) : null}
                 <p className="text-muted">
                   Student ID{" "}
                   <span className="font-medium text-foreground">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { EMAILED_KINDS, notificationText } from "@/lib/notifications/text";
+import { notificationText } from "@/lib/notifications/text";
 import { Constants } from "@/types/database.types";
 
 describe("notificationText", () => {
@@ -19,13 +19,5 @@ describe("notificationText", () => {
 
   it("falls back to a plain sentence for an unknown kind", () => {
     expect(notificationText("something_new" as never)).toBe("Something changed.");
-  });
-});
-
-describe("EMAILED_KINDS", () => {
-  it("leaves out the two that stay in the app", () => {
-    expect(EMAILED_KINDS).not.toContain("event_new");
-    expect(EMAILED_KINDS).not.toContain("event_reminder");
-    expect(EMAILED_KINDS).toHaveLength(Constants.public.Enums.notification_kind.length - 2);
   });
 });

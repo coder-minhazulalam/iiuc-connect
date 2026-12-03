@@ -793,6 +793,7 @@ export type Database = {
       }
       sessions: {
         Row: {
+          closed_by: string | null
           created_at: string
           duration_minutes: number
           id: string
@@ -1252,6 +1253,13 @@ export type Database = {
         | "event_place_free"
         | "event_reminder"
         | "event_new"
+        | "verification_approved"
+        | "verification_rejected"
+        | "verification_waiting"
+        | "event_waiting"
+        | "session_reminder"
+        | "session_soon"
+        | "session_ended"
       placement_cause:
         | "approval"
         | "directory_import"
@@ -1434,6 +1442,13 @@ export const Constants = {
         "event_place_free",
         "event_reminder",
         "event_new",
+        "verification_approved",
+        "verification_rejected",
+        "verification_waiting",
+        "event_waiting",
+        "session_reminder",
+        "session_soon",
+        "session_ended",
       ],
       placement_cause: [
         "approval",

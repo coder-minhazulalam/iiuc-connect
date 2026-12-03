@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { getCurrentUser } from "@/lib/auth/session";
+import { sectionCode } from "@/lib/groups/section";
 import { createClient } from "@/lib/supabase/server";
 import { DEPARTMENT, checkEvidence, claimSchema } from "@/lib/verification/claim";
 import type { ClaimFormState } from "@/lib/verification/form-state";
@@ -38,9 +39,21 @@ export async function submitClaim(
   if (!user) redirect("/sign-in?next=/verify");
 
   const values = echo(formData);
-  const parsed = claimSchema.safeParse(
-    Object.fromEntries(FIELDS.map((f) => [f, formData.get(f)])),
-  );
+  const supabase = await createClient();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("verification_status, full_name, batch")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  // A verified student saying they graduated. What was already checked comes from their record
+  // and not from the form; the database refuses a different ID or batch too.
+  const graduating = profile?.verification_status === "verified_student";
+  const known = graduating ? await checkedDetails(supabase, user.id, profile) : {};
+  const parsed = claimSchema.safeParse({
+    ...Object.fromEntries(FIELDS.map((f) => [f, formData.get(f)])),
+    ...known,
+  });
   const fieldErrors: NonNullable<ClaimFormState["fieldErrors"]> = parsed.success
     ? {}
     : z.flattenError(parsed.error).fieldErrors;
@@ -67,13 +80,6 @@ export async function submitClaim(
   }
 
   const claim = parsed.data;
-  const supabase = await createClient();
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("verification_status")
-    .eq("id", user.id)
-    .maybeSingle();
 
   if (profile?.verification_status === "unverified") {
     return {
@@ -82,16 +88,15 @@ export async function submitClaim(
       values,
     };
   }
-  if (profile?.verification_status !== "email_verified") {
+  if (!graduating && profile?.verification_status !== "email_verified") {
     // Already waiting for review, or already verified: nothing to submit.
     redirect("/verify");
   }
 
-  // The admin compares the name on the document with this one.
-  const { error: nameError } = await supabase
-    .from("profiles")
-    .update({ full_name: claim.fullName })
-    .eq("id", user.id);
+  // The admin compares the name on the document with this one. A verified name is fixed.
+  const { error: nameError } = graduating
+    ? { error: null }
+    : await supabase.from("profiles").update({ full_name: claim.fullName }).eq("id", user.id);
   if (nameError) {
     console.error("claim: could not save name:", nameError.code);
     return failure(values);
@@ -148,6 +153,36 @@ export async function submitClaim(
   }
 
   redirect("/verify");
+}
+
+/** What a verified student's record already holds, in the form's own fields. */
+async function checkedDetails(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  profile: { full_name: string; batch: string | null },
+) {
+  const [{ data: kept }, { data: last }] = await Promise.all([
+    supabase.from("profile_private").select("student_id").eq("user_id", userId).maybeSingle(),
+    // Their section goes along, or one that still waits for the student list would be forgotten.
+    supabase
+      .from("verification_requests")
+      .select("claimed_section_letter, claimed_section_gender")
+      .eq("user_id", userId)
+      .eq("status", "approved")
+      .order("decided_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  return {
+    fullName: profile.full_name,
+    affiliation: "alumni",
+    section:
+      last?.claimed_section_letter && last.claimed_section_gender
+        ? sectionCode(last.claimed_section_letter, last.claimed_section_gender)
+        : null,
+    ...(kept?.student_id ? { studentId: kept.student_id } : {}),
+    ...(profile.batch ? { batch: profile.batch } : {}),
+  };
 }
 
 function failure(values: ClaimFormState["values"]): ClaimFormState {

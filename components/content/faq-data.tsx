@@ -66,8 +66,8 @@ export const faqGroups: FaqGroup[] = [
         q: "How long does review take?",
         a: (
           <p>
-            An admin reviews each request by hand, so there is no fixed time. The result appears on your verify page
-            and your Home page.
+            An admin reviews each request by hand, so there is no fixed time. You are told in Notifications, and the
+            result is on your verify page.
           </p>
         ),
       },
@@ -85,6 +85,15 @@ export const faqGroups: FaqGroup[] = [
           <p>
             Choose &quot;graduate&quot;, give your batch and graduation year, and attach a certificate or transcript.
             You do not need an IIUC mailbox.
+          </p>
+        ),
+      },
+      {
+        q: "I was verified as a student and have now graduated.",
+        a: (
+          <p>
+            Open the <Link href="/verify">verify page</Link>, choose &quot;I have graduated&quot; and send your
+            certificate or transcript. You stay verified while an admin checks it.
           </p>
         ),
       },
@@ -160,6 +169,15 @@ export const faqGroups: FaqGroup[] = [
         a: (
           <p>
             Yes. You can cancel a request or a session from <Link href="/sessions">Mentoring</Link>.
+          </p>
+        ),
+      },
+      {
+        q: "What happens after a session?",
+        a: (
+          <p>
+            You are both asked whether it took place. The first answer stands, and with no answer it closes after 3 days.
+            If it took place, each of you can leave a rating.
           </p>
         ),
       },

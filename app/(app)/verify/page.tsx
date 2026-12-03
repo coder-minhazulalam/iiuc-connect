@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
+import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
@@ -17,10 +18,10 @@ import { ClaimForm } from "./claim-form";
 
 export const metadata: Metadata = { title: "Verify your affiliation" };
 
-export default function VerifyPage() {
+export default function VerifyPage({ searchParams }: PageProps<"/verify">) {
   return (
     <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-2xl rounded-2xl" />}>
-      <VerifyContent />
+      <VerifyContent searchParams={searchParams} />
     </Suspense>
   );
 }
@@ -33,7 +34,8 @@ const formatDate = (iso: string) =>
     timeZone: "Asia/Dhaka",
   });
 
-async function VerifyContent() {
+async function VerifyContent({ searchParams }: Pick<PageProps<"/verify">, "searchParams">) {
+  const params = await searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in?next=/verify");
 
@@ -59,6 +61,32 @@ async function VerifyContent() {
   }
 
   const latest = requests?.[0];
+  const sent = latest ? (
+    <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+      <Item label="You said you are">
+        {latest.claimed_affiliation === "alumni" ? "A graduate" : "A current student"}
+      </Item>
+      <Item label="Student ID">{latest.claimed_student_id}</Item>
+      <Item label="Department">{latest.claimed_department}</Item>
+      <Item label="Batch">{latest.claimed_batch}</Item>
+      {latest.claimed_section_letter && latest.claimed_section_gender ? (
+        <Item label="Section">{sectionCode(latest.claimed_section_letter, latest.claimed_section_gender)}</Item>
+      ) : null}
+      {latest.claimed_graduation_year ? <Item label="Graduated">{latest.claimed_graduation_year}</Item> : null}
+      <Item label="Document">
+        {latest.verification_documents.map((d) => DOCUMENT_KIND_LABELS[d.kind]).join(", ") || "None attached"}
+      </Item>
+      <Item label="Sent on">{formatDate(latest.created_at)}</Item>
+    </dl>
+  ) : null;
+  const withdraw = (
+    <form action={withdrawClaim} className="flex flex-col gap-2">
+      <button type="submit" className="button button-quiet self-start">
+        Withdraw this request
+      </button>
+      <p className="text-sm text-muted">Made a mistake? Withdraw it and send a corrected one.</p>
+    </form>
+  );
 
   switch (profile.verification_status) {
     case "unverified":
@@ -115,49 +143,61 @@ async function VerifyContent() {
       return (
         <Page
           title="Your request is being reviewed"
-          intro="An admin will check it soon. The result appears here and on your Home page."
+          intro="An admin will check it. We tell you in Notifications when they have."
           step={1}
         >
-          {latest ? (
-            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-              <Item label="You said you are">
-                {latest.claimed_affiliation === "alumni"
-                  ? "A graduate"
-                  : "A current student"}
-              </Item>
-              <Item label="Student ID">{latest.claimed_student_id}</Item>
-              <Item label="Department">{latest.claimed_department}</Item>
-              <Item label="Batch">{latest.claimed_batch}</Item>
-              {latest.claimed_section_letter && latest.claimed_section_gender ? (
-                <Item label="Section">
-                  {sectionCode(latest.claimed_section_letter, latest.claimed_section_gender)}
-                </Item>
-              ) : null}
-              {latest.claimed_graduation_year ? (
-                <Item label="Graduated">{latest.claimed_graduation_year}</Item>
-              ) : null}
-              <Item label="Document">
-                {latest.verification_documents
-                  .map((d) => DOCUMENT_KIND_LABELS[d.kind])
-                  .join(", ") || "None attached"}
-              </Item>
-              <Item label="Sent on">{formatDate(latest.created_at)}</Item>
-            </dl>
-          ) : null}
-          <form action={withdrawClaim} className="flex flex-col gap-2">
-            <button type="submit" className="button button-quiet self-start">
-              Withdraw this request
-            </button>
-            <p className="text-sm text-muted">
-              Made a mistake? Withdraw it and send a corrected one.
-            </p>
-          </form>
+          {sent}
+          {withdraw}
         </Page>
       );
 
-    default:
+    default: {
+      const student = profile.verification_status === "verified_student";
+      if (student && latest?.status === "pending") {
+        return (
+          <Page
+            title="Your graduation is being checked"
+            intro="You stay verified as a student until an admin has checked it. We tell you in Notifications when they have."
+          >
+            {sent}
+            {withdraw}
+            <BackLink />
+          </Page>
+        );
+      }
+      const refused =
+        student && latest?.status === "rejected" && latest.claimed_affiliation === "alumni" ? (
+          <Alert tone="warn">
+            Your graduation was not approved{latest.review_notes ? `: ${latest.review_notes}` : "."} You are still
+            verified as a student and can send it again.
+          </Alert>
+        ) : null;
+      if (student && params.graduated !== undefined) {
+        const { data: kept } = await supabase
+          .from("profile_private")
+          .select("student_id")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        return (
+          <Page
+            title="Tell us you graduated"
+            intro="Send your certificate or transcript. You stay verified as a student while an admin checks it. Then you can mentor students and post jobs."
+            wide
+          >
+            {refused}
+            <ClaimForm
+              defaultName={profile.full_name}
+              graduating={{ studentId: kept?.student_id ?? null, batch: profile.batch }}
+            />
+            <Link href="/verify" className="self-start">
+              Back
+            </Link>
+          </Page>
+        );
+      }
       return (
         <Page title="You are verified" step={2}>
+          {refused}
           <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
             <Item label="Status">
               {profile.affiliation === "alumni" ? "IIUC graduate" : "IIUC student"}
@@ -189,9 +229,21 @@ async function VerifyContent() {
               ))}
             </ul>
           </div>
+          {student ? (
+            <div className="flex flex-col items-start gap-3 border-t border-border pt-6">
+              <p className="font-bold">Have you graduated?</p>
+              <p className="text-muted">
+                Graduates can mentor students and post jobs. Your batch and section stay the same.
+              </p>
+              <LinkButton href="/verify?graduated=1" variant="quiet" icon="arrow-right">
+                I have graduated
+              </LinkButton>
+            </div>
+          ) : null}
           <BackLink />
         </Page>
       );
+    }
   }
 }
 
