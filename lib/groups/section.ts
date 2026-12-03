@@ -12,8 +12,8 @@ export const STUDENT_ID = /^[A-Z0-9][A-Z0-9/-]{1,18}[A-Z0-9]$/;
  * term, so it is dropped: batch 55 1EM and 2EM are the same section.
  */
 export function parseSection(input: string): Section | null {
-  const match = /^(?:[0-9]{1,2})?([A-Z])([MF])$/.exec(input.trim().toUpperCase());
-  return match ? { letter: match[1], gender: match[2] as Section["gender"] } : null;
+  const [, letter, gender] = /^(?:[0-9]{1,2})?([A-Z])([MF])$/.exec(input.trim().toUpperCase()) ?? [];
+  return letter && (gender === "M" || gender === "F") ? { letter, gender } : null;
 }
 
 export const sectionCode = (letter: string, gender: string) => `${letter}${gender}`;
