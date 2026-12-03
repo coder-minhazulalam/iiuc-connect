@@ -11,6 +11,7 @@ import { Alert, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
+import { audienceFilter } from "@/lib/events/audience";
 import { bookableAfter, formatDhaka } from "@/lib/mentorship/time";
 import { notificationText } from "@/lib/notifications/text";
 import { profileStrength } from "@/lib/profile/strength";
@@ -23,6 +24,7 @@ import {
 } from "@/lib/verification/status";
 
 import { MemberCard, type Member } from "../directory/member-card";
+import { EVENT_COLUMNS, EventCard } from "../events/event-card";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -71,11 +73,20 @@ async function AccountStatus() {
   const copy = VERIFICATION_COPY[profile.verification_status];
   const firstName = profile.full_name?.trim().split(/\s+/)[0] ?? "";
   const signedIn = user.email ? `Signed in as ${user.email}` : undefined;
+  const waitingEvents =
+    profile.role === "admin"
+      ? await supabase
+          .from("events")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "waiting")
+          .gt("starts_at", new Date().toISOString())
+      : null;
   const adminLink =
     profile.role === "admin" ? (
       <span className="flex flex-wrap gap-x-5 gap-y-2">
         <Link href="/admin/verifications">Review verification requests</Link>
         <Link href="/admin/directory">Student directory</Link>
+        <Link href="/admin/events">Events to check ({waitingEvents?.count ?? 0})</Link>
       </span>
     ) : null;
 
@@ -130,7 +141,7 @@ async function AccountStatus() {
 
   // A verified member's home: who can be asked for time, and what is new. Every query runs as
   // the member, so Row Level Security decides what comes back.
-  const [people, jobs, mentors, slots, mine, upcoming, recent] = await Promise.all([
+  const [people, jobs, mentors, slots, mine, upcoming, recent, groups, places] = await Promise.all([
     supabase.rpc("search_members", { p_query: "", p_limit: 4, p_offset: 0 }),
     supabase
       .from("jobs")
@@ -173,7 +184,19 @@ async function AccountStatus() {
       .select("id, kind, created_at, read_at")
       .order("created_at", { ascending: false })
       .limit(3),
+    supabase.rpc("my_groups").maybeSingle(),
+    supabase.from("event_attendees").select("event_id, state").eq("user_id", user.id),
   ]);
+  const events = await supabase
+    .from("events")
+    .select(EVENT_COLUMNS)
+    .or(audienceFilter(groups.data))
+    .eq("status", "approved")
+    .gt("ends_at", new Date().toISOString())
+    .order("starts_at")
+    .limit(3);
+  if (events.error) console.error("home events failed:", events.error.code);
+  const going = new Map((places.data ?? []).map((p) => [p.event_id, p.state] as const));
 
   const otherIds = [
     ...new Set((upcoming.data ?? []).map((s) => (s.mentor_id === user.id ? s.mentee_id : s.mentor_id))),
@@ -373,6 +396,28 @@ async function AccountStatus() {
           </ul>
         </section>
       ) : null}
+
+      <section aria-labelledby="events-heading" className="flex flex-col gap-5">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="events-heading" className="text-2xl font-extrabold">
+            Events
+          </h2>
+          <Link href="/events">All events</Link>
+        </div>
+        {events.error ? (
+          <p className="text-muted">We could not load the events.</p>
+        ) : events.data.length === 0 ? (
+          <p className="text-muted">
+            No events yet. <Link href="/events/new">Create the first one</Link>
+          </p>
+        ) : (
+          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {events.data.map((event) => (
+              <EventCard key={event.id} event={event} mine={going.get(event.id)} />
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section aria-labelledby="people-heading" className="flex flex-col gap-5">
         <div className="flex items-baseline justify-between gap-3">

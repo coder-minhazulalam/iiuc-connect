@@ -15,7 +15,7 @@ export const faqGroups: FaqGroup[] = [
         a: (
           <p>
             Students and graduates of International Islamic University Chittagong. Anyone can create an
-            account, but Network, Mentoring and Jobs are open only to members whose affiliation has been
+            account, but Network, Mentoring, Events and Jobs are open only to members whose affiliation has been
             verified.
           </p>
         ),
@@ -169,6 +169,38 @@ export const faqGroups: FaqGroup[] = [
           <p>
             Verified graduates can turn on mentoring on the <Link href="/sessions">Mentoring</Link> page, set weekly time
             windows and choose a weekly limit. After a session each side can leave feedback.
+          </p>
+        ),
+      },
+    ],
+  },
+  {
+    id: "events",
+    title: "Events",
+    items: [
+      {
+        q: "Who can create an event?",
+        a: (
+          <p>
+            Any verified member, for all of CSE, their own batch or their own section. An admin checks it before anyone
+            else sees it, so send it at least 24 hours before it starts. <Link href="/events/new">Create an event</Link>.
+          </p>
+        ),
+      },
+      {
+        q: "Who can see an event for my section?",
+        a: <p>Your section and the admins. An admin has to read it to approve it, and may be a man or a woman.</p>,
+      },
+      {
+        q: "What happens when an event is full?",
+        a: <p>You join a waiting list. When someone leaves, the first in line gets the seat and is told.</p>,
+      },
+      {
+        q: "Can I change an event after it is approved?",
+        a: (
+          <p>
+            You can change the time, place, link and seats, or cancel it. The title, text and audience stay as they were
+            approved.
           </p>
         ),
       },
