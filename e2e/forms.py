@@ -97,6 +97,14 @@ def audit(page, name):
               .map((c) => (c.getAttribute("name") || c.textContent.trim()).slice(0, 30))"""
         )
         check(f"{name} controls are at least 44 px tall at {width}", not small, ", ".join(small))
+        rules = page.evaluate(
+            """() => [...document.querySelectorAll("main form")]
+              .filter((f) => f.getClientRects().length && f.querySelector(".form-section"))
+              .map((f) => [...f.querySelectorAll(".form-section")].map((e) => parseFloat(getComputedStyle(e).borderTopWidth)))"""
+        )
+        if rules:
+            check(f"{name}: a rule between sections and none above the first at {width}",
+                  all(r == [0] + [1] * (len(r) - 1) for r in rules), str(rules))
         if not page.evaluate("!!window.axe"):
             page.add_script_tag(path=str(AXE))
         bad = page.evaluate("t => axe.run(document, {runOnly: {type: 'tag', values: t}})", TAGS)["violations"]

@@ -26,5 +26,12 @@ Not run: the reset-password form and the resend-confirmation button in a browser
 and forgot-password (rendered and measured only); the admin decision form (not changed); other
 browsers; real phones; a screen reader; the live site by hand. No database change.
 
-Left behind: 10 files uploaded by the temporary accounts (5 CVs, 5 verification documents). The daily
+Fix found in review, before pushing. The divider rule picked the first section by tag, not by class:
+"Who can find you" had no rule above it, and a stray rule appeared above the first section after a
+failed send. Added a divider check to e2e/forms.py (4 failures on the profile form before the fix),
+changed the selector, reran forms.py main on fresh accounts: 114 PASS, 0 failed. This full run is
+also after the phone file-input change above. The feedback stage was not rerun (that form has no
+sections). Lint, typecheck, unit tests and build rerun afterwards: passed (25 files, 351 tests).
+
+Left behind: 12 files uploaded by the temporary accounts (6 CVs, 6 verification documents). The daily
 purge job removes files with no matching record once they are a day old; not yet observed.
