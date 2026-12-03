@@ -82,9 +82,10 @@ insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at)
 select pg_temp.uid(n), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
        'events' || n || '@test.invalid', now()
   from generate_series(1, 12) n;
-select private.transition_verification(pg_temp.uid(n),
-         case when n in (1, 2, 12) then 'verified_alumni' else 'verified_student' end::public.verification_status, null, 'test', null)
-  from unnest(array[1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12]) n;
+select private.transition_verification(pg_temp.uid(n), 'verified_student', null, 'test', null)
+  from unnest(array[3, 4, 5, 6, 7, 9, 10, 11]) n;
+select private.transition_verification(pg_temp.uid(n), 'affiliation_pending', null, 'test', null) from unnest(array[1, 2, 12]) n;
+select private.transition_verification(pg_temp.uid(n), 'verified_alumni', null, 'test', null) from unnest(array[1, 2, 12]) n;
 update public.profiles set full_name = 'Person ' || right(id::text, 2), department = 'CSE',
        batch = case when id = pg_temp.uid(6) then '45' when id in (pg_temp.uid(1), pg_temp.uid(2)) then '30' else '55' end
  where id::text like 'd1600000-%' and id not in (pg_temp.uid(8), pg_temp.uid(12));
