@@ -24,7 +24,7 @@ export const EVENT_STATUS: Record<Enums<"event_status">, { text: string; tone: T
 };
 
 export const whereLabel = (event: { place: string | null; online: boolean }) =>
-  [event.place, event.online ? "Online" : null].filter(Boolean).join(", and ");
+  event.place ? (event.online ? `${event.place}, and online` : event.place) : "Online";
 
 /** One event in a list. The whole card is the link. */
 export function EventCard({ event, mine }: { event: EventRow; mine?: Enums<"attendance_state"> }) {
@@ -42,7 +42,7 @@ export function EventCard({ event, mine }: { event: EventRow; mine?: Enums<"atte
         ) : null}
       </div>
       <h3 className="text-xl leading-snug font-extrabold break-words">
-        <Link href={`/events/${event.id}`} className="text-foreground no-underline after:absolute after:inset-0">
+        <Link href={`/events/${event.id}`} className="font-extrabold text-foreground no-underline after:absolute after:inset-0">
           {event.title}
         </Link>
       </h3>

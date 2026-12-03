@@ -48,5 +48,28 @@ update public.profiles set full_name = 'Tmp Newcomer', affiliation = null, depar
  where id = 'e2ef4000-0000-4000-8000-000000000003';
 commit;
 
+-- BEFORE e2e/events.py or scripts/events-last-seat.mjs: all three are in the made-up batch 999,
+-- section Z (female), and tmp-forms-1 is an admin for the length of the run only.
+begin;
+select private.transition_verification(id, 'verified_student', null, 'e2e', null) from public.profiles
+ where id = 'e2ef4000-0000-4000-8000-000000000003' and verification_status = 'email_verified';
+update public.profiles set department = 'CSE', batch = '999' where id::text like 'e2ef4000-%';
+insert into public.member_sections (user_id, section_letter, section_gender)
+select id, 'Z', 'F' from public.profiles where id::text like 'e2ef4000-%' on conflict (user_id) do nothing;
+update public.profiles set role = 'admin' where id = 'e2ef4000-0000-4000-8000-000000000001';
+commit;
+
+-- AFTER e2e/events.py or scripts/events-last-seat.mjs, always. Run it before another run too.
+begin;
+update public.profiles set role = 'member' where id::text like 'e2ef4000-%';
+delete from public.events where organiser_id::text like 'e2ef4000-%';
+delete from public.event_attendees where user_id::text like 'e2ef4000-%';
+delete from public.member_sections where user_id::text like 'e2ef4000-%';
+delete from public.notifications where user_id::text like 'e2ef4000-%';
+update public.profiles set department = null, batch = null where id::text like 'e2ef4000-%';
+select private.transition_verification(id, 'email_verified', null, 'e2e reset', null) from public.profiles
+ where id = 'e2ef4000-0000-4000-8000-000000000003' and verification_status = 'verified_student';
+commit;
+
 -- WHEN REAL MEMBERS ARE ONBOARDED: remove the accounts and everything they own.
 delete from auth.users where id::text like 'e2ef4000-%' and email like 'tmp-forms-%@example.com';

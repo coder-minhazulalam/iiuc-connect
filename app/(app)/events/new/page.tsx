@@ -73,10 +73,10 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/events/new">, "search
   const audiences: AudienceChoice[] = [
     { value: "community", label: "All of CSE" },
     g?.batch
-      ? { value: "batch", label: `My batch (${g.batch})` }
+      ? { value: "batch", label: `My batch: ${g.batch}` }
       : { value: "batch", label: "My batch", unavailable: "Your batch is not set. Ask an admin to add it." },
     g?.batch && g.section_letter && g.section_gender
-      ? { value: "section", label: `My section (${g.batch}, ${sectionLabel(g.section_letter, g.section_gender)})` }
+      ? { value: "section", label: `My section: ${g.batch}, ${sectionLabel(g.section_letter, g.section_gender)}` }
       : { value: "section", label: "My section", unavailable: "Your section is not confirmed yet." },
   ];
   const o = old?.data;
