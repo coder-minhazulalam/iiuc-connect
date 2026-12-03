@@ -21,6 +21,10 @@ Created 2026-11-25. This is the seed for Report Chapter 3.3 and 3.6 and for the 
 | R-VER-03 | An admin can approve or reject a claim, never their own, and rejection needs a reason | Must | `supabase/tests/002_verification_flow.test.sql`, `e2e/verify.py`; approval tried by hand 24 Nov | Tested |
 | R-VER-04 | Uploaded documents are private, readable by the owner and by admins through short links, and are purged after review | Must | `supabase/tests/002_verification_flow.test.sql`, `lib/evidence/purge.test.ts`, `lib/evidence/cron.test.ts` | Tested; the purge has not been seen running on schedule |
 | R-VER-05 | Institutional mailbox verification | Should | none | Planned; ID format of the mailbox still unconfirmed |
+| R-GRP-01 | A new claim is for CSE, with a plain batch number, a student ID in capitals and, for a student, a section (D-060) | Must | `supabase/tests/015_claim_rules.test.sql` (11), `lib/verification/claim.test.ts`, `e2e/verify.py` | Tested |
+| R-GRP-02 | A section is set only from the official directory after an admin approved the claim; no member or admin can type one in, and no admin can place themselves (D-060) | Must | `supabase/tests/014_verified_groups.test.sql`, `e2e/groups.py` | Tested with a made-up directory; the official one has not arrived |
+| R-GRP-03 | One rule decides who belongs to the community, a batch or a section, and refuses the other gender's section (D-060) | Must | `supabase/tests/014_verified_groups.test.sql` (section 3) | Tested; no feature uses it yet |
+| R-GRP-04 | An admin can load the directory from a file, all or nothing, without moving members already placed, and settle differences one by one (D-060) | Must | `supabase/tests/014_verified_groups.test.sql`, `lib/groups/directory-csv.test.ts`, `e2e/groups.py` | Tested |
 | R-PRF-01 | A member can edit their own profile and cannot edit protected fields (role, verification status) | Must | `supabase/tests/001_identity_rls.test.sql`, `lib/profile/schema.test.ts` | Tested |
 | R-PRF-02 | A profile's visibility (public, IIUC community, private) is enforced by the database | Must | `supabase/tests/001_identity_rls.test.sql`, `003_profiles_directory.test.sql` | Tested |
 | R-PRF-03 | Contact details are readable only by the owner and admins | Must | `supabase/tests/001_identity_rls.test.sql` | Tested |
@@ -58,7 +62,7 @@ Created 2026-11-25. This is the seed for Report Chapter 3.3 and 3.6 and for the 
 
 | Question (Report Plan 1.3) | Answered by |
 |---|---|
-| RQ1: access control at the database layer, verified by denial tests | R-NFR-01, R-AUTH-03, R-PRF-02, R-PRF-03, R-DIR-02, R-VER-04, R-JOB-03 |
+| RQ1: access control at the database layer, verified by denial tests | R-NFR-01, R-AUTH-03, R-PRF-02, R-PRF-03, R-DIR-02, R-VER-04, R-JOB-03, R-GRP-02, R-GRP-03 |
 | RQ2: search inside PostgreSQL, precision@10 and latency | R-DIR-01 (measured on synthetic data: 20 queries, 2,000 members; real-user relevance is for the UAT) |
 | RQ3: complete platform on free infrastructure | R-NFR-05 |
 | RQ4: usability of verification and mentorship | R-VER-01, R-MEN-01, R-MEN-02 and the UAT (30 Nov to 2 Dec) |

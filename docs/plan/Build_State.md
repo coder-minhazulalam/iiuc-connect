@@ -16,7 +16,7 @@ The member-facing forms have a new layout matching the approved design (D-057, D
 
 The section called People is now Network (D-056). Piece 1 of the new build order, the directory filters (D-055), is built: department, batch, graduation year, location, industry and open to mentor. Next was profile photos; D-060 replaced that order (see below). `e2e/directory.py` was not rerun: it needs seeded accounts, one of them an admin, with passwords that are public in this repository, on the database behind the live site.
 
-On 4 Dec the scope became CSE only and the build order changed (D-060). Next piece: verified groups, designed in `docs/superpowers/specs/2026-12-04-verified-groups-design.md`, approved, with a build plan in `docs/superpowers/plans/2026-12-04-verified-groups.md`; nothing of it is built.
+On 4 Dec the scope became CSE only and the build order changed (D-060). The first piece, verified groups, is built and live: members give a batch and section when they verify, an admin checks the card, and only the official directory, uploaded at `/admin/directory`, can confirm a section. `/profile` shows a member their groups. `private.in_audience` is the one rule that events, the feed and chats must use. The hosted database holds a made-up directory (IDs starting `DEMO-`): run `demo_cleanup.sql` before the real one is loaded. **Next: events and workshops, then a stop for user testing.** Evidence: `docs/evidence/2026-12-04_verified_groups_checks.txt`.
 
 ## Key identifiers
 
@@ -27,7 +27,7 @@ On 4 Dec the scope became CSE only and the build order changed (D-060). Next pie
 | Supabase project | `iiuc-connect`, ref `zhogqnudiosaqihzvkiq`, Singapore, free plan; the development database (D-016), kept empty between runs |
 | Vercel project | `iiuc-connect`, id `prj_Pm4jRUeatW9D3bYDXO7DIi2Mj5wl`, team `maruf khan's projects` |
 | Framework | Next.js 16.4.6, React 19.3, Tailwind 4, Node 22+ |
-| Latest migration | `20261203120000_directory_filters` |
+| Latest migration | `20261204110000_claim_rules` |
 | CI | GitHub Actions: `verify` (lint, typecheck, test, build) and `database` (all migrations, pgTAP). Supabase CLI pinned to 3.3.0 |
 
 ## Plan against actual (dates from Master File v2.1, section 12)
@@ -52,7 +52,7 @@ On 4 Dec the scope became CSE only and the build order changed (D-060). Next pie
 - App: sign-up and sign-in, password reset, onboarding, verification submit and admin review, profiles with privacy, directory with search and filters, mentorship screens at `/sessions` and `/members/[id]`. Full frontend redesign (D-031, D-032): IIUC crest palette (green `#0f5132`, maroon `#7f0218`, navy `#0f0165`), Plus Jakarta Sans, shared `components/ui` and `components/shell`, app shell with top bar (desktop) and bottom tab bar (mobile), editorial portrait layout across all pages.
 - Jobs board: `jobs` and `job_applications` with RLS, limits and status moves; screens at `/jobs`, `/jobs/new`, `/jobs/[id]`. Applications can carry an optional PDF CV (private bucket, applicant and poster only, admins excluded) and the poster can open the applicant's profile, which can list GitHub and portfolio addresses (D-025).
 - In-app notifications: trigger-made rows for mentorship and job events, owner-only read, `/notifications` and an unread count in the nav. Email notifications wired (D-033): daily Vercel Cron at `/api/cron/send-notifications` queries un-emailed rows and calls Resend. Activated once `RESEND_API_KEY` and `NOTIFICATIONS_FROM` are set on Vercel.
-- Tests: 382 pgTAP assertions across eight files (all nine files have run in CI, including 009, 35 assertions), 286 unit tests (13 fewer than before: the tests of the substring helpers D-029 deleted), `e2e/*.py` Playwright scripts including `mentorship.py` (25 checks), `jobs.py` (44), `notifications.py` (17) and `search.py` (20). `e2e/directory.py` predates D-029 and has not been re-run (it needs its own empty world).
+- Tests (4 Dec): 507 pgTAP assertions across 14 files, all passing in CI, 405 unit tests, `e2e/*.py` Playwright scripts including `mentorship.py` (25 checks), `jobs.py` (44), `notifications.py` (17) and `search.py` (20). `e2e/directory.py` predates D-029 and has not been re-run (it needs its own empty world).
 - Demo data: `supabase/demo/demo_data.sql` fills a test database with six members, two mentors with open slots, five jobs and an application; `demo_cleanup.sql` removes it all. The hosted development database currently holds the demo data and two real test accounts (a verified student and an admin), to be deleted after testing.
 - Report records: `docs/plan/Requirements.md` (requirement IDs mapped to tests, seeded 25 Nov, not yet checked line by line) and the Master File's new section 14, "Amendments since v2.1".
 - Search: `search_members()` ranks by field weight and tolerates typos (D-029). On synthetic data (20 queries, 2,000 members) normalised P@10 is 1.000 against 0.914 for the old search on plain queries and 1.000 against 0.000 on typo queries. Server-side p95 latency is 109 ms at 2,000 members and 274 ms at 5,000 (the old search: 3 and 6 ms); it grows linearly because the search scans every profile.
@@ -73,7 +73,7 @@ On 4 Dec the scope became CSE only and the build order changed (D-060). Next pie
 
 ## Waiting on the team
 
-- [ ] Official CSE student directory as a spreadsheet (student ID, full name, batch, section such as 4DM), with the department's written permission. Section groups stay closed until it is loaded (D-060).
+- [ ] Official CSE student directory as a spreadsheet (student ID, full name, batch, section such as 4DM), with the department's written permission. Section groups stay closed until it is loaded (D-060). Remove the made-up rows first.
 - [ ] Invite Minhajul to the GitHub repository and the Supabase project.
 - [x] Project Gmail account, 2-Step Verification, app password, entered in Supabase SMTP settings (D-010). Done 24 Nov; an invitation email arrived. Supabase's SMTP covers auth emails only; app emails need the same sender in the server's environment.
 - [x] "Confirm email" turned back on 24 Nov. A real sign-up, the confirmation link and the password-reset link were each tried by hand with real mailboxes and worked.

@@ -1,6 +1,6 @@
 # Verified groups: design
 
-Date: 4 December 2026 · Decision: D-060 · Status: approved by the owner on 4 December. Nothing is built. Plan: `docs/superpowers/plans/2026-12-04-verified-groups.md`.
+Date: 4 December 2026 · Decision: D-060 · Status: approved by the owner on 4 December. Built and released the same day; departures are listed in `docs/evidence/2026-12-04_verified_groups_checks.txt`. Plan: `docs/superpowers/plans/2026-12-04-verified-groups.md`.
 
 ## Goal
 
