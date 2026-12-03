@@ -1,6 +1,6 @@
 # Events and workshops: design
 
-Date: 4 December 2026 · Decision: D-061 · Status: design approved by the owner in chat; this document awaits their review. Nothing is built.
+Date: 4 December 2026 · Decision: D-061 · Status: approved by the owner on 4 December 2026. Plan: `docs/superpowers/plans/2026-12-04-events-workshops.md`. Nothing is built.
 
 ## Goal
 

@@ -728,4 +728,4 @@ Rationale: The owner chose approval of every event. Students can organise for th
 Alternatives considered: Free creation for one's own batch or section, with only graduates and admins for all of CSE (recommended by Claude); only graduates and admins creating (the 3 December roadmap); approval by an admin of the section's own gender (needs each admin's gender on record and an admin of each).
 Trade-offs accepted: Events wait for an admin. Admins of either gender read section events, the one exception to the section rule in D-060; the form and the privacy page say so. New-event notices and reminders stay in the app because the free email limit is 100 a day.
 Source: Owner in chat, 4 December 2026; `docs/superpowers/specs/2026-12-04-events-workshops-design.md`.
-Status: Design approved, spec awaiting review. Not built.
+Status: Spec approved by the owner on 4 December 2026 and the build plan written. Not built.
