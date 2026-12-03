@@ -1,6 +1,6 @@
 # IIUC Connect — Build State
 
-Updated: 2026-12-03 · No feature freeze (lifted by the owner, D-054) · Pre-defense: about early January 2027, exact date to be confirmed
+Updated: 2026-12-04 · No feature freeze (lifted by the owner, D-054) · Pre-defense: about early January 2027, exact date to be confirmed
 
 ## Today's position
 
@@ -14,7 +14,9 @@ On 3 Dec scroll-driven motion was made to glide (it played in three frames with 
 
 The member-facing forms have a new layout matching the approved design (D-057, D-058, `e2e/forms.py`). Three lasting test accounts exist (D-059, `e2e/test_accounts.sql`): delete them before real members are onboarded. For the forms, reset password and resend confirmation were not exercised in a browser, and no real phone has been tried.
 
-The section called People is now Network (D-056). Piece 1 of the new build order, the directory filters (D-055), is built: department, batch, graduation year, location, industry and open to mentor. Next: profile photos, after checking the free-tier storage limits. `e2e/directory.py` was not rerun: it needs seeded accounts, one of them an admin, with passwords that are public in this repository, on the database behind the live site.
+The section called People is now Network (D-056). Piece 1 of the new build order, the directory filters (D-055), is built: department, batch, graduation year, location, industry and open to mentor. Next was profile photos; D-060 replaced that order (see below). `e2e/directory.py` was not rerun: it needs seeded accounts, one of them an admin, with passwords that are public in this repository, on the database behind the live site.
+
+On 4 Dec the scope became CSE only and the build order changed (D-060). Next piece: verified groups, designed in `docs/superpowers/specs/2026-12-04-verified-groups-design.md`, awaiting the owner's review; nothing of it is built.
 
 ## Key identifiers
 
@@ -71,6 +73,7 @@ The section called People is now Network (D-056). Piece 1 of the new build order
 
 ## Waiting on the team
 
+- [ ] Official CSE student directory as a spreadsheet (student ID, full name, batch, section such as 4DM), with the department's written permission. Section groups stay closed until it is loaded (D-060).
 - [ ] Invite Minhajul to the GitHub repository and the Supabase project.
 - [x] Project Gmail account, 2-Step Verification, app password, entered in Supabase SMTP settings (D-010). Done 24 Nov; an invitation email arrived. Supabase's SMTP covers auth emails only; app emails need the same sender in the server's environment.
 - [x] "Confirm email" turned back on 24 Nov. A real sign-up, the confirmation link and the password-reset link were each tried by hand with real mailboxes and worked.

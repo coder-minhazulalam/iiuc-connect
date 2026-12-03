@@ -399,3 +399,7 @@ The owner asked for better forms, saw a design, then said to build it and change
 ## 2026-12-03 — The rest of the forms design (D-058, D-059)
 
 The owner asked for the skipped design pieces and, midway, to keep the test accounts instead of remaking them. New checks first: 19 failed on the old forms. Mistake and fix: adding the tag changed three link labels, which the next run caught; that run also lost its network, so it was stopped and repeated. Evidence: `docs/evidence/2026-12-03_forms_boards_checks.txt`.
+
+## 2026-12-04 — Verified groups designed (D-060)
+
+The owner asked for events, workshops, a feed, a helpline and secure messaging for batches and sections. Compared it with the 3 December roadmap: most was there; group chats were not, and the app stores no section. Looking at the development database showed why groups come first: `CSE` and `cse` side by side, and a batch of `2022` among 45 and 55. Wrote the spec; no code. Checking the existing migrations changed the design twice: new claim rules must be an insert trigger, because a check constraint would break the reviewer deletion fixed in D-053, and student IDs need one letter case, because today two accounts could hold the same ID in different case. The second was found by reading, not by a test.

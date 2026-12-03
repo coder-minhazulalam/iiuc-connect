@@ -705,3 +705,15 @@ Alternatives considered: Creating them for each run, as before.
 Trade-offs accepted: Three non-member accounts stay in the database behind the live site until onboarding. They are not admins and are private between runs.
 Source: `e2e/test_accounts.sql`.
 Status: Active.
+
+---
+
+Decision #: D-060
+Date: 2026-12-04
+Module: Scope, build order, verified groups
+Decision: CSE only for now. Before events, the feed and chats, build verified groups: community, batch, and single-gender section. A section is identified by batch, letter and M or F, never by the semester number. It is only ever set from the official IIUC directory, after an admin has checked the member's ID card; until the directory is loaded, section groups stay closed. One shared audience rule will serve events, the feed and chats. New order: verified groups, events and workshops, user testing, safety, feed with Questions, messages (one-to-one, then group chats); profile photos and extra job fields move to the end. Workshops become the main form of mentoring and one-to-one booking stays.
+Rationale: The owner asked for events, workshops, a feed, a helpline, and messaging for batches and sections. Sections are separated by gender, so a self-declared section would let anyone into the other gender's space. An ID in the directory does not prove who typed it, so the card check stays. One-to-one mentoring is thesis claim 4, built and tested.
+Alternatives considered: Letting members pick their section; a document that shows the section; confirmation by a class representative (a new role); an admin typing a section in; replacing one-to-one mentoring with workshops; end-to-end encrypted messages (a large build, and admins could not review reported messages unless someone shared them).
+Trade-offs accepted: Section groups can be shown only with made-up data until the directory arrives. The directory is real students' personal data and needs the department's permission. Demo members from other departments become CSE.
+Source: Owner in chat, 4 December 2026; `docs/superpowers/specs/2026-12-04-verified-groups-design.md`.
+Status: Design approved in chat; written spec awaiting the owner's review. Not built.

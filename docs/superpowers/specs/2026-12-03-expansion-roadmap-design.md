@@ -4,6 +4,8 @@
 
 Each piece is finished completely before the next starts: schema, row security, pgTAP, server code, screens with loading, empty and error states, browser check, logs.
 
+> 4 December 2026: the order below was replaced from piece 2 on by D-060. See `2026-12-04-verified-groups-design.md`.
+
 ## Build order
 
 | # | Piece | What it adds | Estimate |
