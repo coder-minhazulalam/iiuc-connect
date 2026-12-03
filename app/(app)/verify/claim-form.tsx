@@ -6,6 +6,7 @@ import { ErrorSummary } from "@/components/form/error-summary";
 import { FileDrop } from "@/components/form/file-drop";
 import { FormSection } from "@/components/form/section";
 import {
+  DEPARTMENT,
   DOCUMENT_KINDS,
   DOCUMENT_KIND_LABELS,
   EVIDENCE_MAX_BYTES,
@@ -38,8 +39,8 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
           ["fullName", `${id}-name`, "Full name"],
           ["affiliation", `${id}-affiliation`, "I am"],
           ["studentId", `${id}-sid`, "Student ID"],
-          ["department", `${id}-dept`, "Department"],
           ["batch", `${id}-batch`, "Batch"],
+          ["section", `${id}-section`, "Section"],
           ["graduationYear", `${id}-year`, "Year you graduated"],
           ["documentKind", `${id}-kind`, "Document"],
           ["document", `${id}-file`, "Photo or scan"],
@@ -96,7 +97,10 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
       </fieldset>
       </FormSection>
 
-      <FormSection title="Your studies" note="The graduation year is asked only of graduates.">
+      <FormSection
+        title="Your studies"
+        note={`IIUC Connect is open to ${DEPARTMENT} students and graduates for now. The graduation year is asked only of graduates.`}
+      >
         <div className="form-grid">
       <Field
         id={`${id}-sid`}
@@ -118,33 +122,39 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
         />
       </Field>
 
-        <Field
-          id={`${id}-dept`}
-          label="Department"
-          error={errors.department?.[0]}
-        >
-          <input
-            id={`${id}-dept`}
-            name="department"
-            type="text"
-            required
-            maxLength={80}
-            autoComplete="off"
-            defaultValue={values.department}
-            {...aria(`${id}-dept`, errors.department?.[0], false)}
-            className="field"
-          />
-        </Field>
         <Field id={`${id}-batch`} label="Batch" error={errors.batch?.[0]}>
           <input
             id={`${id}-batch`}
             name="batch"
             type="text"
+            inputMode="numeric"
             required
-            maxLength={20}
+            maxLength={3}
             autoComplete="off"
             defaultValue={values.batch}
             {...aria(`${id}-batch`, errors.batch?.[0], false)}
+            className="field"
+          />
+        </Field>
+        <Field
+          id={`${id}-section`}
+          label="Section"
+          optional={affiliation === "alumni"}
+          hint="As on your routine, for example 4DM. Only you, admins and your section's group can see it."
+          hintBelow
+          error={errors.section?.[0]}
+        >
+          <input
+            id={`${id}-section`}
+            name="section"
+            type="text"
+            required={affiliation === "student"}
+            maxLength={4}
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            defaultValue={values.section}
+            {...aria(`${id}-section`, errors.section?.[0], true)}
             className="field"
           />
         </Field>

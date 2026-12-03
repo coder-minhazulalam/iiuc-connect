@@ -28,8 +28,8 @@ update public.profiles set role = 'admin' where id = 'd1200000-0000-4000-8000-00
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"d1200000-0000-4000-8000-000000000001","role":"authenticated"}', true);
-insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch)
-values ('document', 'student', 'T120001', 'CSE', '45');
+insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender)
+values ('document', 'student', 'T120001', 'CSE', '45', 'D', 'M');
 select set_config('request.jwt.claims', '{"sub":"d1200000-0000-4000-8000-000000000002","role":"authenticated"}', true);
 update public.verification_requests set status = 'approved', review_notes = 'Card matches'
  where user_id = 'd1200000-0000-4000-8000-000000000001';

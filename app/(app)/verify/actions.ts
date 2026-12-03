@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { checkEvidence, claimSchema } from "@/lib/verification/claim";
+import { DEPARTMENT, checkEvidence, claimSchema } from "@/lib/verification/claim";
 import type { ClaimFormState } from "@/lib/verification/form-state";
 
 const BUCKET = "verification-documents";
@@ -14,8 +14,8 @@ const FIELDS = [
   "fullName",
   "affiliation",
   "studentId",
-  "department",
   "batch",
+  "section",
   "graduationYear",
   "documentKind",
 ] as const;
@@ -103,8 +103,10 @@ export async function submitClaim(
       method: "document",
       claimed_affiliation: claim.affiliation,
       claimed_student_id: claim.studentId,
-      claimed_department: claim.department,
+      claimed_department: DEPARTMENT,
       claimed_batch: claim.batch,
+      claimed_section_letter: claim.section?.letter ?? null,
+      claimed_section_gender: claim.section?.gender ?? null,
       claimed_graduation_year: claim.graduationYear ?? null,
     })
     .select("id")

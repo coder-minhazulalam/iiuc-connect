@@ -51,3 +51,6 @@ docs/plan/archive/
 docs/uat/results.csv
 e2e/*_results.json
 e2e/perf_results*.json
+
+# The official student directory is personal data and this repository is public (D-060)
+private-data/

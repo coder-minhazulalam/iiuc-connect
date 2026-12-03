@@ -368,7 +368,7 @@ def claim(n):
     check("verify: a dropped file is taken", got == "dropped.pdf", str(got))
     form = form_with(n, "Student ID")
     form.get_by_label("Student ID").fill("C201999")
-    form.get_by_label("Department").fill("CSE")
+    form.get_by_label("Section").fill("4DM")
     form.get_by_label("Batch").fill("45")
     form.get_by_label("Photo or scan").set_input_files(
         {"name": "id.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4\n" + b"0" * 200}

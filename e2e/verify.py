@@ -1,9 +1,12 @@
-"""End-to-end check of the Sprint 3 verification flow against the dev server.
+"""End-to-end check of the verification flow against the dev server.
 
-Accounts (created beforehand, deleted afterwards):
-  member  e2e-member@example.com   admin  e2e-admin@example.com
+    FORMS_PASSWORD=... python e2e/verify.py
+
+Uses the lasting accounts: tmp-forms-3 claims, tmp-forms-1 is the admin. Run the groups blocks of
+e2e/test_accounts.sql before and after.
 """
 import json
+import os
 import pathlib
 import re
 import sys
@@ -13,8 +16,8 @@ import urllib.request
 from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:3000"
-MEMBER = ("e2e-member@example.com", "Member-Throwaway-5512!")
-ADMIN = ("e2e-admin@example.com", "Admin-Throwaway-5512!")
+MEMBER = ("tmp-forms-3@example.com", os.environ["FORMS_PASSWORD"])
+ADMIN = ("tmp-forms-1@example.com", os.environ["FORMS_PASSWORD"])
 OUT = pathlib.Path(__file__).parent / "shots"
 OUT.mkdir(exist_ok=True)
 results = []
@@ -41,12 +44,13 @@ def sign_in(page, creds):
     page.get_by_role("heading", level=1).wait_for(timeout=10000)
 
 
-def fill_claim(page, *, alumni=False, student_id="C201001", file=None):
+def fill_claim(page, *, alumni=False, student_id="DEMO-E2E-2", file=None):
     f = form(page)
     f.get_by_label("Full name").fill("Rahim Uddin")
     f.get_by_label("A graduate" if alumni else "A current student").check()
     f.get_by_label("Student ID").fill(student_id)
-    f.get_by_label("Department").fill("CSE")
+    if not alumni:
+        f.get_by_label("Section").fill("4DM")
     f.get_by_label("Batch").fill("30" if alumni else "45")
     if alumni:
         f.get_by_label("Year you graduated").fill("2019")
@@ -104,7 +108,7 @@ with sync_playwright() as p:
     err = form(mem).locator("p[id$='-error']")
     err.first.wait_for(timeout=15000)
     check("a program renamed .jpg is refused by its content", "JPG, PNG, WebP or PDF" in err.first.inner_text(), err.first.inner_text())
-    check("the form keeps the typed values after a failed attempt", form(mem).get_by_label("Student ID").input_value() == "C201001")
+    check("the form keeps the typed values after a failed attempt", form(mem).get_by_label("Student ID").input_value() == "DEMO-E2E-2")
 
     fill_claim(mem, file=str(big))
     form(mem).locator('button[type="submit"]').click()
@@ -119,7 +123,7 @@ with sync_playwright() as p:
     mem.get_by_role("heading", name="Your request is being reviewed").wait_for(timeout=25000)
     main = mem.inner_text("main")
     check("submitting moves the member to the pending screen", True)
-    check("pending screen shows the claim details", all(s in main for s in ["C201001", "CSE", "45", "Student ID card"]))
+    check("pending screen shows the claim details", all(s in main for s in ["DEMO-E2E-2", "CSE", "45", "Student ID card"]))
     mem.screenshot(path=str(OUT / "verify-pending-mobile-light.png"), full_page=True)
     mem.goto(f"{BASE}/dashboard")
     mem.get_by_role("heading", level=1).wait_for()
@@ -141,7 +145,7 @@ with sync_playwright() as p:
     adm.wait_for_url(re.compile(r"/admin/verifications"), timeout=10000)
     adm.get_by_role("heading", name="Rahim Uddin").wait_for(timeout=15000)
     amain = adm.inner_text("main")
-    check("queue shows the member's name and claim", all(s in amain for s in ["Rahim Uddin", "Current student", "CSE", "batch 45", "C201001"]))
+    check("queue shows the member's name and claim", all(s in amain for s in ["Rahim Uddin", "Current student", "CSE", "batch 45", "DEMO-E2E-2"]))
     adm.screenshot(path=str(OUT / "admin-queue-desktop-light.png"), full_page=True)
 
     link = adm.get_by_role("link", name=re.compile(r"Student ID card"))
@@ -188,7 +192,7 @@ with sync_playwright() as p:
 
     # 7. Alumni claim, approved.
     mem.wait_for_timeout(1500)
-    fill_claim(mem, alumni=True, student_id="C190002", file=str(good))
+    fill_claim(mem, alumni=True, student_id="DEMO-E2E-3", file=str(good))
     form(mem).locator('button[type="submit"]').click()
     mem.get_by_role("heading", name="Your request is being reviewed").wait_for(timeout=25000)
     check("the pending screen shows the graduation year", "2019" in mem.inner_text("main"))
