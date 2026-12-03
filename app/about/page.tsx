@@ -20,7 +20,7 @@ const steps = [
   },
   {
     title: "Send your details",
-    body: "Say whether you are a student or a graduate. Give your student ID, department and batch, and your graduation year if you have graduated. Attach a photo or scan of your student ID card, certificate or transcript: JPG, PNG, WebP or PDF, up to 5 MB.",
+    body: "Say whether you are a student or a graduate. Give your student ID, batch and section, and your graduation year if you have graduated. Attach a photo or scan of your student ID card, certificate or transcript: JPG, PNG, WebP or PDF, up to 5 MB.",
   },
   {
     title: "An admin checks it",

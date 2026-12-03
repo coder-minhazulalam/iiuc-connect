@@ -52,8 +52,9 @@ export const faqGroups: FaqGroup[] = [
         a: (
           <>
             <p>
-              Your student ID, department and batch (and your graduation year if you have graduated), and a photo or
-              scan of your student ID card, certificate or transcript. JPG, PNG, WebP or PDF, up to 5 MB.
+              IIUC Connect is open to CSE students and graduates for now. You need your student ID, batch and section
+              (and your graduation year if you have graduated), and a photo or scan of your student ID card, certificate
+              or transcript. JPG, PNG, WebP or PDF, up to 5 MB.
             </p>
             <p>
               Start on the <Link href="/verify">verify page</Link>.
