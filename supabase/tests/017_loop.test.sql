@@ -32,6 +32,8 @@ select pg_temp.person(n), '00000000-0000-0000-0000-000000000000', 'authenticated
   from generate_series(1, 6) n;
 update public.profiles set full_name = 'Loop ' || right(id::text, 1) where id::text like 'a7000000-%';
 update public.profiles set role = 'admin' where id in (pg_temp.person(1), pg_temp.person(2));
+select private.transition_verification(pg_temp.person(1), 'affiliation_pending', null, 'test', null);
+select private.transition_verification(pg_temp.person(1), 'verified_alumni', null, 'test', null);
 
 -- -----------------------------------------------------------------------------
 -- 1. A claim alerts admins, and its result reaches the member
