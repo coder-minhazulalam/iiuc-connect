@@ -28,17 +28,20 @@ export function Field({
   error,
   className,
   hintBelow = false,
+  hintHidden = false,
   optional = false,
   aside,
   children,
 }: {
   id: string;
   label: string;
-  hint?: string;
+  hint?: ReactNode;
   error?: string;
   className?: string;
   /** For a row where only some fields have a hint: below, so the labels stay level too. */
   hintBelow?: boolean;
+  /** For a hint already shown elsewhere, such as beside the section: read out, not drawn. */
+  hintHidden?: boolean;
   /** Shows the "Optional" tag; the label itself still reads "... (optional)". */
   optional?: boolean;
   /** Sits at the far end of the label's row, outside the label, such as a character count. */
@@ -46,7 +49,7 @@ export function Field({
   children: ReactNode;
 }) {
   const note = hint ? (
-    <p id={`${id}-hint`} className={cn("text-sm text-muted", !hintBelow && "-mt-1")}>
+    <p id={`${id}-hint`} className={hintHidden ? "sr-only" : cn("text-sm text-muted", !hintBelow && "-mt-1")}>
       {hint}
     </p>
   ) : null;

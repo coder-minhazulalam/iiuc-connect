@@ -10,6 +10,9 @@ e2e/forms.py after, feedback                   9 PASS, 0 failed
   on a wide screen
 Field inventory against the D-057 build        names, types, values, labels and options identical on
                                                all eleven recorded forms
+A review before pushing: moving text into the section notes had taken it out of what screen readers
+read with three link fields, the name field and the file field. Restored as hidden hint text, with
+checks; main rerun after it: 145 PASS, 0 failed (this is the final run; feedback not rerun).
 lint, typecheck, build                         passed
 unit tests                                     25 files, 351 tests passed
 
@@ -21,5 +24,8 @@ reset-password form and resend confirmation; submitting sign-up and forgot-passw
 verification state on the wider page; real phones and their on-screen keyboards; other browsers; a
 screen reader; the live site by hand. No database change.
 
-Test accounts: kept, at the owner's request. Between runs they are private, not admins, and have no
-job posted (e2e/test_accounts.sql). Their test uploads are removed by the daily purge once a day old.
+Test accounts: kept, at the owner's request. After the runs: all three private and not admins; 0 rows
+of theirs in notifications, sessions, feedback, requests, mentor profiles, slots, jobs and
+verification requests or documents (e2e/test_accounts.sql, which now clears all of these after a run).
+Their uploaded files now have no record, so the daily purge should remove them once a day old; not
+observed.

@@ -200,7 +200,7 @@ export function ProfileForm({
         id={`${id}-li`}
         label="LinkedIn address"
         aside={optionalTag}
-        hint="Starts with https://linkedin.com/"
+        hint={<><span className="sr-only">Optional. </span>Starts with https://linkedin.com/</>}
         error={errors.linkedinUrl?.[0]}
       >
         <input
@@ -220,7 +220,7 @@ export function ProfileForm({
         id={`${id}-gh`}
         label="GitHub address"
         aside={optionalTag}
-        hint="Starts with https://github.com/"
+        hint={<><span className="sr-only">Optional. </span>Starts with https://github.com/</>}
         error={errors.githubUrl?.[0]}
       >
         <input
@@ -240,7 +240,7 @@ export function ProfileForm({
         id={`${id}-pf`}
         label="Portfolio or personal site"
         aside={optionalTag}
-        hint="A full address starting with https://"
+        hint={<><span className="sr-only">Optional. </span>A full address starting with https://</>}
         error={errors.portfolioUrl?.[0]}
       >
         <input

@@ -50,6 +50,8 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
       <Field
         id={`${id}-name`}
         label="Full name"
+        hint="As it appears on your document."
+        hintHidden
         error={errors.fullName?.[0]}
       >
         <input
@@ -60,7 +62,7 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
           maxLength={120}
           autoComplete="name"
           defaultValue={values.fullName ?? defaultName}
-          {...aria(`${id}-name`, errors.fullName?.[0], false)}
+          {...aria(`${id}-name`, errors.fullName?.[0], true)}
           className="field"
         />
       </Field>
@@ -196,7 +198,12 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
       <Field
         id={`${id}-file`}
         label="Photo or scan"
-        hint={`JPG, PNG, WebP or PDF, up to ${EVIDENCE_MAX_BYTES / 1024 / 1024} MB.${state.status === "error" ? " Choose the file again." : ""}`}
+        hint={
+          <>
+            {`JPG, PNG, WebP or PDF, up to ${EVIDENCE_MAX_BYTES / 1024 / 1024} MB.${state.status === "error" ? " Choose the file again." : ""}`}
+            <span className="sr-only"> Only you and IIUC Connect admins can see it.</span>
+          </>
+        }
         error={errors.document?.[0]}
       >
         <FileDrop>

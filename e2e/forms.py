@@ -261,6 +261,8 @@ def profile(m):
     cancel(m, "profile", "/profile")
     check("profile: only one way to cancel", m.get_by_role("link", name="Cancel and go back to your profile").count() == 0)
     tags(m, "profile", 3)
+    said = form_with(m, "Headline").get_by_label("GitHub address", exact=True).evaluate("e => document.getElementById(e.getAttribute('aria-describedby').split(' ').pop()).textContent")
+    check("profile: a link field is still said to be optional", said.startswith("Optional."), said)
     pinned(m, "profile", "Save profile", "GitHub address")
     form = form_with(m, "Headline")
     form.get_by_label("Headline", exact=True).fill("Forms tester")
@@ -357,6 +359,9 @@ def claim(n):
     form.locator("input[name=affiliation][value=student]").check()
     audit(n, "verify")
     card(n, "verify")
+    for label, words in (("Full name", "As it appears"), ("Photo or scan", "admins can see it")):
+        said = n.get_by_label(label, exact=True).evaluate("e => (e.getAttribute('aria-describedby') || '').split(' ').map((i) => document.getElementById(i)?.textContent).join(' ')")
+        check(f"verify: {label} is still described to screen readers", words in said, said)
     sides(n, "verify")
     pinned(n, "verify", "Send for review", "Batch")
     got = drop(n, "main form input[name=document]", "dropped.pdf", "application/pdf")
