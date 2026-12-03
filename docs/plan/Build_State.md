@@ -62,7 +62,7 @@ Events and workshops (D-061) are built and live, the second piece of that order.
 
 ## Next up
 
-000. **Drafted 25 Nov (D-030, Proposed):** the user-test kit in `docs/uat/` (script, task cards, observer sheet, SUS, consent form, results sheet, `sus_score.py` with a passing self-check). Waits on the supervisor for consent wording and any ethics sign-off, and on recruiting 10 participants. Nobody has done the tasks yet.
+000. **Drafted 25 Nov (D-030, Proposed):** the user-test kit in `docs/uat/` (script, task cards, observer sheet, SUS, consent form, results sheet, `sus_score.py` with a passing self-check). Events tasks added 4 Dec; the consent text changed too. Waits on the supervisor for consent wording and any ethics sign-off, and on recruiting 10 participants. Nobody has done the tasks yet.
 
 00. **Done 26 Nov (D-031, D-032), merged to `main` at `b95a687`:** full frontend redesign and logic fixes. E2e suite not re-confirmed against the new UI; `e2e/auth.py` was the last run interrupted.
 

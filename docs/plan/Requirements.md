@@ -71,7 +71,7 @@ Created 2026-11-25. This is the seed for Report Chapter 3.3 and 3.6 and for the 
 | RQ1: access control at the database layer, verified by denial tests | R-NFR-01, R-AUTH-03, R-PRF-02, R-PRF-03, R-DIR-02, R-VER-04, R-JOB-03, R-GRP-02, R-GRP-03 |
 | RQ2: search inside PostgreSQL, precision@10 and latency | R-DIR-01 (measured on synthetic data: 20 queries, 2,000 members; real-user relevance is for the UAT) |
 | RQ3: complete platform on free infrastructure | R-NFR-05 |
-| RQ4: usability of verification and mentorship | R-VER-01, R-MEN-01, R-MEN-02 and the UAT (30 Nov to 2 Dec) |
+| RQ4: usability of verification and mentorship | R-VER-01, R-MEN-01, R-MEN-02 and the UAT (dates not set) |
 
 ## Gaps this file shows
 

@@ -354,7 +354,7 @@ Rationale: Master File section 10 asks for task completion, time on task and SUS
 Alternatives considered: Let participants sign up with their own email (more realistic for RQ4, but blocked by the Site URL and exposes real passwords and mailboxes); a moderated-only think-aloud with no scoring (richer, but gives no numbers for Chapter 6).
 Trade-offs accepted: Sign-up and email confirmation are not part of what the ten people test, so claims about onboarding usability are limited to the verification-claim task. Ten authors-recruited participants and builder-observers bias the result; the report must say so.
 Source: Master File v2.1 section 10 and 11; Brooke (1996) for the SUS items and scoring.
-Status: Proposed. Kit drafted 25 Nov; the consent wording, retention period, and any ethics sign-off wait on the supervisor. `sus_score.py` passed its self-check and a sample run on invented rows; nothing has been run with real participants.
+Status: Proposed. Kit drafted 25 Nov; the consent wording, retention period, and any ethics sign-off wait on the supervisor. `sus_score.py` passed its self-check and a sample run on invented rows; nothing has been run with real participants. Changed 4 December 2026 (owner): two events tasks for everyone (E1 join, E2 organise), about 50 minutes instead of 40, made-up claim details on the card for task V, CSE participants only, and no department recorded. The consent form changed with it, so the supervisor must see the new text.
 
 ---
 

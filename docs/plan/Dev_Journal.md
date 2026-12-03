@@ -415,3 +415,7 @@ The owner chose admin approval for every event over the recommended split by aud
 ## 2026-12-04 — Events and workshops built (D-061)
 
 Tests first: file 016 was pushed without its tables and failed, then the migration failed twice in CI before it passed, which is why it went to CI before the hosted database. The first fault was in PL/pgSQL: an `if` ends at the first `then` outside brackets, even one that belongs to a `case`. The second was in the test, which made graduates without the pending step. The browser script failed once because it waited for a sentence that the form always shows, so it typed while the server was still answering. A review before the release found that one check could never fail and that four of the five lists had never been opened; both were fixed and the script run again. A broad `git add e2e` nearly put an old local log into this public repository; files are now added by name. Evidence: `docs/evidence/2026-12-04_events_checks.txt`.
+
+## 2026-12-04 — Events tasks in the user-test kit
+
+Added E1 (join a get-together) and E2 (organise one) to the cards, observer sheet, results sheet and `sus_score.py`. The kit was also behind the site: the claim form now needs a batch, a section and an ID, so each card carries made-up ones, and old dates and the lifted freeze are gone. The scorer was run on invented rows kept outside the repository. Nobody has tried the cards; the timings are estimates until a practice session.
