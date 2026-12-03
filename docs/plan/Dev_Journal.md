@@ -395,3 +395,7 @@ The owner did not like "People". Changed `e2e/names.py` first (5 checks failed),
 ## 2026-12-03 — Forms redesigned (D-057)
 
 The owner asked for better forms, saw a design, then said to build it and change nothing but the forms. Wrote `e2e/forms.py` first; it records every field, so the old and new forms could be compared: the only difference is the job type, now four radio buttons. Mistakes and fixes: the first run after the change failed 12 checks because the dev server was serving old styles after a build (cleared `.next/dev`); screenshots showed the "Add this window" button wrapping out of line, an unstyled CV button and a cut-off "No file chosen" on phones, which the checks had not caught. A review before pushing found one more: the section dividers were chosen by tag, so one was missing and a stray one appeared with errors; added a check, saw it fail, fixed the selector. Evidence: `docs/evidence/2026-12-03_forms_checks.txt`.
+
+## 2026-12-03 — The rest of the forms design (D-058, D-059)
+
+The owner asked for the skipped design pieces and, midway, to keep the test accounts instead of remaking them. New checks first: 19 failed on the old forms. Mistake and fix: adding the tag changed three link labels, which the next run caught; that run also lost its network, so it was stopped and repeated. Evidence: `docs/evidence/2026-12-03_forms_boards_checks.txt`.

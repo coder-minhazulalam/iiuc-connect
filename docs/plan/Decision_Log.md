@@ -681,3 +681,27 @@ Alternatives considered: Following the design boards exactly (section titles in 
 Trade-offs accepted: The result is plainer than the boards. Dropping a file needs script; choosing one works without it. The admin decision form, search box and filter panel were not redesigned (dropdowns there get the new arrow).
 Source: `app/(app)/field.tsx`, the form components under `app/`, `components/form/`, `app/globals.css`, `e2e/forms.py`.
 Status: Done. See `docs/evidence/2026-12-03_forms_checks.txt`.
+
+---
+
+Decision #: D-058
+Date: 2026-12-03
+Module: Forms
+Decision: Added the parts of the approved design that D-057 left out: section titles with a short note beside the fields (above them when narrow), each long form as one card with a darker foot, Cancel on the profile and job forms, a character count on the job description, "Optional" tags, and on phones the buttons of the profile, job and verification forms pinned above the tab bar. Page files changed only as far as this needs: the profile edit, new job and verification pages are wider; the new job page no longer wraps the form in a card; the verification page does not card the claim step; the old cancel link under the profile form and, for graduates, "Back to jobs" under the job form gave way to Cancel.
+Rationale: The owner asked for the skipped pieces. This relaxes "change only the forms" for the edits listed.
+Alternatives considered: Keeping the page widths (the side column cannot fit in them); a fixed bar on phones (it would show when the form is off screen; a sticky one does not).
+Trade-offs accepted: The pinned buttons take about 80 px of a phone screen. The mentoring page's small forms and the sign-in pages are not pinned or restructured. The tag is for the eye; the labels read as before.
+Source: `components/form/section.tsx`, `app/(app)/field.tsx`, the form components, three page files, `app/globals.css`, `e2e/forms.py`.
+Status: Done. See `docs/evidence/2026-12-03_forms_boards_checks.txt`.
+
+---
+
+Decision #: D-059
+Date: 2026-12-03
+Module: Testing
+Decision: Three test accounts (tmp-forms-1 to 3) are kept and reused, and deleted when real members are onboarded. `e2e/test_accounts.sql` clears their data before a run and hides them after it. Their password is in a file git ignores.
+Rationale: The owner pointed out that accounts were being created and deleted over and over.
+Alternatives considered: Creating them for each run, as before.
+Trade-offs accepted: Three non-member accounts stay in the database behind the live site until onboarding. They are not admins and are private between runs.
+Source: `e2e/test_accounts.sql`.
+Status: Active.

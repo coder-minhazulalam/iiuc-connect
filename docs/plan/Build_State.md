@@ -12,7 +12,7 @@ Later on 2 Dec the meaning match was made stricter (D-047): scores are now measu
 
 On 3 Dec scroll-driven motion was made to glide (it played in three frames with OS animations off), the mouse wheel now scrolls smoothly and transitions were softened site-wide (D-049). Still to be tried on the owner's laptop and a phone.
 
-The member-facing forms have a new layout (D-057, `e2e/forms.py`); reset password and resend confirmation were not exercised in a browser, and no real phone has been tried.
+The member-facing forms have a new layout matching the approved design (D-057, D-058, `e2e/forms.py`). Three lasting test accounts exist (D-059, `e2e/test_accounts.sql`): delete them before real members are onboarded. For the forms, reset password and resend confirmation were not exercised in a browser, and no real phone has been tried.
 
 The section called People is now Network (D-056). Piece 1 of the new build order, the directory filters (D-055), is built: department, batch, graduation year, location, industry and open to mentor. Next: profile photos, after checking the free-tier storage limits. `e2e/directory.py` was not rerun: it needs seeded accounts, one of them an admin, with passwords that are public in this repository, on the database behind the live site.
 

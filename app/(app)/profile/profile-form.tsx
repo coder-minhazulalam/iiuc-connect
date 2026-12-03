@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useId } from "react";
 
 import { ErrorSummary } from "@/components/form/error-summary";
+import { FormSection } from "@/components/form/section";
 import type { ProfileFormState } from "@/lib/profile/form-state";
 import {
   MAX_SKILLS,
@@ -10,7 +12,7 @@ import {
   VISIBILITY_OPTIONS,
 } from "@/lib/profile/schema";
 
-import { Field, aria } from "../field";
+import { Field, aria, optionalTag } from "../field";
 
 import { saveProfile } from "./actions";
 
@@ -49,7 +51,7 @@ export function ProfileForm({
     (state.values?.[key] as ProfileValues[K] | undefined) ?? initial[key];
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form action={formAction} className="form-card">
       <ErrorSummary
         message={state.message}
         errors={state.fieldErrors}
@@ -70,6 +72,7 @@ export function ProfileForm({
       />
 
       {nameLocked ? null : (
+        <FormSection title="Your name" note="You can change it until your affiliation is verified.">
         <Field
           id={`${id}-name`}
           label="Full name"
@@ -88,10 +91,10 @@ export function ProfileForm({
             className="field"
           />
         </Field>
+        </FormSection>
       )}
 
-      <div className="form-section">
-        <h2 className="form-title">Work</h2>
+      <FormSection title="Work" note="What you do now and where.">
         <div className="form-grid">
       <Field
         className="sm:col-span-2"
@@ -159,10 +162,9 @@ export function ProfileForm({
           />
         </Field>
         </div>
-      </div>
+      </FormSection>
 
-      <div className="form-section">
-        <h2 className="form-title">About you</h2>
+      <FormSection title="About you" note="Skills and a short introduction help people find you.">
       <Field
         id={`${id}-skills`}
         label="Skills"
@@ -191,14 +193,14 @@ export function ProfileForm({
         />
       </Field>
 
-      </div>
+      </FormSection>
 
-      <div className="form-section">
-        <h2 className="form-title">Links</h2>
+      <FormSection title="Links" note="All optional. Job posters can open them from your profile.">
       <Field
         id={`${id}-li`}
         label="LinkedIn address"
-        hint="Optional. Starts with https://linkedin.com/"
+        aside={optionalTag}
+        hint={<><span className="sr-only">Optional. </span>Starts with https://linkedin.com/</>}
         error={errors.linkedinUrl?.[0]}
       >
         <input
@@ -217,7 +219,8 @@ export function ProfileForm({
       <Field
         id={`${id}-gh`}
         label="GitHub address"
-        hint="Optional. Starts with https://github.com/"
+        aside={optionalTag}
+        hint={<><span className="sr-only">Optional. </span>Starts with https://github.com/</>}
         error={errors.githubUrl?.[0]}
       >
         <input
@@ -236,7 +239,8 @@ export function ProfileForm({
       <Field
         id={`${id}-pf`}
         label="Portfolio or personal site"
-        hint="Optional. A full address starting with https://. Job posters can open it from your profile."
+        aside={optionalTag}
+        hint={<><span className="sr-only">Optional. </span>A full address starting with https://</>}
         error={errors.portfolioUrl?.[0]}
       >
         <input
@@ -251,10 +255,9 @@ export function ProfileForm({
           className="field"
         />
       </Field>
-      </div>
+      </FormSection>
 
-      <fieldset className="form-section">
-        <legend className="form-title float-left w-full">Who can find you</legend>
+      <FormSection title="Who can find you" note="You can change this at any time." group>
         <div className="flex flex-col gap-3">
           {VISIBILITY_OPTIONS.map((option, index) => (
             <label key={option} className="choice items-start">
@@ -281,10 +284,13 @@ export function ProfileForm({
             <p className="text-sm font-semibold text-danger">{errors.visibility[0]}</p>
           ) : null}
         </div>
-      </fieldset>
+      </FormSection>
 
-      <div className="form-footer">
+      <div className="form-footer form-pin">
         <p className="text-sm text-muted sm:mr-auto">Nothing changes until you save.</p>
+        <Link href="/profile" className="button button-quiet">
+          Cancel
+        </Link>
         <button type="submit" disabled={pending} className="button button-primary">
           {pending ? "Saving…" : "Save profile"}
         </button>

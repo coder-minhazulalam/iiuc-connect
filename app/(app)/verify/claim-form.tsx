@@ -4,6 +4,7 @@ import { useActionState, useId, useState } from "react";
 
 import { ErrorSummary } from "@/components/form/error-summary";
 import { FileDrop } from "@/components/form/file-drop";
+import { FormSection } from "@/components/form/section";
 import {
   DOCUMENT_KINDS,
   DOCUMENT_KIND_LABELS,
@@ -29,7 +30,7 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
   const [affiliation, setAffiliation] = useState(values.affiliation ?? "student");
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form action={formAction} className="form-card">
       <ErrorSummary
         message={state.message}
         errors={state.fieldErrors}
@@ -45,12 +46,12 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
         ]}
       />
 
-      <div className="form-section">
-        <h2 className="form-title">About you</h2>
+      <FormSection title="About you" note="Use your name as it appears on your document.">
       <Field
         id={`${id}-name`}
         label="Full name"
         hint="As it appears on your document."
+        hintHidden
         error={errors.fullName?.[0]}
       >
         <input
@@ -93,10 +94,9 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
           <p className="text-sm font-semibold text-danger">{errors.affiliation[0]}</p>
         ) : null}
       </fieldset>
-      </div>
+      </FormSection>
 
-      <div className="form-section">
-        <h2 className="form-title">Your studies</h2>
+      <FormSection title="Your studies" note="The graduation year is asked only of graduates.">
         <div className="form-grid">
       <Field
         id={`${id}-sid`}
@@ -171,10 +171,9 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
         </Field>
       ) : null}
         </div>
-      </div>
+      </FormSection>
 
-      <div className="form-section">
-        <h2 className="form-title">Your document</h2>
+      <FormSection title="Your document" note="Only you and IIUC Connect admins can see it.">
       <Field
         id={`${id}-kind`}
         label="Document"
@@ -199,7 +198,12 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
       <Field
         id={`${id}-file`}
         label="Photo or scan"
-        hint={`JPG, PNG, WebP or PDF, up to ${EVIDENCE_MAX_BYTES / 1024 / 1024} MB. Only you and IIUC Connect admins can see it.${state.status === "error" ? " Choose the file again." : ""}`}
+        hint={
+          <>
+            {`JPG, PNG, WebP or PDF, up to ${EVIDENCE_MAX_BYTES / 1024 / 1024} MB.${state.status === "error" ? " Choose the file again." : ""}`}
+            <span className="sr-only"> Only you and IIUC Connect admins can see it.</span>
+          </>
+        }
         error={errors.document?.[0]}
       >
         <FileDrop>
@@ -215,9 +219,9 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
         </FileDrop>
       </Field>
 
-      </div>
+      </FormSection>
 
-      <div className="form-footer">
+      <div className="form-footer form-pin">
         <button type="submit" disabled={pending} className="button button-primary">
           {pending ? "Sending…" : "Send for review"}
         </button>

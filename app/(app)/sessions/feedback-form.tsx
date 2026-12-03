@@ -49,7 +49,7 @@ export function FeedbackForm({ sessionId }: { sessionId: string }) {
           </p>
         ) : null}
       </fieldset>
-      <Field id={`${id}-comment`} label="A short comment (optional)" error={err("comment")}>
+      <Field id={`${id}-comment`} label="A short comment" optional error={err("comment")}>
         <textarea
           id={`${id}-comment`}
           name="comment"

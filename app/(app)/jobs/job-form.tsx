@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import Link from "next/link";
+import { useActionState, useId, useState } from "react";
 
 import { ErrorSummary } from "@/components/form/error-summary";
+import { FormSection } from "@/components/form/section";
 import type { JobField, JobFormState } from "@/lib/jobs/form-state";
 import { JOB_TYPES, JOB_TYPE_LABEL } from "@/lib/jobs/schemas";
 
@@ -11,6 +13,7 @@ import { Field, aria } from "../field";
 import { postJob } from "./actions";
 
 const initialState: JobFormState = { status: "idle" };
+const DESCRIPTION_MAX = 3000;
 
 /** A graduate posts a job. */
 export function JobForm() {
@@ -18,9 +21,13 @@ export function JobForm() {
   const id = useId();
   const err = (f: JobField) => state.fieldErrors?.[f]?.[0];
   const chosen = state.values?.jobType ?? "full_time";
+  // What has been typed since the last reply; after a reply, the text it sent back.
+  const [typed, setTyped] = useState({ since: initialState, length: 0 });
+  const length = typed.since === state ? typed.length : (state.values?.description?.length ?? 0);
+  const about = aria(`${id}-description`, err("description"), true);
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form action={formAction} className="form-card">
       <ErrorSummary
         message={state.message}
         errors={state.fieldErrors}
@@ -33,8 +40,7 @@ export function JobForm() {
         ]}
       />
 
-      <div className="form-section">
-        <h2 className="form-title">The role</h2>
+      <FormSection title="The role" note="What people see in the jobs list.">
         <div className="form-grid">
           <Field id={`${id}-title`} label="Job title" error={err("title")} className="sm:col-span-2">
             <input
@@ -56,7 +62,7 @@ export function JobForm() {
               className="field"
             />
           </Field>
-          <Field id={`${id}-location`} label="Location (optional)" error={err("location")}>
+          <Field id={`${id}-location`} label="Location" optional error={err("location")}>
             <input
               id={`${id}-location`}
               name="location"
@@ -89,29 +95,38 @@ export function JobForm() {
             </p>
           ) : null}
         </fieldset>
-      </div>
+      </FormSection>
 
-      <div className="form-section">
-        <h2 className="form-title">Details</h2>
+      <FormSection title="Details" note="Say what the work is and who it suits.">
         <Field
           id={`${id}-description`}
           label="About the job"
-          hint="At least 20 characters. Say what the work is and who it suits."
+          hint="At least 20 characters."
           error={err("description")}
+          aside={
+            <span id={`${id}-count`} className="text-sm text-muted tabular-nums">
+              {length} of {DESCRIPTION_MAX}
+            </span>
+          }
         >
           <textarea
             id={`${id}-description`}
             name="description"
             rows={6}
-            maxLength={3000}
+            maxLength={DESCRIPTION_MAX}
             defaultValue={state.values?.description}
-            {...aria(`${id}-description`, err("description"), true)}
+            onInput={(event) => setTyped({ since: state, length: event.currentTarget.value.length })}
+            {...about}
+            aria-describedby={`${about["aria-describedby"]} ${id}-count`}
             className="field py-3"
           />
         </Field>
-      </div>
+      </FormSection>
 
-      <div className="form-footer">
+      <div className="form-footer form-pin">
+        <Link href="/jobs" className="button button-quiet">
+          Cancel
+        </Link>
         <button type="submit" disabled={pending} className="button button-primary">
           {pending ? "Posting…" : "Post this job"}
         </button>

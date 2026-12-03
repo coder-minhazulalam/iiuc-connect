@@ -77,6 +77,7 @@ async function VerifyContent() {
           title="Verify your IIUC affiliation"
           intro="Tell us who you are and send a photo or scan of your student ID card, certificate or transcript. An admin checks that the document matches the details you give."
           step={0}
+          wide
         >
           {latest?.status === "rejected" ? (
             <Alert tone="warn">
@@ -194,16 +195,19 @@ function Page({
   title,
   intro,
   step,
+  wide = false,
   children,
 }: {
   title: string;
   intro?: string;
   /** Which of the three stages this status is at; none before the email is confirmed. */
   step?: 0 | 1 | 2;
+  /** For the claim form, which is its own card and needs room for titles beside the fields. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+    <div className={`mx-auto flex w-full flex-col gap-6 ${wide ? "max-w-4xl" : "max-w-2xl"}`}>
       {step === 2 ? (
         <span
           aria-hidden="true"
@@ -233,7 +237,7 @@ function Page({
           ))}
         </ol>
       )}
-      <Card className="flex flex-col gap-6">{children}</Card>
+      {wide ? children : <Card className="flex flex-col gap-6">{children}</Card>}
     </div>
   );
 }
