@@ -717,3 +717,15 @@ Alternatives considered: Letting members pick their section; a document that sho
 Trade-offs accepted: Section groups can be shown only with made-up data until the directory arrives. The directory is real students' personal data and needs the department's permission. Demo members from other departments become CSE; the 64 that the search evaluation is labelled by keep their old text, so some read as law or pharmacy students. An admin who is a student needs a second admin to confirm their section.
 Source: Owner in chat, 4 December 2026; `docs/superpowers/specs/2026-12-04-verified-groups-design.md`.
 Status: Verified groups built and released 4 December 2026 (`docs/evidence/2026-12-04_verified_groups_checks.txt`). The demo data change moved the search evaluation slightly (reported recall 0.600 to 0.613, same noise), so that file holds the new baseline. The later pieces are not built.
+
+---
+
+Decision #: D-061
+Date: 2026-12-04
+Module: Events and workshops
+Decision: Any verified member may create an event for all of CSE, their own batch or their own confirmed section, and an admin approves it before anyone else sees it. A workshop is an event with a topic and a speaker. Admins' own events are published at once. After approval only the time, place, link and seats can change.
+Rationale: The owner chose approval of every event. Students can organise for their own groups, and nothing unchecked reaches members. Fixing the title, text and audience stops an approved event being turned into another.
+Alternatives considered: Free creation for one's own batch or section, with only graduates and admins for all of CSE (recommended by Claude); only graduates and admins creating (the 3 December roadmap); approval by an admin of the section's own gender (needs each admin's gender on record and an admin of each).
+Trade-offs accepted: Events wait for an admin. Admins of either gender read section events, the one exception to the section rule in D-060; the form and the privacy page say so. New-event notices and reminders stay in the app because the free email limit is 100 a day.
+Source: Owner in chat, 4 December 2026; `docs/superpowers/specs/2026-12-04-events-workshops-design.md`.
+Status: Design approved, spec awaiting review. Not built.

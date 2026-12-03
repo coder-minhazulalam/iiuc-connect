@@ -407,3 +407,7 @@ The owner asked for events, workshops, a feed, a helpline and secure messaging f
 ## 2026-12-04 — Verified groups built (D-060)
 
 Tests first: file 015 was pushed without its rules and failed 8 of 11 in CI, then passed with them. Mistakes and fixes: CI caught a type error in `lib/groups/section.ts` because only lint and unit tests had been run locally, so typecheck now runs on every step. The plan miscounted the old test claims (14, really 13). The first browser runs all passed on a database that did not have the claim rules yet, so they proved nothing about them; a review before the release pointed this out, and `e2e/verify.py` was run again with the rules on. The plan expected the search evaluation to stay identical and it did not: rewriting three unlabelled demo members moved the average that scores are measured from. The member with batch `2022`, which helped start this work, turned out to be our own test account. Evidence: `docs/evidence/2026-12-04_verified_groups_checks.txt`.
+
+## 2026-12-04 — Events and workshops designed (D-061)
+
+The owner chose admin approval for every event over the recommended split by audience. Wrote the spec; no code. Reading the existing code changed it: one batch announcement could use the whole daily email limit, so those notices stay in the app; and a member whose section is corrected must lose their seat and, as organiser, their view of the names, or a correction would leave them inside the other section's event.
