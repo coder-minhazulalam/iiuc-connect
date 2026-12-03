@@ -10,6 +10,9 @@ const paths = {
       <path d="M5 9.5V20h5v-6h4v6h5V9.5" />
     </>
   ),
+  message: (
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+  ),
   users: (
     <>
       <circle cx="9" cy="8" r="3.5" />

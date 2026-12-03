@@ -49,8 +49,14 @@ export function SiteHeader() {
         </Link>
         <nav aria-label="Main" className="flex items-center">
           <Link
+            href="/sign-up"
+            className="inline-flex min-h-11 items-center rounded-full border border-leaf/40 bg-forest/75 px-4 text-sm font-semibold text-white no-underline backdrop-blur-md transition-colors hover:border-leaf-light hover:bg-forest hover:no-underline md:hidden"
+          >
+            Sign up
+          </Link>
+          <Link
             href="/sign-in"
-            className="group relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full border border-leaf/40 bg-forest/75 px-5 text-sm font-semibold text-white no-underline shadow-[0_0_20px_rgba(34,197,94,0.18)] backdrop-blur-md transition-all duration-300 hover:border-leaf-light hover:bg-forest hover:shadow-[0_0_26px_rgba(74,222,128,0.35)] hover:no-underline"
+            className="group relative hidden min-h-11 items-center gap-2 overflow-hidden rounded-full border border-leaf/40 bg-forest/75 px-5 text-sm font-semibold text-white no-underline shadow-[0_0_20px_rgba(34,197,94,0.18)] backdrop-blur-md transition-all duration-300 hover:border-leaf-light hover:bg-forest hover:shadow-[0_0_26px_rgba(74,222,128,0.35)] hover:no-underline md:inline-flex"
           >
             <span aria-hidden="true" className="size-2 rounded-full bg-leaf animate-pulse" />
             <span>Join the Community</span>

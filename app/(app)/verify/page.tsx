@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
@@ -12,6 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { DOCUMENT_KIND_LABELS, EVIDENCE_MAX_BYTES } from "@/lib/verification/claim";
 
 import { withdrawClaim } from "./actions";
+import { CampusEvents } from "./campus-events";
 import { ClaimForm } from "./claim-form";
 
 export const metadata: Metadata = { title: "Verify your affiliation" };
@@ -148,43 +151,121 @@ async function VerifyContent() {
         </Page>
       );
 
-    default:
+    default: {
+      const displayName = profile.full_name || "IIUC Member";
+      const passId = latest?.claimed_student_id || `IIUC-${user.id.slice(0, 8).toUpperCase()}`;
+
       return (
-        <Page title="You are verified" step={2}>
-          <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-            <Item label="Status">
-              {profile.affiliation === "alumni" ? "IIUC graduate" : "IIUC student"}
-            </Item>
-            {profile.department ? (
-              <Item label="Department">{profile.department}</Item>
-            ) : null}
-            {profile.batch ? <Item label="Batch">{profile.batch}</Item> : null}
-          </dl>
-          <div className="flex flex-col gap-3 border-t border-border pt-6">
-            <p className="font-bold">What you can do now</p>
-            <ul className="cascade grid gap-2 sm:grid-cols-3">
-              {(
-                [
-                  ["/directory", "users", "Find a member"],
-                  ["/sessions", "calendar", profile.affiliation === "alumni" ? "Offer your time" : "Ask for a session"],
-                  ["/jobs", "briefcase", profile.affiliation === "alumni" ? "Post or browse jobs" : "Browse jobs"],
-                ] as const
-              ).map(([href, icon, label]) => (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    className="flex min-h-14 items-center gap-3 rounded-xl border border-border bg-background px-4 font-semibold text-foreground no-underline transition-colors duration-200 hover:bg-white/[0.06]"
-                  >
-                    <Icon name={icon} className="size-5 text-brand" />
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
+          <div className="flex flex-col gap-3">
+            <div className="self-start">
+              <Badge tone="brand" icon="shield-check">
+                IIUC Identity &amp; Events
+              </Badge>
+            </div>
+            <PageHeader
+              title="Campus Life & Verification"
+              description="Your verified IIUC identity, digital campus pass, and upcoming university events."
+            />
           </div>
-          <BackLink />
-        </Page>
+
+          <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+            <Card className="flex flex-col gap-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-xl font-extrabold">You are verified</h2>
+                  <p className="mt-1 text-sm text-muted">
+                    Full access to IIUC Connect network &amp; campus events
+                  </p>
+                </div>
+                <Badge tone="brand">Active Pass</Badge>
+              </div>
+
+              <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-3">
+                <Item label="Status">
+                  {profile.affiliation === "alumni" ? "IIUC graduate" : "IIUC student"}
+                </Item>
+                {profile.department ? <Item label="Department">{profile.department}</Item> : null}
+                {profile.batch ? <Item label="Batch">{profile.batch}</Item> : null}
+              </dl>
+
+              <div className="flex flex-col gap-3 border-t border-border pt-5">
+                <p className="font-bold">What you can do now</p>
+                <ul className="cascade grid gap-2 sm:grid-cols-3">
+                  {(
+                    [
+                      ["/Network", "users", "Find a member"],
+                      ["/Community", "calendar", profile.affiliation === "alumni" ? "Offer your time" : "Ask for a session"],
+                      ["/CareerHub", "briefcase", profile.affiliation === "alumni" ? "Post or browse jobs" : "Browse jobs"],
+                    ] as const
+                  ).map(([href, icon, label]) => (
+                    <li key={href}>
+                      <Link
+                        href={href}
+                        className="flex min-h-12 items-center gap-2.5 rounded-xl border border-border bg-background px-3.5 text-sm font-semibold text-foreground no-underline transition-colors duration-200 hover:bg-white/[0.06]"
+                      >
+                        <Icon name={icon} className="size-4 shrink-0 text-brand" />
+                        <span>{label}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Card>
+
+            <Card className="dot-grid flex flex-col justify-between gap-6 border-leaf/30 bg-forest">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold tracking-widest text-leaf-light uppercase">
+                    IIUC Connect Verified Pass
+                  </p>
+                  <p className="mt-0.5 text-sm text-muted">Digital Campus ID</p>
+                </div>
+                <Badge tone="brand" icon="shield-check">
+                  Verified
+                </Badge>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <Avatar id={user.id} name={displayName} size={56} />
+                <div className="min-w-0">
+                  <p className="truncate text-lg font-extrabold text-white">{displayName}</p>
+                  <p className="text-sm text-muted">
+                    {[profile.department, profile.batch ? `Batch ${profile.batch}` : null]
+                      .filter(Boolean)
+                      .join(" · ") || "Verified IIUC Member"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-end justify-between gap-4 border-t border-white/15 pt-4">
+                <div>
+                  <p className="text-xs font-medium text-muted">ID Number</p>
+                  <p className="mt-0.5 font-mono text-sm font-bold text-white">{passId}</p>
+                  <p className="mt-1 text-xs text-leaf-light">Valid through Dec 2026</p>
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="grid size-14 grid-cols-3 gap-1 rounded-xl border border-white/20 bg-white p-2 text-forest-deep"
+                >
+                  <span className="rounded-xs bg-current" />
+                  <span className="rounded-xs bg-current/30" />
+                  <span className="rounded-xs bg-current" />
+                  <span className="rounded-xs bg-current/30" />
+                  <span className="rounded-xs bg-current" />
+                  <span className="rounded-xs bg-current/30" />
+                  <span className="rounded-xs bg-current" />
+                  <span className="rounded-xs bg-current" />
+                  <span className="rounded-xs bg-current" />
+                </div>
+              </div>
+            </Card>
+          </div>
+
+          <CampusEvents />
+        </div>
       );
+    }
   }
 }
 

@@ -18,6 +18,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
 import { ProfileForm } from "./profile-form";
+import { StudentDashboard } from "./student-dashboard";
 
 export const metadata: Metadata = { title: "Your profile" };
 
@@ -94,7 +95,8 @@ async function Profile({
   const visibility = VISIBILITY_LABELS[profile.visibility];
 
   return (
-    <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <StudentDashboard>
+      <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <Portrait id={profile.id} name={profile.full_name} className="max-w-48 lg:max-w-none" />
 
       <div className="flex min-w-0 flex-col gap-6">
@@ -225,6 +227,7 @@ async function Profile({
           </Card>
         </ul>
       </div>
-    </div>
+      </div>
+    </StudentDashboard>
   );
 }

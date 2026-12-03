@@ -48,18 +48,23 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <UnreadCount />
                 </Suspense>
               </Link>
-              <Link href="/profile" className={iconLink}>
-                <Icon name="user" className="size-6" />
-                <span className="sr-only">Profile</span>
+              <Link href="/Community" className={iconLink}>
+                <Icon name="message" className="size-6" />
+                <span className="sr-only">Messages</span>
               </Link>
-              <div className="hidden items-center gap-2 md:flex">
-                <Suspense fallback={null}>
-                  <RoleBadge />
-                </Suspense>
+              <div className="hidden items-center gap-1.5 md:flex">
+                <Link href="/profile" title="My Profile" className={iconLink}>
+                  <Icon name="user" className="size-6" />
+                  <span className="sr-only">My Profile</span>
+                </Link>
                 <form action={signOut}>
-                  <button type="submit" className="button button-quiet min-h-11 px-4 text-sm">
-                    <Icon name="logout" />
-                    <span>Sign out</span>
+                  <button
+                    type="submit"
+                    title="Sign out"
+                    className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-linear-to-br from-white/25 via-white/10 to-white/5 text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.4),0_4px_14px_rgba(0,0,0,0.35)] backdrop-blur-xl transition-all duration-200 hover:border-danger/60 hover:from-danger/30 hover:via-danger/15 hover:to-danger/5 hover:text-danger"
+                  >
+                    <Icon name="logout" className="size-5" />
+                    <span className="sr-only">Sign out</span>
                   </button>
                 </form>
               </div>

@@ -252,7 +252,7 @@ export function MobileMenuToggle() {
   );
 }
 
-/** Animated push-down mobile drawer: 1. Role Badge, 2. Nav items (Home, Browser + 4 routes, About), 3. Sign out. */
+/** Animated push-down mobile drawer: Role Badge and Sign out. */
 export function MobileDrawer({
   roleBadge,
   signOutButton,
@@ -260,14 +260,8 @@ export function MobileDrawer({
   roleBadge: ReactNode;
   signOutButton: ReactNode;
 }) {
-  const pathname = usePathname();
   const ctx = useContext(BrowserMenuContext);
   const mobileOpen = ctx?.mobileOpen ?? false;
-  const setMobileOpen = ctx?.setMobileOpen;
-  const [browseOpen, setBrowseOpen] = useState(false);
-
-  const isHome = isActive(pathname, ["/dashboard"]);
-  const isAbout = isActive(pathname, ["/about"]);
 
   return (
     <div
@@ -280,83 +274,14 @@ export function MobileDrawer({
     >
       <div className="overflow-hidden">
         <div className="flex flex-col gap-3 rounded-3xl border border-white/20 bg-forest-deep/90 p-4 shadow-lift backdrop-blur-2xl backdrop-saturate-150">
-          {/* 1. Role Badge first */}
+          {/* Role Badge */}
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <span className="text-xs font-medium text-muted">Account</span>
             {roleBadge}
           </div>
 
-          {/* 2. Nav items */}
-          <nav aria-label="Mobile" className="flex flex-col gap-1.5">
-            <Link
-              href="/dashboard"
-              onClick={() => setMobileOpen?.(false)}
-              className={cn(
-                "flex h-11 items-center rounded-2xl px-4 text-sm font-semibold no-underline transition-colors",
-                isHome ? "bg-accent text-on-brand" : "text-white hover:bg-white/10",
-              )}
-            >
-              Home
-            </Link>
-
-            <RippleButton
-              rippleColor="#ADD8E6"
-              aria-expanded={browseOpen}
-              onClick={() => setBrowseOpen((v) => !v)}
-              className="h-11 w-full justify-between rounded-2xl border border-white/20 bg-linear-to-r from-emerald-500/25 via-cyan-500/25 to-violet-500/25 px-4 text-sm font-semibold text-white"
-            >
-              <span>Browser</span>
-              <Icon
-                name="chevron-down"
-                className={cn("size-4 transition-transform duration-300", browseOpen && "rotate-180")}
-              />
-            </RippleButton>
-
-            <div
-              className={cn(
-                "grid transition-[grid-template-rows,opacity] duration-300 ease-out",
-                browseOpen ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0",
-              )}
-            >
-              <div className="overflow-hidden">
-                <div className="grid grid-cols-2 gap-2 pt-1.5">
-                  {browseRoutes.map((route) => {
-                    const active = isActive(pathname, route.match);
-                    return (
-                      <Link
-                        key={route.href}
-                        href={route.href}
-                        onClick={() => setMobileOpen?.(false)}
-                        className={cn(
-                          "flex items-center gap-2 rounded-xl border p-2.5 text-xs font-bold no-underline transition-colors",
-                          active
-                            ? "border-accent/60 bg-accent/15 text-white"
-                            : "border-white/10 bg-white/5 text-white hover:bg-white/10",
-                        )}
-                      >
-                        <Icon name={route.icon} className="size-4 text-accent" />
-                        <span>{route.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            <Link
-              href="/about"
-              onClick={() => setMobileOpen?.(false)}
-              className={cn(
-                "flex h-11 items-center rounded-2xl px-4 text-sm font-semibold no-underline transition-colors",
-                isAbout ? "bg-accent text-on-brand" : "text-white hover:bg-white/10",
-              )}
-            >
-              About
-            </Link>
-          </nav>
-
-          {/* 3. Sign out last */}
-          <div className="border-t border-white/10 pt-3">{signOutButton}</div>
+          {/* Sign out */}
+          <div>{signOutButton}</div>
         </div>
       </div>
     </div>
