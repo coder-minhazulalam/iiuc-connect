@@ -109,6 +109,35 @@ export type Database = {
           },
         ]
       }
+      member_sections: {
+        Row: {
+          confirmed_at: string
+          section_gender: string
+          section_letter: string
+          user_id: string
+        }
+        Insert: {
+          confirmed_at?: string
+          section_gender: string
+          section_letter: string
+          user_id: string
+        }
+        Update: {
+          confirmed_at?: string
+          section_gender?: string
+          section_letter?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_sections_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mentor_availability_rules: {
         Row: {
           created_at: string
@@ -315,6 +344,60 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      placement_events: {
+        Row: {
+          actor_id: string | null
+          cause: Database["public"]["Enums"]["placement_cause"]
+          created_at: string
+          id: string
+          new_batch: string | null
+          new_section: string | null
+          old_batch: string | null
+          old_section: string | null
+          reason: string | null
+          user_id: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          cause: Database["public"]["Enums"]["placement_cause"]
+          created_at?: string
+          id?: string
+          new_batch?: string | null
+          new_section?: string | null
+          old_batch?: string | null
+          old_section?: string | null
+          reason?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          cause?: Database["public"]["Enums"]["placement_cause"]
+          created_at?: string
+          id?: string
+          new_batch?: string | null
+          new_section?: string | null
+          old_batch?: string | null
+          old_section?: string | null
+          reason?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "placement_events_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "placement_events_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -566,6 +649,36 @@ export type Database = {
           },
         ]
       }
+      student_directory: {
+        Row: {
+          batch: string
+          department: string
+          full_name: string
+          section_gender: string
+          section_letter: string
+          student_id: string
+          updated_at: string
+        }
+        Insert: {
+          batch: string
+          department?: string
+          full_name: string
+          section_gender: string
+          section_letter: string
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          batch?: string
+          department?: string
+          full_name?: string
+          section_gender?: string
+          section_letter?: string
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       verification_documents: {
         Row: {
           created_at: string
@@ -665,6 +778,8 @@ export type Database = {
           claimed_batch: string | null
           claimed_department: string | null
           claimed_graduation_year: number | null
+          claimed_section_gender: string | null
+          claimed_section_letter: string | null
           claimed_student_id: string | null
           created_at: string
           decided_at: string | null
@@ -681,6 +796,8 @@ export type Database = {
           claimed_batch?: string | null
           claimed_department?: string | null
           claimed_graduation_year?: number | null
+          claimed_section_gender?: string | null
+          claimed_section_letter?: string | null
           claimed_student_id?: string | null
           created_at?: string
           decided_at?: string | null
@@ -697,6 +814,8 @@ export type Database = {
           claimed_batch?: string | null
           claimed_department?: string | null
           claimed_graduation_year?: number | null
+          claimed_section_gender?: string | null
+          claimed_section_letter?: string | null
           claimed_student_id?: string | null
           created_at?: string
           decided_at?: string | null
@@ -730,6 +849,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_directory_placement: {
+        Args: { p_user_id: string }
+        Returns: undefined
+      }
+      correct_batch: {
+        Args: { p_batch: string; p_reason: string; p_user_id: string }
+        Returns: undefined
+      }
       cv_purge_candidates: {
         Args: { p_limit?: number }
         Returns: {
@@ -745,15 +872,40 @@ export type Database = {
           reason: string
         }[]
       }
+      import_student_directory: { Args: { p_rows: Json }; Returns: Json }
       mark_evidence_purged: {
         Args: { p_document_ids: string[] }
         Returns: number
+      }
+      directory_differences: {
+        Args: never
+        Returns: {
+          confirmed: boolean
+          directory_batch: string
+          directory_name: string
+          directory_section: string
+          member_batch: string
+          member_name: string
+          member_section: string
+          student_id: string
+          user_id: string
+        }[]
       }
       directory_filter_options: {
         Args: never
         Returns: {
           field: string
           value: string
+        }[]
+      }
+      my_groups: {
+        Args: never
+        Returns: {
+          batch: string
+          department: string
+          section_gender: string
+          section_letter: string
+          section_waiting: boolean
         }[]
       }
       search_members: {
@@ -812,6 +964,7 @@ export type Database = {
     Enums: {
       affiliation: "student" | "alumni"
       application_status: "submitted" | "shortlisted" | "rejected" | "withdrawn"
+      audience_kind: "community" | "batch" | "section"
       document_kind: "student_id_card" | "certificate" | "transcript" | "other"
       job_status: "active" | "closed"
       job_type: "full_time" | "part_time" | "internship" | "contract"
@@ -825,6 +978,11 @@ export type Database = {
         | "application_shortlisted"
         | "application_rejected"
         | "application_withdrawn"
+      placement_cause:
+        | "approval"
+        | "directory_import"
+        | "admin_applied"
+        | "batch_corrected"
       profile_visibility: "public" | "iiuc_community" | "private"
       request_status:
         | "pending"
@@ -977,6 +1135,7 @@ export const Constants = {
     Enums: {
       affiliation: ["student", "alumni"],
       application_status: ["submitted", "shortlisted", "rejected", "withdrawn"],
+      audience_kind: ["community", "batch", "section"],
       document_kind: ["student_id_card", "certificate", "transcript", "other"],
       job_status: ["active", "closed"],
       job_type: ["full_time", "part_time", "internship", "contract"],
@@ -990,6 +1149,12 @@ export const Constants = {
         "application_shortlisted",
         "application_rejected",
         "application_withdrawn",
+      ],
+      placement_cause: [
+        "approval",
+        "directory_import",
+        "admin_applied",
+        "batch_corrected",
       ],
       profile_visibility: ["public", "iiuc_community", "private"],
       request_status: [
