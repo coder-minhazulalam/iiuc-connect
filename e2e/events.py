@@ -120,7 +120,7 @@ with sync_playwright() as p:
     org.get_by_label("Ends", exact=True).fill(soon(3))
     send(org)
     org.get_by_text("It must start at least 24 hours from now").first.wait_for(timeout=30000)
-    check("a start too soon is refused in plain words", True)
+    check("a start too soon is refused in plain words", "It must start at least 24 hours from now" in org.locator("main form [role=alert]").first.inner_text())
     fill(org, "E2E section evening", "^My section", link=LINK, seats="1")
     send(org)
     org.wait_for_url(re.compile("created=1"), timeout=30000)
@@ -223,6 +223,19 @@ with sync_playwright() as p:
     goto(new, "/dashboard")
     check("Home lists it and links to all events", "E2E workshop" in text(new) and new.get_by_role("link", name="All events").count() == 1)
     audit(new, "home")
+
+    # 8. Every choice of the list loads, with something in it and with nothing
+    for who, page in (("admin", adm), ("member", new)):
+        for show, wanted in (("workshops", "E2E workshop"), ("going", None), ("mine", "E2E workshop" if who == "admin" else None), ("past", None)):
+            goto(page, f"/events?show={show}")
+            body = text(page)
+            check(f"{who}: {show} loads", "could not load" not in body and (wanted is None or wanted in body))
+    goto(new, "/events?show=workshops")
+    new.get_by_role("link", name="E2E workshop").click()
+    new.get_by_role("button", name="Going").click()
+    new.get_by_text("You are going.").first.wait_for(timeout=30000)
+    goto(new, "/events?show=going")
+    check("an event someone joined is under Going", "E2E workshop" in text(new))
 
     check("no page errors", not errors, "; ".join(errors)[:300])
     browser.close()
