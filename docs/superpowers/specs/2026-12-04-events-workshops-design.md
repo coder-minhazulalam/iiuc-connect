@@ -1,6 +1,6 @@
 # Events and workshops: design
 
-Date: 4 December 2026 · Decision: D-061 · Status: approved by the owner on 4 December 2026. Plan: `docs/superpowers/plans/2026-12-04-events-workshops.md`. Nothing is built.
+Date: 4 December 2026 · Decision: D-061 · Status: approved by the owner on 4 December 2026. Plan: `docs/superpowers/plans/2026-12-04-events-workshops.md`. Built and released the same day; evidence in `docs/evidence/2026-12-04_events_checks.txt`.
 
 ## Goal
 
@@ -167,6 +167,7 @@ Comments and photos, payments and tickets, repeating events, inviting named peop
 - Admins of either gender read section events.
 - Someone going can pass the online link on. It is hidden from others by the app, not protected by the meeting service.
 - A speaker's name is typed by the organiser and is checked only by the approving admin.
+- The place and the link can change after approval without a second check. Those going are told; admins are not.
 
 ## Time
 

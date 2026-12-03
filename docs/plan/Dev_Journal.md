@@ -411,3 +411,7 @@ Tests first: file 015 was pushed without its rules and failed 8 of 11 in CI, the
 ## 2026-12-04 — Events and workshops designed (D-061)
 
 The owner chose admin approval for every event over the recommended split by audience. Wrote the spec; no code. Reading the existing code changed it: one batch announcement could use the whole daily email limit, so those notices stay in the app; and a member whose section is corrected must lose their seat and, as organiser, their view of the names, or a correction would leave them inside the other section's event.
+
+## 2026-12-04 — Events and workshops built (D-061)
+
+Tests first: file 016 was pushed without its tables and failed, then the migration failed twice in CI before it passed, which is why it went to CI before the hosted database. The first fault was in PL/pgSQL: an `if` ends at the first `then` outside brackets, even one that belongs to a `case`. The second was in the test, which made graduates without the pending step. The browser script failed once because it waited for a sentence that the form always shows, so it typed while the server was still answering. A review before the release found that one check could never fail and that four of the five lists had never been opened; both were fixed and the script run again. A broad `git add e2e` nearly put an old local log into this public repository; files are now added by name. Evidence: `docs/evidence/2026-12-04_events_checks.txt`.

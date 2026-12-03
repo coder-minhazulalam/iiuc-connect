@@ -23,7 +23,7 @@ Created 2026-11-25. This is the seed for Report Chapter 3.3 and 3.6 and for the 
 | R-VER-05 | Institutional mailbox verification | Should | none | Planned; ID format of the mailbox still unconfirmed |
 | R-GRP-01 | A new claim is for CSE, with a plain batch number, a student ID in capitals and, for a student, a section (D-060) | Must | `supabase/tests/015_claim_rules.test.sql` (11), `lib/verification/claim.test.ts`, `e2e/verify.py` | Tested |
 | R-GRP-02 | A section is set only from the official directory after an admin approved the claim; no member or admin can type one in, and no admin can place themselves (D-060) | Must | `supabase/tests/014_verified_groups.test.sql`, `e2e/groups.py` | Tested with a made-up directory; the official one has not arrived |
-| R-GRP-03 | One rule decides who belongs to the community, a batch or a section, and refuses the other gender's section (D-060) | Must | `supabase/tests/014_verified_groups.test.sql` (section 3) | Tested; no feature uses it yet |
+| R-GRP-03 | One rule decides who belongs to the community, a batch or a section, and refuses the other gender's section (D-060) | Must | `supabase/tests/014_verified_groups.test.sql` (section 3) | Tested; events use it |
 | R-GRP-04 | An admin can load the directory from a file, all or nothing, without moving members already placed, and settle differences one by one (D-060) | Must | `supabase/tests/014_verified_groups.test.sql`, `lib/groups/directory-csv.test.ts`, `e2e/groups.py` | Tested |
 | R-PRF-01 | A member can edit their own profile and cannot edit protected fields (role, verification status) | Must | `supabase/tests/001_identity_rls.test.sql`, `lib/profile/schema.test.ts` | Tested |
 | R-PRF-02 | A profile's visibility (public, IIUC community, private) is enforced by the database | Must | `supabase/tests/001_identity_rls.test.sql`, `003_profiles_directory.test.sql` | Tested |
@@ -34,6 +34,7 @@ Created 2026-11-25. This is the seed for Report Chapter 3.3 and 3.6 and for the 
 | R-MEN-02 | A verified member can request a session; a slot cannot be double-booked | Must | `supabase/tests/005_mentorship.test.sql`, `e2e/mentorship.py` | Tested |
 | R-MEN-03 | A mentor can accept (with a meeting link) or decline; unanswered requests expire after 72 hours | Must | `supabase/tests/005_mentorship.test.sql` | Tested; expiry job not seen firing on schedule |
 | R-MEN-04 | After a session each side leaves feedback that stays hidden until both have submitted | Should | `supabase/tests/005_mentorship.test.sql`, `lib/mentorship/schemas.test.ts` | Tested |
+| R-MEN-06 | Mentoring lists upcoming workshops above one-to-one booking (D-060, D-061) | Should | `e2e/events.py` | Tested |
 | R-MEN-05 | Session reminders and a calendar file | Could | none | Planned |
 | R-JOB-01 | A verified member can post, close and delete a job; a poster has at most 10 active jobs | Should | `supabase/tests/006_jobs.test.sql`, `lib/jobs/schemas.test.ts`, `e2e/jobs.py` | Tested |
 | R-JOB-02 | A verified member can apply once per job, with an optional message, and withdraw | Should | `supabase/tests/006_jobs.test.sql`, `e2e/jobs.py` | Tested |
@@ -44,7 +45,12 @@ Created 2026-11-25. This is the seed for Report Chapter 3.3 and 3.6 and for the 
 | R-NOT-01 | A member sees in-app notifications for mentorship and job events, and no one can read another member's | Should | `supabase/tests/007_notifications.test.sql`, `lib/notifications/text.test.ts`, `e2e/notifications.py` | Tested |
 | R-NOT-02 | Email notifications and reminders | Could | none | Planned; needs the app's own email sender |
 | R-ADM-01 | An admin can be created only by the database owner, never through sign-up | Must | `supabase/tests/001_identity_rls.test.sql`; first admin made by SQL 24 Nov | Tested |
-| R-EVT-01 | Events | Could | none | Planned, may be dropped |
+| R-EVT-01 | A verified member can create a get-together, workshop or other event for all of CSE, their own batch or their own confirmed section; the database copies the audience from their record (D-061) | Must | `supabase/tests/016_events.test.sql` (section 1), `lib/events/schemas.test.ts`, `e2e/events.py` | Tested |
+| R-EVT-02 | An admin approves each event before anyone else sees it, or rejects it with a reason; the title, text and audience cannot change afterwards (D-061) | Must | `supabase/tests/016_events.test.sql` (sections 2 and 5), `e2e/events.py` | Tested |
+| R-EVT-03 | Only an event's audience and admins can see it, and a member who leaves the group loses their seat (D-061) | Must | `supabase/tests/016_events.test.sql` (sections 3 and 6) | Tested |
+| R-EVT-04 | Seats are never given twice, and the waiting list moves up in order (D-061) | Must | `supabase/tests/016_events.test.sql` (section 4), `scripts/events-last-seat.mjs`, `e2e/events.py` | Tested |
+| R-EVT-05 | The online link is shown only to people going, the organiser and admins; names only to the organiser and admins (D-061) | Must | `supabase/tests/016_events.test.sql` (section 4), `e2e/events.py` | Tested |
+| R-EVT-06 | Members are told of decisions, changes, cancellations, a free seat and an event starting within a day (D-061) | Should | `supabase/tests/016_events.test.sql` (sections 2 to 8), `lib/notifications/text.test.ts` | Tested in the app; emails are not switched on |
 
 ## Non-functional requirements
 

@@ -1,0 +1,60 @@
+Events and workshops (D-061): checks, 4 December 2026
+Released to main at 7957a2b. Migrations: event_kinds, events (both applied before the release; they only
+add things). Database: the hosted development database, which is also behind the live site.
+
+CODE
+  npm run lint, npm run typecheck, npm run build   clean
+  npm test                                         31 files, 441 tests, all passed (36 new)
+
+DATABASE
+  CI with file 016 and no migration (run 47220882410): failed, "relation public.event_attendees does not exist".
+  CI with the migration, first try (run 47221220387): failed, PL/pgSQL syntax error in create_event.
+  Second try: failed, the test's graduates skipped the pending step that the transition rules require.
+  After both fixes, on the branch and on main: 15 files, 588 tests, all passed (81 new).
+  Hosted migration text compared with the file by md5: identical (30,474 characters).
+  Hosted database, in rolled-back transactions, beside the demo data: 016 81 of 81, 014 57 of 57 (its rule
+    in_audience was rewritten by this migration). 007 was run in CI only: it picks the first mentor slot in
+    the whole table, so it needs an empty database. The other 12 files were run in CI only.
+  Scheduled jobs, read from cron.job_run_details: expire-events succeeded at 23:00 UTC and remind-events at
+    23:05 UTC on 3 December. There was nothing to expire or remind; that part is shown in file 016.
+  Security advisors: before 4 warnings for functions a signed-in user may call, after 12. The 8 new ones are
+    the event functions. Each checks its caller, and file 016 shows refusals. The older warning about
+    leaked password protection is still there.
+
+TWO MEMBERS, ONE SEAT (scripts/events-last-seat.mjs)
+  20 rounds, 0 wrong. First in: member 1 9 times, member 2 11 times.
+  Each round two signed-in members ask at the same moment; exactly one was going every time.
+
+BROWSER (local dev server, hosted database, accounts of D-059 in a made-up batch 999, 375 px unless said)
+  e2e/events.py   54 checks, 0 failed, run on the final code: create, approve, join, waiting list, moving up,
+                  change, cancel, reject with a reason, use the details again, an admin's own event, all five
+                  lists, axe with no violations and nothing too wide on 8 screens.
+  e2e/names.py    29 checks, 0 failed: Events is in the desktop menu and fits at 768 px; the phone menu is as before.
+  e2e/forms.py    main stage, 0 failed.
+  Both were run before the last change to a card title's weight; events.py was run after it.
+  Screenshots looked at: create, queue, list, event and its management (375 px); list, event, home (1280 px);
+    event (768 px); mentoring (375 px).
+  After the runs: no test account is an admin or in a batch; their events and notifications are gone.
+
+LIVE SITE
+  /help and /privacy show the new wording. /admin/events sends a signed-out visitor to sign in, and /events
+  gives them no event. Signed-in pages were not opened there.
+
+MADE-UP EVENTS (supabase/demo/demo_events.sql)
+  Six, from 8 to 20 December: four for all of CSE (two of them workshops, one full with 3 waiting), one for
+  batch 54, one for batch 54 section E female. They run out on 20 December.
+
+DEPARTURES FROM THE PLAN
+  Brackets round a case inside an if, which PL/pgSQL needs. The test graduates go through a pending check.
+  The browser script waited for a sentence that was also in the form's own hint; it now waits for the error.
+  It also opens every list, which the plan's version did not. Wording: "My section: 55, Section E (female)",
+  "Lab 1, and online", and the sign-up page now names Events. Card titles are bolder.
+
+NOT TESTED
+  A real phone. Emails: the email job is not switched on. e2e/notifications.py: its accounts are not among the
+  lasting ones. An event with hundreds of people. A real section's event read by real members.
+
+LIMITATION FOUND IN REVIEW
+  The place and the online link can change after approval without a second check, as the spec allows. An
+  organiser could therefore put a different link in an approved event. Those going are told, and an admin can
+  cancel it, but no admin is told of the change.
