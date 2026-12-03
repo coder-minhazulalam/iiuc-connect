@@ -73,7 +73,10 @@ async function AccountStatus() {
   const signedIn = user.email ? `Signed in as ${user.email}` : undefined;
   const adminLink =
     profile.role === "admin" ? (
-      <Link href="/admin/verifications">Review verification requests</Link>
+      <span className="flex flex-wrap gap-x-5 gap-y-2">
+        <Link href="/admin/verifications">Review verification requests</Link>
+        <Link href="/admin/directory">Student directory</Link>
+      </span>
     ) : null;
 
   if (!isVerified(profile.verification_status)) {
