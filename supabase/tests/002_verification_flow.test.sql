@@ -63,33 +63,33 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"c0000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
 
 insert into _tap_out (line) select extensions.throws_ok(
-  $$ insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch)
-     values ('document', 'student', 'C200000', 'CSE', '40') $$,
-  '22023', null,
+  $$ insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender)
+     values ('document', 'student', 'C200000', 'CSE', '40', 'D', 'M') $$,
+  '22023', 'invalid verification transition: unverified -> affiliation_pending',
   'a member who has not confirmed their email cannot submit a claim');
 
 select set_config('request.jwt.claims', '{"sub":"c0000000-0000-4000-8000-000000000002","role":"authenticated"}', true);
 
 insert into _tap_out (line) select extensions.lives_ok(
-  $$ insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch)
-     values ('document', 'student', 'C201001', 'CSE', '45') $$,
+  $$ insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender)
+     values ('document', 'student', 'C201001', 'CSE', '45', 'D', 'M') $$,
   'a member with a confirmed email can submit a student claim');
 
 insert into _tap_out (line) select extensions.throws_ok(
-  $$ insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch)
-     values ('document', 'student', 'C201001', 'CSE', '45') $$,
+  $$ insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender)
+     values ('document', 'student', 'C201001', 'CSE', '45', 'D', 'M') $$,
   '23505', null,
   'a member cannot have two open claims');
 
 insert into _tap_out (line) select extensions.throws_ok(
-  $$ insert into public.verification_requests (user_id, method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch)
-     values ('c0000000-0000-4000-8000-000000000003', 'document', 'student', 'C201002', 'CSE', '45') $$,
+  $$ insert into public.verification_requests (user_id, method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender)
+     values ('c0000000-0000-4000-8000-000000000003', 'document', 'student', 'C201002', 'CSE', '45', 'D', 'M') $$,
   '42501', null,
   'a member cannot submit a claim in someone else''s name');
 
 insert into _tap_out (line) select extensions.throws_ok(
-  $$ insert into public.verification_requests (status, method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch)
-     values ('approved', 'document', 'student', 'C201003', 'CSE', '45') $$,
+  $$ insert into public.verification_requests (status, method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender)
+     values ('approved', 'document', 'student', 'C201003', 'CSE', '45', 'D', 'M') $$,
   '42501', null,
   'a member cannot submit a claim that is already approved');
 
@@ -110,8 +110,8 @@ insert into _tap_out (line) select extensions.is(
 
 -- Claim rules enforced by the table itself (run as the owner to skip RLS)
 insert into _tap_out (line) select extensions.throws_ok(
-  $$ insert into public.verification_requests (user_id, method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch)
-     values ('c0000000-0000-4000-8000-000000000003', 'document', 'student', null, 'CSE', '45') $$,
+  $$ insert into public.verification_requests (user_id, method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender)
+     values ('c0000000-0000-4000-8000-000000000003', 'document', 'student', null, 'CSE', '45', 'D', 'M') $$,
   '23514', null,
   'a document claim must include a student ID');
 
@@ -125,8 +125,8 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"c0000000-0000-4000-8000-000000000003","role":"authenticated"}', true);
 
 insert into _tap_out (line) select extensions.throws_ok(
-  $$ insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch)
-     values ('institutional_email', 'student', 'C201002', 'CSE', '45') $$,
+  $$ insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender)
+     values ('institutional_email', 'student', 'C201002', 'CSE', '45', 'D', 'M') $$,
   '42501', null,
   'the institutional-email method is not open yet');
 
@@ -331,8 +331,8 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"c0000000-0000-4000-8000-000000000004","role":"authenticated"}', true);
 
 insert into _tap_out (line) select extensions.lives_ok(
-  $$ insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch)
-     values ('document', 'student', 'C201900', 'EEE', '44') $$,
+  $$ insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender)
+     values ('document', 'student', 'C201900', 'CSE', '44', 'D', 'M') $$,
   'an admin can submit their own claim');
 
 insert into _tap_out (line) select extensions.throws_ok(
@@ -348,8 +348,8 @@ reset role;
 -- -----------------------------------------------------------------------------
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"c0000000-0000-4000-8000-000000000005","role":"authenticated"}', true);
-insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch)
-values ('document', 'student', 'C201004', 'BBA', '46');
+insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender)
+values ('document', 'student', 'C201004', 'CSE', '46', 'D', 'M');
 select set_config('request.jwt.claims', '{"sub":"c0000000-0000-4000-8000-000000000004","role":"authenticated"}', true);
 update public.verification_requests set status = 'rejected', review_notes = 'The photo is unreadable'
  where user_id = 'c0000000-0000-4000-8000-000000000005';
@@ -382,13 +382,13 @@ insert into _tap_out (line) select extensions.is(
   'a rejected member can read the reason');
 
 insert into _tap_out (line) select extensions.lives_ok(
-  $$ insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch)
-     values ('document', 'student', 'C201004', 'BBA', '46') $$,
+  $$ insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender)
+     values ('document', 'student', 'C201004', 'CSE', '46', 'D', 'M') $$,
   'a rejected member can submit a new claim');
 
 select set_config('request.jwt.claims', '{"sub":"c0000000-0000-4000-8000-000000000006","role":"authenticated"}', true);
-insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch)
-values ('document', 'student', 'C201005', 'LAW', '46');
+insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender)
+values ('document', 'student', 'C201005', 'CSE', '46', 'D', 'M');
 
 insert into _tap_out (line) select extensions.lives_ok(
   $$ update public.verification_requests set status = 'cancelled' where user_id = 'c0000000-0000-4000-8000-000000000006' $$,
@@ -419,8 +419,8 @@ insert into _tap_out (line) select extensions.is(
 -- -----------------------------------------------------------------------------
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"c0000000-0000-4000-8000-000000000007","role":"authenticated"}', true);
-insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch)
-values ('document', 'student', 'C201001', 'CSE', '45');
+insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender)
+values ('document', 'student', 'C201001', 'CSE', '45', 'D', 'M');
 select set_config('request.jwt.claims', '{"sub":"c0000000-0000-4000-8000-000000000004","role":"authenticated"}', true);
 
 insert into _tap_out (line) select extensions.throws_ok(
@@ -461,8 +461,8 @@ set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 
 insert into _tap_out (line) select extensions.throws_ok(
-  $$ insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch)
-     values ('document', 'student', 'C201006', 'CSE', '45') $$,
+  $$ insert into public.verification_requests (method, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender)
+     values ('document', 'student', 'C201006', 'CSE', '45', 'D', 'M') $$,
   '42501', null,
   'a signed-out visitor cannot submit a claim');
 
