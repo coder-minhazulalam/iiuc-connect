@@ -16,7 +16,7 @@ The member-facing forms have a new layout matching the approved design (D-057, D
 
 The section called People is now Network (D-056). Piece 1 of the new build order, the directory filters (D-055), is built: department, batch, graduation year, location, industry and open to mentor. Next was profile photos; D-060 replaced that order (see below). `e2e/directory.py` was not rerun: it needs seeded accounts, one of them an admin, with passwords that are public in this repository, on the database behind the live site.
 
-On 4 Dec the scope became CSE only and the build order changed (D-060). Next piece: verified groups, designed in `docs/superpowers/specs/2026-12-04-verified-groups-design.md`, awaiting the owner's review; nothing of it is built.
+On 4 Dec the scope became CSE only and the build order changed (D-060). Next piece: verified groups, designed in `docs/superpowers/specs/2026-12-04-verified-groups-design.md`, approved, with a build plan in `docs/superpowers/plans/2026-12-04-verified-groups.md`; nothing of it is built.
 
 ## Key identifiers
 

@@ -1,6 +1,6 @@
 # Verified groups: design
 
-Date: 4 December 2026 · Decision: D-060 · Status: design approved in chat, this document awaiting the owner's review. Nothing is built.
+Date: 4 December 2026 · Decision: D-060 · Status: approved by the owner on 4 December. Nothing is built. Plan: `docs/superpowers/plans/2026-12-04-verified-groups.md`.
 
 ## Goal
 
@@ -79,8 +79,8 @@ One migration. Every table has row security in the same migration.
 | Function | Who | What |
 |---|---|---|
 | `private.place_from_directory(user, actor, cause)` | Internal only | The only code that writes `member_sections`. Copies the directory's batch and section and writes the event in the same transaction |
-| `import_student_directory(rows jsonb)` | Admin | Adds and corrects rows, all or nothing, then confirms every verified member the directory agrees with. Returns counts: added, changed, unchanged, confirmed, needing attention |
-| `directory_differences()` | Admin | Verified members whose details differ from the directory |
+| `import_student_directory(rows jsonb)` | Admin | Adds and corrects rows, all or nothing, then confirms every verified member the directory agrees with, except the admin running it, who could have written their own row. Returns counts: added, changed, unchanged, confirmed, needing attention |
+| `directory_differences()` | Admin | Verified members whose details differ from the directory, or who are in it but still waiting |
 | `apply_directory_placement(user)` | Admin, not for themselves | Uses the directory's details for one member |
 | `correct_batch(user, batch, reason)` | Admin, not for themselves | Fixes a batch when the ID is not in the directory. Refused when it is |
 | `my_groups()` | Verified member | The caller's own groups, and whether their section is waiting |
@@ -117,7 +117,7 @@ A seed in `supabase/demo/` with IDs that start with `DEMO-`, so no real student 
 Approving this document approves these changes:
 
 1. `cse` becomes `CSE`.
-2. Demo members from BBA, Civil, EEE, English, Law and Pharmacy become CSE. Headlines, bios, jobs and skills that only fit the old subject are rewritten in the demo seed files. No demo member is deleted.
+2. Demo members from BBA, Civil, EEE, English, Law and Pharmacy become CSE. Changed while planning: only the three such members in `demo_data.sql` have their text rewritten. The 64 in `demo_data_more.sql` keep theirs, because that text is the labelled set of the search evaluation (D-045, D-047). No demo member is deleted.
 3. One verified student has batch `2022`. It is cleared, and an admin sets the right number with `correct_batch`.
 4. On 4 December, 3 of the 25 verified students had a student ID on record. Demo students get `DEMO-` IDs. Any other member without an ID stays waiting.
 
