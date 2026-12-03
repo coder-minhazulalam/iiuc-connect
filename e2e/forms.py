@@ -114,6 +114,80 @@ def audit(page, name):
     page.set_viewport_size({"width": 1280, "height": 900})
 
 
+# Where each section's title sits against the first control of that section.
+SIDES = """() => [...document.querySelectorAll("main form .form-section")]
+  .filter((s) => s.getClientRects().length)
+  .map((s) => {
+    const t = s.querySelector(".form-title").getBoundingClientRect();
+    const c = s.querySelector("input, select, textarea").closest("label, .drop, input, select, textarea").getBoundingClientRect();
+    return t.right <= c.left ? "beside" : t.bottom <= c.top ? "above" : "overlap";
+  })"""
+
+# The boards' card: one border around the form, none around that, and a tinted footer.
+CARD = """() => {
+  const form = [...document.querySelectorAll("main form")].find((f) => f.getClientRects().length && f.querySelector(".form-footer"));
+  let around = 0;
+  for (let e = form.parentElement; e && e.tagName !== "MAIN"; e = e.parentElement)
+    if (parseFloat(getComputedStyle(e).borderTopWidth) > 0) around++;
+  const own = parseFloat(getComputedStyle(form).borderTopWidth);
+  const tint = getComputedStyle(form.querySelector(".form-footer")).backgroundColor;
+  return {own, around, tinted: tint !== "rgba(0, 0, 0, 0)"};
+}"""
+
+
+def card(page, name):
+    got = page.evaluate(CARD)
+    check(f"{name}: one card with a tinted footer", got["own"] >= 1 and got["around"] == 0 and got["tinted"], str(got))
+
+
+def sides(page, name):
+    for width, want in ((1280, "beside"), (375, "above")):
+        page.set_viewport_size({"width": width, "height": 900})
+        page.wait_for_timeout(700)
+        got = page.evaluate(SIDES)
+        check(f"{name}: section titles are {want} their fields at {width}", bool(got) and set(got) == {want}, str(got))
+    page.set_viewport_size({"width": 1280, "height": 900})
+
+
+def pinned(page, name, submit, field):
+    """On a phone the buttons stay in reach above the tab bar, and never cover a focused field."""
+    page.set_viewport_size({"width": 375, "height": 740})
+    page.wait_for_timeout(700)
+    form = page.locator("main form:visible").filter(has=page.locator(".form-footer")).first
+    form.evaluate("f => window.scrollTo({top: f.getBoundingClientRect().top + scrollY, behavior: 'instant'})")
+    page.wait_for_timeout(900)
+    button = form.get_by_role("button", name=submit).bounding_box()
+    bar = page.locator('nav[aria-label="Main"]:visible').last.bounding_box()
+    check(f"{name}: on a phone the button is pinned above the tab bar",
+          button["y"] > 370 and button["y"] + button["height"] <= bar["y"] + 0.5, f"button {button['y']:.0f}-{button['y'] + button['height']:.0f}, bar {bar['y']:.0f}")
+    if OUT:
+        page.screenshot(path=str(OUT / f"pinned_{name}_375.png"))
+    page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+    page.wait_for_timeout(500)
+    target = form.get_by_label(field, exact=True)
+    target.evaluate("e => e.focus()")
+    page.wait_for_timeout(900)
+    box = target.bounding_box()
+    foot = form.locator(".form-footer").bounding_box()
+    check(f"{name}: a focused field is not under the pinned buttons", box["y"] + box["height"] <= foot["y"] + 0.5,
+          f"field ends {box['y'] + box['height']:.0f}, buttons start {foot['y']:.0f}")
+    page.set_viewport_size({"width": 1280, "height": 900})
+    page.wait_for_timeout(500)
+    position = form.locator(".form-footer").evaluate("e => getComputedStyle(e).position")
+    check(f"{name}: nothing is pinned on a wide screen", position != "sticky", position)
+
+
+def cancel(page, name, href):
+    links = page.locator("main form:visible .form-footer").get_by_role("link", name="Cancel", exact=True)
+    ok = links.count() == 1 and links.get_attribute("href") == href and links.bounding_box()["height"] >= 43.5
+    check(f"{name}: Cancel in the footer goes back", ok, str(links.count()))
+
+
+def tags(page, name, count):
+    got = page.locator("main form:visible").get_by_text("Optional", exact=True).count()
+    check(f"{name}: optional fields carry a tag", got == count, f"{got}, wanted {count}")
+
+
 def sign_in(browser, number):
     context = browser.new_context(viewport={"width": 1280, "height": 900})
     page = context.new_page()
@@ -181,12 +255,14 @@ def profile(m):
     form = form_with(m, "Headline")
     heads = [h.strip() for h in form.get_by_role("heading").all_inner_texts()]
     check("profile: the form is in named sections", all(h in heads for h in ("Work", "About you", "Links")), ", ".join(heads))
-    gap = m.evaluate(
-        """() => { const set = [...document.querySelectorAll("main form fieldset")].find((f) => f.querySelector("input[name=visibility]"));
-          const title = set.querySelector("legend").getBoundingClientRect();
-          return set.querySelector("input[name=visibility]").closest("label").getBoundingClientRect().top - title.bottom; }"""
-    )
-    check("profile: the group title does not touch its first option", gap >= 8, f"{gap:.0f}px")
+    check("profile: visibility is a fourth section", "Who can find you" in heads, ", ".join(heads))
+    card(m, "profile")
+    sides(m, "profile")
+    cancel(m, "profile", "/profile")
+    check("profile: only one way to cancel", m.get_by_role("link", name="Cancel and go back to your profile").count() == 0)
+    tags(m, "profile", 3)
+    pinned(m, "profile", "Save profile", "GitHub address")
+    form = form_with(m, "Headline")
     form.get_by_label("Headline", exact=True).fill("Forms tester")
     form.get_by_label("GitHub address", exact=True).fill("https://gitlab.com/x")
     form.get_by_role("button", name="Save profile").click()
@@ -227,6 +303,8 @@ def mentoring(m):
     check("day, from and to line up", max(ends) - min(ends) <= 1, str(ends))
     button = form_with(m, "Day").get_by_role("button", name="Add this window").bounding_box()
     check("the add button is level with them, on one line", abs(button["y"] + button["height"] - max(ends)) <= 1 and button["height"] <= 50, str(button))
+    tint = form_with(m, "Most sessions per week").locator(".form-footer").evaluate("e => getComputedStyle(e).backgroundColor")
+    check("mentoring: the settings footer is tinted", tint != "rgba(0, 0, 0, 0)", tint)
     arrow = form_with(m, "Day").get_by_label("Day").evaluate("e => getComputedStyle(e).appearance")
     check("dropdowns use the matching arrow", arrow == "none", arrow)
 
@@ -235,6 +313,12 @@ def job(m):
     goto(m, "/jobs/new")
     record(m, "job")
     audit(m, "job")
+    card(m, "job")
+    sides(m, "job")
+    cancel(m, "job", "/jobs")
+    tags(m, "job", 1)
+    check("job: the location label reads as before", m.get_by_label("Location (optional)", exact=True).count() == 1)
+    pinned(m, "job", "Post this job", "About the job")
     radios = m.locator("main form:visible input[type=radio][name=jobType]")
     check("job: the four types are buttons", radios.count() == 4, str(radios.count()))
     form = form_with(m, "Job title")
@@ -243,10 +327,12 @@ def job(m):
     if radios.count():
         radios.nth(2).check()
     form.get_by_label("About the job").fill("Too short")
+    check("job: the description is counted", form.get_by_text("9 of 3000", exact=True).count() == 1)
     form.get_by_role("button", name="Post this job").click()
     m.locator("main form:visible p[id$='-error']").first.wait_for(timeout=30000)
     if radios.count():
         check("job: the chosen type survives an error", m.locator("main form:visible input[name=jobType][value=internship]").is_checked())
+    check("job: the count survives an error", form_with(m, "Job title").get_by_text("9 of 3000", exact=True).count() == 1)
     summary_jump(m, "job", "About the job", "description")
     audit(m, "job-error")
     form = form_with(m, "Job title")
@@ -270,6 +356,9 @@ def claim(n):
     check("verify: a graduate is asked for a year", form.get_by_label("Year you graduated").count() == 1)
     form.locator("input[name=affiliation][value=student]").check()
     audit(n, "verify")
+    card(n, "verify")
+    sides(n, "verify")
+    pinned(n, "verify", "Send for review", "Batch")
     got = drop(n, "main form input[name=document]", "dropped.pdf", "application/pdf")
     check("verify: a dropped file is taken", got == "dropped.pdf", str(got))
     form = form_with(n, "Student ID")
@@ -290,6 +379,7 @@ def apply_and_request(s, job_path, mentor_path):
     goto(s, job_path)
     record(s, "apply")
     audit(s, "apply")
+    tags(s, "apply", 2)
     got = drop(s, "main form input[name=cv]", "cv.pdf", "application/pdf")
     check("apply: a dropped file is taken", got == "cv.pdf", str(got))
     s.get_by_label("A short message (optional)").fill("Please consider me.")

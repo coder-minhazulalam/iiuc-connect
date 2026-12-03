@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { LinkButton } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -37,7 +36,7 @@ async function NewJob() {
     (me.verification_status === "verified_alumni" || me.verification_status === "trusted_member");
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <PageHeader motif="stairs"
         title="Post a job"
         description={
@@ -47,9 +46,7 @@ async function NewJob() {
         }
       />
       {canPost ? (
-        <Card>
-          <JobForm />
-        </Card>
+        <JobForm />
       ) : (
         <EmptyState
           icon="shield-check"
@@ -58,7 +55,7 @@ async function NewJob() {
           action={<LinkButton href="/verify">Check your verification</LinkButton>}
         />
       )}
-      <Link href="/jobs">Back to jobs</Link>
+      {canPost ? null : <Link href="/jobs">Back to jobs</Link>}
     </div>
   );
 }

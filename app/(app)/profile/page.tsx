@@ -53,7 +53,7 @@ async function Profile({
   // The form is asked for; otherwise the page shows the profile as it is.
   if (params.edit === "1") {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
         <PageHeader motif="ring"
           title="Edit your profile"
           description={
@@ -81,7 +81,6 @@ async function Profile({
             visibility: profile.visibility,
           }}
         />
-        <Link href="/profile">Cancel and go back to your profile</Link>
       </div>
     );
   }

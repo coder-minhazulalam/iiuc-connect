@@ -46,7 +46,8 @@ export function ApplyForm({
       ) : null}
       <Field
         id={`${id}-message`}
-        label="A short message (optional)"
+        label="A short message"
+        optional
         hint="Say why you are a good fit. The graduate who posted this job sees your name and this message."
         error={error}
       >
@@ -62,7 +63,8 @@ export function ApplyForm({
       </Field>
       <Field
         id={`${id}-cv`}
-        label="A CV (optional)"
+        label="A CV"
+        optional
         hint="A PDF up to 2 MB. Send a CV that fits this job. Only you and the person who posted the job can open it."
         error={cvError}
       >

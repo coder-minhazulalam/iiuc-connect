@@ -1,0 +1,25 @@
+D-058 the rest of the approved forms design, 3 December 2026. Local dev server, headless Chromium,
+hosted development database, three lasting test accounts.
+
+e2e/forms.py, new checks on the D-057 forms    19 failed, 123 passed; every failure was a new check
+e2e/forms.py after, main                       142 PASS, 0 failed
+e2e/forms.py after, feedback                   9 PASS, 0 failed
+  new checks: titles beside fields at 1280 px and above them at 375 px; one card with a tinted foot;
+  Cancel links; "Optional" tags; character count before and after a failed send; on a 740 px tall
+  phone screen the buttons sit above the tab bar and do not cover a focused field; nothing pinned
+  on a wide screen
+Field inventory against the D-057 build        names, types, values, labels and options identical on
+                                               all eleven recorded forms
+lint, typecheck, build                         passed
+unit tests                                     25 files, 351 tests passed
+
+One run between these was stopped: three link fields had changed their label text, and the browser
+then lost its network (ERR_NETWORK_IO_SUSPENDED). The labels were put back and the full run repeated.
+
+Not run: e2e/jobs.py, mentorship.py and notifications.py (they need other seeded accounts); the
+reset-password form and resend confirmation; submitting sign-up and forgot-password; the rejected
+verification state on the wider page; real phones and their on-screen keyboards; other browsers; a
+screen reader; the live site by hand. No database change.
+
+Test accounts: kept, at the owner's request. Between runs they are private, not admins, and have no
+job posted (e2e/test_accounts.sql). Their test uploads are removed by the daily purge once a day old.

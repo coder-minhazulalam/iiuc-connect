@@ -26,7 +26,7 @@ export function MentorProfileForm({ profile }: { profile: Profile }) {
   const failed = state.status === "error";
 
   return (
-    <form action={formAction} className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-5">
+    <form action={formAction} className="form-card">
       <ErrorSummary
         message={state.message}
         errors={state.fieldErrors}
@@ -36,6 +36,7 @@ export function MentorProfileForm({ profile }: { profile: Profile }) {
           ["maxSessions", `${id}-max`, "Most sessions per week"],
         ]}
       />
+      <div className="form-pad">
       <Field
         id={`${id}-areas`}
         label="Areas you can help with"
@@ -85,6 +86,7 @@ export function MentorProfileForm({ profile }: { profile: Profile }) {
           defaultChecked={failed ? state.values?.accepting === "on" : (profile?.accepting_requests ?? true)}
         />
       </label>
+      </div>
       </div>
       <div className="form-footer">
         <button type="submit" disabled={pending} className="button button-primary">

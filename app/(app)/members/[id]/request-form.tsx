@@ -71,7 +71,7 @@ export function RequestForm({ slotId }: { slotId: string }) {
           className="field"
         />
       </Field>
-      <Field id={`${id}-q2`} label="A second question (optional)" error={err("question2")}>
+      <Field id={`${id}-q2`} label="A second question" optional error={err("question2")}>
         <input
           id={`${id}-q2`}
           name="question2"
