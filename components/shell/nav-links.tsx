@@ -13,6 +13,7 @@ const items: Item[] = [
   { href: "/dashboard", label: "Home", tab: "Home", icon: "home", match: ["/dashboard"] },
   { href: "/directory", label: "Network", tab: "Network", icon: "users", match: ["/directory", "/members"] },
   { href: "/sessions", label: "Mentoring", tab: "Mentoring", icon: "calendar", match: ["/sessions"] },
+  { href: "/events", label: "Events", tab: "Events", icon: "calendar", match: ["/events"] },
   { href: "/jobs", label: "Jobs", tab: "Jobs", icon: "briefcase", match: ["/jobs"] },
 ];
 
@@ -85,7 +86,7 @@ export function TopNav({ className }: { className?: string }) {
   );
 }
 
-/** Fixed bottom tab bar below md: five places, thumb height, labelled. */
+/** Fixed bottom tab bar below md: five places, thumb height, labelled. Phones reach Events from Home. */
 export function TabBar() {
   const pathname = usePathname();
   return (
@@ -94,7 +95,7 @@ export function TabBar() {
       className="fixed inset-x-0 bottom-0 z-30 border-t border-white/15 bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
-        {[...items, profile].map((item) => {
+        {[...items.filter((item) => item.href !== "/events"), profile].map((item) => {
           const active = isActive(pathname, item);
           return (
             <li key={item.href}>

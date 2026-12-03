@@ -25,7 +25,8 @@ const kept = [
   ["The student list", "The official list of CSE students: student ID, name, batch and section. It includes students who have not joined. We use it only to confirm sections."],
   ["Mentorship", "Mentor settings, session requests (goal and questions), meeting links, session outcomes and feedback."],
   ["Jobs", "Jobs you post, applications you send with their messages, and any CV you attach."],
-  ["Notifications", "A short record of what changed on your sessions and jobs."],
+  ["Events", "Events you create, which ones you join, and an admin's decision on each."],
+  ["Notifications", "A short record of what changed on your sessions, jobs and events."],
 ] as const;
 
 const seen = [
@@ -37,6 +38,9 @@ const seen = [
   ["A job application and its message", "You, the person who posted the job, and admins. The poster can open your profile."],
   ["A CV", "You and the person who posted the job. Admins cannot open it."],
   ["Session requests and feedback", "You, the other person in the session, and admins."],
+  ["An event", "The people it is for: all verified members, one batch or one section. Admins read every event, including a section's, because they approve it."],
+  ["That you are going to an event", "The organiser and admins see your name. Others see only how many are going."],
+  ["An event's online link", "People who are going, the organiser and admins."],
   ["Notifications", "You only."],
 ] as const;
 

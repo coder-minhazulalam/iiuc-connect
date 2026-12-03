@@ -4,20 +4,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { sendEmail } from "@/lib/email";
 import { publicEnv } from "@/lib/env";
 import { isAuthorizedCron, parseCronEnv } from "@/lib/evidence/cron";
+import { EMAILED_KINDS, notificationText } from "@/lib/notifications/text";
 import type { Database } from "@/types/database.types";
-
-// Mirror of lib/notifications/text.ts — inline to avoid a client/server import boundary.
-const NOTIFICATION_TEXT: Record<string, string> = {
-  request_received: "You have a new session request.",
-  request_accepted: "A graduate accepted your session request.",
-  request_declined: "A graduate declined your session request.",
-  request_cancelled: "A session was cancelled.",
-  request_expired: "Your session request expired with no answer.",
-  application_received: "Someone applied to your job.",
-  application_shortlisted: "You were shortlisted for a job.",
-  application_rejected: "A job application was not taken forward.",
-  application_withdrawn: "An applicant withdrew from your job.",
-};
 
 const BATCH = 100; // Resend's free daily limit; the job runs once a day (D-037)
 const WINDOW_MS = 2 * 86_400_000; // two days, because Hobby cron times drift
@@ -54,6 +42,7 @@ export async function GET(request: NextRequest) {
     .from("notifications")
     .select("id, user_id, kind")
     .is("emailed_at", null)
+    .in("kind", EMAILED_KINDS)
     .gte("created_at", new Date(Date.now() - WINDOW_MS).toISOString())
     .order("created_at")
     .limit(BATCH);
@@ -83,7 +72,7 @@ export async function GET(request: NextRequest) {
   for (const row of rows) {
     const to = emailById.get(row.user_id);
     if (!to) continue;
-    const body = NOTIFICATION_TEXT[row.kind] ?? "You have a new notification.";
+    const body = notificationText(row.kind);
     const ok = await sendEmail(to, `IIUC Connect — ${body}`, `${body}\n\nLog in to view it: https://iiuc-connect.vercel.app`);
     if (ok) { sent++; sentIds.push(row.id); }
   }

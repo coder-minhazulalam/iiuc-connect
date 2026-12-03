@@ -22,7 +22,7 @@ const NOTICES = {
   deleted: "Notification deleted.",
 } as const;
 
-const DESCRIPTION = "What changed on your sessions and jobs. All times are Bangladesh time.";
+const DESCRIPTION = "What changed on your sessions, jobs and events. All times are Bangladesh time.";
 
 export default function NotificationsPage({ searchParams }: PageProps<"/notifications">) {
   return (
@@ -92,7 +92,7 @@ async function Notifications({
           <EmptyState
             icon="bell"
             title="Nothing yet."
-            description="You will see session requests, answers and job applications here."
+            description="You will see session requests, job applications and events here."
             action={
               <LinkButton href="/directory" variant="quiet" icon="arrow-right">
                 Find a mentor

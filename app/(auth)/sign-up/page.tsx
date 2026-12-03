@@ -31,7 +31,7 @@ export default function SignUpPage() {
           {[
             "Confirm your email. We send you a link.",
             "Send your student ID, batch, section and a photo or scan of a document. CSE only for now.",
-            "An admin checks it. Then Network, Mentoring and Jobs open up.",
+            "An admin checks it. Then Network, Mentoring, Events and Jobs open up.",
           ].map((step, i) => (
             <li key={step} className="flex gap-3">
               <span

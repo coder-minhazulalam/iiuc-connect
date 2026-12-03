@@ -14,6 +14,197 @@ export type Database = {
   }
   public: {
     Tables: {
+      event_attendees: {
+        Row: {
+          event_id: string
+          joined_at: string
+          state: Database["public"]["Enums"]["attendance_state"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_id: string
+          joined_at?: string
+          state: Database["public"]["Enums"]["attendance_state"]
+          user_id: string
+        }
+        Update: {
+          event_id?: string
+          joined_at?: string
+          state?: Database["public"]["Enums"]["attendance_state"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_attendees_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_attendees_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_decisions: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          event_id: string
+          id: string
+          reason: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          event_id: string
+          id?: string
+          reason?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          event_id?: string
+          id?: string
+          reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_decisions_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_decisions_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_links: {
+        Row: {
+          event_id: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_id: string
+          url: string
+        }
+        Update: {
+          event_id?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_links_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          approved_at: string | null
+          audience: Database["public"]["Enums"]["audience_kind"]
+          batch: string | null
+          created_at: string
+          department: string | null
+          description: string
+          ends_at: string
+          going_count: number
+          id: string
+          online: boolean
+          organiser_id: string | null
+          place: string | null
+          reminded_at: string | null
+          seats: number | null
+          section_gender: string | null
+          section_letter: string | null
+          speaker: string | null
+          starts_at: string
+          status: Database["public"]["Enums"]["event_status"]
+          title: string
+          topic: string | null
+          type: Database["public"]["Enums"]["event_type"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          audience: Database["public"]["Enums"]["audience_kind"]
+          batch?: string | null
+          created_at?: string
+          department?: string | null
+          description: string
+          ends_at: string
+          going_count?: number
+          id?: string
+          online: boolean
+          organiser_id?: string | null
+          place?: string | null
+          reminded_at?: string | null
+          seats?: number | null
+          section_gender?: string | null
+          section_letter?: string | null
+          speaker?: string | null
+          starts_at: string
+          status?: Database["public"]["Enums"]["event_status"]
+          title: string
+          topic?: string | null
+          type: Database["public"]["Enums"]["event_type"]
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          audience?: Database["public"]["Enums"]["audience_kind"]
+          batch?: string | null
+          created_at?: string
+          department?: string | null
+          description?: string
+          ends_at?: string
+          going_count?: number
+          id?: string
+          online?: boolean
+          organiser_id?: string | null
+          place?: string | null
+          reminded_at?: string | null
+          seats?: number | null
+          section_gender?: string | null
+          section_letter?: string | null
+          speaker?: string | null
+          starts_at?: string
+          status?: Database["public"]["Enums"]["event_status"]
+          title?: string
+          topic?: string | null
+          type?: Database["public"]["Enums"]["event_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_organiser_id_fkey"
+            columns: ["organiser_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_applications: {
         Row: {
           applicant_id: string
@@ -25,6 +216,7 @@ export type Database = {
           status: Database["public"]["Enums"]["application_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           applicant_id?: string
           created_at?: string
@@ -75,6 +267,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company: string
           created_at?: string
@@ -116,6 +309,7 @@ export type Database = {
           section_letter: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           confirmed_at?: string
           section_gender: string
@@ -147,6 +341,7 @@ export type Database = {
           start_time: string
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           end_time: string
@@ -183,6 +378,7 @@ export type Database = {
           max_sessions_per_week: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accepting_requests?: boolean
           bio?: string | null
@@ -219,6 +415,7 @@ export type Database = {
           starts_at: string
           status: Database["public"]["Enums"]["slot_status"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -259,6 +456,7 @@ export type Database = {
           slot_id: string
           status: Database["public"]["Enums"]["request_status"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_minutes: number
@@ -323,6 +521,7 @@ export type Database = {
           read_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           emailed_at?: string | null
@@ -364,6 +563,7 @@ export type Database = {
           reason: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           cause: Database["public"]["Enums"]["placement_cause"]
@@ -415,6 +615,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           institutional_email?: string | null
@@ -474,6 +675,7 @@ export type Database = {
           verification_status: Database["public"]["Enums"]["verification_status"]
           visibility: Database["public"]["Enums"]["profile_visibility"]
         }
+        ComputedFields: never
         Insert: {
           affiliation?: Database["public"]["Enums"]["affiliation"] | null
           avatar_path?: string | null
@@ -546,6 +748,7 @@ export type Database = {
           reviewer_id: string
           session_id: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -601,6 +804,7 @@ export type Database = {
           starts_at: string
           status: Database["public"]["Enums"]["session_status"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_minutes: number
@@ -659,6 +863,7 @@ export type Database = {
           student_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           batch: string
           department?: string
@@ -689,6 +894,7 @@ export type Database = {
           storage_path: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -735,6 +941,7 @@ export type Database = {
           to_status: Database["public"]["Enums"]["verification_status"]
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
@@ -791,6 +998,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           claimed_affiliation: Database["public"]["Enums"]["affiliation"]
           claimed_batch?: string | null
@@ -853,9 +1061,29 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: undefined
       }
+      cancel_event: {
+        Args: { p_event: string; p_note?: string }
+        Returns: undefined
+      }
       correct_batch: {
         Args: { p_batch: string; p_reason: string; p_user_id: string }
         Returns: undefined
+      }
+      create_event: {
+        Args: {
+          p_audience: Database["public"]["Enums"]["audience_kind"]
+          p_description: string
+          p_ends_at: string
+          p_link?: string
+          p_place?: string
+          p_seats?: number
+          p_speaker?: string
+          p_starts_at: string
+          p_title: string
+          p_topic?: string
+          p_type: Database["public"]["Enums"]["event_type"]
+        }
+        Returns: string
       }
       cv_purge_candidates: {
         Args: { p_limit?: number }
@@ -864,21 +1092,12 @@ export type Database = {
           reason: string
         }[]
       }
-      evidence_purge_candidates: {
-        Args: { p_limit?: number; p_retention_days?: number }
-        Returns: {
-          document_id: string
-          path: string
-          reason: string
-        }[]
-      }
-      import_student_directory: { Args: { p_rows: Json }; Returns: Json }
-      mark_evidence_purged: {
-        Args: { p_document_ids: string[] }
-        Returns: number
+      decide_event: {
+        Args: { p_approve: boolean; p_event: string; p_note?: string }
+        Returns: undefined
       }
       directory_differences: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           confirmed: boolean
           directory_batch: string
@@ -892,14 +1111,41 @@ export type Database = {
         }[]
       }
       directory_filter_options: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           field: string
           value: string
         }[]
       }
+      event_people: {
+        Args: { p_event: string }
+        Returns: {
+          full_name: string
+          open_profile: boolean
+          state: Database["public"]["Enums"]["attendance_state"]
+          user_id: string
+        }[]
+      }
+      evidence_purge_candidates: {
+        Args: { p_limit?: number; p_retention_days?: number }
+        Returns: {
+          document_id: string
+          path: string
+          reason: string
+        }[]
+      }
+      import_student_directory: { Args: { p_rows: Json }; Returns: Json }
+      join_event: {
+        Args: { p_event: string }
+        Returns: Database["public"]["Enums"]["attendance_state"]
+      }
+      leave_event: { Args: { p_event: string }; Returns: undefined }
+      mark_evidence_purged: {
+        Args: { p_document_ids: string[] }
+        Returns: number
+      }
       my_groups: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           batch: string
           department: string
@@ -908,6 +1154,7 @@ export type Database = {
           section_waiting: boolean
         }[]
       }
+      my_place_in_line: { Args: { p_event: string }; Returns: number }
       search_members: {
         Args: {
           p_filters?: Json
@@ -934,8 +1181,8 @@ export type Database = {
       }
       search_members_hybrid: {
         Args: {
-          p_filters?: Json
           p_embedding: string
+          p_filters?: Json
           p_limit?: number
           p_min_centred?: number
           p_min_similarity?: number
@@ -960,12 +1207,31 @@ export type Database = {
           total: number
         }[]
       }
+      update_event: {
+        Args: {
+          p_ends_at: string
+          p_event: string
+          p_link?: string
+          p_place?: string
+          p_seats?: number
+          p_starts_at: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       affiliation: "student" | "alumni"
       application_status: "submitted" | "shortlisted" | "rejected" | "withdrawn"
+      attendance_state: "going" | "waiting"
       audience_kind: "community" | "batch" | "section"
       document_kind: "student_id_card" | "certificate" | "transcript" | "other"
+      event_status:
+        | "waiting"
+        | "approved"
+        | "rejected"
+        | "expired"
+        | "cancelled"
+      event_type: "gathering" | "workshop" | "other"
       job_status: "active" | "closed"
       job_type: "full_time" | "part_time" | "internship" | "contract"
       notification_kind:
@@ -978,6 +1244,14 @@ export type Database = {
         | "application_shortlisted"
         | "application_rejected"
         | "application_withdrawn"
+        | "event_approved"
+        | "event_rejected"
+        | "event_expired"
+        | "event_changed"
+        | "event_cancelled"
+        | "event_place_free"
+        | "event_reminder"
+        | "event_new"
       placement_cause:
         | "approval"
         | "directory_import"
@@ -1135,8 +1409,11 @@ export const Constants = {
     Enums: {
       affiliation: ["student", "alumni"],
       application_status: ["submitted", "shortlisted", "rejected", "withdrawn"],
+      attendance_state: ["going", "waiting"],
       audience_kind: ["community", "batch", "section"],
       document_kind: ["student_id_card", "certificate", "transcript", "other"],
+      event_status: ["waiting", "approved", "rejected", "expired", "cancelled"],
+      event_type: ["gathering", "workshop", "other"],
       job_status: ["active", "closed"],
       job_type: ["full_time", "part_time", "internship", "contract"],
       notification_kind: [
@@ -1149,6 +1426,14 @@ export const Constants = {
         "application_shortlisted",
         "application_rejected",
         "application_withdrawn",
+        "event_approved",
+        "event_rejected",
+        "event_expired",
+        "event_changed",
+        "event_cancelled",
+        "event_place_free",
+        "event_reminder",
+        "event_new",
       ],
       placement_cause: [
         "approval",
