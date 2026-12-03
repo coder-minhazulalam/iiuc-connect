@@ -8,6 +8,7 @@ import { Alert, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
+import { sectionCode } from "@/lib/groups/section";
 import { createClient } from "@/lib/supabase/server";
 import { DOCUMENT_KIND_LABELS, EVIDENCE_MAX_BYTES } from "@/lib/verification/claim";
 
@@ -46,7 +47,7 @@ async function VerifyContent() {
     supabase
       .from("verification_requests")
       .select(
-        "status, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_graduation_year, review_notes, created_at, verification_documents(kind)",
+        "status, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender, claimed_graduation_year, review_notes, created_at, verification_documents(kind)",
       )
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
@@ -91,7 +92,7 @@ async function VerifyContent() {
             <ul className="cascade mt-3 grid gap-2 text-muted sm:grid-cols-2">
               {[
                 "Your student ID",
-                "Your department and batch",
+                "Your batch and section, for example 55 and 4DM",
                 "Your graduation year, if you have graduated",
                 `A photo or scan of your student ID card, certificate or transcript (JPG, PNG, WebP or PDF, up to ${EVIDENCE_MAX_BYTES / 1024 / 1024} MB)`,
               ].map((item) => (
@@ -127,6 +128,11 @@ async function VerifyContent() {
               <Item label="Student ID">{latest.claimed_student_id}</Item>
               <Item label="Department">{latest.claimed_department}</Item>
               <Item label="Batch">{latest.claimed_batch}</Item>
+              {latest.claimed_section_letter && latest.claimed_section_gender ? (
+                <Item label="Section">
+                  {sectionCode(latest.claimed_section_letter, latest.claimed_section_gender)}
+                </Item>
+              ) : null}
               {latest.claimed_graduation_year ? (
                 <Item label="Graduated">{latest.claimed_graduation_year}</Item>
               ) : null}

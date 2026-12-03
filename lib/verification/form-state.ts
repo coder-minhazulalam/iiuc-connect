@@ -3,8 +3,8 @@ export type ClaimField =
   | "fullName"
   | "affiliation"
   | "studentId"
-  | "department"
   | "batch"
+  | "section"
   | "graduationYear"
   | "documentKind"
   | "document";

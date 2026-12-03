@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+import { BATCH, STUDENT_ID, parseSection } from "@/lib/groups/section";
+
+/** The only department open for now (D-060). The database holds new claims to it. */
+export const DEPARTMENT = "CSE";
+
 /** Largest evidence file accepted. Matches the storage bucket's own limit. */
 export const EVIDENCE_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -43,11 +48,15 @@ export const claimSchema = z
       .string({ error: "Enter your student ID." })
       .trim()
       .toUpperCase()
-      .regex(/^[A-Z0-9][A-Z0-9/-]{1,18}[A-Z0-9]$/, {
+      .regex(STUDENT_ID, {
         error: "Use 3 to 20 letters, numbers, / or -.",
       }),
-    department: text("your department", 2, 80),
-    batch: text("your batch", 1, 20),
+    batch: z
+      .string({ error: "Enter your batch." })
+      .trim()
+      .regex(BATCH, { error: "Enter the batch number only, for example 55." }),
+    // Required for students, optional for graduates (checked below).
+    section: z.string().trim().nullish(),
     // Absent for students: FormData.get gives null for a field not on the form.
     graduationYear: z.string().trim().nullish(),
     documentKind: z.enum(DOCUMENT_KINDS, {
@@ -55,6 +64,13 @@ export const claimSchema = z
     }),
   })
   .superRefine((claim, ctx) => {
+    if (claim.section ? !parseSection(claim.section) : claim.affiliation === "student") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["section"],
+        message: "Enter your section as on your routine, for example 4DM.",
+      });
+    }
     if (claim.affiliation !== "alumni") return;
 
     const year = claim.graduationYear ?? "";
@@ -73,6 +89,7 @@ export const claimSchema = z
   })
   .transform((claim) => ({
     ...claim,
+    section: claim.section ? parseSection(claim.section) : null,
     graduationYear:
       claim.affiliation === "alumni" ? Number(claim.graduationYear) : undefined,
   }));
