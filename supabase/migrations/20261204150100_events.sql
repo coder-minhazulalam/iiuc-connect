@@ -355,7 +355,7 @@ begin
                        where x.organiser_id = me.id and x.status in ('waiting', 'approved') and x.ends_at > now()) >= 3 then
     raise exception 'too many events' using errcode = '54000';
   end if;
-  if p_starts_at < now() + case when v_admin then interval '1 hour' else interval '24 hours' end then
+  if p_starts_at < now() + (case when v_admin then interval '1 hour' else interval '24 hours' end) then
     raise exception 'starts too soon' using errcode = '22023';
   end if;
   if p_starts_at > now() + interval '180 days' then
