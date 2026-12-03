@@ -3327,6 +3327,10 @@ def at(days, hour):
     return day.replace(hour=hour, minute=0).strftime("%Y-%m-%dT%H:%M")
 
 
+def soon(hours):
+    return (datetime.datetime.now(DHAKA) + datetime.timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M")
+
+
 def goto(page, path):
     page.goto(path if path.startswith("http") else BASE + path)
     page.wait_for_load_state("networkidle")
@@ -3404,8 +3408,8 @@ with sync_playwright() as p:
     check("a place or a link is needed", "place" in org.locator("p[id$='-place-error']").inner_text())
     check("what was typed is kept", org.get_by_label("Title").input_value() == "E2E section evening")
     fill(org, "E2E section evening", "^My section", days=0, link=LINK, seats="1")
-    org.get_by_label("Starts", exact=True).fill(at(0, 23))
-    org.get_by_label("Ends", exact=True).fill(at(1, 1))
+    org.get_by_label("Starts", exact=True).fill(soon(2))
+    org.get_by_label("Ends", exact=True).fill(soon(3))
     send(org)
     org.get_by_text("at least 24 hours from now, so an admin has time to check it.").first.wait_for(timeout=30000)
     check("a start too soon is refused in plain words", org.locator("form [role=alert]").count() == 1)
@@ -3537,6 +3541,8 @@ returning id;
 3. `python e2e/names.py` with `NAMES_EMAIL=tmp-forms-2@example.com`, expected 0 failed.
 4. `python e2e/forms.py main` with its own blocks, because Home and Mentoring changed.
 
+`e2e/notifications.py` is not run: it needs three older accounts with passwords that are not among the lasting ones (D-059). `events.py` reads the new notifications on screen and file 007 covers the rest. Say so in the evidence.
+
 Finish with the "after" block and confirm that no `e2ef4000-` account is an admin, has an event or is in batch 999.
 
 - [ ] **Step 5: Add the made-up events to the hosted database**
@@ -3560,7 +3566,7 @@ git commit -m "Check events in the browser; add made-up events for testers (D-06
 
 - [ ] **Step 1: Everything green on the branch**
 
-Run: `npm run lint; npm run typecheck; npm test; npm run build`, push, and read both CI jobs. Run files 016 and 014 on the hosted database through `execute_sql` in their rolled-back transactions. Run the security advisor.
+Run: `npm run lint; npm run typecheck; npm test; npm run build`, push, and read both CI jobs. Run files 016, 014 and 007 on the hosted database through `execute_sql` in their rolled-back transactions. Run the security advisor.
 
 - [ ] **Step 2: Review the branch**
 
