@@ -417,6 +417,7 @@ set local role authenticated;
 -- The mentee may close it too since D-062 (017_loop.test.sql); anyone else may not.
 select public._as(3);
 update public.sessions set status = 'completed' where id = (select v from _ctx where k = 'sess2');
+select public._as(2);
 insert into _tap_out (line) select extensions.is(
   (select status::text from public.sessions where id = (select v from _ctx where k = 'sess2')), 'scheduled',
   'another member cannot close the session');
