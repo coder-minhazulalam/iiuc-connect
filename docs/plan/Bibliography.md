@@ -64,13 +64,48 @@ Official documents, with the date you opened them: Supabase, *Row Level Security
 | N8 | Z. Li, X. Zhang, Y. Zhang, D. Long, P. Xie, and M. Zhang, "Towards general text embeddings with multi-stage contrastive learning," 2023, *arXiv:2308.03281*. | The GTE family, to which the model gte-small belongs (D-045) | abstract | |
 | N9 | J. Mu, S. Bhat, and P. Viswanath, "All-but-the-top: Simple and effective postprocessing for word representations," 2018, *arXiv:1702.01417*. | Subtracting the average vector, as the search does (D-047). The paper also removes other directions, which this project does not | abstract | |
 
+### Added on 4 December from Perplexity's answers, each checked again
+
+Perplexity found these or pointed to them. Claude looked every one up at Crossref or opened the paper.
+
+**Identity checks and trust (2.4).** The studies are about tweets, news comments and shop reviews, not alumni networks, and most found little or no effect of a badge. So the report must **not** say that a "Verified" mark makes members trust each other more. What IIUC Connect can claim is narrower: the check decides who may enter and read profiles.
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| V1 | T. Vaidya, D. Votipka, M. L. Mazurek, and M. Sherr, "Does being verified make you more credible? Account verification's effect on tweet credibility," in *Proc. CHI Conf. Human Factors Comput. Syst.*, 2019, pp. 1–13, doi: 10.1145/3290605.3300755. | Two studies (748 and 2,041 people): a verified mark had no significant effect on willingness to share or act on a tweet; most people tell authentic from credible | document, in part | |
+| V2 | J. Geels, P. Graßl, H. Schraffenberger, M. Tanis, and M. Kleemans, "Virtual lab coats: The effects of verified source information on social media post credibility," *PLOS ONE*, vol. 19, no. 5, Art. no. e0302323, 2024, doi: 10.1371/journal.pone.0302323. | Two experiments (525 and 590 people) with checked employer or role: after an explanation, people mixed up authentic with credible, and believed a checked role even where it did not matter. Closest to "IIUC graduate, verified". It disagrees in part with V1; say so | abstract | |
+| V3 | A. Moore, R. Fredheim, D. Wyss, and S. Beste, "Deliberation and identity rules: The effect of anonymity, pseudonyms and real-name requirements on the cognitive complexity of online news comments," *Political Stud.*, vol. 69, no. 1, pp. 45–65, 2021, doi: 10.1177/0032321719891385. | 45 million comments: more complex after accounts had to be authenticated, less after the move to real names through Facebook. Found by Claude | abstract | |
+| V4 | L. T. Nguyen, T. J. Hess, Z. J. Sheffler, and Y. Liu, "Mixed messages: An examination of reviewer badges and consumer trust with online review platforms," *AIS Trans. Hum.-Comput. Interact.*, vol. 16, no. 2, pp. 237–271, 2024, doi: 10.17705/1thci.00206. | The one study here where a verified badge did increase trust, in online shopping | abstract | |
+| V5 | S. Edgerly and E. K. Vraga, "The blue check of credibility: Does account verification matter when evaluating news on Twitter?," *Cyberpsychol., Behav., Social Netw.*, vol. 22, no. 4, pp. 283–287, 2019, doi: 10.1089/cyber.2018.0475. | People paid little attention to the mark | abstract | |
+| V6 | L. Rösner and N. C. Krämer, "Verbal venting in the social web: Effects of anonymity and group norms on aggressive language use in online comments," *Social Media + Society*, vol. 2, no. 3, 2016, doi: 10.1177/2056305116664220. | Anonymity had no direct effect on aggressive language; the tone of others did. Supports having rules and reports as well as checked names | abstract | |
+
+**Rules inside the database (2.6, thesis claim 2).**
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| D1 | S. Rizvi, A. Mendelzon, S. Sudarshan, and P. Roy, "Extending query rewriting techniques for fine-grained access control," in *Proc. ACM SIGMOD Int. Conf. Manage. Data*, 2004, pp. 551–562, doi: 10.1145/1007568.1007631. | **The main argument for the design:** rules in application code must be repeated in every application and are easy to leave holes in; rules in the database avoid this | document, in part | |
+| D2 | G. Kabra, R. Ramamurthy, and S. Sudarshan, "Redundancy and information leakage in fine-grained access control," in *Proc. ACM SIGMOD Int. Conf. Manage. Data*, 2006, pp. 133–144, doi: 10.1145/1142473.1142489. | The costs: extra checks slow queries, and user-defined functions and error messages can leak. Tested on Microsoft SQL Server | abstract | |
+| D3 | K. Eykholt, A. Prakash, and B. Mozafari, "Ensuring authorized updates in multi-user database-backed applications," in *Proc. 26th USENIX Secur. Symp.*, 2017, pp. 1445–1462. [Online]. Available: https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/eykholt | Why web applications often cannot use the database's own rules: they share connections. In a survey of popular applications, 21% of the tables on average needed a join to know whose row it is. On PostgreSQL, rules with joins were about ten times slower than the authors' system | document, in part | |
+| D4 | F. Sun, L. Xu, and Z. Su, "Static detection of access control vulnerabilities in web applications," in *Proc. 20th USENIX Secur. Symp.*, 2011. [Online]. Available: https://static.usenix.org/event/sec11/tech/full_papers/Sun.pdf | Missing checks in application code are common and dangerous. The page numbers were not found | document, in part | |
+
+**Slow phones and networks (2.7, thesis claim 5).** No study measured in Bangladesh was found for this list; say that instead of implying it.
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| W1 | M. Dasari, S. Vargas, A. Bhattacharya, A. Balasubramanian, S. R. Das, and M. Ferdman, "Impact of device performance on mobile Internet QoE," in *Proc. Internet Meas. Conf.*, 2018, pp. 1–7, doi: 10.1145/3278532.3278533. | **The strongest one:** web browsing suffers much more from a cheap phone than video does, because it depends on processor speed | abstract | |
+| W2 | M. Chaqfeh *et al.*, "To block or not to block: Accelerating mobile web pages on-the-fly through JavaScript classification," in *Proc. Int. Conf. Inf. Commun. Technol. Develop. (ICTD)*, 2022, pp. 1–12, doi: 10.1145/3572334.3572397. | JavaScript is a bottleneck on cheap phones; leaving out what is not needed halved the loading time of 500 popular pages | abstract | |
+| W3 | Y. Zaki, J. Chen, T. Pötsch, T. Ahmad, and L. Subramanian, "Dissecting web latency in Ghana," in *Proc. Internet Meas. Conf.*, 2014, pp. 241–248, doi: 10.1145/2663716.2663748. | In Ghana, from 2012 to 2014, name lookups, redirects and secure connections cost more than bandwidth | abstract | |
+| W4 | M. H. M. Bhuiyan, M. Varvello, C.-A. Staicu, and Y. Zaki, "Digital disparities: A comparative web measurement study across economic boundaries," in *Proc. ACM Web Conf.*, 2025, pp. 1889–1900, doi: 10.1145/3696410.3714647. | 200,000 pages in 20 countries: pages in developing regions are smaller, but less well built and less secure. Look in the paper whether Bangladesh is one of the 20 | abstract | |
+
+Not used: A. Pandey *et al.*, WWW 2025, doi: 10.1145/3696410.3714584 (a new page language); M. Guarnieri and D. Basin, *Proc. VLDB Endow.*, 2014, doi: 10.14778/2732977.2733003 (theory of query answering).
+
 ## 2. Figures: what may be written
 
 | In the plan or the proposal | Verdict |
 |---|---|
 | "Unemployment among tertiary-educated youth rose from 9.7% in 2013 to 27.8% in 2022" | **Wrong.** It is the share of all unemployed people who are tertiary-educated youth. Write: "Tertiary-educated youth made up 27.8% of all unemployed people in 2022, up from 9.7% in 2013 [B5]." |
 | "World Bank (2024), *Graduate Unemployment in Bangladesh*" (proposal) | No such report was found. The figure comes from B5 |
-| "13.5% graduate unemployment, 885,000 graduates (BBS 2024)" | Reported by the press (B6). Open the survey before the report is printed: Bangladesh Bureau of Statistics, *Labour Force Survey 2024*, Sept. 2025, at bbs.gov.bd under "Labour and Employment". Its site could not be read from here because of a faulty certificate. Note the page and table |
+| "13.5% graduate unemployment, 885,000 graduates (BBS 2024)" | Reported by the press (B6). Open the survey before the report is printed: Bangladesh Bureau of Statistics, *Labour Force Survey 2024*, Sept. 2025, at bbs.gov.bd under "Labour and Employment". Neither Claude nor Perplexity could open the PDF, so one of the authors has to download it. Note the page and table |
 | "Nearly three times the national average" | **Leave out for now.** The press gives 4.48% and 3.66% as the national rate, so it could be three or almost four times |
 | "58% find their network helpful, against 9% nationally" (proposal) | **Do not use.** The 58% is the seller's own survey of its own users. The 9% is a 2018 Strada-Gallup survey of graduates in the United States |
 | "Over 90% use mobile internet" | Fine with B3 |
