@@ -21,7 +21,7 @@ values ('a8000000-0000-4000-8000-000000000001', '00000000-0000-0000-0000-0000000
 -- with its file already removed by hand, 5 decided 31 days ago and already marked.
 insert into public.verification_requests (id, user_id, method, claimed_affiliation, status, decided_at, created_at)
 select ('a8100000-0000-4000-8000-00000000000' || n)::uuid, 'a8000000-0000-4000-8000-000000000001',
-       'document', 'student', s::public.verification_request_status, d, now() - interval '40 days'
+       'document', 'alumni', s::public.verification_request_status, d, now() - interval '40 days'
   from (values (1, 'rejected', now() - interval '31 days'), (2, 'rejected', now() - interval '29 days'),
                (3, 'pending', null), (4, 'withdrawn', now() - interval '31 days'),
                (5, 'rejected', now() - interval '31 days')) v(n, s, d);
