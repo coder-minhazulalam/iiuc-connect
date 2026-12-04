@@ -1,0 +1,245 @@
+What the registries answered on 4 December 2026 (task D7). Crossref (api.crossref.org) for DOIs and titles; arXiv for preprints. Abstracts are left out.
+Lines under ###### are title searches: the first answers, right or wrong, as they came. The verdicts are in docs/plan/Bibliography.md.
+
+[R1] ['Networking via LinkedIn: An examination of usage and career benefits']
+   AUTH ['Joanna Davis', 'Hans-Georg Wolff', 'Monica L. Forret', 'Sherry E. Sullivan']
+   IN ['Journal of Vocational Behavior'] vol 118 no None pp 103396 | [[2020, 4]] print [[2020, 4]] | Elsevier BV | 10.1016/j.jvb.2020.103396 | journal-article
+   retracted False
+[R2] ['Scientific Production on LinkedIn: A Bibliometric Review']
+   AUTH ['Mohammad Sadegh Khorshidi', 'José M. Merigó', 'Ghassan Beydoun']
+   IN ['Business and Professional Communication Quarterly'] vol None no None pp 23294906251345075 | [[2025, 6, 26]] print None | SAGE Publications | 10.1177/23294906251345075 | journal-article
+   retracted False
+[M2] ['Mentor-spotting: recommending expert mentors to mentees for live trouble-shooting in Codementor']
+   AUTH ['Cheng-Te Li']
+   IN ['Knowledge and Information Systems'] vol 61 no 2 pp 799-820 | [[2019, 1, 1]] print [[2019, 11]] | Springer Science and Business Media LLC | 10.1007/s10115-018-1298-3 | journal-article
+   retracted False
+[M3] ['Digital platforms and entrepreneurial support: a field experiment in online mentoring']
+   AUTH ['Saurabh A. Lall', 'Li-Wei Chen', 'Dyana P. Mason']
+   IN ['Small Business Economics'] vol 61 no 2 pp 631-654 | [[2022, 10, 25]] print [[2023, 8]] | Springer Science and Business Media LLC | 10.1007/s11187-022-00704-8 | journal-article
+   retracted False
+[M4] ['Development and satisfaction of a mentoring-match algorithm']
+   AUTH ['Tolu O. Oyesanya', 'Julie Faieta', 'Stephanie L. Silveira', 'Alison M. Cogan', 'Monique R. Pappadis', 'Zaccheus J. Ahonle', 'Deborah Backus', 'Stephanie Kolakowsky-Hayner', 'Pamela Roberts']
+   IN ['Mentoring &amp; Tutoring: Partnership in Learning'] vol 33 no 4 pp 485-500 | [[2025, 6, 30]] print [[2025, 8, 8]] | Informa UK Limited | 10.1080/13611267.2025.2519908 | journal-article
+   retracted False
+[T3] ['An Approach to Trust Based on Social Networks']
+   AUTH ['Vincenza Carchiolo', 'Alessandro Longheu', 'Michele Malgeri', 'Giuseppe Mangioni', 'Vincenzo Nicosia']
+   IN ['Lecture Notes in Computer Science', 'Web Information Systems Engineering – WISE 2007'] vol None no None pp 50-61 | [[None]] print None | Springer Berlin Heidelberg | 10.1007/978-3-540-76993-4_5 | book-chapter
+   retracted False
+[T4] ['GroupTrust: Finding Trust-based Group Structures in Social Communities']
+   AUTH ['Antonello Comi', 'Lidia Fotia', 'Fabrizio Messina', 'Domenico Rosaci', 'Giuseppe M. L. Sarné']
+   IN ['Studies in Computational Intelligence', 'Intelligent Distributed Computing X'] vol None no None pp 143-152 | [[2016, 10, 8]] print [[2017]] | Springer International Publishing | 10.1007/978-3-319-48829-5_14 | book-chapter
+   retracted False
+[P1] NOT IN CROSSREF 10.1109/MOBILESo.2017.7 None
+[P1b] ['Assessing the Impact of Service Workers on the Energy Efficiency of Progressive Web Apps']
+   AUTH ['Ivano Malavolta', 'Giuseppe Procaccianti', 'Paul Noorland', 'Petar Vukmirovic']
+   IN ['2017 IEEE/ACM 4th International Conference on Mobile Software Engineering and Systems (MOBILESoft)'] vol None no None pp 35-45 | [[2017, 5]] print [[2017, 5]] | IEEE | 10.1109/mobilesoft.2017.7 | proceedings-article
+   retracted False
+[P2] ['Evaluating the impact of caching on the energy consumption and performance of progressive web apps']
+   AUTH ['Ivano Malavolta', 'Katerina Chinnappan', 'Lukas Jasmontas', 'Sarthak Gupta', 'Kaveh Ali Karam Soltany']
+   IN ['Proceedings of the IEEE/ACM 7th International Conference on Mobile Software Engineering and Systems'] vol None no None pp 109-119 | [[2020, 7, 13]] print [[2020, 7, 13]] | ACM | 10.1145/3387905.3388593 | proceedings-article
+   retracted False
+[P3] ['What is in a Web View'] ['An Analysis of Progressive Web App Features When the Means of Web Access is not a Web Browser']
+   AUTH ['Thomas Steiner']
+   IN ["Companion of the The Web Conference 2018 on The Web Conference 2018  - WWW '18"] vol None no None pp 789-796 | [[2018]] print [[2018]] | ACM Press | 10.1145/3184558.3188742 | proceedings-article
+   retracted False
+[P4] ['Pride and Prejudice in Progressive Web Apps'] ['Abusing Native App-like Features in Web Applications']
+   AUTH ['Jiyeon Lee', 'Hayeon Kim', 'Junghwan Park', 'Insik Shin', 'Sooel Son']
+   IN ['Proceedings of the 2018 ACM SIGSAC Conference on Computer and Communications Security'] vol None no None pp 1731-1746 | [[2018, 10, 15]] print [[2018, 10, 15]] | ACM | 10.1145/3243734.3243867 | proceedings-article
+   retracted False
+[S1] ['Security and Efficiency Analysis of One Time Password Techniques']
+   AUTH ['Ioannis Tzemos', 'Apostolos P. Fournaris', 'Nicolas Sklavos']
+   IN ['Proceedings of the 20th Pan-Hellenic Conference on Informatics'] vol None no None pp 1-5 | [[2016, 11, 10]] print [[2016, 11, 10]] | ACM | 10.1145/3003733.3003791 | proceedings-article
+   retracted False
+[S2] ['HTOTP: Honey Time-Based One-Time Passwords']
+   AUTH ['Zixuan Ding', 'Ding Wang']
+   IN ['IEEE Transactions on Information Forensics and Security'] vol 20 no None pp 4438-4453 | [[2025]] print [[2025]] | Institute of Electrical and Electronics Engineers (IEEE) | 10.1109/tifs.2025.3550075 | journal-article
+   retracted False
+[S3] ['Analyzing the Security of OTP 2FA in the Face of Malicious Terminals']
+   AUTH ['Ahmed Tanvir Mahdad', 'Mohammed Jubur', 'Nitesh Saxena']
+   IN ['Lecture Notes in Computer Science', 'Information and Communications Security'] vol None no None pp 97-115 | [[2021]] print [[2021]] | Springer International Publishing | 10.1007/978-3-030-86890-1_6 | book-chapter
+   retracted False
+[AG1] ['From Traditional to Agile Methodologies in Software Project Management Education: A Case Study']
+   AUTH ['Mickael Fonseca Santos', 'Ricardo Angelo Filipe', 'Joao Carlos Cunha']
+   IN ['Proceedings of the 2024 16th International Conference on Education Technology and Computers'] vol None no None pp 491-497 | [[2024, 9, 18]] print [[2024, 9, 18]] | ACM | 10.1145/3702163.3702460 | proceedings-article
+   retracted False
+###### A1: Alumni mentoring as a bridge to philanthropy Gallo Cownie
+[A1] ['Alumni gratitude and academics: implications for engagement']
+   AUTH ['Fiona Cownie', 'Maria Gallo']
+   IN ['Journal of Further and Higher Education'] vol 45 no 6 pp 788-802 | [[2020, 9, 25]] print [[2021, 7, 3]] | Informa UK Limited | 10.1080/0309877x.2020.1820457 | journal-article
+   retracted False
+[A1] ['Beyond Philanthropy: Recognising the value of alumni to benefit higher education institutions']
+   AUTH ['Maria Gallo']
+   IN ['Tertiary Education and Management'] vol 18 no 1 pp 41-55 | [[2012, 3]] print [[2012, 3]] | Springer Science and Business Media LLC | 10.1080/13583883.2011.611892 | journal-article
+###### A2: Leveraging Alumni Networks: An Examination of Communication Strategies in Higher Education Institutions
+[A2] ['Leveraging Alumni Networks: An Examination of Communication Strategies in Higher Education Institutions']
+   AUTH ['Ronelle Lyson', 'Nisha Ramlutchman', 'Paulene Naidoo']
+   IN ['E-Journal of Humanities, Arts and Social Sciences'] vol None no None pp 3041-3051 | [[2025, 11, 21]] print None | Noyam Publishers | 10.38159/ehass.202561211 | journal-article
+   retracted False
+[A2] ['Leveraging Communication Strategies to Foster Sustainability Integration in Higher Education Institutions'] ['']
+   AUTH ['Archan Mitra', 'Ruma Roy']
+   IN ['Barriers and Opportunities in Education for Immigrants and Refugees'] vol None no None pp 161-194 | [[2025, 10, 16]] print [[2025, 10, 16]] | IGI Global Scientific Publishing | 10.4018/979-8-3373-3586-5.ch006 | book-chapter
+###### A3: Engaging Pre-Alumni and Alumni Through Alumni Activities and Traditions: KTU Real Case
+[A3] ['Alumni activities']
+   AUTH []
+   IN ['The Engaging Manager'] vol None no None pp None | [[None]] print None | Palgrave Macmillan | 10.1057/9781137273871.0009 | book-chapter
+   retracted False
+[A3] ['Alumni activities']
+   AUTH ['Adrian Furnham']
+   IN ['The Engaging Manager'] vol None no None pp 38-40 | [[2012]] print [[2012]] | Palgrave Macmillan UK | 10.1057/9781137273871_7 | book-chapter
+###### A4: Engaging Alumni: Remaining Connected, Not Just Reconnecting
+[A4] ['Alumni activities']
+   AUTH []
+   IN ['The Engaging Manager'] vol None no None pp None | [[None]] print None | Palgrave Macmillan | 10.1057/9781137273871.0009 | book-chapter
+   retracted False
+[A4] ['Staying Connected'] ['Engaging Alumni and Students to Digitize the Carl “Pappy” Fehr Choral Music Collection']
+   AUTH []
+   IN ['Outreach'] vol None no None pp 47-60 | [[2014]] print [[2014]] | Rowman & Littlefield | 10.5040/9798216505082.ch-4 | other
+###### A5: Building Stronger Ties With Alumni Through Facebook to Increase Volunteerism and Charitable Giving
+[A5] ['Building Stronger Ties With Alumni Through Facebook to Increase Volunteerism and Charitable Giving']
+   AUTH ['Harmonie Farrow', 'Y. Connie Yuan']
+   IN ['Journal of Computer-Mediated Communication'] vol 16 no 3 pp 445-464 | [[2011, 4]] print [[2011, 4]] | Oxford University Press (OUP) | 10.1111/j.1083-6101.2011.01550.x | journal-article
+   retracted False
+[A5] ['Does Online Fundraising Increase Charitable Giving? A Nationwide Field Experiment on Facebook']
+   AUTH ['Maja Adena', 'Anselm Hager']
+   IN None vol None no None pp None | [[2024]] print None | Elsevier BV | 10.2139/ssrn.4739903 | posted-content
+###### A6: Lifelong good soldiers of higher education institutions alumni
+[A6] ['Lifelong good soldiers of higher education institutions: driving factors and obstructions of alumni loyalty']
+   AUTH ['Shih-Hao Wu', 'Stephen Chi-Tsun Huang', 'Ching-Yi Daphne Tsai']
+   IN ['Service Business'] vol 16 no 2 pp 331-357 | [[2022, 1, 21]] print [[2022, 6]] | Springer Science and Business Media LLC | 10.1007/s11628-021-00475-4 | journal-article
+   retracted False
+[A6] ['Lifelong learning and higher education in the German context – organisational change in higher education institutions?']
+   AUTH ['Gudrun Hessler']
+   IN ['Widening Participation and Lifelong Learning'] vol 18 no 1 pp 46-60 | [[2016, 2, 20]] print [[2016, 2, 20]] | The Open University | 10.5456/wpll.18.1.46 | journal-article
+###### M1: Development of a Novel Mentorship Platform to foster relationships between women in medicine
+[M1] ['Development of a Novel Mentorship Platform to Foster Relational Mentoring, Empowered Vulnerability, and Professional Identity Formation in Undergraduate Medical Education']
+   AUTH ['Jie Jane Chen', 'Jonathan J. Kusner', 'Fidencio Saldaña', 'Jennifer Potter']
+   IN ['Academic Medicine'] vol 96 no 11 pp 1580-1585 | [[2021, 5, 4]] print [[2021, 11]] | Oxford University Press (OUP) | 10.1097/acm.0000000000004152 | journal-article
+   retracted False
+[M1] ['Beyond the ivory tower: reciprocal relationships between scientific research, communication, and mentorship']
+   AUTH ['Christopher R. Madan']
+   IN None vol None no None pp None | [[2017, 5, 27]] print None | F1000 Research Ltd | 10.7490/f1000research.1114114.1 | posted-content
+###### T1: Surfing a Web of Trust: Reputation and Reciprocity on CouchSurfing.com
+[T1] ['Surfing a Web of Trust: Reputation and Reciprocity on CouchSurfing.com']
+   AUTH ['Debra Lauterbach', 'Hung Truong', 'Tanuj Shah', 'Lada Adamic']
+   IN ['2009 International Conference on Computational Science and Engineering'] vol None no None pp 346-353 | [[2009]] print [[2009]] | IEEE | 10.1109/cse.2009.345 | proceedings-article
+   retracted False
+[T1] ['Homogeneity, Trust, and Reciprocity: Three Keys to the Sustainable Hospitality Exchange of Couchsurfing']
+   AUTH ['Yaping Liu', 'Linlin Nie', 'Li Li']
+   IN ['Tourism Analysis'] vol 21 no 2 pp 145-157 | [[2016, 5, 11]] print [[2016, 5, 11]] | Cognizant, LLC | 10.3727/108354216x14559233984610 | journal-article
+###### T2: Using Local Trust for Forming Cohesive Social Structures in Virtual Communities
+[T2] ['Using Local Trust for Forming Cohesive Social Structures in Virtual Communities']
+   AUTH ['Lidia Fotia', 'Fabrizio Messina', 'Domenico Rosaci', 'Giuseppe M L Sarné']
+   IN ['The Computer Journal'] vol 60 no 11 pp 1717-1727 | [[2017, 8, 22]] print [[2017, 11, 1]] | Oxford University Press (OUP) | 10.1093/comjnl/bxx072 | journal-article
+   retracted False
+[T2] ['Trust Modeling in a Virtual Organization Using Social Network Metrics'] ['']
+   AUTH ['Grzegorz Kolaczek']
+   IN ['Virtual Communities'] vol None no None pp 1179-1189 | [[None]] print None | IGI Global | 10.4018/978-1-60960-100-3.ch405 | book-chapter
+###### E1: Engagement, compliance and retention with a gamified online social networking physical activity intervention
+[E1] ['Engagement, compliance and retention with a gamified online social networking physical activity intervention']
+   AUTH ['Jillian Ryan', 'Sarah Edney', 'Carol Maher']
+   IN ['Translational Behavioral Medicine'] vol 7 no 4 pp 702-708 | [[2017, 5, 18]] print [[2017, 12]] | Oxford University Press (OUP) | 10.1007/s13142-017-0499-8 | journal-article
+   retracted False
+[E1] ['Predicting Engagement and Retention During an Online Theory-Based Intervention to Promote Physical Activity Among Inactive Parent-Child Dyads']
+   AUTH ['Daniel John Phipps', 'weldon green', 'Taru Lintunen', 'Martin S Hagger', 'Keegan Phillip Knittle']
+   IN None vol None no None pp None | [[2025, 4, 18]] print None | Center for Open Science | 10.31219/osf.io/z4uye_v1 | posted-content
+###### AG2: Incorporation of Agile Development Methodology into a Capstone Software Engineering Project Course
+[AG2] ['Incorporation of Agile Development Methodology into a Capstone Software Engineering Project']
+   AUTH ['Jon G. Kuhl']
+   IN ['2014 ASEE North Midwest Section Conference: Engineering Something More'] vol None no None pp None | [[2014, 10, 13]] print None | University of Iowa | 10.17077/aseenmw2014.1013 | proceedings-article
+   retracted False
+[AG2] ['Introducing agile into a software development Capstone project']
+   AUTH ['C. Coupal', 'K. Boechler']
+   IN ["Agile Development Conference (ADC'05)"] vol None no None pp 289-297 | [[None]] print None | IEEE Comput. Soc | 10.1109/adc.2005.32 | proceedings-article
+###### R4: Development and Implementation of a Web-Based Alumni Portal for the University of Antique Tario-Lim Memorial Campus
+[R4] ['The Creative Hand Weavers of Antique: An Ethnographic Case Study']
+   AUTH ['University of Antique - Tario Lim Memorial Campus, Tibiao, Antique, Philippines', 'Julie Zulueta', 'Kendra Mae Anastacio', 'University of Antique - Tario Lim Memorial Campus, Tibiao, Antique, Philippines']
+   IN ['Business, Education, Social Sciences, and Technology'] vol 1 no 1 pp 227-232 | [[2025, 7, 19]] print None | Innocon Publishing | 10.69478/best2025v1n1a033 | journal-article
+   retracted False
+[R4] ['Web Based Student Alumni Portal']
+   AUTH []
+   IN ['Journal of Xidian University'] vol 14 no 6 pp None | [[2020, 6, 26]] print [[2020, 6, 26]] | Engineering Skill Development | 10.37896/jxu14.6/315 | journal-article
+ARXIV http://arxiv.org/abs/2308.03281v1 | Towards General Text Embeddings with Multi-stage Contrastive Learning | Zehan Li ; Xin Zhang ; Yanzhao Zhang ; Dingkun Long ; Pengjun Xie ; Meishan Zhang | 2023-08-07T03:52:59Z |
+ARXIV http://arxiv.org/abs/2308.13296v1 | Gender Gaps in Online Social Connectivity, Promotion and Relocation Reports on LinkedIn | Ghazal Kalhor ; Hannah Gardner ; Ingmar Weber ; Ridhi Kashyap | 2023-08-25T10:43:30Z |
+ARXIV http://arxiv.org/abs/1506.05272v1 | Software development practices in academia: a case study comparison | Derek Groen ; Xiaohu Guo ; James A. Grogan ; Ulf D. Schiller ; James M. Osborne | 2015-06-17T10:42:41Z |
+ARXIV http://arxiv.org/abs/2409.03309v1 | Innovation in Education: Developing and Assessing Gamification in the University of the Philippines Open University Massive Open Online Courses | Cecille Moldez ; Mari Anjeli Crisanto ; Ma Gian Rose Cerdeña ; Diego S. Maranan ; Roberto Figueroa | 2024-09-05T07:27:48Z | 10.5281/zenodo.13691445 AJODL 16(1)(2024) 27-42
+ARXIV http://arxiv.org/abs/1205.5373v2 | An Adaptive XP-based approach to Agile Development | Gang Liao ; Lei Liu ; Lian Luo | 2012-05-24T08:55:38Z |
+[R4] NOT IN CROSSREF 10.33472/AFJBS.6.Si2.2024.2051-2603 None
+[RRF] ['Reciprocal rank fusion outperforms condorcet and individual rank learning methods']
+   AUTH ['Gordon V. Cormack', 'Charles L A Clarke', 'Stefan Buettcher']
+   IN ['Proceedings of the 32nd international ACM SIGIR conference on Research and development in information retrieval'] vol None no None pp 758-759 | [[2009, 7, 19]] print [[2009, 7, 19]] | ACM | 10.1145/1571941.1572114 | proceedings-article
+   retracted False
+[BALOG] ['Expertise Retrieval']
+   AUTH ['Krisztian Balog', 'Yi Fang', 'Maarten de Rijke', 'Pavel Serdyukov', 'Luo Si']
+   IN ['Foundations and Trends® in Information Retrieval'] vol 6 no 2-3 pp 127-256 | [[2012, 8, 30]] print [[2012, 8, 30]] | Emerald | 10.1561/1500000024 | journal-article
+   retracted False
+[RBAC] ['Role-based access control models']
+   AUTH ['R.S. Sandhu', 'E.J. Coyne', 'H.L. Feinstein', 'C.E. Youman']
+   IN ['Computer'] vol 29 no 2 pp 38-47 | [[1996]] print [[1996]] | Institute of Electrical and Electronics Engineers (IEEE) | 10.1109/2.485845 | journal-article
+   retracted False
+[BANGOR] ['An Empirical Evaluation of the System Usability Scale']
+   AUTH ['Aaron Bangor', 'Philip T. Kortum', 'James T. Miller']
+   IN ['International Journal of Human–Computer Interaction'] vol 24 no 6 pp 574-594 | [[2008, 7, 29]] print [[2008, 7, 29]] | Informa UK Limited | 10.1080/10447310802205776 | journal-article
+   retracted False
+[SUSbook] ['Usability Evaluation In Industry']
+   AUTH []
+   IN [] vol None no None pp None | [[1996, 6, 11]] print None | CRC Press | 10.1201/9781498710411 | reference-book
+   retracted False
+[RETRO] ['The System Usability Scale: Past, Present, and Future']
+   AUTH ['James R. Lewis']
+   IN ['International Journal of Human–Computer Interaction'] vol 34 no 7 pp 577-590 | [[2018, 3, 30]] print [[2018, 7, 3]] | Informa UK Limited | 10.1080/10447318.2018.1455307 | journal-article
+   retracted False
+[GTEx] NOT IN CROSSREF 10.48550/arXiv.2308.03281 None
+[ZOBEL] ['Inverted files for text search engines']
+   AUTH ['Justin Zobel', 'Alistair Moffat']
+   IN ['ACM Computing Surveys'] vol 38 no 2 pp 6 | [[2006, 7, 25]] print [[2006, 7, 25]] | Association for Computing Machinery (ACM) | 10.1145/1132956.1132959 | journal-article
+   retracted False
+[NIELSEN] ['A mathematical model of the finding of usability problems']
+   AUTH ['Jakob Nielsen', 'Thomas K. Landauer']
+   IN ["Proceedings of the SIGCHI conference on Human factors in computing systems  - CHI '93"] vol None no None pp 206-213 | [[1993]] print [[1993]] | ACM Press | 10.1145/169059.169166 | proceedings-article
+   retracted False
+[TYPO] ['Techniques for automatically correcting words in text']
+   AUTH ['Karen Kukich']
+   IN ['ACM Computing Surveys'] vol 24 no 4 pp 377-439 | [[1992, 12]] print [[1992, 12]] | Association for Computing Machinery (ACM) | 10.1145/146370.146380 | journal-article
+   retracted False
+[A2b] ['Leveraging Alumni Networks: An Examination of Communication Strategies in Higher Education Institutions']
+   AUTH ['Ronelle Lyson', 'Nisha Ramlutchman', 'Paulene Naidoo']
+   IN ['E-Journal of Humanities, Arts and Social Sciences'] vol None no None pp 3041-3051 | [[2025, 11, 21]] print None | Noyam Publishers | 10.38159/ehass.202561211 | journal-article
+   retracted False
+###### SUS
+[SUS] ["SUS: A 'Quick and Dirty' Usability Scale"]
+   AUTH []
+   IN ['Usability Evaluation In Industry'] vol None no None pp 207-212 | [[1996, 6, 11]] print [[1996, 6, 11]] | CRC Press | 10.1201/9781498710411-35 | book-chapter
+[SUS] ["'Quick and Dirty' Usability Tests"]
+   AUTH []
+   IN ['Usability Evaluation In Industry'] vol None no None pp 125-132 | [[1996, 6, 11]] print [[1996, 6, 11]] | CRC Press | 10.1201/9781498710411-24 | book-chapter
+[SUS] ["Getting the Most out of 'Quick and Dirty' User Interface Simulations"]
+   AUTH []
+   IN ['Usability Evaluation In Industry'] vol None no None pp 139-146 | [[1996, 6, 11]] print [[1996, 6, 11]] | CRC Press | 10.1201/9781498710411-26 | book-chapter
+[SUS] ['Issues for Usability Evaluation in Industry: Seminar Discussions']
+   AUTH []
+   IN ['Usability Evaluation In Industry'] vol None no None pp 255-262 | [[1996, 6, 11]] print [[1996, 6, 11]] | CRC Press | 10.1201/9781498710411-42 | book-chapter
+[SUS] ['Do-it-Yourself Usability Evaluation: Guiding Software Developers to Usability']
+   AUTH []
+   IN ['Usability Evaluation In Industry'] vol None no None pp 77-84 | [[1996, 6, 11]] print [[1996, 6, 11]] | CRC Press | 10.1201/9781498710411-17 | book-chapter
+###### SKILLS
+[SKILLS] ['An assessment of graduates skills gap for sustainable employability during the 4IR in Bangladesh']
+   AUTH ['Md Jahangir Alam', 'Shiblee Noman', 'Md Nurul Islam Mujib', 'Wasik Sajid Khan']
+   IN ['Social Sciences &amp; Humanities Open'] vol 12 no None pp 101780 | [[2025]] print [[2025]] | Elsevier BV | 10.1016/j.ssaho.2025.101780 | journal-article
+[SKILLS] ['4th Industrial Revolution: Skills Sets for Employability of Business Graduates in Bangladesh']
+   AUTH ['Assistant Professor & MBA Coordinator, Department of Business Administration, Leading University, Bangladesh.', 'Wahida Akther']
+   IN ['International Journal of Multidisciplinary Research and Analysis'] vol 05 no 10 pp None | [[2022, 10, 12]] print None | Everant Journals | 10.47191/ijmra/v5-i10-18 | journal-article
+[SKILLS] ['The Importance of Soft Skills: A Comprehensive Study on the Employability of Business Graduates in Bangladesh']
+   AUTH []
+   IN ['European Economic Letters'] vol None no None pp None | [[2023]] print None | Science Research Society | 10.52783/eel.v13i3.331 | journal-article
+[SKILLS] ['Economics Graduates’ Skills and Employability']
+   AUTH ['Inna Pomorina']
+   IN None vol None no None pp None | [[2012, 12, 10]] print None | The Economics Network | 10.53593/n3482a | report
+[SKILLS] ['Employers’ Assessment of Graduates’ Utilization of Employability Skills: Influence on Organizational Growth and Sustainable Development in Nigeria']
+   AUTH ['Agboola Bolapeju Mary']
+   IN ['Discourse and Communication for Sustainable Education'] vol 13 no 1 pp 63-76 | [[2022, 6, 1]] print [[2022, 6, 1]] | Walter de Gruyter GmbH | 10.2478/dcse-2022-0006 | journal-article
+
+arXiv 1702.01417v2: All-but-the-Top: Simple and Effective Postprocessing for Word Representations | Jiaqi Mu, Suma Bhat, Pramod Viswanath | 2017-02-05, revised 2018-03-19
+Crossref 10.1145/321796.321811: The String-to-String Correction Problem | Robert A. Wagner, Michael J. Fischer | Journal of the ACM 21(1), 168-173, 1974
+
+Opened at their own address: B1 to B6, A1, A3, A4, A6, R4, T1 and the official documents (HTTP 200). B5 is the World Bank's PDF: page 36, 'Tertiary educated unemployed youth as a share of the total unemployed rose significantly from 9.7 percent in 2013 to 27.8 percent in 2022'.
+Not opened: bbs.gov.bd (its certificate cannot be verified), so the Labour Force Survey 2024 was not read. Full texts behind a paywall.

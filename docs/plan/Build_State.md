@@ -30,6 +30,8 @@ The testing kit is ready (T1.1, T1.2, D-069): five cards, about 40 minutes, one 
 
 The real site (separate database, switch, invitations; B9 to B15) waits until the thesis is defended and is not part of the report (D-071).
 
+The bibliography is checked (D7): use only `docs/plan/Bibliography.md`. **For the authors:** open every source before citing it, and get the Labour Force Survey 2024 from bbs.gov.bd.
+
 **What is done and what is next is kept in `docs/plan/Tasks.md` (D-064).** This file records the state in words; "Next up" below is history.
 
 ## Key identifiers
@@ -83,7 +85,7 @@ The real site (separate database, switch, invitations; B9 to B15) waits until th
 1. CI is green on `b95a687`. From now on: lint, typecheck and unit tests before every push to `main`, and read the CI result after (a broken push reaches the testers).
 2. PWA, performance and security pass (28 Nov). Email notifications and reminders once the app's server has the Gmail sender (a Vercel environment setting).
 3. Negative control for `005_mentorship.test.sql` (a deliberately broken policy must fail it).
-4. Citation audit of the v1 bibliography → `Bibliography.md`. Known wrong: A5 (Farrow and Yuan), M3 (Lall, Chen and Mason). Suspect: R2, A2, M1, M2. Trace problem-statement statistics to primary sources.
+4. Citation audit of the v1 bibliography: done on 4 December 2026 (D7), see `Bibliography.md`.
 
 ## Waiting on the team
 

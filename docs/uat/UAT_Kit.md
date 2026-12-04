@@ -126,7 +126,7 @@ Hand this over with the word "system" replaced by "website". Each item is 1 (str
 9. I felt very confident using the website.
 10. I needed to learn a lot of things before I could get going with this website.
 
-Scoring is in `sus_score.py`: odd items score minus 1, even items 5 minus the answer, sum times 2.5, giving 0 to 100. A score near 68 is the commonly cited average; report the mean, the range and n, and do not call the result "good" or "bad" from five or ten people.
+Scoring is in `sus_score.py`: odd items score minus 1, even items 5 minus the answer, sum times 2.5, giving 0 to 100. Report the mean, the range and n, and do not call the result "good" or "bad" from five or ten people.
 
 ## 6. Consent form
 

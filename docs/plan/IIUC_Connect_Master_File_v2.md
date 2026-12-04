@@ -19,7 +19,7 @@ IIUC Connect is a verified alumni and professional networking platform for Inter
 
 ## 3. Problem statement — figures pending source audit
 
-The v1 unemployment figures (13.5%, 885,000, 9.7% → 27.8%) have no matching bibliography entry and disagree with source B1. No figure enters the report until traced to a primary source with a page number.
+The v1 unemployment figures (13.5%, 885,000, 9.7% → 27.8%) have no matching bibliography entry and disagree with source B1. No figure enters the report until traced to a primary source with a page number. Audited on 4 December 2026: `Bibliography.md`, section 2, says which figures may be written and how (the 9.7% and 27.8% are a share of the unemployed, not a rate).
 
 ## 4. Scope, in priority order
 
