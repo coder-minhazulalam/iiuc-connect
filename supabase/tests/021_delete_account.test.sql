@@ -12,7 +12,7 @@ create temp table _tap_out (seq serial primary key, line text not null);
 grant all on _tap_out to public;
 grant all on sequence _tap_out_seq_seq to public;
 
-insert into _tap_out (line) select extensions.plan(51);
+insert into _tap_out (line) select extensions.plan(57);
 
 create function pg_temp.act(n int) returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -32,6 +32,13 @@ create function pg_temp.event(t text) returns uuid language sql security definer
 $$;
 create function pg_temp.tries(n int) returns int language sql security definer as $$
   select count(*)::int from private.deletion_attempts where user_id = pg_temp.person(n);
+$$;
+
+create function pg_temp.del(p text) returns text language plpgsql as $$
+begin
+  perform public.try_my_password(p);
+  return public.delete_my_account();
+end;
 $$;
 
 insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at, encrypted_password)
@@ -118,34 +125,50 @@ insert into storage.objects (bucket_id, name, created_at) values
 -- -----------------------------------------------------------------------------
 -- 1. Who may ask, and the password
 -- -----------------------------------------------------------------------------
-insert into _tap_out (line) select extensions.ok(not has_function_privilege('anon', 'public.delete_my_account(text)', 'execute'), 'a visitor cannot ask');
+-- Two calls: the first counts the try and answers nothing, the second acts on it.
+insert into _tap_out (line) select extensions.ok(
+  not has_function_privilege('anon', 'public.delete_my_account()', 'execute')
+  and not has_function_privilege('anon', 'public.try_my_password(text)', 'execute'), 'a visitor cannot ask');
 insert into _tap_out (line) select extensions.ok(not has_table_privilege('authenticated', 'private.deletion_attempts', 'select, insert, update, delete'), 'a member cannot touch the list of tries');
+insert into _tap_out (line) select extensions.is(
+  (select pg_get_function_result('public.try_my_password(text)'::regprocedure)), 'void', 'trying a password answers nothing, so undoing it teaches nothing');
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"role":"authenticated"}', true);
-insert into _tap_out (line) select extensions.throws_ok($$ select public.delete_my_account('right 3') $$, '42501', null, 'nor can a call by nobody');
+insert into _tap_out (line) select extensions.throws_ok($$ select public.try_my_password('right 3') $$, '42501', null, 'nor can a call by nobody');
+insert into _tap_out (line) select extensions.throws_ok($$ select public.delete_my_account() $$, '42501', null, 'in either step');
 
 select pg_temp.act(3);
-insert into _tap_out (line) select extensions.is(public.delete_my_account('wrong'), 'wrong_password', 'a wrong password is refused');
-insert into _tap_out (line) select extensions.is(public.delete_my_account('right 4'), 'wrong_password', 'so is another member''s');
-insert into _tap_out (line) select extensions.is(public.delete_my_account(''), 'wrong_password', 'and none');
-insert into _tap_out (line) select extensions.is(public.delete_my_account(null), 'wrong_password', 'and null');
+insert into _tap_out (line) select extensions.is(public.delete_my_account(), 'wrong_password', 'without a password nothing happens');
+insert into _tap_out (line) select extensions.is(pg_temp.del('wrong'), 'wrong_password', 'a wrong password is refused');
+insert into _tap_out (line) select extensions.is(pg_temp.del('right 4'), 'wrong_password', 'so is another member''s');
+insert into _tap_out (line) select extensions.is(pg_temp.del(''), 'wrong_password', 'and none');
+insert into _tap_out (line) select extensions.is(pg_temp.del(null), 'wrong_password', 'and null');
 insert into _tap_out (line) select extensions.is(pg_temp.tries(3), 4, 'each is counted');
 insert into _tap_out (line) select extensions.ok(pg_temp.there(3), 'the account is still there');
 insert into _tap_out (line) select extensions.is(
   (select count(*)::int from public.sessions where status = 'scheduled' and mentee_id = pg_temp.person(3)), 1, 'so is the coming session');
 insert into _tap_out (line) select extensions.is(pg_temp.notices(4, 'request_cancelled'), 0, 'and nobody was told anything');
-insert into _tap_out (line) select extensions.is(public.delete_my_account('wrong'), 'wrong_password', 'a fifth wrong one');
-insert into _tap_out (line) select extensions.is(public.delete_my_account('right 3'), 'too_many', 'the sixth try in an hour is refused, also with the right password');
+insert into _tap_out (line) select extensions.is(pg_temp.del('wrong'), 'too_many', 'after the fifth wrong one they have to wait');
+insert into _tap_out (line) select extensions.is(pg_temp.del('right 3'), 'too_many', 'also with the right password');
 insert into _tap_out (line) select extensions.ok(pg_temp.there(3) and pg_temp.tries(3) = 5, 'which deletes nothing and does not make the wait longer');
 select pg_temp.act(5);
-insert into _tap_out (line) select extensions.is(public.delete_my_account('wrong'), 'wrong_password', 'someone else''s tries are their own');
+insert into _tap_out (line) select extensions.is(pg_temp.del('wrong'), 'wrong_password', 'someone else''s tries are their own');
+-- A right password counts for a minute, and not after a wrong one.
+select public.try_my_password('right 5');
+reset role;
+update private.deletion_attempts set tried_at = now() - interval '2 minutes' where user_id = pg_temp.person(5) and matched;
+set local role authenticated;
+insert into _tap_out (line) select extensions.is(public.delete_my_account(), 'wrong_password', 'a right password counts only for a minute');
+select public.try_my_password('right 5');
+insert into _tap_out (line) select extensions.is(pg_temp.del('wrong'), 'wrong_password', 'and not after a wrong one');
+insert into _tap_out (line) select extensions.ok(pg_temp.there(5), 'they are still there');
 
 -- -----------------------------------------------------------------------------
 -- 2. Who is refused
 -- -----------------------------------------------------------------------------
 select pg_temp.act(6);
-insert into _tap_out (line) select extensions.throws_ok($$ select public.delete_my_account('right 6') $$, '22023', 'suspended', 'a suspended member cannot delete their account');
+insert into _tap_out (line) select extensions.throws_ok($$ select pg_temp.del('right 6') $$, '22023', 'suspended', 'a suspended member cannot delete their account');
 insert into _tap_out (line) select extensions.ok(pg_temp.there(6) and exists (select 1 from public.my_suspension()), 'and stays suspended');
 
 -- -----------------------------------------------------------------------------
@@ -155,7 +178,7 @@ reset role;
 update private.deletion_attempts set tried_at = now() - interval '61 minutes' where user_id = pg_temp.person(3);
 set local role authenticated;
 select pg_temp.act(3);
-insert into _tap_out (line) select extensions.is(public.delete_my_account('right 3'), 'deleted', 'after an hour the right password works');
+insert into _tap_out (line) select extensions.is(pg_temp.del('right 3'), 'deleted', 'after an hour the right password works');
 reset role;
 insert into _tap_out (line) select extensions.is(
   (select count(*)::int from auth.users where id = pg_temp.person(3)) + (select count(*)::int from public.profiles where id = pg_temp.person(3))
@@ -195,7 +218,7 @@ insert into _tap_out (line) select extensions.ok(
 set local role authenticated;
 select pg_temp.act(3);
 insert into _tap_out (line) select extensions.is((select count(*)::int from public.profiles), 0, 'a token that is still valid reads no one');
-insert into _tap_out (line) select extensions.throws_ok($$ select public.delete_my_account('right 3') $$, '42501', null, 'and cannot ask again');
+insert into _tap_out (line) select extensions.throws_ok($$ select pg_temp.del('right 3') $$, '42501', null, 'and cannot ask again');
 insert into _tap_out (line) select extensions.throws_ok(
   $$ select public.send_report('member', pg_temp.person(4), 'spam', null) $$, '42501', null, 'nor do anything else');
 
@@ -203,7 +226,7 @@ insert into _tap_out (line) select extensions.throws_ok(
 -- 4. The graduate goes
 -- -----------------------------------------------------------------------------
 select pg_temp.act(4);
-insert into _tap_out (line) select extensions.is(public.delete_my_account('right 4'), 'deleted', 'a graduate with times, a job and events can go');
+insert into _tap_out (line) select extensions.is(pg_temp.del('right 4'), 'deleted', 'a graduate with times, a job and events can go');
 reset role;
 insert into _tap_out (line) select extensions.ok(not pg_temp.there(4), 'the account is gone');
 insert into _tap_out (line) select extensions.is(
@@ -222,10 +245,10 @@ insert into _tap_out (line) select extensions.ok(
 -- -----------------------------------------------------------------------------
 set local role authenticated;
 select pg_temp.act(7);
-insert into _tap_out (line) select extensions.is(public.delete_my_account('right 7'), 'deleted', 'someone who never verified can go');
+insert into _tap_out (line) select extensions.is(pg_temp.del('right 7'), 'deleted', 'someone who never verified can go');
 
 select pg_temp.act(1);
-insert into _tap_out (line) select extensions.is(public.delete_my_account('right 1'), 'deleted', 'an admin can go while there is another');
+insert into _tap_out (line) select extensions.is(pg_temp.del('right 1'), 'deleted', 'an admin can go while there is another');
 reset role;
 insert into _tap_out (line) select extensions.ok(
   exists (select 1 from public.suspensions where user_id = pg_temp.person(6) and actor_id is null and reason = 'A reason for the test'), 'their suspension stays without their name');
@@ -233,11 +256,11 @@ insert into _tap_out (line) select extensions.ok(
   exists (select 1 from public.event_decisions where event_id = pg_temp.event('Delcheck coming') and action = 'approved' and actor_id is null), 'so does the event they approved');
 set local role authenticated;
 select pg_temp.act(2);
-insert into _tap_out (line) select extensions.throws_ok($$ select public.delete_my_account('right 2') $$, '22023', 'last admin', 'the last admin cannot');
+insert into _tap_out (line) select extensions.throws_ok($$ select pg_temp.del('right 2') $$, '22023', 'last admin', 'the last admin cannot');
 insert into _tap_out (line) select extensions.ok(pg_temp.there(2), 'and is still there');
 insert into _tap_out (line) select extensions.lives_ok($$ select public.restore_member(pg_temp.person(6), 'Lifted for the test') $$, 'another admin can still lift it');
 select pg_temp.act(6);
-insert into _tap_out (line) select extensions.is(public.delete_my_account('right 6'), 'deleted', 'and then that member can go');
+insert into _tap_out (line) select extensions.is(pg_temp.del('right 6'), 'deleted', 'and then that member can go');
 reset role;
 
 insert into _tap_out (line) select * from extensions.finish();
