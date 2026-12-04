@@ -49,6 +49,7 @@ async function Profile({
     return <Alert tone="danger">We could not load your profile. Refresh the page to try again.</Alert>;
   }
 
+  if (profile.verification_status === "suspended") redirect("/verify");
   const verified = isVerified(profile.verification_status);
 
   // The form is asked for; otherwise the page shows the profile as it is.

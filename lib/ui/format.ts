@@ -20,3 +20,13 @@ export function relativeTime(iso: string, now: Date = new Date()): string {
   if (days <= 30) return rtf.format(-days, "day");
   return shortDate.format(then);
 }
+
+const longDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Asia/Dhaka",
+});
+
+/** "4 December 2026", in Bangladesh time. */
+export const formatDay = (iso: string) => longDate.format(new Date(iso));

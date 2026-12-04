@@ -12,7 +12,7 @@ create temp table _tap_out (seq serial primary key, line text not null);
 grant all on _tap_out to public;
 grant all on sequence _tap_out_seq_seq to public;
 
-insert into _tap_out (line) select extensions.plan(78);
+insert into _tap_out (line) select extensions.plan(80);
 
 create function pg_temp.act(n int) returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -170,7 +170,7 @@ insert into _tap_out (line) select extensions.is(
   (pg_temp.event('Suspcheck student event')).status::text, 'cancelled', 'their event is cancelled');
 insert into _tap_out (line) select extensions.is(
   (select count(*)::int from public.event_decisions where event_id = (pg_temp.event('Suspcheck student event')).id
-     and action = 'cancelled' and actor_id = pg_temp.person(1)), 1, 'which is in that event''s record');
+     and action = 'cancelled' and actor_id is null), 1, 'which is in that event''s record, without the admin''s name');
 insert into _tap_out (line) select extensions.is(pg_temp.notices(5, 'event_place_free'), 1, 'their seat goes to the next in line');
 insert into _tap_out (line) select extensions.is(
   (pg_temp.event('Suspcheck one seat')).going_count, 1, 'and is not given twice');
@@ -182,6 +182,9 @@ select pg_temp.act(3);
 insert into _tap_out (line) select extensions.is(
   (select reason from public.my_suspension()), 'Sent insults to two members.', 'they can read why');
 insert into _tap_out (line) select extensions.is(pg_temp.seen('suspensions'), 0::bigint, 'but not who did it');
+insert into _tap_out (line) select extensions.is(
+  (select count(*)::int from public.verification_events where to_status = 'suspended' and actor_id is null), 1,
+  'nor in their own status log');
 insert into _tap_out (line) select extensions.is(
   (select string_agg(id::text, ',') from public.profiles), pg_temp.person(3)::text, 'the only profile they read is their own');
 insert into _tap_out (line) select extensions.is(pg_temp.seen(t), 0::bigint, 'they read nothing in ' || t)
@@ -274,6 +277,10 @@ insert into _tap_out (line) select extensions.is(pg_temp.status(6), 'email_verif
 
 select pg_temp.act(4);
 insert into _tap_out (line) select extensions.is_empty($$ select * from public.my_suspension() $$, 'no reason is shown any more');
+insert into _tap_out (line) select extensions.is_empty(
+  $$ select 1 from public.verification_events where evidence_ref like 'suspension:%' and actor_id is not null
+     union all select 1 from public.event_decisions where action = 'cancelled' and actor_id is not null $$,
+  'and what they read again does not say which admin it was');
 insert into _tap_out (line) select extensions.is(
   (select status::text from public.jobs where title = 'Suspcheck engineer'), 'closed', 'what was closed stays closed');
 insert into _tap_out (line) select extensions.is(pg_temp.rows_changed(

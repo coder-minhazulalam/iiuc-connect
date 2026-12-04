@@ -70,10 +70,12 @@ async function AccountStatus() {
     return <Alert tone="danger">We could not load your account. Refresh the page to try again.</Alert>;
   }
 
+  if (profile.verification_status === "suspended") redirect("/verify");
+
   const copy = VERIFICATION_COPY[profile.verification_status];
   const firstName = profile.full_name?.trim().split(/\s+/)[0] ?? "";
   const signedIn = user.email ? `Signed in as ${user.email}` : undefined;
-  const [waitingClaims, waitingEvents] =
+  const [waitingClaims, waitingEvents, suspended] =
     profile.role === "admin"
       ? await Promise.all([
           supabase.from("verification_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
@@ -82,14 +84,16 @@ async function AccountStatus() {
             .select("id", { count: "exact", head: true })
             .eq("status", "waiting")
             .gt("starts_at", new Date().toISOString()),
+          supabase.from("profiles").select("id", { count: "exact", head: true }).eq("verification_status", "suspended"),
         ])
-      : [null, null];
+      : [null, null, null];
   const adminLink =
     profile.role === "admin" ? (
       <span className="flex flex-wrap gap-x-5 gap-y-2">
         <Link href="/admin/verifications">Members to verify ({waitingClaims?.count ?? 0})</Link>
         <Link href="/admin/directory">Student directory</Link>
         <Link href="/admin/events">Events to check ({waitingEvents?.count ?? 0})</Link>
+        <Link href="/admin/suspended">Suspended members ({suspended?.count ?? 0})</Link>
       </span>
     ) : null;
 

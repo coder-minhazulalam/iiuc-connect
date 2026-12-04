@@ -1,0 +1,59 @@
+name: Browser
+
+# Runs e2e/safety.py against a throwaway Supabase with this branch's migrations, so screens can be
+# checked before a migration reaches the hosted database. Made-up people only; no secrets.
+on:
+  push:
+    branches: ["sprint-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  safety:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.3.0
+      - run: npm ci
+      - run: pip install playwright==1.62.0 && playwright install --with-deps chromium
+      - name: Start the throwaway database
+        run: |
+          supabase start -x studio,imgproxy,logflare,vector,edge-runtime,realtime,mailpit,postgres-meta,supavisor
+          supabase status -o env > "$RUNNER_TEMP/status.env"
+          . "$RUNNER_TEMP/status.env"
+          PASSWORD=$(openssl rand -hex 16)
+          echo "::add-mask::$PASSWORD"
+          psql "$DB_URL" -q -v ON_ERROR_STOP=1 -v password="$PASSWORD" -f e2e/ci_seed.sql > /dev/null
+          {
+            echo "FORMS_PASSWORD=$PASSWORD"
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}"
+            echo "NEXT_PUBLIC_CONTACT_EMAIL=help@example.com"
+          } >> "$GITHUB_ENV"
+      - run: npm run build
+      - name: Run the browser script
+        run: |
+          npm run start > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000 > /dev/null && break; sleep 1; done
+          python e2e/safety.py
+      - name: Server log
+        if: failure()
+        run: tail -60 server.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: e2e/shots
+          retention-days: 7

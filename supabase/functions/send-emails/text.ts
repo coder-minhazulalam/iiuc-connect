@@ -27,4 +27,6 @@ export const NOTIFICATION_TEXT = {
   event_place_free: "A seat opened up. You are going to an event.",
   event_reminder: "An event you are part of starts within a day.",
   event_new: "There is a new event for your batch or section.",
+  account_suspended: "Your account is suspended. Open it to read why.",
+  account_restored: "Your account is open again.",
 } as const;

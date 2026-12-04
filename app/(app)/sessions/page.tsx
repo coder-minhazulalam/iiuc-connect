@@ -176,6 +176,7 @@ async function Sessions({
     .limit(3);
   if (workshops.error) console.error("sessions page: workshops failed:", workshops.error.code);
 
+  if (me.data?.verification_status === "suspended") redirect("/verify");
   const verified = !!me.data && isVerified(me.data.verification_status);
   const isMentor = verified && me.data?.affiliation === "alumni";
 

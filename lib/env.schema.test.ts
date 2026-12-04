@@ -27,6 +27,20 @@ describe("parsePublicEnv", () => {
     ).toThrowError(/NEXT_PUBLIC_SUPABASE_URL/);
   });
 
+  it("accepts http only for a database on this computer", () => {
+    const local = { ...valid, NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321" };
+    expect(parsePublicEnv(local)).toEqual(local);
+    expect(() =>
+      parsePublicEnv({ ...valid, NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1.example.com" }),
+    ).toThrowError(/NEXT_PUBLIC_SUPABASE_URL/);
+  });
+
+  it("takes a contact address, or none, and refuses a malformed one", () => {
+    expect(parsePublicEnv({ ...valid, NEXT_PUBLIC_CONTACT_EMAIL: "help@example.com" }).NEXT_PUBLIC_CONTACT_EMAIL).toBe("help@example.com");
+    expect(parsePublicEnv({ ...valid, NEXT_PUBLIC_CONTACT_EMAIL: "" }).NEXT_PUBLIC_CONTACT_EMAIL).toBeUndefined();
+    expect(() => parsePublicEnv({ ...valid, NEXT_PUBLIC_CONTACT_EMAIL: "help" })).toThrowError(/NEXT_PUBLIC_CONTACT_EMAIL/);
+  });
+
   it("rejects a key that is too short to be real", () => {
     expect(() =>
       parsePublicEnv({ ...valid, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "x" }),

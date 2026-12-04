@@ -909,6 +909,52 @@ export type Database = {
         }
         Relationships: []
       }
+      suspensions: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          earlier_status: Database["public"]["Enums"]["verification_status"]
+          id: number
+          reason: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          earlier_status: Database["public"]["Enums"]["verification_status"]
+          id?: never
+          reason: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          earlier_status?: Database["public"]["Enums"]["verification_status"]
+          id?: never
+          reason?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suspensions_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "suspensions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       verification_documents: {
         Row: {
           created_at: string
@@ -1197,8 +1243,19 @@ export type Database = {
         }[]
       }
       my_place_in_line: { Args: { p_event: string }; Returns: number }
+      my_suspension: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          reason: string
+          since: string
+        }[]
+      }
       purge_finished: { Args: { p_secret: string }; Returns: undefined }
       purge_is_late: { Args: Record<PropertyKey, never>; Returns: boolean }
+      restore_member: {
+        Args: { p_note: string; p_user: string }
+        Returns: undefined
+      }
       search_members: {
         Args: {
           p_filters?: Json
@@ -1250,6 +1307,10 @@ export type Database = {
           skills: string[]
           total: number
         }[]
+      }
+      suspend_member: {
+        Args: { p_reason: string; p_user: string }
+        Returns: undefined
       }
       update_event: {
         Args: {
@@ -1303,6 +1364,8 @@ export type Database = {
         | "session_reminder"
         | "session_soon"
         | "session_ended"
+        | "account_suspended"
+        | "account_restored"
       placement_cause:
         | "approval"
         | "directory_import"
@@ -1331,6 +1394,7 @@ export type Database = {
         | "verified_student"
         | "verified_alumni"
         | "trusted_member"
+        | "suspended"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1492,6 +1556,8 @@ export const Constants = {
         "session_reminder",
         "session_soon",
         "session_ended",
+        "account_suspended",
+        "account_restored",
       ],
       placement_cause: [
         "approval",
@@ -1524,6 +1590,7 @@ export const Constants = {
         "verified_student",
         "verified_alumni",
         "trusted_member",
+        "suspended",
       ],
     },
   },
