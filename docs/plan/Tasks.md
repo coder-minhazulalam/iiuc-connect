@@ -19,7 +19,7 @@ The one list of work. Agreed on 4 December 2026 (D-064). Where another plan disa
 | Phase | By | State |
 |---|---|---|
 | Built before this list | 4 Dec | Live |
-| A. Safe basics | 11 Dec | A1 to A11 of 13 built on branch `sprint-safety`, nothing live yet |
+| A. Safe basics | 11 Dec | A1 to A12 of 13 done on branch `sprint-safety`; A13, the release, waits for the owner |
 | T1. First test with people | 11 Dec | Not started |
 | B. Written help and the real site | 18 Dec | Not started |
 | C. Last features and second test | 25 Dec | Not started |
@@ -53,7 +53,7 @@ Design: `docs/superpowers/specs/2026-12-04-safe-to-open-design.md`, sections 1 t
 | [x] | A9 | Delete my account, database: password checked there, others told, last admin refused | Rows gone, names cleared, wrong password changes nothing | A3 | `021` (51 checks) in CI run 47329115309; `docs/evidence/2026-12-04_delete_account_checks.txt` |
 | [x] | A10 | Delete my account, screen | Says what goes, asks for the password, signs out | A9 | `e2e/safety.py`, 123 of 123 in run 47329673170; same file |
 | [x] | A11 | Rules page, linked from sign-up, footer and report form | Public, short, readable | | same run and file. The supervisor has not read it |
-| [ ] | A12 | Check the whole phase: `e2e/safety.py`, `reviewer`, `qa`, all earlier scripts that touch these pages | No blocking finding open | A1 to A11 | |
+| [x] | A12 | Check the whole phase: `e2e/safety.py`, `reviewer`, `qa`, all earlier scripts that touch these pages | No blocking finding open | A1 to A11 | 14 browser scripts in run 47339615613, 867 database checks in CI run 47339607874, review passed on the second round; `docs/evidence/2026-12-04_phase_a_checks.txt` |
 | [ ] | A13 | Release phase A | **Owner's yes**, O7, the function `send-emails` deployed again (new notices), database types generated again, migrations on the hosted database, `main` green, live site looked at | A12 | |
 
 ## T1. First test with people (by 11 December)

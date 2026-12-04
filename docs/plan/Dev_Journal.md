@@ -443,3 +443,7 @@ The tests for the database were written first and the migration passed them on i
 ## 2026-12-04 — Deleting an account, and the rules (A9 to A11, D-067)
 
 The tests were written first; the migration and the new browser steps both passed on their first run. One detail decided the shape of the function: a wrong password has to be an answer and not an error, because an error undoes everything in the transaction, also the count of tries. Earlier work paid off, since events, seats and the logs already knew what to do when an account goes. Still open is whether the sign-in provider asks for the old password before it sets a new one; if it does not, an open session could get round the password check.
+
+## 2026-12-04 — Phase A checked as a whole (A12, D-068)
+
+A reviewer that had not built the code found one blocking fault: suspending someone with an open claim let them read which admin it was. It also asked whether a wrong password could be tried without being counted. That was not proven, but it was possible in principle, so the function was split in two. A second agent then attacked the running app with its own script and found no fault. Its first run was mostly empty, because its made-up jobs broke a rule on text length; a check that passes on missing data proves nothing. Running all the older browser scripts took longest. Five of them stopped, none because of a fault in the app: four had wording from before the forms changed, and one demo file had an error. Evidence: `docs/evidence/2026-12-04_phase_a_checks.txt`.

@@ -791,9 +791,19 @@ Status: Accepted, on the branch
 Decision #: D-067
 Date: 2026-12-04
 Module: Account, privacy, safety
-Decision: (1) A member deletes their account at `/profile/delete`; one database function checks the password, cancels what is coming and deletes the account, and foreign keys do the rest. (2) Only wrong passwords count towards the 5 in an hour. (3) Reports they sent stay without their name; reports about them go. (4) The rules page has five rules: the four of the approved design, and "Post only what is real"; the fifth also covers what is said in a session.
+Decision: (1) A member deletes their account at `/profile/delete`; one database function checks the password, cancels what is coming and deletes the account, and foreign keys do the rest (since D-068 two functions: one counts the try, one answers and deletes). (2) Only wrong passwords count towards the 5 in an hour. (3) Reports they sent stay without their name; reports about them go. (4) The rules page has five rules: the four of the approved design, and "Post only what is real"; the fifth also covers what is said in a session.
 Rationale: (1) A server job with the service key would be a second way to delete anyone. (2) The right password ends the account, so there is nothing else to count. (3) A report is about someone else, and deleting must not make it disappear.
 Alternatives considered: Marking an account as deleted and keeping its rows; a waiting time of some days in which it can be undone; a link by email.
 Trade-offs accepted: It cannot be undone. A session and its feedback go for the other person too, so thesis figures are exported first (D6). Someone who was reported, but not yet suspended, can delete their account and the reports with it. What an organiser wrote in an event stays, also their own name. The password check is only as strong as the sign-in provider's rule for changing a password; that setting belongs to B11.
 Source: Built by Claude under D-064; the owner can overrule these details.
+Status: Accepted, on the branch
+
+Decision #: D-068
+Date: 2026-12-04
+Module: Safety, account, testing
+Decision: What the review of phase A changed. (1) Deleting an account takes two calls: `try_my_password` counts the try and answers nothing, `delete_my_account` answers from the counted tries and deletes. A right password counts for one minute. (2) No record a member can read names the admin who suspended them: a claim that a suspension cancels is logged without a name, and members cannot read who decided about their event. (3) A job cannot become active while its poster is being suspended. (4) A signed-in member who opens something that is gone sees a short page inside the app, not the visitors' page with "Sign in". (5) Every browser script can run on GitHub against a throwaway database: `git push origin HEAD:check/all`.
+Rationale: (1) One call could be made to fail after the function had run, which would undo the count of a wrong try. (2) D-065 promises it. (4) Closed jobs and deleted accounts make that page common. (5) Four older scripts had not been run since the forms changed, and nobody had noticed.
+Alternatives considered: (1) A count outside the transaction (needs an extension or a second connection); a limit in the web server, which a direct call to the database goes round.
+Trade-offs accepted: For one minute after the right password, the same open session can delete without it. An ordinary verification decision still shows its admin's id to the member through the database, as before. A poster keeps the message and CV that a suspended member had sent them, without the name. Two admins acting on one job and its poster at the same moment, or a suspension at the moment the poster sends "reopen" again, can stop each other; the database then undoes one of the two and trying again works (read in the code, not reproduced).
+Source: Findings of the `reviewer` and `qa` agents; built by Claude under D-064.
 Status: Accepted, on the branch

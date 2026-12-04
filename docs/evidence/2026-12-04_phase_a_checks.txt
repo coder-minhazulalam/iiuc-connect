@@ -1,0 +1,43 @@
+Phase A, safe basics, checked as a whole (Task A12, D-068), 4 December 2026
+On branch sprint-safety at commit da2c3ef. NOT on main, and NOT on the hosted database until A13.
+
+CODE AND DATABASE (CI run 47339607874)
+  lint, typecheck, build   clean
+  Unit tests               32 files, 426 tests, all passed
+  pgTAP                    20 files, 867 checks, all passed
+
+ALL BROWSER SCRIPTS (run 47339615613; each with its own throwaway database, a production build, Chromium)
+  safety 126, forms 154, events 54, jobs 45, loop 43, verify 32, names 29, groups 28, mentorship 26, filters 22,
+  search 20, notifications 17, privacy 14: 610 checks, 0 failed. ui_audit: 26 pages at 375, 768 and 1280 px, 0 problems.
+  Earlier runs of the same day failed: verify, search, jobs and mentorship still expected older wording or layout,
+  jobs.py also met the new report link, and supabase/demo/demo_data_more.sql had a wrong type. One run
+  (47339316971) lost "loop" because GitHub's machine could not start the database. None was a fault of the app.
+
+REVIEW (an agent that did not build it; reads code, runs nothing)
+  Round 1: failed. One blocking: after a suspension, a member with an open claim could read the admin's id.
+  Others: the same id in event decisions, a race between posting a job and a suspension, an incomplete "what stays"
+  list, a text that could be untrue, a vague test, and a possible way round the limit on password tries.
+  Tests first: CI run 47332057957 was red on these. Fixed, then green in run 47332749600.
+  Round 2, on the fixes only: passed. Two minor points left: two actions at the same moment on one job can stop each
+  other, and the database undoes one of them cleanly (D-068).
+
+INDEPENDENT TEST (another agent, with its own script, run unchanged; output in
+2026-12-04_phase_a_independent_test_output.txt)
+  Run 47335747943 counts for nothing: the script's own made-up data was refused, so most of it ran on nothing.
+  Run 47337024903: 359 passed, 10 failed. Run 47338809483: 27 passed, 0 failed.
+  The 10 are faults of the script: the fifth wrong password answers "too many" on purpose; a page that is gone has
+  status 200 because the frame is sent first (three lines); the report form for any member opens without a name on
+  purpose, and the database refuses it (two); it expected a redirect where the not-found page is shown (two); it read
+  an older notice; and it filled a field of the wrong form. The last run checked these again, except the first one,
+  which supabase/tests/021 covers.
+  Shown there and nowhere else: 20 password tries at once, with 10 right ones among them after 5 wrong ones, open
+  nothing; 10 equal reports at once leave 1; 14 reports at once stay within 10; two last admins deleting at the same
+  moment leave one; a visitor reads no row of any table; a suspended member reads nobody else's row in any table.
+  Its first script is not kept in the repository.
+  Found by looking at its screenshots: the not-found page inside the app was the visitors' page. Fixed; 3 checks
+  in safety.py.
+
+NOT TESTED
+  The hosted database and the live site (A13). A real phone. The nightly job really deleting the files of a deleted
+  account. Emails. Sign-up from start to finish. The two collisions above. Scripts not run: directory, auth, signup,
+  recovery, landing, review_p1, security_anon, security_member, perf_signed_in.
