@@ -2,7 +2,8 @@
 // when something is due (private.run_email_job); nobody else knows the secret it needs.
 //
 // The database decides who gets what and how many: claim_emails() skips made-up addresses, read
-// notices and batch announcements, and stops at 200 a day, 10 to one person. This only sends and reports back.
+// notices and batch announcements, and stops at 200 a day, 10 to one person. This only sends and
+// reports back.
 //
 // Secrets (dashboard -> Edge Functions -> Secrets): GMAIL_USER and GMAIL_APP_PASSWORD. Without
 // them nothing is claimed, so nothing is lost. Port 465, because 25 and 587 are blocked here.
@@ -24,14 +25,21 @@ Deno.serve(async (req) => {
   const secret = req.headers.get("x-job-secret");
   if (!secret) return json({ error: "Not allowed." }, 401);
 
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  // The secret is checked first, by an empty claim, so a stranger learns nothing and starts nothing.
+  const allowed = await db.rpc("claim_emails", { p_secret: secret, p_limit: 0 });
+  if (allowed.error) {
+    console.error("claim refused:", allowed.error.code);
+    return json({ error: "Not allowed." }, allowed.error.code === "42501" ? 401 : 500);
+  }
+
   const user = Deno.env.get("GMAIL_USER");
   // Google shows an app password in four groups; the spaces are not part of it.
   const pass = Deno.env.get("GMAIL_APP_PASSWORD")?.replace(/\s/g, "");
   if (!user || !pass) return json({ skipped: "GMAIL_USER or GMAIL_APP_PASSWORD is not set." });
 
-  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
   const mail = nodemailer.createTransport({
     host: "smtp.gmail.com",
     port: 465,
@@ -42,12 +50,6 @@ Deno.serve(async (req) => {
   });
 
   // A wrong password or a blocked account must not use up the notices' three tries.
-  // The secret is checked first by an empty claim, so a stranger cannot make us log in to Gmail.
-  const allowed = await db.rpc("claim_emails", { p_secret: secret, p_limit: 0 });
-  if (allowed.error) {
-    console.error("claim refused:", allowed.error.code);
-    return json({ error: "Not allowed." }, allowed.error.code === "42501" ? 401 : 500);
-  }
   try {
     await mail.verify();
   } catch (error) {
