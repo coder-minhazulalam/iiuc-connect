@@ -195,6 +195,9 @@ with sync_playwright() as p:
           and graduate.get_by_role("button", name="Reopen this job").count() == 0)
     audit(graduate, "job-closed-poster")
 
+    goto(student, JOB)
+    check("others find a closed job gone, inside the app", "page is not here" in text(student) and student.locator("main").count() == 1 and student.get_by_role("link", name="Sign in").count() == 0)
+    audit(student, "gone")
     goto(adm, "/admin/reports")
     card = adm.locator("li").filter(has=adm.get_by_role("heading", name="Check fee collector"))
     card.get_by_label("What you did about it").fill("ok   ")
