@@ -71,5 +71,36 @@ select private.transition_verification(id, 'email_verified', null, 'e2e reset', 
  where id = 'e2ef4000-0000-4000-8000-000000000003' and verification_status = 'verified_student';
 commit;
 
+-- BEFORE e2e/loop.py: tmp-forms-3 is a verified student with a record, tmp-forms-1 is an admin for
+-- the length of the run only, and 1 and 2 have two sessions that ended within the last day.
+begin;
+select private.transition_verification(id, 'affiliation_pending', null, 'e2e', null) from public.profiles
+ where id = 'e2ef4000-0000-4000-8000-000000000003' and verification_status = 'email_verified';
+select private.transition_verification(id, 'verified_student', null, 'e2e', null) from public.profiles
+ where id = 'e2ef4000-0000-4000-8000-000000000003' and verification_status = 'affiliation_pending';
+update public.profiles set affiliation = 'student', department = 'CSE', batch = '999' where id = 'e2ef4000-0000-4000-8000-000000000003';
+update public.profile_private set student_id = 'DEMO-E2E-9' where user_id = 'e2ef4000-0000-4000-8000-000000000003';
+insert into public.student_directory (student_id, full_name, batch, section_letter, section_gender)
+values ('DEMO-E2E-9', 'Tmp Newcomer', '999', 'Z', 'F') on conflict do nothing;
+alter table public.verification_requests disable trigger user;
+insert into public.verification_requests (user_id, method, status, decided_at, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender, created_at)
+values ('e2ef4000-0000-4000-8000-000000000003', 'document', 'approved', now() - interval '1 day', 'student', 'DEMO-E2E-9', 'CSE', '999', 'Z', 'F', now() - interval '2 days');
+alter table public.verification_requests enable trigger user;
+insert into public.mentor_profiles (id, expertise_areas, accepting_requests, max_sessions_per_week)
+values ('e2ef4000-0000-4000-8000-000000000001', array['Checks'], false, 7) on conflict (id) do nothing;
+create temp table _s on commit drop as
+  select gen_random_uuid() slot, gen_random_uuid() request, date_trunc('hour', now()) - n * interval '3 hours' starts from generate_series(1, 2) n;
+alter table public.mentorship_requests disable trigger user;
+insert into public.mentor_slots (id, mentor_id, starts_at, status) select slot, 'e2ef4000-0000-4000-8000-000000000001', starts, 'booked' from _s;
+insert into public.mentorship_requests (id, slot_id, mentee_id, mentor_id, duration_minutes, goal, question_1, status, meeting_url)
+select request, slot, 'e2ef4000-0000-4000-8000-000000000002', 'e2ef4000-0000-4000-8000-000000000001', 20, 'A goal for a browser check', 'A question?', 'accepted', 'https://meet.example.com/e2e' from _s;
+alter table public.mentorship_requests enable trigger user;
+insert into public.sessions (request_id, mentor_id, mentee_id, starts_at, duration_minutes, meeting_url, created_at)
+select request, 'e2ef4000-0000-4000-8000-000000000001', 'e2ef4000-0000-4000-8000-000000000002', starts, 20, 'https://meet.example.com/e2e', now() - interval '2 days' from _s;
+update public.profiles set role = 'admin' where id = 'e2ef4000-0000-4000-8000-000000000001';
+commit;
+
+-- AFTER e2e/loop.py, always: the "AFTER a run" block at the top, then the "AFTER e2e/groups.py" block.
+
 -- WHEN REAL MEMBERS ARE ONBOARDED: remove the accounts and everything they own.
 delete from auth.users where id::text like 'e2ef4000-%' and email like 'tmp-forms-%@example.com';

@@ -232,7 +232,7 @@ export async function cancelRequest(formData: FormData) {
   redirect("/sessions?cancelled=1");
 }
 
-/** The mentor closes a finished session as completed or no-show. */
+/** Either person says whether a finished session took place. The first answer stands. */
 export async function markOutcome(formData: FormData) {
   await requireUser();
   const parsed = outcomeSchema.safeParse({
@@ -241,16 +241,17 @@ export async function markOutcome(formData: FormData) {
   });
   if (!parsed.success) redirect("/sessions?problem=1");
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("sessions")
     .update({ status: parsed.data.outcome })
     .eq("id", parsed.data.sessionId)
-    .eq("status", "scheduled");
+    .eq("status", "scheduled")
+    .select("id");
   if (error) {
     log("mark outcome", error.code);
     redirect("/sessions?problem=1");
   }
-  redirect("/sessions?closed=1");
+  redirect(data.length > 0 ? "/sessions?closed=1" : "/sessions?already=1");
 }
 
 const FEEDBACK_FIELDS = ["sessionId", "rating", "comment"] as const;

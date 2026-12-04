@@ -26,7 +26,7 @@ const kept = [
   ["Mentorship", "Mentor settings, session requests (goal and questions), meeting links, session outcomes and feedback."],
   ["Jobs", "Jobs you post, applications you send with their messages, and any CV you attach."],
   ["Events", "Events you create, which ones you join, and an admin's decision on each."],
-  ["Notifications", "A short record of what changed on your sessions, jobs and events."],
+  ["Notifications", "A short record of what changed on your verification, sessions, jobs and events. We may also send it to your email address through Gmail. The email says what kind of thing changed and links to it; it names nobody and holds nothing anyone wrote."],
 ] as const;
 
 const seen = [

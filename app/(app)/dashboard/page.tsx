@@ -73,18 +73,21 @@ async function AccountStatus() {
   const copy = VERIFICATION_COPY[profile.verification_status];
   const firstName = profile.full_name?.trim().split(/\s+/)[0] ?? "";
   const signedIn = user.email ? `Signed in as ${user.email}` : undefined;
-  const waitingEvents =
+  const [waitingClaims, waitingEvents] =
     profile.role === "admin"
-      ? await supabase
-          .from("events")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "waiting")
-          .gt("starts_at", new Date().toISOString())
-      : null;
+      ? await Promise.all([
+          supabase.from("verification_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
+          supabase
+            .from("events")
+            .select("id", { count: "exact", head: true })
+            .eq("status", "waiting")
+            .gt("starts_at", new Date().toISOString()),
+        ])
+      : [null, null];
   const adminLink =
     profile.role === "admin" ? (
       <span className="flex flex-wrap gap-x-5 gap-y-2">
-        <Link href="/admin/verifications">Review verification requests</Link>
+        <Link href="/admin/verifications">Members to verify ({waitingClaims?.count ?? 0})</Link>
         <Link href="/admin/directory">Student directory</Link>
         <Link href="/admin/events">Events to check ({waitingEvents?.count ?? 0})</Link>
       </span>

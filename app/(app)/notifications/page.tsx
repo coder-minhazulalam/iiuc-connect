@@ -22,7 +22,7 @@ const NOTICES = {
   deleted: "Notification deleted.",
 } as const;
 
-const DESCRIPTION = "What changed on your sessions, jobs and events. All times are Bangladesh time.";
+const DESCRIPTION = "What changed on your verification, sessions, jobs and events. All times are Bangladesh time.";
 
 export default function NotificationsPage({ searchParams }: PageProps<"/notifications">) {
   return (
@@ -92,7 +92,7 @@ async function Notifications({
           <EmptyState
             icon="bell"
             title="Nothing yet."
-            description="You will see session requests, job applications and events here."
+            description="You will see your verification, session requests, job applications and events here."
             action={
               <LinkButton href="/directory" variant="quiet" icon="arrow-right">
                 Find a mentor
@@ -126,7 +126,7 @@ async function Notifications({
         <ul className="flex flex-col gap-3">
           {rows.map((n) => {
             const isUnread = n.read_at === null;
-            const job = n.kind.includes("job") || n.kind.includes("application");
+            const icon = n.kind.startsWith("application") ? "briefcase" : n.kind.startsWith("verification") ? "shield-check" : "calendar";
             return (
               <li
                 key={n.id}
@@ -141,7 +141,7 @@ async function Notifications({
                     isUnread ? "beacon bg-accent text-on-brand" : "bg-surface-2 text-muted",
                   )}
                 >
-                  <Icon name={job ? "briefcase" : "calendar"} />
+                  <Icon name={icon} />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className={isUnread ? "font-bold" : undefined}>

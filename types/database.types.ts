@@ -514,6 +514,8 @@ export type Database = {
       notifications: {
         Row: {
           created_at: string
+          email_attempts: number
+          email_claimed_at: string | null
           emailed_at: string | null
           id: string
           kind: Database["public"]["Enums"]["notification_kind"]
@@ -524,6 +526,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          email_attempts?: number
+          email_claimed_at?: string | null
           emailed_at?: string | null
           id?: string
           kind: Database["public"]["Enums"]["notification_kind"]
@@ -533,6 +537,8 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          email_attempts?: number
+          email_claimed_at?: string | null
           emailed_at?: string | null
           id?: string
           kind?: Database["public"]["Enums"]["notification_kind"]
@@ -793,6 +799,8 @@ export type Database = {
       }
       sessions: {
         Row: {
+          asked_at: string | null
+          closed_by: string | null
           created_at: string
           duration_minutes: number
           id: string
@@ -800,12 +808,16 @@ export type Database = {
           mentee_id: string
           mentor_id: string
           outcome_at: string | null
+          reminded_day_at: string | null
+          reminded_soon_at: string | null
           request_id: string
           starts_at: string
           status: Database["public"]["Enums"]["session_status"]
         }
         ComputedFields: never
         Insert: {
+          asked_at?: string | null
+          closed_by?: string | null
           created_at?: string
           duration_minutes: number
           id?: string
@@ -813,11 +825,15 @@ export type Database = {
           mentee_id: string
           mentor_id: string
           outcome_at?: string | null
+          reminded_day_at?: string | null
+          reminded_soon_at?: string | null
           request_id: string
           starts_at: string
           status?: Database["public"]["Enums"]["session_status"]
         }
         Update: {
+          asked_at?: string | null
+          closed_by?: string | null
           created_at?: string
           duration_minutes?: number
           id?: string
@@ -825,11 +841,20 @@ export type Database = {
           mentee_id?: string
           mentor_id?: string
           outcome_at?: string | null
+          reminded_day_at?: string | null
+          reminded_soon_at?: string | null
           request_id?: string
           starts_at?: string
           status?: Database["public"]["Enums"]["session_status"]
         }
         Relationships: [
+          {
+            foreignKeyName: "sessions_closed_by_fkey"
+            columns: ["closed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "sessions_mentee_id_fkey"
             columns: ["mentee_id"]
@@ -1065,6 +1090,15 @@ export type Database = {
         Args: { p_event: string; p_note?: string }
         Returns: undefined
       }
+      claim_emails: {
+        Args: { p_limit?: number; p_secret: string }
+        Returns: {
+          email: string
+          id: string
+          kind: Database["public"]["Enums"]["notification_kind"]
+          link: string
+        }[]
+      }
       correct_batch: {
         Args: { p_batch: string; p_reason: string; p_user_id: string }
         Returns: undefined
@@ -1140,6 +1174,10 @@ export type Database = {
         Returns: Database["public"]["Enums"]["attendance_state"]
       }
       leave_event: { Args: { p_event: string }; Returns: undefined }
+      mark_emailed: {
+        Args: { p_ids: string[]; p_secret: string }
+        Returns: undefined
+      }
       mark_evidence_purged: {
         Args: { p_document_ids: string[] }
         Returns: number
@@ -1252,6 +1290,13 @@ export type Database = {
         | "event_place_free"
         | "event_reminder"
         | "event_new"
+        | "verification_approved"
+        | "verification_rejected"
+        | "verification_waiting"
+        | "event_waiting"
+        | "session_reminder"
+        | "session_soon"
+        | "session_ended"
       placement_cause:
         | "approval"
         | "directory_import"
@@ -1434,6 +1479,13 @@ export const Constants = {
         "event_place_free",
         "event_reminder",
         "event_new",
+        "verification_approved",
+        "verification_rejected",
+        "verification_waiting",
+        "event_waiting",
+        "session_reminder",
+        "session_soon",
+        "session_ended",
       ],
       placement_cause: [
         "approval",

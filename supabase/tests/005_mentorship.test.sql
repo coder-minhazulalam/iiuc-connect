@@ -414,11 +414,13 @@ alter table public.sessions disable trigger sessions_before_update;
 update public.sessions set starts_at = now() - interval '2 hours' where id = (select v from _ctx where k = 'sess2');
 alter table public.sessions enable trigger sessions_before_update;
 set local role authenticated;
-select public._as(2);
+-- The mentee may close it too since D-062 (017_loop.test.sql); anyone else may not.
+select public._as(3);
 update public.sessions set status = 'completed' where id = (select v from _ctx where k = 'sess2');
+select public._as(2);
 insert into _tap_out (line) select extensions.is(
   (select status::text from public.sessions where id = (select v from _ctx where k = 'sess2')), 'scheduled',
-  'a mentee cannot close the session');
+  'another member cannot close the session');
 select public._as(1);
 insert into _tap_out (line) select extensions.lives_ok(
   $$ update public.sessions set status = 'completed' where id = (select v from _ctx where k = 'sess2') $$,

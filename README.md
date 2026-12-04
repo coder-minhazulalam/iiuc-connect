@@ -145,9 +145,9 @@ A verified graduate sets weekly availability; a verified member requests a time;
 - A graduate adds weekly windows (Bangladesh time, at most 8 hours each, at most 10 windows). The database generates 30-minute slots for the next two weeks, at once and then every night at 02:00 Bangladesh time (pg_cron).
 - A request waits 72 hours. Unanswered requests expire in a sweep that runs every 15 minutes, and the slot reopens. Accepting needs an https meeting link and creates the session.
 - Limits, enforced by the database: 3 live requests per member, one pending request per mentor, and the mentor's own weekly cap (1 to 10). Counts run after the statement, so one request cannot add many rows at once.
-- The mentor closes a finished session as completed or no-show. Ratings (1 to 5, optional comment) are blind: each side sees the other's only once both have rated, or 7 days after the session closed.
+- Both people are asked whether a finished session took place, and the first answer stands. With no answer in 3 days it closes as completed with `closed_by` empty, so figures can leave those out. Ratings (1 to 5, optional comment) are blind: each side sees the other's only once both have rated, or 7 days after the session closed.
 - A private graduate's slots cannot be requested. The meeting link is visible only to the two people in the session.
-- No email, reminder or calendar file is sent yet (needs the project sender, D-010).
+- Both people are reminded before a session. No calendar file is made.
 
 ## Jobs board
 
@@ -163,15 +163,28 @@ Verified graduates post jobs; verified members apply inside the app and track th
 - Limits, enforced by the database: 10 active jobs per graduate and 20 live applications per member, counted after the statement so one request cannot add many rows at once. One application per member per job.
 - A closed job disappears for everyone but its poster and admins. Deleting a job deletes its applications. Rejected and withdrawn applications cannot be reopened.
 - **CV on an application (D-025):** optional, one PDF of at most 2 MB, kept in the private `application-cvs` bucket at `{applicant_id}/{application_id}.pdf`. The server checks the file's first bytes, not its name. Only the applicant and the poster can open it, and the poster loses access when the application is withdrawn. **Admins cannot open CVs.** To change a CV, withdraw and apply again. A member whose own profile is private is warned on the apply form that the poster cannot open it.
-- Not built yet: editing a posted job, search and filters (see D-022); email notices to the poster.
+- Not built yet: editing a posted job, search and filters (see D-022).
 
 ## Notifications
 
-`/notifications` lists what changed on your sessions and jobs; the main nav shows the unread count.
+`/notifications` lists what changed on your verification, sessions, jobs and events; the main nav shows the unread count.
 
 - A notification is a row made by a database trigger: a new session request (to the mentor), an accepted, declined, expired or cancelled request, a new job application (to the poster), a shortlist, rejection or withdrawal. Members cannot create one.
-- A row holds a kind and an in-app path only, never a name or text a member typed; the app turns the kind into one fixed sentence (`lib/notifications/text.ts`).
-- Members read, mark read (Open, or Mark all as read) and delete their own. Nothing is emailed yet and there are no preferences or reminders (see D-023).
+- A row holds a kind and an in-app path only, never a name or text a member typed; the app turns the kind into one fixed sentence (`supabase/functions/send-emails/text.ts`, shared by the app and the emails).
+- Members read, mark read (Open, or Mark all as read) and delete their own. There is no setting to turn emails off yet.
+
+### Email
+
+Every five minutes the database calls the Edge Function `send-emails` if a notice is due, and the function sends it through Gmail (D-062). Made-up addresses get nothing, and at most 200 go out in 24 hours, 10 to one person. Until all four secrets exist, nothing is sent.
+
+1. In the SQL editor, once per project:
+
+   ```sql
+   select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/send-emails', 'email_job_url');
+   select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'email_job_secret');
+   ```
+
+2. In the dashboard, under Edge Functions → Secrets: `GMAIL_USER` (the address) and `GMAIL_APP_PASSWORD` (a Google app password, not the account's own password).
 
 ## Security model
 

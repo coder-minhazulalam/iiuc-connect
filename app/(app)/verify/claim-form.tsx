@@ -19,7 +19,14 @@ import { submitClaim } from "./actions";
 
 const initialState: ClaimFormState = { status: "idle" };
 
-export function ClaimForm({ defaultName }: { defaultName: string }) {
+/** `graduating` is a verified student's record: what it holds was checked once and is not asked again. */
+export function ClaimForm({
+  defaultName,
+  graduating,
+}: {
+  defaultName: string;
+  graduating?: { studentId: string | null; batch: string | null };
+}) {
   const [state, formAction, pending] = useActionState(
     submitClaim,
     initialState,
@@ -28,7 +35,7 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
   const values = state.values ?? {};
   const errors = state.fieldErrors ?? {};
   // Kept in state so the graduation-year field follows the choice.
-  const [affiliation, setAffiliation] = useState(values.affiliation ?? "student");
+  const [affiliation, setAffiliation] = useState(graduating ? "alumni" : (values.affiliation ?? "student"));
 
   return (
     <form action={formAction} className="form-card">
@@ -47,6 +54,7 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
         ]}
       />
 
+      {graduating ? null : (
       <FormSection title="About you" note="Use your name as it appears on your document.">
       <Field
         id={`${id}-name`}
@@ -96,12 +104,18 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
         ) : null}
       </fieldset>
       </FormSection>
+      )}
 
       <FormSection
         title="Your studies"
-        note={`IIUC Connect is open to ${DEPARTMENT} students and graduates for now. The graduation year is asked only of graduates.`}
+        note={
+          graduating
+            ? "Your name, student ID, batch and section stay as they are."
+            : `IIUC Connect is open to ${DEPARTMENT} students and graduates for now. The graduation year is asked only of graduates.`
+        }
       >
         <div className="form-grid">
+      {graduating?.studentId ? null : (
       <Field
         id={`${id}-sid`}
         label="Student ID"
@@ -121,7 +135,9 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
           className="field"
         />
       </Field>
+      )}
 
+      {graduating?.batch ? null : (
         <Field id={`${id}-batch`} label="Batch" error={errors.batch?.[0]}>
           <input
             id={`${id}-batch`}
@@ -136,6 +152,8 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
             className="field"
           />
         </Field>
+      )}
+      {graduating ? null : (
         <Field
           id={`${id}-section`}
           label="Section"
@@ -158,6 +176,7 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
             className="field"
           />
         </Field>
+      )}
 
       {affiliation === "alumni" ? (
         <Field
@@ -193,11 +212,11 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
           id={`${id}-kind`}
           name="documentKind"
           required
-          defaultValue={values.documentKind ?? "student_id_card"}
+          defaultValue={values.documentKind ?? (graduating ? "certificate" : "student_id_card")}
           {...aria(`${id}-kind`, errors.documentKind?.[0], false)}
           className="field"
         >
-          {DOCUMENT_KINDS.map((kind) => (
+          {DOCUMENT_KINDS.filter((kind) => !graduating || kind !== "student_id_card").map((kind) => (
             <option key={kind} value={kind}>
               {DOCUMENT_KIND_LABELS[kind]}
             </option>
