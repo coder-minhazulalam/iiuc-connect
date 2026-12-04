@@ -22,6 +22,11 @@ if [ "$step" = seed ]; then
       sql -f supabase/demo/demo_data.sql
       sql -c "update public.profiles set role = 'admin' where full_name = 'Ayesha Audit'"
       ;;
+    uat)
+      for f in demo_data demo_data_more demo_directory demo_events; do sql -f "supabase/demo/$f.sql"; done
+      sql -c "update public.profiles set role = 'admin' where full_name = 'Tmp Mentor'"
+      sed "s/select 'CHANGE-ME'::text as word/select '$FORMS_PASSWORD'::text as word/" docs/uat/accounts_setup.sql | sql
+      ;;
     filters)
       sql -f supabase/demo/demo_data.sql
       sql -f supabase/demo/demo_data_more.sql
@@ -68,5 +73,12 @@ SQL
     exit "$code"
     ;;
   ui_audit) python e2e/ui_audit.py --admin ;;
+  uat)
+    python e2e/uat.py
+    sql -f docs/uat/accounts_cleanup.sql
+    left=$(psql "$DB_URL" -tAc "select (select count(*) from auth.users where email like 'uat-%') + (select count(*) from auth.users where email like '%@demo.invalid' and encrypted_password <> '') + (select count(*) from public.mentor_slots where status in ('held', 'booked') and starts_at > now())")
+    echo "left after the cleanup: $left"
+    [ "$left" = 0 ]
+    ;;
   *) python "e2e/$script.py" ;;
 esac
