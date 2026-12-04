@@ -19,7 +19,7 @@ The one list of work. Agreed on 4 December 2026 (D-064). Where another plan disa
 | Phase | By | State |
 |---|---|---|
 | Built before this list | 4 Dec | Live |
-| A. Safe basics | 11 Dec | A1 to A3 of 13 built on branch `sprint-safety`, nothing live yet |
+| A. Safe basics | 11 Dec | A1 to A5 of 13 built on branch `sprint-safety`, nothing live yet |
 | T1. First test with people | 11 Dec | Not started |
 | B. Written help and the real site | 18 Dec | Not started |
 | C. Last features and second test | 25 Dec | Not started |
@@ -45,8 +45,8 @@ Design: `docs/superpowers/specs/2026-12-04-safe-to-open-design.md`, sections 1 t
 | [x] | A1 | Privacy option, database: visitors read no profile; "Everyone" is refused | A visitor and an unverified member read no one; old values are moved | | `001`, `003` in CI run 47297677074; `docs/evidence/2026-12-04_privacy_checks.txt` |
 | [x] | A2 | Privacy option, screens: two choices; privacy, About, help and landing texts | No text promises the old option | A1 | `e2e/privacy.py`, 14 of 14; same evidence file |
 | [x] | A3 | Suspension, database: status, record that cannot be edited, suspend and lift | Access, search, mentoring, events and jobs all stop; only admins can do it, never to themselves or an admin | A1 | `019` (78 checks) in CI run 47299218918; `docs/evidence/2026-12-04_suspension_checks.txt` |
-| [ ] | A4 | Suspension, admin controls on the member page | An admin suspends and lifts with a reason, on a phone | A3 | |
-| [ ] | A5 | Suspension, what the member sees | Reason and whom to contact; nothing else of other people | A3 | |
+| [x] | A4 | Suspension, admin controls on the member page | An admin suspends and lifts with a reason, on a phone | A3 | `e2e/safety.py`, 52 of 52 in run 47302137198; `docs/evidence/2026-12-04_suspension_screens_checks.txt` |
+| [x] | A5 | Suspension, what the member sees | Reason and whom to contact; nothing else of other people | A3 | same run and file |
 | [ ] | A6 | Reports, database: member, job, event; limits; admin notice | The reported person can learn nothing; an admin never sees reports about themselves | A3 | |
 | [ ] | A7 | Report form on member, job and event pages | Sent from a phone in under a minute; second report is refused in plain words | A6 | |
 | [ ] | A8 | Admin queue for reports, and closing a job | Read, act, close with a note; number waiting on Home | A4, A6 | |
@@ -54,7 +54,7 @@ Design: `docs/superpowers/specs/2026-12-04-safe-to-open-design.md`, sections 1 t
 | [ ] | A10 | Delete my account, screen | Says what goes, asks for the password, signs out | A9 | |
 | [ ] | A11 | Rules page, linked from sign-up, footer and report form | Public, short, readable | | |
 | [ ] | A12 | Check the whole phase: `e2e/safety.py`, `reviewer`, `qa`, all earlier scripts that touch these pages | No blocking finding open | A1 to A11 | |
-| [ ] | A13 | Release phase A | **Owner's yes**, migrations on the hosted database, `main` green, live site looked at | A12 | |
+| [ ] | A13 | Release phase A | **Owner's yes**, O7, the function `send-emails` deployed again (new notices), database types generated again, migrations on the hosted database, `main` green, live site looked at | A12 | |
 
 ## T1. First test with people (by 11 December)
 
@@ -126,6 +126,7 @@ On the site as it is now, with the made-up members.
 | [!] | O4 | Minhajul agrees to this list, above all to what waits | Most of what waits was Minhajul's idea |
 | [!] | O5 | Check that the live address opens without a Vercel login and that Supabase's Site URL is the live address | Otherwise testers cannot sign up |
 | [!] | O6 | The official CSE student list, with the department's written permission | Sections stay closed without it. Not needed for A to C |
+| [!] | O7 | The address a suspended member can write to. It is public, so the project's and not a personal one. It goes into Vercel as `NEXT_PUBLIC_CONTACT_EMAIL` | Without it the suspended screen names nobody to write to. Needed for A13 |
 
 ## After the pre-defense
 

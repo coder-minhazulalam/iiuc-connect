@@ -431,3 +431,7 @@ The deletion of ID documents had been written and unit-tested on 22 November and
 ## 2026-12-04 — One list of work, and the first three tasks of phase A (D-064)
 
 The plans of the day were cut to one list, `docs/plan/Tasks.md`, with small tasks that each name their proof. Built from it on a branch: no more public profiles (A1, A2) and suspending a member in the database (A3). The design said that a new status would be enough, because every rule asks for a verified one. Reading the rules showed that it was not: those that ask only "is it yours?" would have let a suspended graduate read applicants' CVs, open a job again, or change the name that had been checked. One more policy on each of those tables closes them. The browser check for the privacy texts first failed because it did not read closed answers, which had also let another check pass without looking.
+
+## 2026-12-04 — Suspension on the screens (A4, A5, D-065)
+
+An admin suspends and lifts on the member's page, and a suspended member is sent to one screen with the reason. Writing the privacy text found a fault: it promised that a member is not told which admin it was, while two records they could read through the database held the admin's id. Three checks were added and seen failing before the migration was changed. The screens needed the new migration, which must not reach the hosted database yet, so the browser script now runs on GitHub against a throwaway database.

@@ -765,3 +765,13 @@ Alternatives considered: Minhajul's full feature list in seven pieces (`2026-12-
 Trade-offs accepted: The owner's and Minhajul's social features come later. Adding features stops on 25 December, which ends the "no freeze" of D-054. Help in writing and booked sessions stay two things.
 Source: Owner in chat, 4 December 2026 ("Okay", after Claude's critique of its own plan), asking for small pieces and a record of what is done. Minhajul has not agreed yet (task O4).
 Status: Accepted
+
+Decision #: D-065
+Date: 2026-12-04
+Module: Safety, testing
+Decision: (1) Admins can open the page of any member, also one who chose "Only me", is not verified or is suspended; the page tells them that nobody else sees it, and the privacy and About pages say so. (2) A member is told why they are suspended and not by which admin. The admin's name is only in `suspensions`, which members cannot read. (3) A branch whose migrations are not on the hosted database is checked in the browser on GitHub Actions, against a throwaway Supabase with made-up people (`.github/workflows/browser.yml`).
+Rationale: (1) Someone who misbehaves could otherwise hide from admins with one setting, and a suspension could not be lifted. (2) It protects the admin, who may share a class with the member. (3) The hosted database is also behind the live site, so it gets a migration only at the release, and screens must be seen before that.
+Alternatives considered: Admin actions on a separate page with a member picker; applying each migration to the hosted database at once; a local Supabase (Docker did not start and the computer has too little free memory); a paid Supabase branch.
+Trade-offs accepted: "Only me" does not hide a profile from admins. The browser run adds about three minutes of CI to each push on a sprint branch.
+Source: Built by Claude under D-064. The owner approved the design in its smaller form; point 1 and 2 are details it did not settle.
+Status: Accepted, on the branch
