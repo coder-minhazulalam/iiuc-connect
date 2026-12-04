@@ -1,6 +1,6 @@
 # Bibliography, checked
 
-Checked on 4 December 2026 (task D7). This replaces the list in the first plan (`archive/IIUC_Connect_Master_File_v1.pdf`, pages 10 to 14). **Copy references only from here.** The style is IEEE until the supervisor says otherwise (O2).
+Checked on 4 and 5 December 2026 (task D7). This replaces the list in the first plan (`archive/IIUC_Connect_Master_File_v1.pdf`, pages 10 to 14). **Copy references only from here.** The style is IEEE until the supervisor says otherwise (O2).
 
 **How it was checked.** Every source was looked up at its registry (Crossref, arXiv) or opened at its address: title, authors, place, year, pages, DOI. Then the sentence it was meant to support was compared with the source. "Read" says how much Claude read: *document* (the relevant passage in the source itself) or *abstract* (only the summary) or *record* (only the details).
 
@@ -100,6 +100,113 @@ Perplexity found these or pointed to them. Claude looked every one up at Crossre
 
 Not used: A. Pandey *et al.*, WWW 2025, doi: 10.1145/3696410.3714584 (a new page language); M. Guarnieri and D. Basin, *Proc. VLDB Endow.*, 2014, doi: 10.14778/2732977.2733003 (theory of query answering).
 
+### Added on 5 December, from ten more Perplexity answers
+
+Each was looked up again at Crossref or OpenAlex, or opened. Perplexity had read only search snippets, so many of its details were missing, and it named the wrong authors for G3.
+
+**Contacts and jobs (1.1, 2.1).** The evidence goes both ways, and the report must say so. Contacts help people find work, and former fellow students at a firm go with better results in Hungary. In Bangladesh, jobs found through contacts went with lower pay and a worse match. Those contacts were mostly family, relatives and friends. No study measured an alumni network in Bangladesh.
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| K1 | K. Rajkumar, G. Saint-Jacques, I. Bojinov, E. Brynjolfsson, and S. Aral, "A causal test of the strength of weak ties," *Science*, vol. 377, no. 6612, pp. 1304–1310, 2022, doi: 10.1126/science.abl4476. | Experiments on LinkedIn with over 20 million people: weaker ties led to more job changes, but only up to a point, and strong ties did better in less digital industries | abstract | |
+| K2 | M. S. Granovetter, "The strength of weak ties," *Amer. J. Sociol.*, vol. 78, no. 6, pp. 1360–1380, 1973, doi: 10.1086/225469. | The origin of the idea | abstract | |
+| K3 | V. Ilyés and A. Sebők, "University peers and career prospects: The impact of university ties on early labor market outcomes," *Econ. Educ. Rev.*, vol. 96, Art. no. 102456, 2023, doi: 10.1016/j.econedurev.2023.102456. | **Closest to alumni.** Hungary, graduates of 2010 to 2017: more likely to be hired where former fellow students work, with higher pay and longer stays. The authors cannot prove that the contacts helped directly | abstract | |
+| K4 | N. Matsuda and S. Nomura, "The temptation of social networks under job search frictions," *World Bank Econ. Rev.*, vol. 39, no. 1, pp. 1–25, 2025, doi: 10.1093/wber/lhae010. | **Bangladesh, the other side.** Networks find jobs faster, but with a worse match and lower pay. Descriptive | abstract | |
+| K5 | World Bank, *Graduate Employability of Affiliated Colleges: New Evidence from Bangladesh*, Rep. AUS0000633, 2019. [Online]. Available: https://documents1.worldbank.org/curated/en/363041553746850442/Graduate-Employability-of-Affiliated-Colleges-in-Bangladesh.pdf | National University colleges, survey of 2017. Half of the employed graduates found work through family, relatives or friends, and "college plays little role" in the search (printed page 36, PDF page 38). Jobs found through personal networks went with 34% lower salary after controls (printed page 34, PDF page 36) | document, in part | |
+| K6 | L. Beaman and J. Magruder, "Who gets the job referral? Evidence from a social networks experiment," *Amer. Econ. Rev.*, vol. 102, no. 7, pp. 3574–3593, 2012, doi: 10.1257/aer.102.7.3574. | Experiment in Kolkata: people have reasons to refer less qualified contacts | abstract | |
+
+**Alumni systems (2.2).** Small studies at universities in the Philippines, about ease of use. They do not show that graduates get jobs or mentors.
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| A7 | S. M. Rubejes-Silva, "Bridging the gap between universities and alumni: A user-centered evaluation of a digital alumni engagement platform," *J. Innov. Technol. Converg.*, vol. 6, no. 2, pp. 49–58, 2024, doi: 10.69478/JITC2024v6n002a05. | Built and evaluated with users: good on functions, weaker on looks, clarity and how safe people felt their data was | abstract | |
+| A8 | J. G. Sagusay *et al.*, "Design of the CSU alumni information system based on Jakob Nielsen's heuristic evaluation model: A user-centric approach," *Adv. Eng. Inf. Sci.*, vol. 1, no. 2, 2026, doi: 10.54610/aeis.v1i2.206. | Directory, jobs and events at one university; 100 alumni and students rated it 3.5 of 4 | abstract | |
+
+**Mentoring (2.5, claim 4).** No controlled study of single short sessions was found. M5 is the nearest thing to what was built.
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| M5 | M. Forbes and C. Roberts, "Exploring a new mentorship model: From one-on-one to flash mentoring," in *Proc. ASEE Virtual Annu. Conf.*, 2021, doi: 10.18260/1-2--37139. | **The closest to this project, found by Claude.** 12 engineering students chose mentors, some of them alumni, for single talks of 20 to 45 minutes, on PeopleGrove. 12 of 13 who answered liked the model. Keeping students active was the main difficulty: 7 of 12 came to the midway event and 2 left. Several missed the depth of one mentor for a year (pages 3, 6 to 8 of the PDF) | document, in part | |
+| M6 | L. T. Eby, T. D. Allen, S. C. Evans, T. Ng, and D. L. DuBois, "Does mentoring matter? A multidisciplinary meta-analysis comparing mentored and non-mentored individuals," *J. Vocational Behav.*, vol. 72, no. 2, pp. 254–267, 2008, doi: 10.1016/j.jvb.2007.04.005. | Mentoring goes with many good outcomes, but all the effects are small | document, in part | |
+| M7 | S. Gershenfeld, "A review of undergraduate mentoring programs," *Rev. Educ. Res.*, vol. 84, no. 3, pp. 365–391, 2014, doi: 10.3102/0034654313520512. | 20 studies: weak designs, and 75% do not describe the programme well enough to repeat it | abstract | |
+| M8 | D. A. Cook, R. S. Bahn, and R. Menaker, "Speed mentoring: An innovative method to facilitate mentoring relationships," *Med. Teacher*, vol. 32, no. 8, pp. 692–694, 2010, doi: 10.3109/01421591003686278. | 10-minute talks between doctors were liked. Only 7 mentees and 6 mentors | abstract | |
+
+**Rules of the booking (5.4.3).** None of this is about mentoring. Say "in holiday rentals" or "in health care" each time. No source supports the **limit on open requests**; give it as a design decision with its reason.
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| F1 | A. Fradkin, E. Grewal, and D. Holtz, "Reciprocity and unveiling in two-sided reputation systems: Evidence from an experiment on Airbnb," *Marketing Sci.*, vol. 40, no. 6, pp. 1013–1029, 2021, doi: 10.1287/mksc.2021.1311. | **For the double-blind feedback.** Hiding each review until both had written gave more reviews, less retaliation and lower ratings. It did not improve who deals with whom | abstract | |
+| F2 | G. Bolton, B. Greiner, and A. Ockenfels, "Engineering trust: Reciprocity in the production of reputation information," *Manage. Sci.*, vol. 59, no. 2, pp. 265–285, 2013, doi: 10.1287/mnsc.1120.1609. | Why feedback that the other can answer becomes less honest | abstract | |
+| F3 | I. Gurol-Urganci, T. de Jongh, V. Vodopivec-Jamsek, R. Atun, and J. Car, "Mobile phone messaging reminders for attendance at healthcare appointments," *Cochrane Database Syst. Rev.*, no. 12, Art. no. CD007458, 2013, doi: 10.1002/14651858.CD007458.pub3. | Text reminders raise attendance; evidence of low to moderate quality | abstract | |
+
+**Method and user tests (5.1, 6.4, 7.3).**
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| N10 | K. Peffers, T. Tuunanen, M. A. Rothenberger, and S. Chatterjee, "A design science research methodology for information systems research," *J. Manage. Inf. Syst.*, vol. 24, no. 3, pp. 45–77, 2007, doi: 10.2753/MIS0742-1222240302. | **The research method for a thesis that builds something**, in six steps: problem, objectives, design, demonstration, evaluation, communication | abstract | |
+| N11 | A. R. Hevner, S. T. March, J. Park, and S. Ram, "Design science in information systems research," *MIS Quart.*, vol. 28, no. 1, pp. 75–105, 2004, doi: 10.2307/25148625. | The same approach, the earlier paper. Crossref gives pages 75 to 106, the journal 75 to 105 | record | |
+| N12 | M. Hyzy *et al.*, "System Usability Scale benchmarking for digital health apps: Meta-analysis," *JMIR mHealth uHealth*, vol. 10, no. 8, Art. no. e37290, 2022, doi: 10.2196/37290. | **For the average of 68** (SD 12.5), which it takes from 446 studies and 5,000 answers in J. Sauro and J. R. Lewis, *Quantifying the User Experience*, 2nd ed., 2016. 114 health apps averaged about the same | document, in part | |
+| N13 | T. S. Tullis and J. N. Stetson, "A comparison of questionnaires for assessing website usability." [Online]. Available: https://dgs.ie/wp-content/uploads/2016/12/A-Comparison-of-Questionnaires-for-Assessing-Website-Usability-.pdf | At 12 people the SUS gave the same answer as the full group at least 90% of the time; at 8 about 75%, when comparing two sites. Not in Crossref: find the conference and year before citing | document, in part | |
+| N14 | L. Faulkner, "Beyond the five-user assumption: Benefits of increased sample sizes in usability testing," *Behav. Res. Methods, Instrum., Comput.*, vol. 35, no. 3, pp. 379–383, 2003, doi: 10.3758/BF03195514. | Against 'five are enough': some groups of five found only 55% of the problems; every group of 10 at least 80% | document, in part | |
+| N15 | R. A. Virzi, "Refining the test phase of usability evaluation: How many subjects is enough?," *Human Factors*, vol. 34, no. 4, pp. 457–468, 1992, doi: 10.1177/001872089203400407. | For it: four or five people found 80%. Cite together with N14 | abstract | |
+| N16 | J. Sauro and J. R. Lewis, "Estimating completion rates from small samples using binomial confidence intervals: Comparisons and recommendations," in *Proc. Human Factors Ergonom. Soc. Annu. Meeting*, vol. 49, no. 24, 2005, pp. 2100–2103, doi: 10.1177/154193120504902407. | **How to report task completion with few people:** add two successes and two failures, then compute the interval. Use it in T1.4 | abstract | |
+
+**Search (6.7, claim 3).**
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| Q1 | C. Buckley and E. M. Voorhees, "Evaluating evaluation measure stability," in *Proc. 23rd Annu. Int. ACM SIGIR Conf.*, 2000, pp. 33–40, doi: 10.1145/345508.345543. | How many test queries a fair comparison needs. Perplexity says 25 are barely enough and 50 are stable; read it, because the plan has only 20 | record | |
+| Q2 | P. Christen, "A comparison of personal name matching: Techniques and practical issues," in *Proc. 6th IEEE Int. Conf. Data Mining Workshops*, 2006, pp. 290–294, doi: 10.1109/ICDMW.2006.2. | Names need other methods than ordinary text, and no single method is best. Found by Claude | abstract | |
+| Q3 | N. UzZaman and M. Khan, "A double metaphone encoding for Bangla and its application in spelling checker," in *Proc. Int. Conf. Natural Lang. Process. Knowl. Eng.*, 2005, pp. 705–710, doi: 10.1109/NLPKE.2005.1598827. | Bangla spelling needs matching by sound. Written in Bangla letters, not English ones; only for future work | abstract | |
+
+**Testing the access rules, and logs (6.5, claims 1 and 2).** No peer-reviewed study of PostgreSQL row level security tests was found.
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| G1 | OWASP, "A01:2025 Broken Access Control," *OWASP Top 10:2025*. [Online]. Available: https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/ | **Why claim 2 matters:** first place again; every application tested had some form of it. The average share of applications with a given weakness was 3.74% | document | |
+| G2 | E. Martin and T. Xie, "A fault model and mutation testing of access control policies," in *Proc. 16th Int. Conf. World Wide Web*, 2007, pp. 667–676, doi: 10.1145/1242572.1242663. | Testing rules by sending requests and comparing the answers, as the pgTAP files do; and planting faults to see whether the tests notice | abstract | |
+| G3 | A. Bertolino, S. Daoudagh, F. Lonetti, and E. Marchetti, "Testing access control policies against intended access rights," in *Proc. 31st Annu. ACM Symp. Appl. Comput.*, 2016, pp. 1641–1647, doi: 10.1145/2851613.2851829. | Comparing the rules with a table of who may do what | abstract | |
+| G4 | B. Schneier and J. Kelsey, "Secure audit logs to support computer forensics," *ACM Trans. Inf. Syst. Secur.*, vol. 2, no. 2, pp. 159–176, 1999, doi: 10.1145/317087.317089. | What a log protected by cryptography is. Ours is only append-only by database rules, so this belongs in the limitations | abstract | |
+
+**Privacy and the law (3.4, 6.4).**
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| L1 | *Personal Data Protection Act, 2026* (Act No. 63 of 2026), Bangladesh, Apr. 10, 2026 (in Bangla). [Online]. Available: http://bdlaws.minlaw.gov.bd/act-1692.html | **The law in force**, see below | document, in part | |
+| L2 | *Cyber Security Act, 2026* (Act No. 81 of 2026), Bangladesh, Apr. 10, 2026 (in Bangla). [Online]. Available: http://bdlaws.minlaw.gov.bd/act-1710.html | Replaces the ordinance of 2025; counts as in force from 21 May 2025 | document, in part | |
+| W5 | N. Sambasivan *et al.*, "'They don't leave us alone anywhere we go': Gender and digital abuse in South Asia," in *Proc. CHI Conf. Human Factors Comput. Syst.*, 2019, pp. 1–14, doi: 10.1145/3290605.3300232. | 199 women in India, Pakistan and Bangladesh: most regularly faced stalking, impersonation or leaked personal content. Supports private contact details, reports and suspension | abstract | |
+| W6 | N. Sambasivan *et al.*, "'Privacy is not for me, it's for those rich women': Performative privacy practices on mobile phones by women in South Asia," in *Proc. 14th Symp. Usable Privacy Secur. (SOUPS)*, 2018. [Online]. Available: https://www.usenix.org/conference/soups2018/presentation/sambasivan | Phones are often shared with family. Supports asking for the password again before an account is deleted | document, in part | |
+
+What the Act says, as Claude read the Bangla text (the authors should read these sections; this is not legal advice):
+
+| Section | Content | In this project |
+|---|---|---|
+| 1(3) | In force from 6 Nov. 2025, except sections 23 and 31 to 35 (data officer, complaints and fines), which start later by notice | |
+| 5 | Consent must be free, specific, clear and possible to withdraw. The person must be told the purpose, how long the data is kept, transfers, and how to withdraw | Compare with the privacy page and the consent form (O2) |
+| 13 | Consent can be withdrawn at any time, and the data must then be deleted on request | Deleting one's own account (D-067) |
+| 16 | No disclosure for another purpose without consent | Visibility settings |
+| 18 | Not kept longer than needed | Documents deleted after 30 days |
+| 20 | The authority must be told of a breach likely to do serious harm | Not built; a limitation |
+| 29 | Transfer abroad is allowed on conditions, one of them consent | The database and the site are run by foreign companies. Check that sign-up says so |
+
+### Platforms seen on 5 December 2026 (2.2, 2.3)
+
+From their own public pages, without an account. **Try them yourselves before the comparison table is written.**
+
+| Platform | What its own page says |
+|---|---|
+| **IIUC Alumni**, iiuc.ac.bd/alumni | **IIUC already has an alumni site**, marked "under construction": a directory of 6,778 graduates with search, a graduate list, login, and registration with a token and a payment. It speaks of mentorship programmes; no way to book one was seen. The figures, people and events on its front page look like sample text: do not cite them |
+| **AANSU Global**, aansuglobal.org (North South University alumni) | **The nearest in Bangladesh.** A chapter admin checks every member, members decide who sees their profile, and there is a members-only directory, a jobs board, events, and mentoring in career forums. 3,979 registered members |
+| DUNITE (Google Play) | "Unofficial" directory of businesses of Dhaka University students and alumni, with events. Over 1,000 downloads, updated 6 July 2026 |
+| DUDSAA (App Store) | Dhaka University alumni: directory by batch, department and profession, news, events, jobs. iPhone; version 1.0.3 |
+| DUAA, duaa-bd.org | Dhaka University Alumni Association, "17,000+ alumni", members' portal |
+| BUET Alumni, alumni.buet.ac.bd | Association site, reunion registration |
+| CUET Alumni, alumni.cuet.ac.bd | Alumni, events, news, notices |
+
+NSU's and BRAC University's own portals refused automatic reading and were not seen. The foreign products (Graduway, Almabase, Hivebrite, PeopleGrove, Vaave) are still to be checked.
+
+**What this means for the gap (2.8).** Do not write that IIUC has no alumni system, or that no platform in Bangladesh checks its members. What can be claimed, after trying them: none of the pages seen describes a booking with limits, expiry and double-blind feedback, or publishes tests of its access rules.
+
 ## 2. Figures: what may be written
 
 | In the plan or the proposal | Verdict |
@@ -110,11 +217,11 @@ Not used: A. Pandey *et al.*, WWW 2025, doi: 10.1145/3696410.3714584 (a new page
 | "Nearly three times the national average" | **Wrong. Write "about 3.7 times"** (13.54 / 3.66, our calculation). The press's two national rates are both in the survey: 3.66% by the older international definition (13th ICLS, p. xxxii) and 4.48% by the newer one, which does not count producing for one's own use as employment (19th ICLS, pp. 153 to 155). The graduate rate is given next to the 3.66%, so never divide it by 4.48 |
 | New: how unemployed people look for work | Asking relatives, friends and others was the most common way, 35.8%; placing or answering advertisements 25.8%; putting a CV on professional or social networking sites 2.0% [B8, Table 8.5.1, p. 78]. This is **all** unemployed people, not graduates, and how they search, not how they found work. It fits the argument that contacts matter; it does not show that an alumni network helps |
 | "58% find their network helpful, against 9% nationally" (proposal) | **Do not use.** The 58% is the seller's own survey of its own users. The 9% is a 2018 Strada-Gallup survey of graduates in the United States |
-| "Over 90% use mobile internet" | Fine with B3 |
+| "Over 90% use mobile internet" | **Write "about 89%".** The regulator counts 124.24 million mobile of 139.95 million internet subscribers in October 2026 (88.8%, our calculation). BTRC, "Internet subscribers" (in Bangla), https://btrc.gov.bd/pages/static-pages/6922e0a3933eb65569e27f59, opened 5 Dec. 2026. Its figures also give 89% for September 2025, so B3's "over 90%" does not hold |
 | "12,000+ students, 430 faculty, tens of thousands of alumni" | No source but Wikipedia. Ask the university or take it from its own site |
-| "DUNITE is the only notable university network" and the table comparing it | **Not shown.** Google Play describes it as an unofficial directory of businesses owned by Dhaka University students and alumni. Another app, DUDSAA, serves Dhaka University alumni. Install both, try them, and write the table from what you saw, with the date |
+| "DUNITE is the only notable university network" and the table comparing it | **Wrong.** See "Platforms seen" in section 1: several exist, and AANSU Global is closer to this project than DUNITE. Try them and write the table from what you saw, with the date |
 | "Most alumni networks in Bangladesh are informal groups" | No source. "Why alumni associations matter and why most of them don't work in Bangladesh," *The Business Standard* (tbsnews.net/node/1312216), gives opinions, not counts. Your ten talks (O3) are better evidence |
-| "A SUS score near 68 is average" (testing kit) | The source was not traced. Cite N2 for the meaning of scores, after reading it, or leave the number out |
+| "A SUS score near 68 is average" (testing kit) | Fine with N12, which names the book it comes from |
 
 ## 3. Left out, and why
 

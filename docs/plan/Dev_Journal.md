@@ -465,3 +465,7 @@ The list of the first plan called itself "confirmed". All 35 sources exist, but 
 Later the same day the owner ran four prompts in Perplexity and 14 papers were added, for identity checks, rules in the database and slow phones. All the papers it listed exist. It left out some of the best for want of a DOI, which the registry had. The studies on verified marks mostly found no effect, so the report may claim that the check controls who gets in, not that the mark creates trust.
 
 The Labour Force Survey 2024 was found and read. The bureau's page is empty in Bangla and lists the report only in English, so the link first given to the owner was useless; it should have been opened before it was sent. The report is a scan, so its tables were read as pictures. 13.5% and 885,000 are right, "nearly three times the national average" is not (about 3.7 times), and the press's two national rates come from two definitions.
+
+## 2026-12-05 — Ten more answers checked
+
+Ten Perplexity answers were checked and 33 sources added. Three things the plan took for granted were wrong. IIUC already has an alumni site with a directory. AANSU Global, for North South University, already checks its members and lets them choose who sees their profile. And contacts are not simply good: in Bangladesh jobs found through them went with lower pay. One paper describes nearly the same short mentoring as ours, with engineering students; its difficulty was keeping them active. The plan's 20 search queries may be too few.

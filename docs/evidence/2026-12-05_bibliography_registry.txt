@@ -1,0 +1,360 @@
+Registry answers, 5 December 2026: Crossref and OpenAlex, for the sources added that day (Bibliography.md).
+Where a search by title gave several answers, the first matching one was used; the others are kept here.
+M5, N12, N15 and Q2 were found by Claude; N12 and N15 were looked up in the same way (doi 10.2196/37290, 10.1177/001872089203400407).
+
+[J1] ['A causal test of the strength of weak ties']
+   AUTH ['Karthik Rajkumar', 'Guillaume Saint-Jacques', 'Iavor Bojinov', 'Erik Brynjolfsson', 'Sinan Aral']
+   IN ['Science'] vol 377 no 6612 pp 1304-1310 | [[2022, 9, 16]] print [[2022, 9, 16]] | American Association for the Advancement of Science (AAAS) | 10.1126/science.abl4476 | journal-article
+   retracted False
+[J2] ['The Strength of Weak Ties']
+   AUTH ['Mark S. Granovetter']
+   IN ['American Journal of Sociology'] vol 78 no 6 pp 1360-1380 | [[1973, 5]] print [[1973, 5]] | University of Chicago Press | 10.1086/225469 | journal-article
+   retracted False
+[J3] ['Why the Referential Treatment? Evidence from Field Experiments on Referrals']
+   AUTH ['Amanda Pallais', 'Emily Glassberg Sands']
+   IN ['Journal of Political Economy'] vol 124 no 6 pp 1793-1828 | [[2016, 12]] print [[2016, 12]] | University of Chicago Press | 10.1086/688850 | journal-article
+   retracted False
+[ME1] ['Does mentoring matter? A multidisciplinary meta-analysis comparing mentored and non-mentored individuals']
+   AUTH ['Lillian T. Eby', 'Tammy D. Allen', 'Sarah C. Evans', 'Thomas Ng', 'David L. DuBois']
+   IN ['Journal of Vocational Behavior'] vol 72 no 2 pp 254-267 | [[2008, 4]] print [[2008, 4]] | Elsevier BV | 10.1016/j.jvb.2007.04.005 | journal-article
+   retracted False
+[ME2] ['A Review of Undergraduate Mentoring Programs']
+   AUTH ['Susan Gershenfeld']
+   IN ['Review of Educational Research'] vol 84 no 3 pp 365-391 | [[2014, 9]] print [[2014, 9]] | American Educational Research Association (AERA) | 10.3102/0034654313520512 | journal-article
+   retracted False
+[DS2] ['A Design Science Research Methodology for Information Systems Research']
+   AUTH ['Ken Peffers', 'Tuure Tuunanen', 'Marcus A. Rothenberger', 'Samir Chatterjee']
+   IN ['Journal of Management Information Systems'] vol 24 no 3 pp 45-77 | [[2007, 12]] print [[2007, 12]] | Informa UK Limited | 10.2753/mis0742-1222240302 | journal-article
+   retracted False
+[US4] ['Beyond the five-user assumption: Benefits of increased sample sizes in usability testing']
+   AUTH ['Laura Faulkner']
+   IN ['Behavior Research Methods, Instruments, &amp; Computers'] vol 35 no 3 pp 379-383 | [[2003, 8]] print [[2003, 8]] | Springer Science and Business Media LLC | 10.3758/bf03195514 | journal-article
+   retracted False
+[US5] ['Estimating Completion Rates from Small Samples Using Binomial Confidence Intervals: Comparisons and Recommendations']
+   AUTH ['Jeff Sauro', 'James R. Lewis']
+   IN ['Proceedings of the Human Factors and Ergonomics Society Annual Meeting'] vol 49 no 24 pp 2100-2103 | [[2005, 9]] print [[2005, 9]] | SAGE Publications | 10.1177/154193120504902407 | journal-article
+   retracted False
+[F1] ['Reciprocity and Unveiling in Two-Sided Reputation Systems: Evidence from an Experiment on Airbnb']
+   AUTH ['Andrey Fradkin', 'Elena Grewal', 'David Holtz']
+   IN ['Marketing Science'] vol 40 no 6 pp 1013-1029 | [[2021, 11]] print [[2021, 11]] | Institute for Operations Research and the Management Sciences (INFORMS) | 10.1287/mksc.2021.1311 | journal-article
+   retracted False
+[F2] ['Bias and Reciprocity in Online Reviews'] ['Evidence From Field Experiments on Airbnb']
+   AUTH ['Andrey Fradkin', 'Elena Grewal', 'Dave Holtz', 'Matthew Pearson']
+   IN ['Proceedings of the Sixteenth ACM Conference on Economics and Computation'] vol None no None pp 641-641 | [[2015, 6, 15]] print [[2015, 6, 15]] | ACM | 10.1145/2764468.2764528 | proceedings-article
+   retracted False
+[F3] ['Engineering Trust: Reciprocity in the Production of Reputation Information']
+   AUTH ['Gary Bolton', 'Ben Greiner', 'Axel Ockenfels']
+   IN ['Management Science'] vol 59 no 2 pp 265-285 | [[2013, 2]] print [[2013, 2]] | Institute for Operations Research and the Management Sciences (INFORMS) | 10.1287/mnsc.1120.1609 | journal-article
+   retracted False
+[L1] ['Preference Signaling in Matching Markets']
+   AUTH ['Peter Coles', 'Alexey Kushnir', 'Muriel Niederle']
+   IN ['American Economic Journal: Microeconomics'] vol 5 no 2 pp 99-134 | [[2013, 5, 1]] print [[2013, 5, 1]] | American Economic Association | 10.1257/mic.5.2.99 | journal-article
+   retracted False
+[RM1] ['Mobile phone messaging reminders for attendance at healthcare appointments']
+   AUTH ['Ipek Gurol-Urganci', 'Thyra de Jongh', 'Vlasta Vodopivec-Jamsek', 'Rifat Atun', 'Josip Car']
+   IN ['Cochrane Database of Systematic Reviews'] vol 2013 no 12 pp None | [[2013, 12, 5]] print None | Wiley | 10.1002/14651858.cd007458.pub3 | journal-article
+   retracted False
+[Q1] ['Evaluating evaluation measure stability']
+   AUTH ['Chris Buckley', 'Ellen M. Voorhees']
+   IN ['Proceedings of the 23rd annual international ACM SIGIR conference on Research and development in information retrieval'] vol None no None pp 33-40 | [[2000, 7]] print [[2000, 7]] | ACM | 10.1145/345508.345543 | proceedings-article
+   retracted False
+[Q2] ['How reliable are the results of large-scale information retrieval experiments?']
+   AUTH ['Justin Zobel']
+   IN ['Proceedings of the 21st annual international ACM SIGIR conference on Research and development in information retrieval'] vol None no None pp 307-314 | [[1998, 8]] print [[1998, 8]] | ACM | 10.1145/290941.291014 | proceedings-article
+   retracted False
+[X1] ['A fault model and mutation testing of access control policies']
+   AUTH ['Evan Martin', 'Tao Xie']
+   IN ['Proceedings of the 16th international conference on World Wide Web'] vol None no None pp 667-676 | [[2007, 5, 8]] print [[2007, 5, 8]] | ACM | 10.1145/1242572.1242663 | proceedings-article
+   retracted False
+[X2] ['Defining and Measuring Policy Coverage in Testing Access Control Policies']
+   AUTH ['Evan Martin', 'Tao Xie', 'Ting Yu']
+   IN ['Lecture Notes in Computer Science', 'Information and Communications Security'] vol None no None pp 139-158 | [[2006]] print [[2006]] | Springer Berlin Heidelberg | 10.1007/11935308_11 | book-chapter
+   retracted False
+[X4] ['Testing access control policies against intended access rights']
+   AUTH ['Antonia Bertolino', 'Said Daoudagh', 'Francesca Lonetti', 'Eda Marchetti']
+   IN ['Proceedings of the 31st Annual ACM Symposium on Applied Computing'] vol None no None pp 1641-1647 | [[2016, 4, 4]] print [[2016, 4, 4]] | ACM | 10.1145/2851613.2851829 | proceedings-article
+   retracted False
+[X5] ['Testing access control policy through Change Rule and Swap Rule Algorithm (CRSR)']
+   AUTH ['Patricia Ghann', 'Shiguang Ju', 'Conghua Zhou']
+   IN ['Journal of Information Security and Applications'] vol 30 no None pp 81-93 | [[2016, 10]] print [[2016, 10]] | Elsevier BV | 10.1016/j.jisa.2016.06.001 | journal-article
+   retracted False
+[LG1] ['Secure audit logs to support computer forensics']
+   AUTH ['Bruce Schneier', 'John Kelsey']
+   IN ['ACM Transactions on Information and System Security'] vol 2 no 2 pp 159-176 | [[1999, 5]] print [[1999, 5]] | Association for Computing Machinery (ACM) | 10.1145/317087.317089 | journal-article
+   retracted False
+[PV2] ['"They Don\'t Leave Us Alone Anywhere We Go"'] ['Gender and Digital Abuse in South Asia']
+   AUTH ['Nithya Sambasivan', 'Amna Batool', 'Nova Ahmed', 'Tara Matthews', 'Kurt Thomas', 'Laura Sanely Gaytán-Lugo', 'David Nemer', 'Elie Bursztein', 'Elizabeth Churchill', 'Sunny Consolvo']
+   IN ['Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems'] vol None no None pp 1-14 | [[2019, 5, 2]] print [[2019, 5, 2]] | ACM | 10.1145/3290605.3300232 | proceedings-article
+   retracted False
+[PV4] ['Navigating the\xa0Cybersecurity Maze: Women’s Practices, Awareness and\xa0Vulnerabilities in\xa0Bangladesh']
+   AUTH ['Maliha Tasnim', 'Maisha Tasnim', 'Samsad Laila', 'Seham Al Haque', 'Tanzuma Tabassum', 'Md. Ishmam Tasin', 'Taiabul Haque', 'Farida Chowdhury']
+   IN ['Communications in Computer and Information Science', 'Computer-Human Interaction Research and Applications'] vol None no None pp 585-608 | [[2026]] print [[2026]] | Springer Nature Switzerland | 10.1007/978-3-032-16448-3_33 | book-chapter
+   retracted False
+###### AL1: Bridging the Gap Between Universities and Alumni: A User-Centered Evaluation of a Digital Alumni Engagement Platform
+[AL1] ['Bridging the Gap Between Universities and Alumni: A User-Centered Evaluation of a Digital Alumni Engagement Platform']
+   AUTH ['College of Computer Studies, University of Antique, Sibalom, Antique, Philippines', 'Sarah Mae Rubejes-Silva']
+   IN ['Journal of Innovative Technology Convergence'] vol 6 no 2 pp 49-58 | [[2024, 6, 30]] print [[2024, 6, 30]] | Innocon Publishing | 10.69478/jitc2024v6n002a05 | journal-article
+   retracted False
+[AL1] ['Alumni-Connect: Digital Platform for Centralized Alumni Data Management and Engagement']
+   AUTH []
+   IN ['Iconic Research and Engineering Journals'] vol 9 no 10 pp None | [[2026, 4, 8]] print None | Iconic Digital Lab | 10.64388/irev9i10-1716161 | journal-article
+[AL1] ['Pengembangan Sistem Tracer Alumni dengan User Centered Design untuk Meningkatkan Usability Platform Digital']
+   AUTH ['Ria Febrianti', 'Rivaldi Rizalul Akhsan', 'Isnandar']
+   IN ['Jurnal Algoritma'] vol 22 no 2 pp None | [[2025, 11, 30]] print None | Institut Teknologi Garut | 10.33364/algoritma/v.22-2.2371 | journal-article
+###### AL2: From Challenges to Solutions: Development and Evaluation of Alumni Engagement Portal System for Tracer Studies
+[AL2] ['From challenges to solutions: Development and evaluation of alumni engagement portal system for tracer studies']
+   AUTH ['Marion A Cresencio']
+   IN ['Journal of Education and e-Learning Research'] vol 13 no 2 pp 1-8 | [[2026, 3, 17]] print None | Asian Online Journal Publishing Group | 10.20448/jeelr.v13i2.8324 | journal-article
+   retracted False
+[AL2] ['Blockchain-Integrated  Alumni Tracer System  with Social Media Engagement']
+   AUTH ['Warziv Bacarat']
+   IN ['International Journal on Science and Technology'] vol 17 no 2 pp 10702 | [[2026, 4, 4]] print None | International Research Publication and Journals | 10.71097/ijsat.v17.i2.10702 | journal-article
+[AL2] ['Development of Web-Based Tracer Alumni Information System']
+   AUTH []
+   IN ['Journal of Computer Science, Information Technologi and Telecommunication Engineering'] vol None no None pp None | [[2021, 9, 2]] print None | Universitas Muhammadiyah Sumatera Utara | 10.30596/jcositte.v2i2.7845 | journal-article
+###### AL3: Beyond Usability: Modeling User Satisfaction in Alumni Networking Platforms Using WebQual 4.0 and SEM-PLS
+[AL3] ['Modeling User Engagement on Social Media Platforms Through Content Marketing and Personal Branding Using PLS-SEM']
+   AUTH ['Tiara Puteri Arsyala', 'Ono Supriadi']
+   IN ['2025 4th International Conference on Creative Communication and Innovative Technology (ICCIT)'] vol None no None pp 1-7 | [[2025, 8, 15]] print [[2025, 8, 15]] | IEEE | 10.1109/iccit65724.2025.11167660 | proceedings-article
+   retracted False
+[AL3] ['The impact of service quality dimensions and language barriers on user satisfaction: A PLS-SEM analysis of global project management platforms']
+   AUTH ['Mohammad Ammalluddin Ramli']
+   IN ['Nowoczesne Systemy Zarządzania'] vol 21 no 2 pp 41-69 | [[2026, 6, 30]] print [[2026, 6, 30]] | Wojskowa Akademia Techniczna w Warszawie | 10.37055/nsz/225702 | journal-article
+[AL3] ["Analysis of Students' Satisfaction Level on iLearn Quality during COVID-19 Pandemic with WebQual 4.0 and PLS-SEM"]
+   AUTH ['Izzati Rahmi HG', 'Frilianda Wulandari', 'Dodi Devianto']
+   IN ['JTAM (Jurnal Teori dan Aplikasi Matematika)'] vol 6 no 2 pp 397 | [[2022, 4, 12]] print None | Universitas Muhammadiyah Mataram | 10.31764/jtam.v6i2.7440 | journal-article
+###### AL4: Design of the CSU Alumni Information System Based on Jakob Nielsen's Heuristic Evaluation Model
+[AL4] ['Design of the CSU Alumni Information System  Based on Jakob Nielsen’s Heuristic Evaluation Model:  A User - Centric Approach']
+   AUTH ['Jordylene G. Sagusay', 'Kimberly Ann B. Palaran', 'Jayrhom R. Almonteros', 'Jorie B. Añora', 'Arcile D. Roble', 'Christian Jay B. Laag']
+   IN ['Advances in Engineering and Information Sciences'] vol 1 no 2 pp None | [[2026, 1, 2]] print None | Caraga State University | 10.54610/aeis.v1i2.206 | journal-article
+   retracted False
+[AL4] ['Design of a Web Based Integrated Alumni Information System at Hang Tuah Alumni Corps Surabaya'] ['Perancangan Sistem Informasi Alumni Terintegrasi Berbasis Web di Corps Alumni Hang Tuah Surabaya']
+   AUTH ['Dimas Fajar Naufal', 'Ade Eviyanti']
+   IN None vol None no None pp None | [[2023, 8, 29]] print None | Universitas Muhammadiyah Sidoarjo | 10.21070/ups.2662 | posted-content
+[AL4] ['Model-based enterprise information system design'] ['a SysML-based approach']
+   AUTH ['Ανάργυρος Τσαδήμας']
+   IN None vol None no None pp None | [[None]] print None | National Documentation Centre (EKT) | 10.12681/eadd/42404 | dissertation
+###### AL5: Online Alumni Information System Satisfies Alumni in an Educational Institution in Cebu City
+[AL5] ['Online Alumni Information System Satisfies Alumni in an Educational Institution in Cebu City, Philippines']
+   AUTH ['Laila M. Alegado']
+   IN ['JPAIR Institutional Research'] vol 6 no 1 pp 110-121 | [[2015, 10, 14]] print None | Philippine Association of Institutions for Research, Inc. | 10.7719/irj.v6i1.365 | journal-article
+   retracted False
+[AL5] ['Design of a Web Based Integrated Alumni Information System at Hang Tuah Alumni Corps Surabaya'] ['Perancangan Sistem Informasi Alumni Terintegrasi Berbasis Web di Corps Alumni Hang Tuah Surabaya']
+   AUTH ['Dimas Fajar Naufal', 'Ade Eviyanti']
+   IN None vol None no None pp None | [[2023, 8, 29]] print None | Universitas Muhammadiyah Sidoarjo | 10.21070/ups.2662 | posted-content
+[AL5] ['Student Engagement, Alumni Satisfaction, and Alumni Donations at a Public Four Year Institution: An Analysis of How the Undergraduate Experience Influences Alumni Donations']
+   AUTH ['Vanessa L. Drew-Branch']
+   IN None vol None no None pp None | [[None]] print None | West Virginia University Libraries | 10.33915/etd.3554 | dissertation
+###### J4: University peers and career prospects: The impact of university ties on early labor market outcomes
+[J4] ['University peers and career prospects: The impact of university ties on early labor market outcomes']
+   AUTH ['Virág Ilyés', 'Anna Sebők']
+   IN ['Economics of Education Review'] vol 96 no None pp 102456 | [[2023, 10]] print [[2023, 10]] | Elsevier BV | 10.1016/j.econedurev.2023.102456 | journal-article
+   retracted False
+[J4] ['The Impact of University Openings and Political Outbreaks on Education and Labor Market Outcomes']
+   AUTH ['Samia Ferhat']
+   IN None vol None no None pp None | [[None]] print None | Agence Bibliographique de l'Enseignement Supérieur | 10.70675/8b80e21ez7a3az47d0z816dzf12767bc564f | dissertation
+[J4] ['University-Labor Market Transition: Negative Career Thoughts and Career Adaptability']
+   AUTH ['Liliana Faria']
+   IN ['ATSK Journal of Psychology'] vol 02 no 02 pp None | [[2021]] print [[2021]] | ATSK Publishers | 10.55032/atskj.psychol.2021.2203 | journal-article
+###### J5: Who Gets the Job Referral? Evidence from a Social Networks Experiment
+[J5] ['Who Gets the Job Referral? Evidence from a Social Networks Experiment']
+   AUTH ['Lori Beaman', 'Pricilla Marimo', 'Jeremy Magruder', 'Keesler Welch', 'Violetta Kuzmova']
+   IN ['AEA Randomized Controlled Trials'] vol None no None pp None | [[2016, 8, 3]] print None | American Economic Association | 10.1257/rct.1127-1.0 | dataset
+   retracted False
+[J5] ['Who Gets the Job Referral? Evidence from a Social Networks Experiment']
+   AUTH ['Lori Beaman', 'Pricilla Marimo', 'Jeremy Magruder', 'Keesler Welch', 'Violetta Kuzmova']
+   IN ['AEA Randomized Controlled Trials'] vol None no None pp None | [[2016, 8, 3]] print None | American Economic Association | 10.1257/rct.1127 | dataset
+[J5] ['Who Gets the Job Referral? Evidence from a Social Networks Experiment']
+   AUTH ['Lori Beaman', 'Jeremy Magruder']
+   IN ['American Economic Review'] vol 102 no 7 pp 3574-3593 | [[2012, 12, 1]] print [[2012, 12, 1]] | American Economic Association | 10.1257/aer.102.7.3574 | journal-article
+###### J6: The Temptation of Social Networks under Job Search Frictions
+[J6] ['The Temptation of Social Networks under Job Search Frictions']
+   AUTH ['Norihiko Matsuda', 'Shinsaku Nomura']
+   IN None vol None no None pp None | [[2025, 2, 7]] print [[2025, 2, 7]] | Published by Oxford University Press on behalf of the World Bank | 10.1596/42777 | book
+   retracted False
+[J6] ['The Temptation of Social Networks under Job Search Frictions']
+   AUTH ['Norihiko Matsuda', 'Shinsaku Nomura']
+   IN ['SSRN Electronic Journal'] vol None no None pp None | [[2022]] print None | Elsevier BV | 10.2139/ssrn.4235445 | journal-article
+[J6] ['The Temptation of Social Networks under Job Search Frictions']
+   AUTH ['Norihiko Matsuda', 'Shinsaku Nomura']
+   IN ['The World Bank Economic Review'] vol 39 no 1 pp 1-25 | [[2024, 3, 14]] print [[2025, 2, 3]] | Oxford University Press (OUP) | 10.1093/wber/lhae010 | journal-article
+###### J7: Cognitive and Non-Cognitive Skills, Hiring Channels, and Wages in Bangladesh
+[J7] ['Cognitive and Non-Cognitive Skills, Hiring Channels, and Wages in Bangladesh']
+   AUTH ['Anne Hilger', 'Christophe Jalil Nordman', 'Leopold R. Sarr']
+   IN ['SSRN Electronic Journal'] vol None no None pp None | [[2018]] print None | Elsevier BV | 10.2139/ssrn.3205845 | journal-article
+   retracted False
+[J7] ['Which Skills Matter for What Type of Worker? Cognitive Skills, Personality Traits, Hiring Channels and Wages in Bangladesh']
+   AUTH ['Anne Hilger', 'Christophe Jalil Nordman', 'Leopold R. Sarr']
+   IN ['Indian Journal of Human Development'] vol 16 no 2 pp 219-247 | [[2022, 8]] print [[2022, 8]] | SAGE Publications | 10.1177/09737030221120472 | journal-article
+[J7] ['Cognitive, Non-Cognitive Skills and Gender Wage Gaps: Evidence from Linked Employer-Employee Data in Bangladesh']
+   AUTH ['Christophe Jalil Nordman', 'Leopold R. Sarr', 'Smriti Sharma']
+   IN None vol None no None pp None | [[2015]] print None | Elsevier BV | 10.2139/ssrn.2655081 | posted-content
+###### SM1: Evaluation of a Speed Mentoring Program: Achievement of Short-Term Mentee Goals and Potential for Longer-Term Relationships
+[SM1] ['Evaluation of a Speed Mentoring Program: Achievement of Short-Term Mentee Goals and Potential for Longer-Term Relationships']
+   AUTH ['Melissa M. Cellini', 'Janet R. Serwint', "Donna M. D'Alessandro", 'Elaine E. Schulte', 'Cynthia Osman']
+   IN ['Academic Pediatrics'] vol 17 no 5 pp 537-543 | [[2017, 7]] print [[2017, 7]] | Elsevier BV | 10.1016/j.acap.2016.12.012 | journal-article
+   retracted False
+[SM1] ["BP's AUV Development program, Long Term Goals - Short Term Wins"]
+   AUTH ['David Saul', 'Ioseba Tena']
+   IN ['OCEANS 2007'] vol None no None pp 1-5 | [[2007, 9]] print [[2007, 9]] | IEEE | 10.1109/oceans.2007.4449119 | proceedings-article
+[SM1] ['The Goals Of Communicative Responses To Short-Term Worrisome Events In Close Relationships']
+   AUTH ['Pamela Jane Steskal']
+   IN None vol None no None pp None | [[None]] print None | Illinois State University | 10.30707/etd2015.steskal.p | dissertation
+###### SM2: Speed mentoring: an innovative method to facilitate mentoring relationships
+[SM2] ['Speed mentoring: An innovative method to facilitate mentoring relationships']
+   AUTH ['David A. Cook', 'Rebecca S. Bahn', 'Ronald Menaker']
+   IN ['Medical Teacher'] vol 32 no 8 pp 692-694 | [[2010, 7, 27]] print [[2010, 8]] | Informa UK Limited | 10.3109/01421591003686278 | journal-article
+   retracted False
+[SM2] ['Anne Mentoring - 6. Challenges in Mentoring Relationships\xa0']
+   AUTH []
+   IN None vol None no None pp None | [[2020]] print [[2020]] | Anne Libby | 10.4135/9781036219475 | database
+[SM2] ['Anne Mentoring - 1. Beliefs about Mentoring Relationships, Mentees, &amp; Mentors\xa0']
+   AUTH []
+   IN None vol None no None pp None | [[2020]] print [[2020]] | Anne Libby | 10.4135/9781036219529 | database
+###### SM3: Closing the Mentorship Gap: Implementation of Speed Mentoring
+[SM3] ['Closing the Mentorship Gap: Implementation of Speed Mentoring Events for Women Faculty and Trainees in Anesthesiology']
+   AUTH ['E. Morgan Pollard', 'Emily E. Sharpe', 'Bhargavi Gali', 'Susan M. Moeschler']
+   IN ["Women's Health Reports"] vol 2 no 1 pp whr.2020.0095 | [[2021, 2, 18]] print [[2021, 9, 1]] | SAGE Publications | 10.1089/whr.2020.0095 | journal-article
+   retracted False
+[SM3] ['Mentorship behaviors and mentorship quality associated with formal mentoring programs: Closing the gap between research and practice.']
+   AUTH ['Tammy D. Allen', 'Lillian T. Eby', 'Elizabeth Lentz']
+   IN ['Journal of Applied Psychology'] vol 91 no 3 pp 567-578 | [[2006]] print None | American Psychological Association (APA) | 10.1037/0021-9010.91.3.567 | journal-article
+[SM3] ['Volunteers Mentoring Youth: Implications for Closing the Mentoring Gap'] ['(405202008-001)']
+   AUTH ['John Foster-Bey', 'Nathan Dietz', 'Robert Grimm']
+   IN ['PsycEXTRA Dataset'] vol None no None pp None | [[None]] print None | American Psychological Association (APA) | 10.1037/e405202008-001 | dataset
+###### FM: flash mentoring one-time mentoring
+[FM] ['Exploring a New Mentorship Model: From One-on-One to Flash Mentoring']
+   AUTH ['Marissa Forbes', 'Chell Roberts']
+   IN ['2021 ASEE Virtual Annual Conference Content Access Proceedings'] vol None no None pp None | [[None]] print None | ASEE Conferences | 10.18260/1-2--37139 | proceedings-article
+   retracted False
+[FM] ['Modul Mentoring: Die One-to-one Mentoring-Beziehung']
+   AUTH ['Rosemarie Fleck', 'Gitta Victoria Brüschke', 'Pia Simone Brocke']
+   IN ['Praxishandbuch Mentoring in der Wissenschaft'] vol None no None pp 181-195 | [[2025]] print [[2025]] | Springer Fachmedien Wiesbaden | 10.1007/978-3-658-47840-7_14 | book-chapter
+[FM] ['One-to-One-Mentoring für Medizinstudierende']
+   AUTH ['Konstantinos Dimitriadis', 'Boj Hoppe', 'Tanja Pander']
+   IN ['Cross Mentoring'] vol None no None pp 567-582 | [[2017]] print [[2017]] | Springer Berlin Heidelberg | 10.1007/978-3-662-53184-6_32 | book-chapter
+###### DS1: Design Science in Information Systems Research Hevner March Park Ram
+[DS1] ['An assessment of DSS design science using the Hevner, March, Park and Ram guidelines']
+   AUTH ['David Arnott', 'Graham Pervan']
+   IN ['Information Systems Foundations: The Role of Design Science'] vol None no None pp None | [[2010, 12]] print [[2010, 12]] | ANU Press | 10.22459/isf.12.2010.12 | book-chapter
+   retracted False
+[DS1] ['Design Science in Information Systems Research1']
+   AUTH ['Alan R. Hevner', 'Salvatore T. March', 'Jinsoo Park', 'Sudha Ram']
+   IN ['MIS Quarterly'] vol 28 no 1 pp 75-106 | [[2004, 3, 1]] print [[2004, 3, 1]] | MIS Quarterly | 10.2307/25148625 | journal-article
+[DS1] ['Design Science in Decision Support Systems Research: An Assessment using the Hevner, March, Park, and Ram Guidelines']
+   AUTH ['Monash University', 'David Arnott', 'Graham Pervan', 'Curtin University']
+   IN ['Journal of the Association for Information Systems'] vol 13 no 11 pp 923-949 | [[2012, 11]] print None | Association for Information Systems | 10.17705/1jais.00315 | journal-article
+###### S68: The System Usability Scale: Past, Present, and Future Lewis
+[S68] ['The System Usability Scale: Past, Present, and Future']
+   AUTH ['James R. Lewis']
+   IN ['International Journal of Human–Computer Interaction'] vol 34 no 7 pp 577-590 | [[2018, 3, 30]] print [[2018, 7, 3]] | Informa UK Limited | 10.1080/10447318.2018.1455307 | journal-article
+   retracted False
+[S68] ['Universal Usability: Past, Present, and Future']
+   AUTH ['Gabriele Meiselwitz']
+   IN None vol None no None pp None | [[2010]] print [[2010]] | now Publishers Inc | 10.1561/9781601983770 | monograph
+[S68] ['Unravelling the algae'] ['the past, present, and future of algal systematics']
+   AUTH []
+   IN None vol None no None pp None | [[2007, 11, 26]] print None | CRC Press | 10.1201/9780849379901 | reference-book
+###### S68b: Item benchmarks for the System Usability Scale Lewis Sauro
+[S68b] ['Evaluasi Kebergunaan Aplikasi Soeselo Online Menggunakan Metode System Usability Scale (SUS), Sauro-Lewis CGS, dan Adjective Rating']
+   AUTH ['Haries Anom Susetyo Aji Nugroho']
+   IN ['Infotek: Jurnal Informatika dan Teknologi'] vol 8 no 2 pp 618-629 | [[2025, 7, 15]] print None | Universitas Hamzanwadi | 10.29408/jit.v8i2.30680 | journal-article
+   retracted False
+[S68b] ['Standardized usability questionnaires']
+   AUTH ['Jeff Sauro', 'James R. Lewis']
+   IN ['Quantifying the User Experience'] vol None no None pp 185-248 | [[2016]] print [[2016]] | Elsevier | 10.1016/b978-0-12-802308-2.00008-4 | book-chapter
+[S68b] ['Standardized Usability Questionnaires']
+   AUTH ['Jeff Sauro', 'James R. Lewis']
+   IN ['Quantifying the User Experience'] vol None no None pp 185-240 | [[2012]] print [[2012]] | Elsevier | 10.1016/b978-0-12-384968-7.00008-4 | book-chapter
+###### BSUS: System Usability Scale Bangla translation validation
+[BSUS] ['Usability as a Premise of Quality'] ['First Steps Towards the Validation of the System Usability Scale (SUS) into Spanish']
+   AUTH ['Irene Tor-Carroggio', 'Daniel Segura', 'Olga Soler-Vilageliu']
+   IN ['Journal of Audiovisual Translation'] vol 2 no 2 pp 57-71 | [[2019, 12, 31]] print None | European Association for Studies in Screen Translation | 10.47476/jat.v2i2.77 | journal-article
+   retracted False
+[BSUS] ['Validation of system usability scale as a usability metric to evaluate voice user interfaces']
+   AUTH ['Akshay Madhav Deshmukh', 'Ricardo Chalmeta']
+   IN ['PeerJ Computer Science'] vol 10 no None pp e1918 | [[2024, 2, 29]] print None | PeerJ | 10.7717/peerj-cs.1918 | journal-article
+[BSUS] ['Translation, Cross-Cultural Adaptation, and Validation of the Malay Version of the System Usability Scale Questionnaire for the Assessment of Mobile Apps (Preprint)']
+   AUTH ['Muhamad Fadhil Mohamad Marzuki', 'Nor Azwany Yaacob', 'Najib Majdi Yaacob']
+   IN None vol None no None pp None | [[2018, 3, 6]] print None | JMIR Publications Inc. | 10.2196/preprints.10308 | posted-content
+###### RRF: Reciprocal rank fusion outperforms condorcet and individual rank learning methods
+[RRF] ['Reciprocal rank fusion outperforms condorcet and individual rank learning methods']
+   AUTH ['Gordon V. Cormack', 'Charles L A Clarke', 'Stefan Buettcher']
+   IN ['Proceedings of the 32nd international ACM SIGIR conference on Research and development in information retrieval'] vol None no None pp 758-759 | [[2009, 7, 19]] print [[2009, 7, 19]] | ACM | 10.1145/1571941.1572114 | proceedings-article
+   retracted False
+[RRF] ['Integration of short term learning methods for image retrieval by reciprocal rank fusion']
+   AUTH ['Bahareh Bagheri', 'Maryam Pourmahyabadi', 'Hossein Nezamabadi-pour']
+   IN ['2013 8th Iranian Conference on Machine Vision and Image Processing (MVIP)'] vol None no None pp 366-369 | [[2013, 9]] print [[2013, 9]] | IEEE | 10.1109/iranianmvip.2013.6780012 | proceedings-article
+[RRF] ['Mean Reciprocal Rank']
+   AUTH []
+   IN ['SpringerReference'] vol None no None pp None | [[None]] print None | Springer-Verlag | 10.1007/springerreference_63599 | reference-entry
+###### PK: Cumulated gain-based evaluation of IR techniques
+[PK] ['Cumulated gain-based evaluation of IR techniques']
+   AUTH ['Kalervo Järvelin', 'Jaana Kekäläinen']
+   IN ['ACM Transactions on Information Systems'] vol 20 no 4 pp 422-446 | [[2002, 10]] print [[2002, 10]] | Association for Computing Machinery (ACM) | 10.1145/582415.582418 | journal-article
+   retracted False
+[PK] ['Discounted Cumulated Gain Based Evaluation of Multiple-Query IR Sessions']
+   AUTH ['Kalervo Järvelin', 'Susan L. Price', 'Lois M. L. Delcambre', 'Marianne Lykke Nielsen']
+   IN ['Lecture Notes in Computer Science', 'Advances in Information Retrieval'] vol None no None pp 4-15 | [[None]] print None | Springer Berlin Heidelberg | 10.1007/978-3-540-78646-7_4 | book-chapter
+[PK] ['Discounted Cumulated Gain']
+   AUTH []
+   IN ['SpringerReference'] vol None no None pp None | [[None]] print None | Springer-Verlag | 10.1007/springerreference_63589 | reference-entry
+###### BN: Double Metaphone encoding for Bangla names
+[BN] ['A Double Metaphone Encoding for Bangla and its Application in Spelling Checker']
+   AUTH ['N. UzZaman', 'M. Khan']
+   IN ['2005 International Conference on Natural Language Processing and Knowledge Engineering'] vol None no None pp 705-710 | [[None]] print None | IEEE | 10.1109/nlpke.2005.1598827 | proceedings-article
+   retracted False
+[BN] ['fullmetaphone: Full-Length Metaphone and Double Metaphone Phonetic Codes']
+   AUTH ['Anil Kumar Goyal', 'Atharv Tyagi']
+   IN ['CRAN: Contributed Packages'] vol None no None pp None | [[2026, 10, 15]] print [[2026, 10, 15]] | The R Foundation | 10.32614/cran.package.fullmetaphone | dataset
+[BN] ['metaphone, n.']
+   AUTH []
+   IN ['Oxford English Dictionary'] vol None no None pp None | [[2023, 3, 2]] print [[2023, 3, 2]] | Oxford University Press | 10.1093/oed/5373320599 | book-chapter
+###### TRI: A comparison of personal name matching: techniques and practical issues Christen
+[TRI] ['A Comparison of Personal Name Matching: Techniques and Practical Issues']
+   AUTH ['Peter Christen']
+   IN ["Sixth IEEE International Conference on Data Mining - Workshops (ICDMW'06)"] vol None no None pp 290-294 | [[2006]] print [[2006]] | IEEE | 10.1109/icdmw.2006.2 | proceedings-article
+   retracted False
+[TRI] ['A Comparison of Techniques for Name Matching'] ['(527372013-010)']
+   AUTH ['Taoxin Peng', 'Lin Li', 'Jessie Kennedy']
+   IN ['PsycEXTRA Dataset'] vol None no None pp None | [[2012]] print [[2012]] | American Psychological Association (APA) | 10.1037/e527372013-010 | dataset
+[TRI] ['Field and Record Comparison']
+   AUTH ['Peter Christen']
+   IN ['Data Matching'] vol None no None pp 101-127 | [[2012]] print [[2012]] | Springer Berlin Heidelberg | 10.1007/978-3-642-31164-2_5 | book-chapter
+###### X3: Assessing Quality of Policy Properties in Verification of Access Control Policies
+[X3] ['Assessing Quality of Policy Properties in Verification of Access Control Policies']
+   AUTH ['Evan Martin', 'JeeHyun Hwang', 'Tao Xie', 'Vincent Hu']
+   IN ['2008 Annual Computer Security Applications Conference (ACSAC)'] vol None no None pp 163-172 | [[2008, 12]] print [[2008, 12]] | IEEE | 10.1109/acsac.2008.48 | proceedings-article
+   retracted False
+[X3] ['Verification and validation of healthcare access control policies']
+   AUTH ['Nghi Huynh']
+   IN None vol None no None pp None | [[None]] print None | Agence Bibliographique de l'Enseignement Supérieur | 10.70675/591c6f6az789ez459ezb21czed6bdb38a87d | dissertation
+[X3] ['Machine Learning for Access Control Policy Verification']
+   AUTH ['Vincent C. Hu']
+   IN None vol None no None pp None | [[2021, 3, 23]] print None | National Institute of Standards and Technology (NIST) | 10.6028/nist.ir.8360-draft | posted-content
+###### WF: active database triggers workflow enforcement state transitions
+[WF] ['A framework for workflow application with emphasis on reusable distributed objects &amp; active database. (c2001)']
+   AUTH ['Vera Khdeir']
+   IN None vol None no None pp None | [[None]] print None | Lebanese American University | 10.26756/th.2001.8 | dissertation
+   retracted False
+[WF] ['Workflow Engine State Data']
+   AUTH []
+   IN ['Encyclopedia of Database Systems'] vol None no None pp 3540-3540 | [[2009]] print [[2009]] | Springer US | 10.1007/978-0-387-39940-9_4034 | book-chapter
+[WF] ['Workflow Enactment Service State Data']
+   AUTH []
+   IN ['Encyclopedia of Database Systems'] vol None no None pp 3539-3539 | [[2009]] print [[2009]] | Springer US | 10.1007/978-0-387-39940-9_4033 | book-chapter
+###### PV1: Privacy is not for me, it's for those rich women: Performative Privacy Practices on Mobile Phones by Women in South Asia
+[PV1] ['Mobile Phones and Privacy']
+   AUTH ['Jennifer Urban']
+   IN None vol None no None pp None | [[2016, 7, 15]] print None | Center for Open Science | 10.31235/osf.io/bptcw | posted-content
+   retracted False
+[PV1] ['Mobile Phones']
+   AUTH []
+   IN ['The SAGE Encyclopedia of Surveillance, Security, and Privacy'] vol None no None pp None | [[2018]] print [[2018]] | SAGE Publications, Inc. | 10.4135/9781483359922.n284 | reference-entry
+[PV1] ['Privacy at Scale: A Study of Mobile App Privacy Practices']
+   AUTH ['', 'Daniel Harris']
+   IN None vol None no None pp None | [[None]] print None | Louisiana State University Libraries | 10.31390/gradschool_theses.6136 | dissertation
+
+Opened: K5 (World Bank PDF), M5, M6 (PMC), N12 (Europe PMC), N13, N14, W6, G1, L1 (the whole Act, in Bangla), L2 (beginning), the BTRC table, and the public pages of the platforms listed.
+Refused or not reachable: crp.iiuc.ac.bd, alumni.northsouth.edu, ocsar.bracu.ac.bd, oldmagazine.uxpa.org, measuringu.com, speedtest.net, docs.iza.org.
+Not checked: every item of Perplexity's answers that is not in Bibliography.md.
