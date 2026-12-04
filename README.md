@@ -72,18 +72,25 @@ These need your Supabase dashboard or GitHub account, so the code cannot do them
 2. **Switch "Confirm email" back on.** Authentication → Sign In / Providers → Email. With it off, nothing checks that an address belongs to the person who typed it. (On for the development project since 24 Nov; do the same on any other project.)
 3. **Set the URLs.** Authentication → URL Configuration: Site URL is the production address; Redirect URLs include `/auth/confirm` and `/auth/reset` for production and for `http://localhost:3000`.
 4. **Make email links work on any device (recommended).** Authentication → Emails → Templates. Confirm signup: link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`. Reset password: link to `{{ .SiteURL }}/auth/reset?token_hash={{ .TokenHash }}&type=recovery`. With the default templates a link works only in the browser that asked for it.
-5. **Schedule the evidence clean-up** (below).
+5. **Set up the deletion of old files** (below).
 6. **Create the first admin** (above) and delete any test files left in Storage (both buckets: `verification-documents` and `application-cvs`).
 7. **Merge the sprint branches** once the GitHub Actions run on them is green.
 
-### Evidence clean-up
+### Deleting old files
 
-ID photos must not outlive their purpose. `GET /api/cron/purge-evidence` deletes two kinds of file: documents whose claim was decided more than `EVIDENCE_RETENTION_DAYS` days ago (default 30), and stored files that no claim points to (for example, the account was deleted), once they are a day old. It records `purged_at` only after a file is confirmed gone, and does at most 100 of each kind per run.
+Once a day (20:30 UTC) the database calls the Edge Function `purge-files` if anything is due (D-063). It deletes at most 100 files of each kind:
 
-- It needs two server-only settings on the host: `SUPABASE_SECRET_KEY` (dashboard → Project Settings → API Keys → secret key; it bypasses Row Level Security, so keep it out of the repo and out of `NEXT_PUBLIC_` names) and `CRON_SECRET` (any random string of 24+ characters). Without them the route answers 503 and does nothing.
-- Callers must send `Authorization: Bearer <CRON_SECRET>`. On Vercel, add `{"crons":[{"path":"/api/cron/purge-evidence","schedule":"0 3 * * *"}]}` to `vercel.json`; Vercel sends that header when `CRON_SECRET` is set.
-- Only the service role can run the two database functions behind it (`evidence_purge_candidates`, `mark_evidence_purged`); members and visitors cannot.
-- The same route also removes job-application CV files (`application-cvs` bucket) that no application points to, or whose application was withdrawn more than a day ago (`cv_purge_candidates`, service role only). The response lists the evidence counts and a `cvs` section. Until the two settings above exist, CV files left by withdrawn or deleted applications stay in storage.
+- **ID documents** whose claim was decided over 30 days ago, and files that no claim points to (for example, the account was deleted), once they are a day old. `purged_at` is set only when the file is gone.
+- **CVs** that no application points to, or whose application was withdrawn over a day ago.
+
+It needs no setting in the dashboard. Deploy the function, then run this once per project in the SQL editor:
+
+```sql
+select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/purge-files', 'purge_job_url');
+select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'purge_job_secret');
+```
+
+To see whether it works: `select status, return_message, start_time from cron.job_run_details where command like '%run_purge_job%' order by start_time desc` (it fails if files are due and a secret is missing), and the function's own log for what it deleted.
 
 ## Affiliation verification
 
@@ -113,7 +120,7 @@ where id = (select id from auth.users where email = 'admin@example.com');
 
 ### Known gaps
 
-- **Evidence files outlive accounts.** Deleting an account removes the claim rows but not the files in storage, and Supabase blocks deleting storage rows from SQL. A purge job that uses the service role (the `purged_at` column is ready for it) is still to be built. Until then, delete test files by hand in the dashboard under Storage.
+- **Files outlive a deleted account by up to two days.** The daily job removes them (see "Deleting old files").
 - **Institutional email method** is not open. It needs the IIUC email domain and a working mailer.
 - **One file per claim** in the form (the database allows three).
 - The queue shows open requests only; decided requests are in the audit log but have no screen yet.

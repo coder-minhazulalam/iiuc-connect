@@ -25,8 +25,8 @@ with sync_playwright() as p:
         out("header "+k,h.get(k))
         if not h.get(k): FAILS.append("missing header "+k)
     # cron
-    out("cron no auth",pg.request.get(B+"/api/cron/purge-evidence").status)
-    out("cron bad auth",pg.request.get(B+"/api/cron/purge-evidence",headers={"Authorization":"Bearer x"}).status)
+    out("purge no secret",api("/functions/v1/purge-files","POST",{}))
+    out("anon rpc purge secret",api("/rest/v1/rpc/check_purge_secret","POST",{"p_secret":"x"}))
     out("confirm bad",pg.request.get(B+"/auth/confirm?token_hash=x&type=email",max_redirects=0).status)
     out("confirm next evil",pg.request.get(B+"/auth/confirm?token_hash=x&type=email&next=//evil.com",max_redirects=0).headers.get("location"))
     # anon DB
