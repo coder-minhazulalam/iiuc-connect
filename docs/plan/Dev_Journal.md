@@ -447,3 +447,7 @@ The tests were written first; the migration and the new browser steps both passe
 ## 2026-12-04 — Phase A checked as a whole (A12, D-068)
 
 A reviewer that had not built the code found one blocking fault: suspending someone with an open claim let them read which admin it was. It also asked whether a wrong password could be tried without being counted. That was not proven, but it was possible in principle, so the function was split in two. A second agent then attacked the running app with its own script and found no fault. Its first run was mostly empty, because its made-up jobs broke a rule on text length; a check that passes on missing data proves nothing. Running all the older browser scripts took longest. Five of them stopped, none because of a fault in the app: four had wording from before the forms changed, and one demo file had an error. Evidence: `docs/evidence/2026-12-04_phase_a_checks.txt`.
+
+## 2026-12-04 — Phase A released (A13)
+
+The database went first, because the old site runs on the new database but not the other way round. The stored migrations were compared with the tested files by checksum, since they are sent as text. Reporting, suspending and lifting were then tried on the hosted database in a transaction that undoes itself, so no made-up report stayed behind. The release went out without a contact address for suspended members, which only the owner can choose. Evidence: `docs/evidence/2026-12-04_phase_a_release.txt`.

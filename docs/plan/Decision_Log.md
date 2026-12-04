@@ -774,7 +774,7 @@ Rationale: (1) Someone who misbehaves could otherwise hide from admins with one 
 Alternatives considered: Admin actions on a separate page with a member picker; applying each migration to the hosted database at once; a local Supabase (Docker did not start and the computer has too little free memory); a paid Supabase branch.
 Trade-offs accepted: "Only me" does not hide a profile from admins. The browser run adds about three minutes of CI to each push on a sprint branch.
 Source: Built by Claude under D-064. The owner approved the design in its smaller form; point 1 and 2 are details it did not settle.
-Status: Accepted, on the branch
+Status: Accepted, live since 4 December 2026 (`b749f42`)
 
 ---
 
@@ -786,7 +786,7 @@ Rationale: (1) The poster could otherwise open the job again at once. (2) The po
 Alternatives considered: Letting the poster reopen after a correction (an admin would have to check again); keeping only a link to the job; suspending the member as the only way to remove a job.
 Trade-offs accepted: Nothing stops a poster from posting the same job again; then the member can be suspended. A site with one admin cannot close a report about that admin or sent by them, so the real site needs two. A report holds a copy of a profile text for up to 12 months after it was closed, or until the account goes.
 Source: Built by Claude under D-064; the owner can overrule these details.
-Status: Accepted, on the branch
+Status: Accepted, live since 4 December 2026 (`b749f42`)
 
 Decision #: D-067
 Date: 2026-12-04
@@ -796,7 +796,7 @@ Rationale: (1) A server job with the service key would be a second way to delete
 Alternatives considered: Marking an account as deleted and keeping its rows; a waiting time of some days in which it can be undone; a link by email.
 Trade-offs accepted: It cannot be undone. A session and its feedback go for the other person too, so thesis figures are exported first (D6). Someone who was reported, but not yet suspended, can delete their account and the reports with it. What an organiser wrote in an event stays, also their own name. The password check is only as strong as the sign-in provider's rule for changing a password; that setting belongs to B11.
 Source: Built by Claude under D-064; the owner can overrule these details.
-Status: Accepted, on the branch
+Status: Accepted, live since 4 December 2026 (`b749f42`)
 
 Decision #: D-068
 Date: 2026-12-04
@@ -806,4 +806,4 @@ Rationale: (1) One call could be made to fail after the function had run, which 
 Alternatives considered: (1) A count outside the transaction (needs an extension or a second connection); a limit in the web server, which a direct call to the database goes round.
 Trade-offs accepted: For one minute after the right password, the same open session can delete without it. An ordinary verification decision still shows its admin's id to the member through the database, as before. A poster keeps the message and CV that a suspended member had sent them, without the name. Two admins acting on one job and its poster at the same moment, or a suspension at the moment the poster sends "reopen" again, can stop each other; the database then undoes one of the two and trying again works (read in the code, not reproduced).
 Source: Findings of the `reviewer` and `qa` agents; built by Claude under D-064.
-Status: Accepted, on the branch
+Status: Accepted, live since 4 December 2026 (`b749f42`)

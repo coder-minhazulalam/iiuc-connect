@@ -19,7 +19,7 @@ The one list of work. Agreed on 4 December 2026 (D-064). Where another plan disa
 | Phase | By | State |
 |---|---|---|
 | Built before this list | 4 Dec | Live |
-| A. Safe basics | 11 Dec | A1 to A12 of 13 done on branch `sprint-safety`; A13, the release, waits for the owner |
+| A. Safe basics | 11 Dec | Live since 4 December. Only the contact address (O7) is missing |
 | T1. First test with people | 11 Dec | Not started |
 | B. Written help and the real site | 18 Dec | Not started |
 | C. Last features and second test | 25 Dec | Not started |
@@ -54,7 +54,7 @@ Design: `docs/superpowers/specs/2026-12-04-safe-to-open-design.md`, sections 1 t
 | [x] | A10 | Delete my account, screen | Says what goes, asks for the password, signs out | A9 | `e2e/safety.py`, 123 of 123 in run 47329673170; same file |
 | [x] | A11 | Rules page, linked from sign-up, footer and report form | Public, short, readable | | same run and file. The supervisor has not read it |
 | [x] | A12 | Check the whole phase: `e2e/safety.py`, `reviewer`, `qa`, all earlier scripts that touch these pages | No blocking finding open | A1 to A11 | 14 browser scripts in run 47339615613, 867 database checks in CI run 47339607874, review passed on the second round; `docs/evidence/2026-12-04_phase_a_checks.txt` |
-| [ ] | A13 | Release phase A | **Owner's yes**, O7, the function `send-emails` deployed again (new notices), database types generated again, migrations on the hosted database, `main` green, live site looked at | A12 | |
+| [x] | A13 | Release phase A | **Owner's yes**, O7, the function `send-emails` deployed again (new notices), database types generated again, migrations on the hosted database, `main` green, live site looked at | A12 | Merge `b749f42`, CI run 47354693712; `docs/evidence/2026-12-04_phase_a_release.txt`. Released without O7 |
 
 ## T1. First test with people (by 11 December)
 
@@ -126,7 +126,7 @@ On the site as it is now, with the made-up members.
 | [!] | O4 | Minhajul agrees to this list, above all to what waits | Most of what waits was Minhajul's idea |
 | [!] | O5 | Check that the live address opens without a Vercel login and that Supabase's Site URL is the live address | Otherwise testers cannot sign up |
 | [!] | O6 | The official CSE student list, with the department's written permission | Sections stay closed without it. Not needed for A to C |
-| [!] | O7 | The address a suspended member can write to. It is public, so the project's and not a personal one. It goes into Vercel as `NEXT_PUBLIC_CONTACT_EMAIL` | Without it the suspended screen names nobody to write to. Needed for A13 |
+| [!] | O7 | The address a suspended member can write to. It is public, so the project's and not a personal one. It goes into Vercel as `NEXT_PUBLIC_CONTACT_EMAIL` | Without it the suspended screen names nobody to write to. The site is live without it and says: speak to one of the people who run IIUC Connect |
 
 ## After the pre-defense
 
