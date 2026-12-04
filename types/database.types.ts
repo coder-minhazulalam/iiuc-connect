@@ -750,6 +750,74 @@ export type Database = {
         }
         Relationships: []
       }
+      reports: {
+        Row: {
+          closed_at: string | null
+          closed_by: string | null
+          closing_note: string | null
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["report_kind"]
+          note: string | null
+          reason: Database["public"]["Enums"]["report_reason"]
+          reported_id: string
+          reporter_id: string | null
+          snapshot: string
+          target_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          closed_by?: string | null
+          closing_note?: string | null
+          created_at?: string
+          id?: string
+          kind: Database["public"]["Enums"]["report_kind"]
+          note?: string | null
+          reason: Database["public"]["Enums"]["report_reason"]
+          reported_id: string
+          reporter_id?: string | null
+          snapshot: string
+          target_id: string
+        }
+        Update: {
+          closed_at?: string | null
+          closed_by?: string | null
+          closing_note?: string | null
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["report_kind"]
+          note?: string | null
+          reason?: Database["public"]["Enums"]["report_reason"]
+          reported_id?: string
+          reporter_id?: string | null
+          snapshot?: string
+          target_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_closed_by_fkey"
+            columns: ["closed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_reported_id_fkey"
+            columns: ["reported_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       session_feedback: {
         Row: {
           comment: string | null
@@ -914,74 +982,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
-      }
-      reports: {
-        Row: {
-          closed_at: string | null
-          closed_by: string | null
-          closing_note: string | null
-          created_at: string
-          id: string
-          kind: Database["public"]["Enums"]["report_kind"]
-          note: string | null
-          reason: Database["public"]["Enums"]["report_reason"]
-          reported_id: string
-          reporter_id: string | null
-          snapshot: string
-          target_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          closed_at?: string | null
-          closed_by?: string | null
-          closing_note?: string | null
-          created_at?: string
-          id?: string
-          kind: Database["public"]["Enums"]["report_kind"]
-          note?: string | null
-          reason: Database["public"]["Enums"]["report_reason"]
-          reported_id: string
-          reporter_id?: string | null
-          snapshot: string
-          target_id: string
-        }
-        Update: {
-          closed_at?: string | null
-          closed_by?: string | null
-          closing_note?: string | null
-          created_at?: string
-          id?: string
-          kind?: Database["public"]["Enums"]["report_kind"]
-          note?: string | null
-          reason?: Database["public"]["Enums"]["report_reason"]
-          reported_id?: string
-          reporter_id?: string | null
-          snapshot?: string
-          target_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "reports_closed_by_fkey"
-            columns: ["closed_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "reports_reported_id_fkey"
-            columns: ["reported_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "reports_reporter_id_fkey"
-            columns: ["reporter_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       suspensions: {
         Row: {
@@ -1210,10 +1210,7 @@ export type Database = {
         Args: { p_event: string; p_note?: string }
         Returns: undefined
       }
-      check_purge_secret: {
-        Args: { p_secret: string }
-        Returns: undefined
-      }
+      check_purge_secret: { Args: { p_secret: string }; Returns: undefined }
       claim_emails: {
         Args: { p_limit?: number; p_secret: string }
         Returns: {
@@ -1258,6 +1255,7 @@ export type Database = {
         Args: { p_approve: boolean; p_event: string; p_note?: string }
         Returns: undefined
       }
+      delete_my_account: { Args: Record<PropertyKey, never>; Returns: string }
       directory_differences: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1386,8 +1384,6 @@ export type Database = {
           total: number
         }[]
       }
-      delete_my_account: { Args: never; Returns: string }
-      try_my_password: { Args: { p_password: string }; Returns: undefined }
       send_report: {
         Args: {
           p_kind: Database["public"]["Enums"]["report_kind"]
@@ -1405,6 +1401,7 @@ export type Database = {
         Args: { p_job: string; p_reason: string }
         Returns: undefined
       }
+      try_my_password: { Args: { p_password: string }; Returns: undefined }
       update_event: {
         Args: {
           p_ends_at: string
