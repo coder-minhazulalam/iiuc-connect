@@ -53,6 +53,11 @@ begin
 end;
 $$;
 
+-- Members cannot read actor_id, so this looks with the owner's rights.
+create function pg_temp.unsigned_cancels(e uuid) returns int language sql security definer as $$
+  select count(*)::int from public.event_decisions where event_id = e and action = 'cancelled' and actor_id is null;
+$$;
+
 insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at)
 select pg_temp.person(n), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
        'susp' || n || '@demo.invalid', now()
@@ -168,9 +173,7 @@ insert into _tap_out (line) select extensions.is(pg_temp.notices(4, 'request_can
 insert into _tap_out (line) select extensions.is(pg_temp.notices(3, 'request_cancelled'), 0, 'and not the suspended student');
 insert into _tap_out (line) select extensions.is(
   (pg_temp.event('Suspcheck student event')).status::text, 'cancelled', 'their event is cancelled');
-insert into _tap_out (line) select extensions.is(
-  (select count(*)::int from public.event_decisions where event_id = (pg_temp.event('Suspcheck student event')).id
-     and action = 'cancelled' and actor_id is null), 1, 'which is in that event''s record, without the admin''s name');
+insert into _tap_out (line) select extensions.is(pg_temp.unsigned_cancels((pg_temp.event('Suspcheck student event')).id), 1, 'which is in that event''s record, without the admin''s name');
 insert into _tap_out (line) select extensions.is(pg_temp.notices(5, 'event_place_free'), 1, 'their seat goes to the next in line');
 insert into _tap_out (line) select extensions.is(
   (pg_temp.event('Suspcheck one seat')).going_count, 1, 'and is not given twice');

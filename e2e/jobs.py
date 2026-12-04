@@ -128,7 +128,7 @@ with sync_playwright() as p:
     po = new_ctx()
     sign_in(po, POSTER)
     open_jobs(po)
-    check("a graduate sees the Post a job button", po.get_by_role("link", name="Post a job").is_visible())
+    check("a graduate sees the Post a job button", po.get_by_role("link", name="Post a job").first.is_visible())
     a = new_ctx()
     sign_in(a, S1)
     open_jobs(a)

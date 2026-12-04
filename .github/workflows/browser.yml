@@ -15,6 +15,7 @@ jobs:
   script:
     strategy:
       fail-fast: false
+      max-parallel: 7
       matrix:
         script: ${{ fromJSON(startsWith(github.ref_name, 'check/') && '["safety","privacy","names","forms","events","loop","groups","verify","jobs","notifications","mentorship","search","filters","ui_audit"]' || '["safety"]') }}
     name: ${{ matrix.script }}

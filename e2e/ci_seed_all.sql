@@ -37,6 +37,6 @@ select private.transition_verification(id, case kind when 'alumni' then 'verifie
 update public.profiles set skills = '{zymurgy}' where full_name in ('Zafar Quillfeather', 'Zara Hiddenfield');
 update public.profiles set headline = 'Data engineer' where full_name = 'Zafar Quillfeather';
 update public.profiles set bio = 'I dabble in zymurgy at weekends.' where full_name = 'Zeba Marlowe';
-insert into public.mentor_profiles (id, expertise_areas) select id, array['Checks'] from who where name in ('Mia Mentor', 'Priya Private');
+insert into public.mentor_profiles (id) select id from who where name in ('Mia Mentor', 'Priya Private');
 insert into public.mentor_slots (mentor_id, starts_at) select id, now() + interval '3 days' from who where name = 'Priya Private';
 commit;

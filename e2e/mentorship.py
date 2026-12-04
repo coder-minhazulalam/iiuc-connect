@@ -184,6 +184,7 @@ with sync_playwright() as p:
     f.get_by_label("Most sessions per week").select_option("3")
     f.get_by_role("button", name="Save mentor profile").click()
     m.wait_for_url(re.compile(r"saved=1"), timeout=30000)
+    m.get_by_text("Mentor profile saved.").wait_for(timeout=15000)
     check("a valid mentor profile saves", m.get_by_text("Mentor profile saved.").is_visible())
     m.screenshot(path=str(OUT / "mentorship-mentor-mobile-light.png"), full_page=True)
 
