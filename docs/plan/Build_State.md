@@ -20,7 +20,9 @@ On 4 Dec the scope became CSE only and the build order changed (D-060). The firs
 
 Events and workshops (D-061) are built and live, the second piece of that order. A verified member creates an event for all of CSE, their batch or their section; an admin approves it at `/admin/events`, linked from Home with the number waiting. Seats, a waiting list, changes, cancelling and notifications work; workshops also show on Mentoring. Six made-up events run until 20 December (`supabase/demo/demo_events.sql`). 441 unit tests and 588 pgTAP assertions pass. Evidence: `docs/evidence/2026-12-04_events_checks.txt`. 
 
-Closing the loop (D-062) is built and live, the first step of the plan review of 4 December: verification results, admin alerts, session reminders, either person closing a session, students becoming graduates, and an email sender. 440 unit tests and 643 pgTAP assertions pass. Evidence: `docs/evidence/2026-12-04_loop_checks.txt`. **Blocked on the owner:** `GMAIL_USER` and `GMAIL_APP_PASSWORD` in Supabase → Edge Functions → Secrets; until then no email goes out. **Open problem:** the daily deletion of ID documents is not running, because `SUPABASE_SECRET_KEY` and `CRON_SECRET` are not set on Vercel; the oldest file reaches the promised 30 days about 22 December.
+Closing the loop (D-062) is built and live, the first step of the plan review of 4 December: verification results, admin alerts, session reminders, either person closing a session, students becoming graduates, and an email sender. 440 unit tests and 643 pgTAP assertions pass. Evidence: `docs/evidence/2026-12-04_loop_checks.txt`. **Blocked on the owner:** `GMAIL_USER` and `GMAIL_APP_PASSWORD` in Supabase → Edge Functions → Secrets; until then no email goes out.
+
+Old ID documents and CVs are now deleted daily from Supabase (D-063), with a warning for admins if it stops. A real run deleted three test files. 410 unit tests and 668 pgTAP assertions pass. Evidence: `docs/evidence/2026-12-04_purge_checks.txt`. **To look at:** whether the first scheduled run (4 December, 20:30 UTC) cleared the other 21 files. The first real ID document is due on 24 December.
 
 Order recommended by the review (only the first step is approved so far): make it safe to open (separate database, report and suspend, account deletion, the "Everyone" privacy option), reorder Home, Mentoring and the member page, recruit 10 to 15 graduates, user testing with the kit in `docs/uat/`, Questions, contact requests.
 
@@ -33,7 +35,7 @@ Order recommended by the review (only the first step is approved so far): make i
 | Supabase project | `iiuc-connect`, ref `zhogqnudiosaqihzvkiq`, Singapore, free plan; the development database (D-016), kept empty between runs |
 | Vercel project | `iiuc-connect`, id `prj_Pm4jRUeatW9D3bYDXO7DIi2Mj5wl`, team `maruf khan's projects` |
 | Framework | Next.js 16.4.6, React 19.3, Tailwind 4, Node 22+ |
-| Latest migration | `20261205100100_loop` |
+| Latest migration | `20261205120000_purge_job` |
 | CI | GitHub Actions: `verify` (lint, typecheck, test, build) and `database` (all migrations, pgTAP). Supabase CLI pinned to 3.3.0 |
 
 ## Plan against actual (dates from Master File v2.1, section 12)
@@ -87,10 +89,10 @@ Order recommended by the review (only the first step is approved so far): make i
 - [x] The two email templates (Confirm signup, Reset password) now link to the app's own pages, with a designed layout. Done 24 Nov.
 - [ ] Production address is now known: `https://iiuc-connect.vercel.app`. In Supabase Authentication → URL Configuration set the Site URL to it and keep `/auth/confirm` and `/auth/reset` redirect URLs for it (and for `http://localhost:3000`). Until then confirmation emails link to localhost and testers cannot finish signing up.
 - [ ] Vercel → project Settings → Deployment Protection → Vercel Authentication: switch off, so testers can open the address without a Vercel login (a free database with dummy data, so the owner accepted the exposure on 25 Nov).
-- [ ] `SUPABASE_SECRET_KEY` and `CRON_SECRET` on Vercel. `vercel.json` runs purge-evidence daily; it does nothing until both are set. Emails no longer need them (D-062).
+- [x] `SUPABASE_SECRET_KEY` and `CRON_SECRET` on Vercel: no longer needed (D-062, D-063).
 - [ ] `RESEND_API_KEY` and `NOTIFICATIONS_FROM` on Vercel (see `.env.example`). Sign up at resend.com (free tier); verify a sender domain or use `onboarding@resend.dev` for internal testing only.
 - [x] First admin on the development database made 24 Nov with the README's SQL; approval of a real student claim was tried by hand and worked. Repeat on any other database.
-- [ ] Delete leftover synthetic images in the verification storage bucket, if any, and the two test CV files in the `application-cvs` bucket (dashboard → Storage), or let the purge do it once the keys are set.
+- [x] Leftover test files in both buckets: the daily job deletes them (D-063).
 - [ ] Turn on leaked-password protection (Authentication, password security). The security advisor flags it; it is an Auth setting, not code.
 - [ ] Decide D-021: keep password sign-in or build email OTP.
 - [ ] Student ID format: what each character of `c231226` means; letters for other departments.
@@ -106,7 +108,7 @@ Order recommended by the review (only the first step is approved so far): make i
 - `npm audit`: moderate advisories in the ESLint toolchain, development only. Re-check before the defense.
 - Performance advisor INFO: `session_feedback_reviewer_id_fkey` has no covering index; `profiles_dept_batch_year_idx` unused. `profiles_search_text_idx` (trigram) is no longer used by the directory since D-029 and will be flagged as unused once the advisor has seen it; drop it or keep it for the planned shortlist.
 - Search latency grows linearly with membership (about 55 microseconds per member per query; 274 ms p95 at 5,000 members). No target is set. If the network ever passes a few thousand members, add the GIN index on `search_vector` and a trigram shortlist (D-029).
-- pg_cron jobs were created but have not been seen firing on schedule. The CV cleanup in the daily purge route has not deleted a real file either (needs `SUPABASE_SECRET_KEY` and `CRON_SECRET`).
+- pg_cron: `purge-files`, `close-sessions` and `nudge-admins` have not been seen firing on schedule; others have.
 - Docker Desktop does not start on Maruf's machine, so the local Supabase stack runs only in CI.
 
 ## Risks

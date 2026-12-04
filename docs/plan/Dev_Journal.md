@@ -423,3 +423,7 @@ Added E1 (join a get-together) and E2 (organise one) to the cards, observer shee
 ## 2026-12-04 — Closing the loop (D-062)
 
 A review of the whole plan found that several flows stopped halfway, so this came before any new feature. The database part went to CI first. The independent review before the release found two faults that my own 51 tests had missed. The daily email limit counted notices, and a member can delete those, so the limit now counts a separate log. Approving a graduate wrote back the batch from the claim, which could undo a correction made while it waited. Both got a failing test before the fix. A screenshot then showed a "Cancel session" button on a session that was over; no check had looked for it. The email sender answers correctly but has not sent a real email. Evidence: `docs/evidence/2026-12-04_loop_checks.txt`.
+
+## 2026-12-04 — Old files are really deleted (D-063)
+
+The deletion of ID documents had been written and unit-tested on 22 November and had never run, because two settings were missing on the host. Passing tests hid that. Moving it beside the email sender removed the settings. The first version of the new job could still fail silently, since the database only queues the call and records "succeeded"; the review caught it, so the function now reports back and admins are warned. The first real run was kept to three test files. Evidence: `docs/evidence/2026-12-04_purge_checks.txt`.

@@ -741,3 +741,15 @@ Alternatives considered: Only the mentor closes a session (one absent person lea
 Trade-offs accepted: A session that nobody answered counts as completed, so thesis figures must report those with `closed_by` empty apart. Gmail allows about 500 emails a day, shared with sign-up emails. There is no setting to turn the emails off, and no calendar file.
 Source: Owner in chat, 4 December 2026 (agreed to the review's first step); the details are Claude's and the owner can overrule them.
 Status: Built and released on 4 December 2026 (`664ade1`). Evidence: `docs/evidence/2026-12-04_loop_checks.txt`. No email goes out until the owner sets `GMAIL_USER` and `GMAIL_APP_PASSWORD` (README, "Email").
+
+---
+
+Decision #: D-063
+Date: 2026-12-04
+Module: Verification, jobs, privacy
+Decision: The daily deletion of ID documents and CVs runs as a Supabase Edge Function, `purge-files`, called by the database at 20:30 UTC with a secret kept in the vault. It replaces the Vercel route. The rules stay: an ID document 30 days after the decision, a file that nothing points to after a day, a CV a day after the application is withdrawn. The function reports back when it finishes, and admins see a warning after two days without that.
+Rationale: The route needed two settings that were never made, so it deleted nothing, and nobody noticed. The function has its own access and needs nothing from the dashboard.
+Alternatives considered: Setting the two values on Vercel (puts a key that bypasses all access rules on a second host); deleting in SQL (Supabase blocks it and it would leave the files).
+Trade-offs accepted: Deletion cannot be undone. A failed day is made up for the next day. The 30 days are fixed in the code. The privacy page does not mention the periods yet, because the schedule has not been seen running.
+Source: Owner in chat, 4 December 2026.
+Status: Built and released on 4 December 2026. Evidence: `docs/evidence/2026-12-04_purge_checks.txt`.
