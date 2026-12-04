@@ -210,8 +210,8 @@ with sync_playwright() as p:
     # 5. A second request to the same mentor while one is pending
     lis = open_member(a, mentor_id)
     request_slot(a, 0, "A second request for the same mentor.", "Is this allowed?")
-    a.locator("main form p[role='alert']").first.wait_for(timeout=20000)
-    msg = a.locator("main form p[role='alert']").first.inner_text()
+    a.locator("main form [role='alert']").first.wait_for(timeout=20000)
+    msg = a.locator("main form [role='alert']").first.inner_text()
     s1token = token_for(S1)
     s, mine = api("GET", "/rest/v1/mentorship_requests?select=id&status=eq.pending", s1token)
     check("a second pending request to the same mentor is refused", len(mine) == 1, msg)

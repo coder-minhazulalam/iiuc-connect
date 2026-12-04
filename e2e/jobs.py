@@ -191,7 +191,7 @@ with sync_playwright() as p:
     a.get_by_label("GitHub address").wait_for(timeout=30000)
     a.get_by_label("GitHub address").fill("https://gitlab.com/sid")
     a.get_by_role("button", name="Save profile").click()
-    a.get_by_text("Use your GitHub address, starting with https://github.com/").wait_for(timeout=20000)
+    a.get_by_text("Use your GitHub address, starting with https://github.com/").first.wait_for(timeout=20000)
     check("a GitHub address on another site shows the field error", True)
     a.get_by_label("GitHub address").fill("https://github.com/sid-student")
     a.get_by_label("Portfolio or personal site").fill("https://sid.example.com/work")
