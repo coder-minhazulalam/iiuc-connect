@@ -395,3 +395,35 @@ The owner did not like "People". Changed `e2e/names.py` first (5 checks failed),
 ## 2026-12-03 — Forms redesigned (D-057)
 
 The owner asked for better forms, saw a design, then said to build it and change nothing but the forms. Wrote `e2e/forms.py` first; it records every field, so the old and new forms could be compared: the only difference is the job type, now four radio buttons. Mistakes and fixes: the first run after the change failed 12 checks because the dev server was serving old styles after a build (cleared `.next/dev`); screenshots showed the "Add this window" button wrapping out of line, an unstyled CV button and a cut-off "No file chosen" on phones, which the checks had not caught. A review before pushing found one more: the section dividers were chosen by tag, so one was missing and a stray one appeared with errors; added a check, saw it fail, fixed the selector. Evidence: `docs/evidence/2026-12-03_forms_checks.txt`.
+
+## 2026-12-03 — The rest of the forms design (D-058, D-059)
+
+The owner asked for the skipped design pieces and, midway, to keep the test accounts instead of remaking them. New checks first: 19 failed on the old forms. Mistake and fix: adding the tag changed three link labels, which the next run caught; that run also lost its network, so it was stopped and repeated. Evidence: `docs/evidence/2026-12-03_forms_boards_checks.txt`.
+
+## 2026-12-04 — Verified groups designed (D-060)
+
+The owner asked for events, workshops, a feed, a helpline and secure messaging for batches and sections. Compared it with the 3 December roadmap: most was there; group chats were not, and the app stores no section. Looking at the development database showed why groups come first: `CSE` and `cse` side by side, and a batch of `2022` among 45 and 55. Wrote the spec; no code. Checking the existing migrations changed the design twice: new claim rules must be an insert trigger, because a check constraint would break the reviewer deletion fixed in D-053, and student IDs need one letter case, because today two accounts could hold the same ID in different case. The second was found by reading, not by a test.
+
+## 2026-12-04 — Verified groups built (D-060)
+
+Tests first: file 015 was pushed without its rules and failed 8 of 11 in CI, then passed with them. Mistakes and fixes: CI caught a type error in `lib/groups/section.ts` because only lint and unit tests had been run locally, so typecheck now runs on every step. The plan miscounted the old test claims (14, really 13). The first browser runs all passed on a database that did not have the claim rules yet, so they proved nothing about them; a review before the release pointed this out, and `e2e/verify.py` was run again with the rules on. The plan expected the search evaluation to stay identical and it did not: rewriting three unlabelled demo members moved the average that scores are measured from. The member with batch `2022`, which helped start this work, turned out to be our own test account. Evidence: `docs/evidence/2026-12-04_verified_groups_checks.txt`.
+
+## 2026-12-04 — Events and workshops designed (D-061)
+
+The owner chose admin approval for every event over the recommended split by audience. Wrote the spec; no code. Reading the existing code changed it: one batch announcement could use the whole daily email limit, so those notices stay in the app; and a member whose section is corrected must lose their seat and, as organiser, their view of the names, or a correction would leave them inside the other section's event.
+
+## 2026-12-04 — Events and workshops built (D-061)
+
+Tests first: file 016 was pushed without its tables and failed, then the migration failed twice in CI before it passed, which is why it went to CI before the hosted database. The first fault was in PL/pgSQL: an `if` ends at the first `then` outside brackets, even one that belongs to a `case`. The second was in the test, which made graduates without the pending step. The browser script failed once because it waited for a sentence that the form always shows, so it typed while the server was still answering. A review before the release found that one check could never fail and that four of the five lists had never been opened; both were fixed and the script run again. A broad `git add e2e` nearly put an old local log into this public repository; files are now added by name. Evidence: `docs/evidence/2026-12-04_events_checks.txt`.
+
+## 2026-12-04 — Events tasks in the user-test kit
+
+Added E1 (join a get-together) and E2 (organise one) to the cards, observer sheet, results sheet and `sus_score.py`. The kit was also behind the site: the claim form now needs a batch, a section and an ID, so each card carries made-up ones, and old dates and the lifted freeze are gone. The scorer was run on invented rows kept outside the repository. Nobody has tried the cards; the timings are estimates until a practice session.
+
+## 2026-12-04 — Closing the loop (D-062)
+
+A review of the whole plan found that several flows stopped halfway, so this came before any new feature. The database part went to CI first. The independent review before the release found two faults that my own 51 tests had missed. The daily email limit counted notices, and a member can delete those, so the limit now counts a separate log. Approving a graduate wrote back the batch from the claim, which could undo a correction made while it waited. Both got a failing test before the fix. A screenshot then showed a "Cancel session" button on a session that was over; no check had looked for it. The email sender answers correctly but has not sent a real email. Evidence: `docs/evidence/2026-12-04_loop_checks.txt`.
+
+## 2026-12-04 — Old files are really deleted (D-063)
+
+The deletion of ID documents had been written and unit-tested on 22 November and had never run, because two settings were missing on the host. Passing tests hid that. Moving it beside the email sender removed the settings. The first version of the new job could still fail silently, since the database only queues the call and records "succeeded"; the review caught it, so the function now reports back and admins are warned. The first real run was kept to three test files. Evidence: `docs/evidence/2026-12-04_purge_checks.txt`.

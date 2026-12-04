@@ -12,6 +12,7 @@ import { Icon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { memberLine } from "@/lib/directory/format";
+import { sectionLabel } from "@/lib/groups/section";
 import { VISIBILITY_LABELS } from "@/lib/profile/schema";
 import { profileStrength } from "@/lib/profile/strength";
 import { createClient } from "@/lib/supabase/server";
@@ -54,7 +55,7 @@ async function Profile({
   // The form is asked for; otherwise the page shows the profile as it is.
   if (params.edit === "1") {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
         <PageHeader motif="ring"
           title="Edit your profile"
           description={
@@ -82,7 +83,6 @@ async function Profile({
             visibility: profile.visibility,
           }}
         />
-        <Link href="/profile">Cancel and go back to your profile</Link>
       </div>
     );
   }
@@ -93,6 +93,9 @@ async function Profile({
   const ratio = filled.length / details.length;
   const graduate = profile.affiliation === "alumni";
   const visibility = VISIBILITY_LABELS[profile.visibility];
+  const { data: groups, error: groupsError } = verified
+    ? await supabase.rpc("my_groups").maybeSingle()
+    : { data: null, error: null };
 
   return (
     <StudentDashboard>
@@ -184,6 +187,41 @@ async function Profile({
           </dl>
         ) : null}
 
+        {verified ? (
+          <Card as="section" className="flex flex-col gap-4">
+            <div>
+              <h2 className="text-xl font-extrabold">Your groups</h2>
+              <p className="mt-1 text-sm text-muted">
+                They come from your verified details. Other members cannot see your section here.
+              </p>
+            </div>
+            {groupsError || !groups ? (
+              <Alert tone="danger">We could not load your groups. Refresh the page to try again.</Alert>
+            ) : (
+              <ul className="flex flex-col gap-3">
+                <Group name="CSE community" detail="Every verified member" />
+                {groups.batch ? (
+                  <Group name={`Batch ${groups.batch}`} detail="Everyone in your batch" />
+                ) : (
+                  <Group name="Batch" detail="Your batch is not set. Ask an admin to add it." waiting />
+                )}
+                {groups.section_letter && groups.section_gender ? (
+                  <Group
+                    name={sectionLabel(groups.section_letter, groups.section_gender)}
+                    detail="Only your section"
+                  />
+                ) : groups.section_waiting ? (
+                  <Group
+                    name="Section"
+                    detail="Waiting for confirmation. It opens when the official student list confirms it."
+                    waiting
+                  />
+                ) : null}
+              </ul>
+            )}
+          </Card>
+        ) : null}
+
         <ul className="cascade grid gap-4 md:grid-cols-3">
           <Card as="li" className="flex flex-col gap-2">
             <Icon name="user" className="size-6 text-brand" />
@@ -229,5 +267,17 @@ async function Profile({
       </div>
       </div>
     </StudentDashboard>
+  );
+}
+
+function Group({ name, detail, waiting = false }: { name: string; detail: string; waiting?: boolean }) {
+  return (
+    <li className="flex items-start gap-3">
+      <Icon name={waiting ? "clock" : "users"} className={`mt-1 size-5 shrink-0 ${waiting ? "text-muted" : "text-brand"}`} />
+      <div className="min-w-0">
+        <p className="font-semibold">{name}</p>
+        <p className="text-sm text-muted">{detail}</p>
+      </div>
+    </li>
   );
 }

@@ -58,25 +58,30 @@ with sync_playwright() as p:
     form.locator('button[type="submit"]').click()
     page.wait_for_url(re.compile(r"/dashboard"), timeout=30000)
 
-    wanted = ["Home", "Network", "Mentoring", "Jobs"]
+    wanted = ["Home", "Network", "Mentoring", "Events", "Jobs"]
     goto(page, "/dashboard")
     got = nav_names(page)
-    check("top menu reads Home, Network, Mentoring, Jobs", got[:4] == wanted, ", ".join(got))
-    for path, title in (("/dashboard", "Home"), ("/directory", "Network"), ("/sessions", "Mentoring")):
+    check("top menu reads Home, Network, Mentoring, Events, Jobs", got[:5] == wanted, ", ".join(got))
+    page.set_viewport_size({"width": 768, "height": 900})
+    goto(page, "/events")
+    wide = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+    check("the five-item menu fits at 768 px", wide <= 0, f"{wide}px over")
+    page.set_viewport_size({"width": 1280, "height": 900})
+    for path, title in (("/dashboard", "Home"), ("/directory", "Network"), ("/sessions", "Mentoring"), ("/events", "Events")):
         goto(page, path)
         check(f"{path} tab title", page.title().startswith(title), page.title())
         if path != "/dashboard":  # the home page greets the member by name
             h1 = " ".join(page.get_by_role("heading", level=1).first.inner_text().split())
             check(f"{path} heading is {title}", h1 == title, h1)
-    for path in ("/dashboard", "/directory", "/sessions", "/profile", "/notifications", "/jobs", "/verify"):
+    for path in ("/dashboard", "/directory", "/sessions", "/profile", "/notifications", "/events", "/jobs", "/verify"):
         goto(page, path)
         no_old_words(page, path)
 
     page.set_viewport_size({"width": 375, "height": 800})
     goto(page, "/dashboard")
     got = nav_names(page)
-    check("phone menu reads Home, Network, Mentoring, Jobs, Profile", got == wanted + ["Profile"], ", ".join(got))
-    for path in ("/dashboard", "/directory", "/sessions"):
+    check("phone menu reads Home, Network, Mentoring, Jobs, Profile", got == ["Home", "Network", "Mentoring", "Jobs", "Profile"], ", ".join(got))
+    for path in ("/dashboard", "/directory", "/sessions", "/events"):
         goto(page, path)
         wide = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
         check(f"{path} fits at 375 px", wide <= 0, f"{wide}px over")

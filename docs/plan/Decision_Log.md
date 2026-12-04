@@ -354,7 +354,7 @@ Rationale: Master File section 10 asks for task completion, time on task and SUS
 Alternatives considered: Let participants sign up with their own email (more realistic for RQ4, but blocked by the Site URL and exposes real passwords and mailboxes); a moderated-only think-aloud with no scoring (richer, but gives no numbers for Chapter 6).
 Trade-offs accepted: Sign-up and email confirmation are not part of what the ten people test, so claims about onboarding usability are limited to the verification-claim task. Ten authors-recruited participants and builder-observers bias the result; the report must say so.
 Source: Master File v2.1 section 10 and 11; Brooke (1996) for the SUS items and scoring.
-Status: Proposed. Kit drafted 25 Nov; the consent wording, retention period, and any ethics sign-off wait on the supervisor. `sus_score.py` passed its self-check and a sample run on invented rows; nothing has been run with real participants.
+Status: Proposed. Kit drafted 25 Nov; the consent wording, retention period, and any ethics sign-off wait on the supervisor. `sus_score.py` passed its self-check and a sample run on invented rows; nothing has been run with real participants. Changed 4 December 2026 (owner): two events tasks for everyone (E1 join, E2 organise), about 50 minutes instead of 40, made-up claim details on the card for task V, CSE participants only, and no department recorded. The consent form changed with it, so the supervisor must see the new text.
 
 ---
 
@@ -681,3 +681,75 @@ Alternatives considered: Following the design boards exactly (section titles in 
 Trade-offs accepted: The result is plainer than the boards. Dropping a file needs script; choosing one works without it. The admin decision form, search box and filter panel were not redesigned (dropdowns there get the new arrow).
 Source: `app/(app)/field.tsx`, the form components under `app/`, `components/form/`, `app/globals.css`, `e2e/forms.py`.
 Status: Done. See `docs/evidence/2026-12-03_forms_checks.txt`.
+
+---
+
+Decision #: D-058
+Date: 2026-12-03
+Module: Forms
+Decision: Added the parts of the approved design that D-057 left out: section titles with a short note beside the fields (above them when narrow), each long form as one card with a darker foot, Cancel on the profile and job forms, a character count on the job description, "Optional" tags, and on phones the buttons of the profile, job and verification forms pinned above the tab bar. Page files changed only as far as this needs: the profile edit, new job and verification pages are wider; the new job page no longer wraps the form in a card; the verification page does not card the claim step; the old cancel link under the profile form and, for graduates, "Back to jobs" under the job form gave way to Cancel.
+Rationale: The owner asked for the skipped pieces. This relaxes "change only the forms" for the edits listed.
+Alternatives considered: Keeping the page widths (the side column cannot fit in them); a fixed bar on phones (it would show when the form is off screen; a sticky one does not).
+Trade-offs accepted: The pinned buttons take about 80 px of a phone screen. The mentoring page's small forms and the sign-in pages are not pinned or restructured. The tag is for the eye; the labels read as before.
+Source: `components/form/section.tsx`, `app/(app)/field.tsx`, the form components, three page files, `app/globals.css`, `e2e/forms.py`.
+Status: Done. See `docs/evidence/2026-12-03_forms_boards_checks.txt`.
+
+---
+
+Decision #: D-059
+Date: 2026-12-03
+Module: Testing
+Decision: Three test accounts (tmp-forms-1 to 3) are kept and reused, and deleted when real members are onboarded. `e2e/test_accounts.sql` clears their data before a run and hides them after it. Their password is in a file git ignores.
+Rationale: The owner pointed out that accounts were being created and deleted over and over.
+Alternatives considered: Creating them for each run, as before.
+Trade-offs accepted: Three non-member accounts stay in the database behind the live site until onboarding. They are not admins and are private between runs.
+Source: `e2e/test_accounts.sql`.
+Status: Active.
+
+---
+
+Decision #: D-060
+Date: 2026-12-04
+Module: Scope, build order, verified groups
+Decision: CSE only for now. Before events, the feed and chats, build verified groups: community, batch, and single-gender section. A section is identified by batch, letter and M or F, never by the semester number. It is only ever set from the official IIUC directory, after an admin has checked the member's ID card; until the directory is loaded, section groups stay closed. One shared audience rule will serve events, the feed and chats. New order: verified groups, events and workshops, user testing, safety, feed with Questions, messages (one-to-one, then group chats); profile photos and extra job fields move to the end. Workshops become the main form of mentoring and one-to-one booking stays.
+Rationale: The owner asked for events, workshops, a feed, a helpline, and messaging for batches and sections. Sections are separated by gender, so a self-declared section would let anyone into the other gender's space. An ID in the directory does not prove who typed it, so the card check stays. One-to-one mentoring is thesis claim 4, built and tested.
+Alternatives considered: Letting members pick their section; a document that shows the section; confirmation by a class representative (a new role); an admin typing a section in; replacing one-to-one mentoring with workshops; end-to-end encrypted messages (a large build, and admins could not review reported messages unless someone shared them).
+Trade-offs accepted: Section groups can be shown only with made-up data until the directory arrives. The directory is real students' personal data and needs the department's permission. Demo members from other departments become CSE; the 64 that the search evaluation is labelled by keep their old text, so some read as law or pharmacy students. An admin who is a student needs a second admin to confirm their section.
+Source: Owner in chat, 4 December 2026; `docs/superpowers/specs/2026-12-04-verified-groups-design.md`.
+Status: Verified groups built and released 4 December 2026 (`docs/evidence/2026-12-04_verified_groups_checks.txt`). The demo data change moved the search evaluation slightly (reported recall 0.600 to 0.613, same noise), so that file holds the new baseline. The later pieces are not built.
+
+---
+
+Decision #: D-061
+Date: 2026-12-04
+Module: Events and workshops
+Decision: Any verified member may create an event for all of CSE, their own batch or their own confirmed section, and an admin approves it before anyone else sees it. A workshop is an event with a topic and a speaker. Admins' own events are published at once. After approval only the time, place, link and seats can change.
+Rationale: The owner chose approval of every event. Students can organise for their own groups, and nothing unchecked reaches members. Fixing the title, text and audience stops an approved event being turned into another.
+Alternatives considered: Free creation for one's own batch or section, with only graduates and admins for all of CSE (recommended by Claude); only graduates and admins creating (the 3 December roadmap); approval by an admin of the section's own gender (needs each admin's gender on record and an admin of each).
+Trade-offs accepted: Events wait for an admin. Admins of either gender read section events, the one exception to the section rule in D-060; the form and the privacy page say so. New-event notices and reminders stay in the app because the free email limit is 100 a day.
+Source: Owner in chat, 4 December 2026; `docs/superpowers/specs/2026-12-04-events-workshops-design.md`.
+Status: Built and released on 4 December 2026 (`7957a2b`). Evidence: `docs/evidence/2026-12-04_events_checks.txt`. Known limitation: the place and the link can change after approval without a second check; those going are told, admins are not.
+
+---
+
+Decision #: D-062
+Date: 2026-12-04
+Module: Notifications, mentoring, verification, email
+Decision: (1) Members are told the result of a verification, and admins are told of waiting members and events, at most once an hour for each kind, with a daily reminder. (2) Either person may say whether a session took place, and the first answer stands. Both are reminded before it and asked after it. With no answer in 3 days it closes as completed with `closed_by` empty. (3) A verified student can send a certificate to become a graduate and stays verified until an admin approves; ID, batch and section do not change. (4) Notices are emailed by a Supabase Edge Function through a Gmail account, called by the database. At most 200 a day and 10 to one person, never to made-up addresses, with no names and no typed text. This replaces the Resend route on Vercel, which was never switched on.
+Rationale: A plan review found flows that stopped halfway. Nobody was told that they were verified or that someone was waiting, sessions stayed open unless the mentor returned, and a student who graduated had no way to become a mentor.
+Alternatives considered: Only the mentor closes a session (one absent person leaves it open and blocks feedback); no automatic closing; a new account on graduating (loses the history); Resend (needs a domain to write to anyone but the owner).
+Trade-offs accepted: A session that nobody answered counts as completed, so thesis figures must report those with `closed_by` empty apart. Gmail allows about 500 emails a day, shared with sign-up emails. There is no setting to turn the emails off, and no calendar file.
+Source: Owner in chat, 4 December 2026 (agreed to the review's first step); the details are Claude's and the owner can overrule them.
+Status: Built and released on 4 December 2026 (`664ade1`). Evidence: `docs/evidence/2026-12-04_loop_checks.txt`. No email goes out until the owner sets `GMAIL_USER` and `GMAIL_APP_PASSWORD` (README, "Email").
+
+---
+
+Decision #: D-063
+Date: 2026-12-04
+Module: Verification, jobs, privacy
+Decision: The daily deletion of ID documents and CVs runs as a Supabase Edge Function, `purge-files`, called by the database at 20:30 UTC with a secret kept in the vault. It replaces the Vercel route. The rules stay: an ID document 30 days after the decision, a file that nothing points to after a day, a CV a day after the application is withdrawn. The function reports back when it finishes, and admins see a warning after two days without that.
+Rationale: The route needed two settings that were never made, so it deleted nothing, and nobody noticed. The function has its own access and needs nothing from the dashboard.
+Alternatives considered: Setting the two values on Vercel (puts a key that bypasses all access rules on a second host); deleting in SQL (Supabase blocks it and it would leave the files).
+Trade-offs accepted: Deletion cannot be undone. A failed day is made up for the next day. The 30 days are fixed in the code. The privacy page does not mention the periods yet, because the schedule has not been seen running.
+Source: Owner in chat, 4 December 2026.
+Status: Built and released on 4 December 2026. Evidence: `docs/evidence/2026-12-04_purge_checks.txt`.

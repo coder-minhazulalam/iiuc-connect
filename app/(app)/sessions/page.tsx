@@ -6,10 +6,13 @@ import { Suspense } from "react";
 import { Alert, Skeleton } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
+import { audienceFilter } from "@/lib/events/audience";
 import { WEEKDAYS } from "@/lib/mentorship/schemas";
 import { formatDhaka } from "@/lib/mentorship/time";
 import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
+
+import { EVENT_COLUMNS, EventCard } from "../events/event-card";
 
 import { cancelRequest, markOutcome, removeRule } from "./actions";
 import { FeedbackForm } from "./feedback-form";
@@ -25,7 +28,8 @@ const NOTICES = {
   accepted: "Request accepted.",
   declined: "Request declined.",
   cancelled: "Cancelled.",
-  closed: "Session closed.",
+  closed: "Saved. Thank you for saying how it went.",
+  already: "This session was already closed, so that answer stands.",
   rated: "Thank you. Your rating is saved.",
   saved: "Mentor profile saved.",
   rule: "Window added. Slots will appear in a moment.",
@@ -42,7 +46,7 @@ const STATUS_TEXT: Record<string, string> = {
   cancelled: "Cancelled",
   scheduled: "Scheduled",
   completed: "Completed",
-  no_show: "No-show",
+  no_show: "Did not take place",
 };
 
 const STATUS_TONE: Record<string, string> = {
@@ -133,7 +137,7 @@ async function Sessions({
     supabase
       .from("sessions")
       .select(
-        "id, status, mentor_id, mentee_id, starts_at, duration_minutes, meeting_url, outcome_at, request_id",
+        "id, status, mentor_id, mentee_id, starts_at, duration_minutes, meeting_url, outcome_at, closed_by, request_id",
       )
       .or(myRequestsOrSessions)
       .order("starts_at", { ascending: false })
@@ -160,6 +164,18 @@ async function Sessions({
     if (result.error) console.error(`sessions page: ${name} failed:`, result.error.code);
   }
 
+  const { data: groups } = await supabase.rpc("my_groups").maybeSingle();
+  const workshops = await supabase
+    .from("events")
+    .select(EVENT_COLUMNS)
+    .or(audienceFilter(groups))
+    .eq("status", "approved")
+    .eq("type", "workshop")
+    .gt("ends_at", new Date().toISOString())
+    .order("starts_at")
+    .limit(3);
+  if (workshops.error) console.error("sessions page: workshops failed:", workshops.error.code);
+
   const verified = !!me.data && isVerified(me.data.verification_status);
   const isMentor = verified && me.data?.affiliation === "alumni";
 
@@ -167,9 +183,11 @@ async function Sessions({
   const asMentee = allRequests.filter((r) => r.mentee_id === user.id);
   const asMentor = allRequests.filter((r) => r.mentor_id === user.id);
   const byId = new Map(allRequests.map((r) => [r.id, r]));
-  // An accepted request can only be cancelled while its session is still scheduled.
+  // Once its session has ended, a request has nothing left to join or cancel.
   const scheduled = new Set(
-    (sessions.data ?? []).filter((s) => s.status === "scheduled").map((s) => s.request_id),
+    (sessions.data ?? [])
+      .filter((s) => s.status === "scheduled" && nowMs < new Date(s.starts_at).getTime() + s.duration_minutes * 60000)
+      .map((s) => s.request_id),
   );
   const live = asMentor.filter((r) => r.status === "pending" || scheduled.has(r.id));
   const allFeedback = feedback.data ?? [];
@@ -186,14 +204,40 @@ async function Sessions({
         title="Mentoring"
         description={
           isMentor
-            ? "Short one-to-one sessions of 15, 20 or 30 minutes. Students ask for a time you have set below, and you accept or decline. All times are Bangladesh time."
-            : "Short one-to-one sessions of 15, 20 or 30 minutes with a verified IIUC graduate. You ask for a time, the graduate accepts or declines. All times are Bangladesh time."
+            ? "Teach a workshop, or meet one to one for 15, 20 or 30 minutes. Students ask for a time you have set below, and you accept or decline. All times are Bangladesh time."
+            : "Learn in a workshop, or meet a verified IIUC graduate one to one for 15, 20 or 30 minutes. You ask for a time, the graduate accepts or declines. All times are Bangladesh time."
         }
       />
 
       {notice ? <Alert tone="success">{notice}</Alert> : null}
       {problem ? <Alert tone="danger">That did not work. Reload the page and try again.</Alert> : null}
 
+      <section aria-labelledby="workshops-heading" className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
+          <h2 id="workshops-heading" className="text-xl font-semibold">
+            Upcoming workshops
+          </h2>
+          <span className="flex flex-wrap gap-x-5">
+            <Link href="/events?show=workshops">All workshops</Link>
+            {verified ? <Link href="/events/new">Run a workshop</Link> : null}
+          </span>
+        </div>
+        {workshops.error ? (
+          <p role="alert" className="text-danger">
+            {LOAD_ERROR}
+          </p>
+        ) : workshops.data.length === 0 ? (
+          <p className="text-muted">No workshops are planned yet.</p>
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {workshops.data.map((event) => (
+              <EventCard key={event.id} event={event} />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <h2 className="text-xl font-semibold">One to one</h2>
       <ol aria-label="How a session works" className="journey cascade grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {(isMentor
           ? [
@@ -318,7 +362,7 @@ async function Sessions({
                   </p>
                   <StatusBadge status={s.status} />
                   {s.status === "scheduled" && !ended ? <MeetingLink url={s.meeting_url} /> : null}
-                  {s.status === "scheduled" && ended && iAmMentor ? (
+                  {s.status === "scheduled" && ended ? (
                     <div className="flex flex-wrap gap-3">
                       {(["completed", "no_show"] as const).map((outcome) => (
                         <form action={markOutcome} key={outcome}>
@@ -328,16 +372,24 @@ async function Sessions({
                             type="submit"
                             className="button button-quiet min-h-11 px-4 text-sm"
                           >
-                            {outcome === "completed" ? "Mark completed" : "Mark no-show"}
+                            {outcome === "completed" ? "It took place" : "It did not take place"}
                           </button>
                         </form>
                       ))}
                     </div>
                   ) : null}
-                  {s.status === "scheduled" && ended && !iAmMentor ? (
+                  {s.status === "scheduled" && ended ? (
                     <p className="text-sm text-muted">
-                      Waiting for the graduate to close this session.
+                      Either of you can answer. With no answer it closes 3 days after it ended.
                     </p>
+                  ) : null}
+                  {s.status === "no_show" ? (
+                    <p className="text-sm text-muted">
+                      {s.closed_by === user.id ? "You" : other} said it did not take place.
+                    </p>
+                  ) : null}
+                  {s.status === "completed" && !s.closed_by ? (
+                    <p className="text-sm text-muted">Nobody said how it went, so it closed by itself.</p>
                   ) : null}
                   {s.status === "completed" && !mine ? <FeedbackForm sessionId={s.id} /> : null}
                   {mine ? (

@@ -1,13 +1,3 @@
 {
-  "regions": ["sin1"],
-  "crons": [
-    {
-      "path": "/api/cron/purge-evidence",
-      "schedule": "0 2 * * *"
-    },
-    {
-      "path": "/api/cron/send-notifications",
-      "schedule": "0 3 * * *"
-    }
-  ]
+  "regions": ["sin1"]
 }

@@ -1,0 +1,42 @@
+Closing the loop (D-062): checks, 4 December 2026
+Released to main at 664ade1. Migrations: loop_kinds, loop. Database: the hosted development database,
+which is also behind the live site. Edge Function: send-emails, version 1.
+
+CODE
+  npm run lint, npm run typecheck, npm run build   clean
+  npm test                                         31 files, 440 tests, all passed
+
+DATABASE
+  CI on the branch and on main: 16 files, 643 tests, all passed (file 017 has 55).
+  Tests for the review's findings were pushed before the fix and failed (run 47259934440), then passed (47260034335).
+  Hosted migration text compared with the files by md5: both identical.
+  File 017 was run in CI only, not on the hosted database.
+  Security advisors: no new warning. One new note: private.email_log has row level security and no policy,
+    which is meant, because only database functions use it.
+  Scheduled jobs: remind-sessions and send-emails succeeded at 03:40 UTC. The first asked both people of two
+    test sessions how they went. close-sessions and nudge-admins have not been seen firing.
+
+REVIEW BEFORE THE RELEASE (an independent agent, code reading only): 2 blocking and 5 smaller findings, all fixed
+  Blocking: the limit of 200 emails a day counted notices, which members can delete; approving a graduate
+    could undo a batch that an admin corrected meanwhile.
+  Smaller: approving a graduate applied a directory difference; one person could use up the day's emails;
+    old sessions would have been asked about; a refusal by Gmail used up every notice's tries; a wrong sentence.
+
+EMAIL SENDER
+  GET gives 405. POST with no secret or a wrong one gives 401. Called from the database with the right secret it
+  gives 200 and "GMAIL_USER or GMAIL_APP_PASSWORD is not set", and takes nothing from the queue.
+
+BROWSER (local dev server, hosted database, accounts of D-059, 375 px)
+  e2e/loop.py   43 checks, 0 failed: graduating (sent, refused with a reason, withdrawn, sent again, approved),
+                the admin's count and notice, a session closed by the mentee and one by the mentor, the first answer
+                stands, axe with no violations and nothing too wide on 8 screens.
+  Looking at the screenshots showed that an ended session still offered "Join the meeting" and "Cancel session"
+  (the database already refused the second). Fixed, and the script run again.
+  After the runs: no test account is an admin, and their sessions, claims and notices are gone.
+
+LIVE SITE
+  /help and /privacy show the new wording; the old email route answers 404. Signed-in pages were not opened there.
+
+NOT TESTED
+  A real email: the two Gmail secrets are not set. A real phone. e2e/mentorship.py: only its button names were
+  changed. The made-up certificates that the script uploaded stay in storage, because the daily purge is not running.

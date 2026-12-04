@@ -16,12 +16,12 @@ update public.profiles p set
   graduation_year = d.gy, job_title = d.job_title, company = d.company, location = d.loc,
   industry = d.industry, skills = d.skills, onboarded_at = now()
 from (values
- (1,'Rahim Chowdhury','Backend engineer building payment systems','Graduated 2022. Happy to help with interviews, first-job advice and system design.','cse','45',2022,'Software Engineer','Brain Station 23','Dhaka','Software',array['Node.js','PostgreSQL','System design']),
- (2,'Nusrat Jahan','Network engineer in telecom','Radio and core network work at a mobile operator. Can talk about EEE to telecom careers.','eee','42',2019,'Network Engineer','Grameenphone','Dhaka','Telecom',array['5G','Networking','Python']),
- (3,'Tanvir Hasan','Product manager in fintech','Moved from BBA into product. Ask me about breaking into product roles.','bba','40',2018,'Product Manager','bKash','Dhaka','Fintech',array['Product','Analytics','SQL']),
- (4,'Sadia Akter','Final-year CSE student','Interested in machine learning and open source.','cse','54',null,null,null,'Chattogram','Software',array['Python','React']),
- (5,'Imran Hossain','Engineering manager','Hiring engineers and interns. Alumni referrals welcome.','cse','38',2016,'Engineering Manager','Pathao','Dhaka','Software',array['Leadership','Go','Hiring']),
- (6,'Farhana Islam','Law student','Interested in tech law and compliance.','law','53',null,null,null,'Chattogram','Legal',array['Research','Writing'])
+ (1,'Rahim Chowdhury','Backend engineer building payment systems','Graduated 2022. Happy to help with interviews, first-job advice and system design.','CSE','45',2022,'Software Engineer','Brain Station 23','Dhaka','Software',array['Node.js','PostgreSQL','System design']),
+ (2,'Nusrat Jahan','Network engineer in telecom','Core network software at a mobile operator. Can talk about moving from CSE into telecom.','CSE','42',2019,'Network Engineer','Grameenphone','Dhaka','Telecom',array['5G','Networking','Python']),
+ (3,'Tanvir Hasan','Product manager in fintech','Moved from programming into product. Ask me about breaking into product roles.','CSE','40',2018,'Product Manager','bKash','Dhaka','Fintech',array['Product','Analytics','SQL']),
+ (4,'Sadia Akter','Final-year CSE student','Interested in machine learning and open source.','CSE','54',null,null,null,'Chattogram','Software',array['Python','React']),
+ (5,'Imran Hossain','Engineering manager','Hiring engineers and interns. Alumni referrals welcome.','CSE','38',2016,'Engineering Manager','Pathao','Dhaka','Software',array['Leadership','Go','Hiring']),
+ (6,'Farhana Islam','CSE student interested in cyber security','Learning network security and secure coding.','CSE','53',null,null,null,'Chattogram','Software',array['Networking','Linux','Python'])
 ) as d(n, full_name, headline, bio, dept, batch, gy, job_title, company, loc, industry, skills)
 where p.id = ('d3000000-0000-4000-8000-0000000000' || lpad(d.n::text, 2, '0'))::uuid;
 

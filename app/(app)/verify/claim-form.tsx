@@ -4,7 +4,9 @@ import { useActionState, useId, useState } from "react";
 
 import { ErrorSummary } from "@/components/form/error-summary";
 import { FileDrop } from "@/components/form/file-drop";
+import { FormSection } from "@/components/form/section";
 import {
+  DEPARTMENT,
   DOCUMENT_KINDS,
   DOCUMENT_KIND_LABELS,
   EVIDENCE_MAX_BYTES,
@@ -17,7 +19,14 @@ import { submitClaim } from "./actions";
 
 const initialState: ClaimFormState = { status: "idle" };
 
-export function ClaimForm({ defaultName }: { defaultName: string }) {
+/** `graduating` is a verified student's record: what it holds was checked once and is not asked again. */
+export function ClaimForm({
+  defaultName,
+  graduating,
+}: {
+  defaultName: string;
+  graduating?: { studentId: string | null; batch: string | null };
+}) {
   const [state, formAction, pending] = useActionState(
     submitClaim,
     initialState,
@@ -26,10 +35,10 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
   const values = state.values ?? {};
   const errors = state.fieldErrors ?? {};
   // Kept in state so the graduation-year field follows the choice.
-  const [affiliation, setAffiliation] = useState(values.affiliation ?? "student");
+  const [affiliation, setAffiliation] = useState(graduating ? "alumni" : (values.affiliation ?? "student"));
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form action={formAction} className="form-card">
       <ErrorSummary
         message={state.message}
         errors={state.fieldErrors}
@@ -37,20 +46,21 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
           ["fullName", `${id}-name`, "Full name"],
           ["affiliation", `${id}-affiliation`, "I am"],
           ["studentId", `${id}-sid`, "Student ID"],
-          ["department", `${id}-dept`, "Department"],
           ["batch", `${id}-batch`, "Batch"],
+          ["section", `${id}-section`, "Section"],
           ["graduationYear", `${id}-year`, "Year you graduated"],
           ["documentKind", `${id}-kind`, "Document"],
           ["document", `${id}-file`, "Photo or scan"],
         ]}
       />
 
-      <div className="form-section">
-        <h2 className="form-title">About you</h2>
+      {graduating ? null : (
+      <FormSection title="About you" note="Use your name as it appears on your document.">
       <Field
         id={`${id}-name`}
         label="Full name"
         hint="As it appears on your document."
+        hintHidden
         error={errors.fullName?.[0]}
       >
         <input
@@ -93,11 +103,19 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
           <p className="text-sm font-semibold text-danger">{errors.affiliation[0]}</p>
         ) : null}
       </fieldset>
-      </div>
+      </FormSection>
+      )}
 
-      <div className="form-section">
-        <h2 className="form-title">Your studies</h2>
+      <FormSection
+        title="Your studies"
+        note={
+          graduating
+            ? "Your name, student ID, batch and section stay as they are."
+            : `IIUC Connect is open to ${DEPARTMENT} students and graduates for now. The graduation year is asked only of graduates.`
+        }
+      >
         <div className="form-grid">
+      {graduating?.studentId ? null : (
       <Field
         id={`${id}-sid`}
         label="Student ID"
@@ -117,37 +135,48 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
           className="field"
         />
       </Field>
+      )}
 
-        <Field
-          id={`${id}-dept`}
-          label="Department"
-          error={errors.department?.[0]}
-        >
-          <input
-            id={`${id}-dept`}
-            name="department"
-            type="text"
-            required
-            maxLength={80}
-            autoComplete="off"
-            defaultValue={values.department}
-            {...aria(`${id}-dept`, errors.department?.[0], false)}
-            className="field"
-          />
-        </Field>
+      {graduating?.batch ? null : (
         <Field id={`${id}-batch`} label="Batch" error={errors.batch?.[0]}>
           <input
             id={`${id}-batch`}
             name="batch"
             type="text"
+            inputMode="numeric"
             required
-            maxLength={20}
+            maxLength={3}
             autoComplete="off"
             defaultValue={values.batch}
             {...aria(`${id}-batch`, errors.batch?.[0], false)}
             className="field"
           />
         </Field>
+      )}
+      {graduating ? null : (
+        <Field
+          id={`${id}-section`}
+          label="Section"
+          optional={affiliation === "alumni"}
+          hint="As on your routine, for example 4DM. Only you, admins and your section's group can see it."
+          hintBelow
+          error={errors.section?.[0]}
+        >
+          <input
+            id={`${id}-section`}
+            name="section"
+            type="text"
+            required={affiliation === "student"}
+            maxLength={4}
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            defaultValue={values.section}
+            {...aria(`${id}-section`, errors.section?.[0], true)}
+            className="field"
+          />
+        </Field>
+      )}
 
       {affiliation === "alumni" ? (
         <Field
@@ -171,10 +200,9 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
         </Field>
       ) : null}
         </div>
-      </div>
+      </FormSection>
 
-      <div className="form-section">
-        <h2 className="form-title">Your document</h2>
+      <FormSection title="Your document" note="Only you and IIUC Connect admins can see it.">
       <Field
         id={`${id}-kind`}
         label="Document"
@@ -184,11 +212,11 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
           id={`${id}-kind`}
           name="documentKind"
           required
-          defaultValue={values.documentKind ?? "student_id_card"}
+          defaultValue={values.documentKind ?? (graduating ? "certificate" : "student_id_card")}
           {...aria(`${id}-kind`, errors.documentKind?.[0], false)}
           className="field"
         >
-          {DOCUMENT_KINDS.map((kind) => (
+          {DOCUMENT_KINDS.filter((kind) => !graduating || kind !== "student_id_card").map((kind) => (
             <option key={kind} value={kind}>
               {DOCUMENT_KIND_LABELS[kind]}
             </option>
@@ -199,7 +227,12 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
       <Field
         id={`${id}-file`}
         label="Photo or scan"
-        hint={`JPG, PNG, WebP or PDF, up to ${EVIDENCE_MAX_BYTES / 1024 / 1024} MB. Only you and IIUC Connect admins can see it.${state.status === "error" ? " Choose the file again." : ""}`}
+        hint={
+          <>
+            {`JPG, PNG, WebP or PDF, up to ${EVIDENCE_MAX_BYTES / 1024 / 1024} MB.${state.status === "error" ? " Choose the file again." : ""}`}
+            <span className="sr-only"> Only you and IIUC Connect admins can see it.</span>
+          </>
+        }
         error={errors.document?.[0]}
       >
         <FileDrop>
@@ -215,9 +248,9 @@ export function ClaimForm({ defaultName }: { defaultName: string }) {
         </FileDrop>
       </Field>
 
-      </div>
+      </FormSection>
 
-      <div className="form-footer">
+      <div className="form-footer form-pin">
         <button type="submit" disabled={pending} className="button button-primary">
           {pending ? "Sending…" : "Send for review"}
         </button>

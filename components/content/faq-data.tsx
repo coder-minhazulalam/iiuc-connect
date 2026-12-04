@@ -15,7 +15,7 @@ export const faqGroups: FaqGroup[] = [
         a: (
           <p>
             Students and graduates of International Islamic University Chittagong. Anyone can create an
-            account, but Network, Mentoring and Jobs are open only to members whose affiliation has been
+            account, but Network, Mentoring, Events and Jobs are open only to members whose affiliation has been
             verified.
           </p>
         ),
@@ -52,8 +52,9 @@ export const faqGroups: FaqGroup[] = [
         a: (
           <>
             <p>
-              Your student ID, department and batch (and your graduation year if you have graduated), and a photo or
-              scan of your student ID card, certificate or transcript. JPG, PNG, WebP or PDF, up to 5 MB.
+              IIUC Connect is open to CSE students and graduates for now. You need your student ID, batch and section
+              (and your graduation year if you have graduated), and a photo or scan of your student ID card, certificate
+              or transcript. JPG, PNG, WebP or PDF, up to 5 MB.
             </p>
             <p>
               Start on the <Link href="/verify">verify page</Link>.
@@ -65,8 +66,8 @@ export const faqGroups: FaqGroup[] = [
         q: "How long does review take?",
         a: (
           <p>
-            An admin reviews each request by hand, so there is no fixed time. The result appears on your verify page
-            and your Home page.
+            An admin reviews each request by hand, so there is no fixed time. You are told in Notifications, and the
+            result is on your verify page.
           </p>
         ),
       },
@@ -84,6 +85,15 @@ export const faqGroups: FaqGroup[] = [
           <p>
             Choose &quot;graduate&quot;, give your batch and graduation year, and attach a certificate or transcript.
             You do not need an IIUC mailbox.
+          </p>
+        ),
+      },
+      {
+        q: "I was verified as a student and have now graduated.",
+        a: (
+          <p>
+            Open the <Link href="/verify">verify page</Link>, choose &quot;I have graduated&quot; and send your
+            certificate or transcript. You stay verified while an admin checks it.
           </p>
         ),
       },
@@ -163,11 +173,52 @@ export const faqGroups: FaqGroup[] = [
         ),
       },
       {
+        q: "What happens after a session?",
+        a: (
+          <p>
+            You are both asked whether it took place. The first answer stands, and with no answer it closes after 3 days.
+            If it took place, each of you can leave a rating.
+          </p>
+        ),
+      },
+      {
         q: "How do I become a mentor?",
         a: (
           <p>
             Verified graduates can turn on mentoring on the <Link href="/sessions">Mentoring</Link> page, set weekly time
             windows and choose a weekly limit. After a session each side can leave feedback.
+          </p>
+        ),
+      },
+    ],
+  },
+  {
+    id: "events",
+    title: "Events",
+    items: [
+      {
+        q: "Who can create an event?",
+        a: (
+          <p>
+            Any verified member, for all of CSE, their own batch or their own section. An admin checks it before anyone
+            else sees it, so send it at least 24 hours before it starts. <Link href="/events/new">Create an event</Link>.
+          </p>
+        ),
+      },
+      {
+        q: "Who can see an event for my section?",
+        a: <p>Your section and the admins. An admin has to read it to approve it, and may be a man or a woman.</p>,
+      },
+      {
+        q: "What happens when an event is full?",
+        a: <p>You join a waiting list. When someone leaves, the first in line gets the seat and is told.</p>,
+      },
+      {
+        q: "Can I change an event after it is approved?",
+        a: (
+          <p>
+            You can change the time, place, link and seats, or cancel it. The title, text and audience stay as they were
+            approved.
           </p>
         ),
       },

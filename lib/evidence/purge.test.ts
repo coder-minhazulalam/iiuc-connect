@@ -1,100 +1,82 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { purgeEvidence, type PurgeDeps } from "@/lib/evidence/purge";
+import {
+  CV_BUCKET,
+  EVIDENCE_BUCKET,
+  purgeCvs,
+  purgeEvidence,
+  readLimit,
+  type PurgeDeps,
+} from "@/supabase/functions/purge-files/purge";
 
 function deps(overrides: Partial<PurgeDeps> = {}): PurgeDeps {
   return {
-    listCandidates: vi.fn().mockResolvedValue([]),
-    removeFiles: vi.fn().mockResolvedValue({ removed: [] }),
-    markPurged: vi.fn().mockResolvedValue(undefined),
+    evidenceDue: vi.fn().mockResolvedValue([]),
+    cvsDue: vi.fn().mockResolvedValue([]),
+    remove: vi.fn(async (_bucket: string, paths: string[]) => paths.length),
+    markPurged: vi.fn(async (ids: string[]) => ids.length),
     ...overrides,
   };
 }
 
-const retention = { path: "u1/r1/a.jpg", document_id: "d1", reason: "retention" as const };
-const retention2 = { path: "u1/r1/b.jpg", document_id: "d2", reason: "retention" as const };
-const orphan = { path: "gone/r9/c.jpg", document_id: null, reason: "orphan" as const };
+const decided = { path: "u1/r1/a.jpg", document_id: "d1" };
+const orphan = { path: "gone/r9/c.jpg", document_id: null };
 
 describe("purgeEvidence", () => {
-  it("does nothing when there is nothing to purge", async () => {
+  it("touches nothing when nothing is due", async () => {
     const d = deps();
-    const result = await purgeEvidence(d, { retentionDays: 30, limit: 100 });
-    expect(result).toEqual({ found: 0, removed: 0, marked: 0, failed: 0 });
-    expect(d.removeFiles).not.toHaveBeenCalled();
+    expect(await purgeEvidence(d, 100)).toEqual({ due: 0, removed: 0, marked: 0 });
+    expect(d.remove).not.toHaveBeenCalled();
     expect(d.markPurged).not.toHaveBeenCalled();
   });
 
-  it("passes the retention period and batch size to the lookup", async () => {
-    const d = deps();
-    await purgeEvidence(d, { retentionDays: 45, limit: 20 });
-    expect(d.listCandidates).toHaveBeenCalledWith(45, 20);
-  });
-
-  it("removes the files, then marks the documents that had a record", async () => {
-    const d = deps({
-      listCandidates: vi.fn().mockResolvedValue([retention, orphan, retention2]),
-      removeFiles: vi.fn().mockResolvedValue({
-        removed: [retention.path, orphan.path, retention2.path],
-      }),
-    });
-    const result = await purgeEvidence(d, { retentionDays: 30, limit: 100 });
-
-    expect(d.removeFiles).toHaveBeenCalledWith([retention.path, orphan.path, retention2.path]);
-    expect(d.markPurged).toHaveBeenCalledWith(["d1", "d2"]);
-    expect(result).toEqual({ found: 3, removed: 3, marked: 2, failed: 0 });
-  });
-
-  it("marks only the documents whose file was actually removed", async () => {
-    const d = deps({
-      listCandidates: vi.fn().mockResolvedValue([retention, retention2]),
-      removeFiles: vi.fn().mockResolvedValue({ removed: [retention.path] }),
-    });
-    const result = await purgeEvidence(d, { retentionDays: 30, limit: 100 });
-
+  it("removes the files from the ID bucket, then marks the ones with a record", async () => {
+    const d = deps({ evidenceDue: vi.fn().mockResolvedValue([decided, orphan]) });
+    expect(await purgeEvidence(d, 20)).toEqual({ due: 2, removed: 2, marked: 1 });
+    expect(d.evidenceDue).toHaveBeenCalledWith(20);
+    expect(d.remove).toHaveBeenCalledWith(EVIDENCE_BUCKET, [decided.path, orphan.path]);
     expect(d.markPurged).toHaveBeenCalledWith(["d1"]);
-    expect(result).toEqual({ found: 2, removed: 1, marked: 1, failed: 1 });
   });
 
-  it("does not mark anything when no file could be removed", async () => {
-    const d = deps({
-      listCandidates: vi.fn().mockResolvedValue([retention]),
-      removeFiles: vi.fn().mockResolvedValue({ removed: [] }),
-    });
-    const result = await purgeEvidence(d, { retentionDays: 30, limit: 100 });
-
-    expect(d.markPurged).not.toHaveBeenCalled();
-    expect(result).toEqual({ found: 1, removed: 0, marked: 0, failed: 1 });
+  it("still offers a document whose file was already gone, so the database can settle it", async () => {
+    const d = deps({ evidenceDue: vi.fn().mockResolvedValue([decided]), remove: vi.fn().mockResolvedValue(0) });
+    expect(await purgeEvidence(d, 100)).toEqual({ due: 1, removed: 0, marked: 1 });
   });
 
-  it("asks for each file once, even if it is listed twice", async () => {
+  it("marks nothing when storage fails", async () => {
     const d = deps({
-      listCandidates: vi.fn().mockResolvedValue([retention, retention]),
-      removeFiles: vi.fn().mockResolvedValue({ removed: [retention.path] }),
+      evidenceDue: vi.fn().mockResolvedValue([decided]),
+      remove: vi.fn().mockRejectedValue(new Error("storage down")),
     });
-    await purgeEvidence(d, { retentionDays: 30, limit: 100 });
-    expect(d.removeFiles).toHaveBeenCalledWith([retention.path]);
-  });
-
-  it("lets a storage failure surface instead of marking documents purged", async () => {
-    const d = deps({
-      listCandidates: vi.fn().mockResolvedValue([retention]),
-      removeFiles: vi.fn().mockRejectedValue(new Error("storage down")),
-    });
-    await expect(
-      purgeEvidence(d, { retentionDays: 30, limit: 100 }),
-    ).rejects.toThrow("storage down");
+    await expect(purgeEvidence(d, 100)).rejects.toThrow("storage down");
     expect(d.markPurged).not.toHaveBeenCalled();
   });
+});
 
-  it.each([0, -1, 1.5, Number.NaN])("refuses the retention period %s", async (retentionDays) => {
-    await expect(
-      purgeEvidence(deps(), { retentionDays, limit: 10 }),
-    ).rejects.toThrow(/retention/i);
+describe("purgeCvs", () => {
+  it("touches nothing when nothing is due", async () => {
+    const d = deps();
+    expect(await purgeCvs(d, 100)).toEqual({ due: 0, removed: 0 });
+    expect(d.remove).not.toHaveBeenCalled();
   });
 
-  it.each([0, -5, 1001, 2.5])("refuses the batch size %s", async (limit) => {
-    await expect(
-      purgeEvidence(deps(), { retentionDays: 30, limit }),
-    ).rejects.toThrow(/batch/i);
+  it("removes the files from the CV bucket only", async () => {
+    const d = deps({ cvsDue: vi.fn().mockResolvedValue([{ path: "u1/a1.pdf" }]) });
+    expect(await purgeCvs(d, 5)).toEqual({ due: 1, removed: 1 });
+    expect(d.remove).toHaveBeenCalledExactlyOnceWith(CV_BUCKET, ["u1/a1.pdf"]);
   });
+});
+
+describe("readLimit", () => {
+  it("takes a whole number from 1 to 100", () => {
+    expect(readLimit({ limit: 1 })).toBe(1);
+    expect(readLimit({ limit: 100 })).toBe(100);
+  });
+
+  it.each([null, {}, "x", { limit: 0 }, { limit: -1 }, { limit: 101 }, { limit: 1.5 }, { limit: "5" }])(
+    "uses 100 for %j",
+    (body) => {
+      expect(readLimit(body)).toBe(100);
+    },
+  );
 });

@@ -29,7 +29,7 @@ execute_sql or the SQL editor, delete afterwards:
     select private.transition_verification(id, 'verified_student', null, 'e2e', null)
       from public.profiles where id = 'e2e70000-0000-4000-8000-000000000001';
     update public.profiles set full_name = 'Ayesha Audit', affiliation = 'student',
-           department = 'CSE', batch = 2022 where id = 'e2e70000-0000-4000-8000-000000000001';
+           department = 'CSE', batch = '55' where id = 'e2e70000-0000-4000-8000-000000000001';
 
 Clean up afterwards:  delete from auth.users where email = 'e2e-ui-audit@example.com';
 The admin page needs an admin account and is not covered here; check it by hand.

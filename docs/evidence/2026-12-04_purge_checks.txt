@@ -1,0 +1,36 @@
+Deleting old ID documents and CVs (D-063): checks, 4 December 2026
+Database: the hosted development database, which is also behind the live site.
+
+BEFORE
+  The daily job was a Vercel route without its two settings. It had never deleted a file: 11 ID files and 13 CVs
+  were due, nearly all from test runs. No real ID document was late; the first is due on 24 December 2026.
+
+CODE
+  npm run lint, npm run typecheck, npm run build   clean
+  npm test                                         29 files, 410 tests, all passed (30 fewer: the route's own tests went with it)
+  CI database job (run 47283580230)                17 files, 668 tests, all passed (25 new, file 018)
+  It failed twice before that, because the test's made-up claims broke the claim rules.
+  Hosted migration text compared with the file by md5: identical.
+
+A REAL RUN, limited to one file of each kind, all left by test runs
+  Called by private.run_purge_job(1), as the schedule does. Function's answer: 200,
+  {"evidence":{"due":2,"removed":2,"marked":1},"cvs":{"due":1,"removed":1}}
+  All three files are gone from storage (34 to 32 ID files, 19 to 18 CVs). One was set up as a claim decided 31 days
+  ago; its document was marked as deleted. The time of the last finished run moved from 3 days ago to now.
+
+STRANGERS
+  purge-files: GET 405; POST without a secret 401; with a wrong secret 401.
+  check_purge_secret, purge_finished, purge_is_late with the public key: permission denied.
+  Security advisors: one new warning, for purge_is_late. It answers false to anyone but an admin (file 018).
+
+BROWSER (local dev server, 375 px, tmp-forms-1 as admin for the length of the run)
+  With no finished run for 3 days, /admin/verifications shows the warning; axe finds nothing; nothing is too wide.
+  Afterwards: no test account is an admin, the made-up claim is removed, the time is set to now.
+
+INDEPENDENT REVIEW
+  No way found to delete a file still needed, or for a stranger to start the job. Fixed: a failed call was silent (hence
+  the warning); a file uploaded again at a deleted document's path was never removed; the test's data was not valid.
+
+NOT TESTED
+  The job on its own schedule (20:30 UTC). More than one file of each kind in a run. A failure of the storage service,
+  except in unit tests. The warning on the live site.

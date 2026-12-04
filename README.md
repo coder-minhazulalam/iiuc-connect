@@ -72,18 +72,25 @@ These need your Supabase dashboard or GitHub account, so the code cannot do them
 2. **Switch "Confirm email" back on.** Authentication → Sign In / Providers → Email. With it off, nothing checks that an address belongs to the person who typed it. (On for the development project since 24 Nov; do the same on any other project.)
 3. **Set the URLs.** Authentication → URL Configuration: Site URL is the production address; Redirect URLs include `/auth/confirm` and `/auth/reset` for production and for `http://localhost:3000`.
 4. **Make email links work on any device (recommended).** Authentication → Emails → Templates. Confirm signup: link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`. Reset password: link to `{{ .SiteURL }}/auth/reset?token_hash={{ .TokenHash }}&type=recovery`. With the default templates a link works only in the browser that asked for it.
-5. **Schedule the evidence clean-up** (below).
+5. **Set up the deletion of old files** (below).
 6. **Create the first admin** (above) and delete any test files left in Storage (both buckets: `verification-documents` and `application-cvs`).
 7. **Merge the sprint branches** once the GitHub Actions run on them is green.
 
-### Evidence clean-up
+### Deleting old files
 
-ID photos must not outlive their purpose. `GET /api/cron/purge-evidence` deletes two kinds of file: documents whose claim was decided more than `EVIDENCE_RETENTION_DAYS` days ago (default 30), and stored files that no claim points to (for example, the account was deleted), once they are a day old. It records `purged_at` only after a file is confirmed gone, and does at most 100 of each kind per run.
+Once a day (20:30 UTC) the database calls the Edge Function `purge-files` if anything is due (D-063). It deletes at most 100 expired documents, 100 without a claim and 100 CVs:
 
-- It needs two server-only settings on the host: `SUPABASE_SECRET_KEY` (dashboard → Project Settings → API Keys → secret key; it bypasses Row Level Security, so keep it out of the repo and out of `NEXT_PUBLIC_` names) and `CRON_SECRET` (any random string of 24+ characters). Without them the route answers 503 and does nothing.
-- Callers must send `Authorization: Bearer <CRON_SECRET>`. On Vercel, add `{"crons":[{"path":"/api/cron/purge-evidence","schedule":"0 3 * * *"}]}` to `vercel.json`; Vercel sends that header when `CRON_SECRET` is set.
-- Only the service role can run the two database functions behind it (`evidence_purge_candidates`, `mark_evidence_purged`); members and visitors cannot.
-- The same route also removes job-application CV files (`application-cvs` bucket) that no application points to, or whose application was withdrawn more than a day ago (`cv_purge_candidates`, service role only). The response lists the evidence counts and a `cvs` section. Until the two settings above exist, CV files left by withdrawn or deleted applications stay in storage.
+- **ID documents** whose claim was decided over 30 days ago, and files that no claim points to (for example, the account was deleted), once they are a day old. `purged_at` is set only when the file is gone.
+- **CVs** that no application points to, or whose application was withdrawn over a day ago.
+
+It needs no setting in the dashboard. Deploy the function, then run this once per project in the SQL editor:
+
+```sql
+select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/purge-files', 'purge_job_url');
+select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'purge_job_secret');
+```
+
+If no run has finished for two days, admins see a warning at `/admin/verifications`. Then look at the function's log, and at `select status, return_message, start_time from cron.job_run_details where command like '%run_purge_job%' order by start_time desc`, which shows a failure if a secret is missing.
 
 ## Affiliation verification
 
@@ -113,7 +120,7 @@ where id = (select id from auth.users where email = 'admin@example.com');
 
 ### Known gaps
 
-- **Evidence files outlive accounts.** Deleting an account removes the claim rows but not the files in storage, and Supabase blocks deleting storage rows from SQL. A purge job that uses the service role (the `purged_at` column is ready for it) is still to be built. Until then, delete test files by hand in the dashboard under Storage.
+- **Files outlive a deleted account by up to two days.** The daily job removes them (see "Deleting old files").
 - **Institutional email method** is not open. It needs the IIUC email domain and a working mailer.
 - **One file per claim** in the form (the database allows three).
 - The queue shows open requests only; decided requests are in the audit log but have no screen yet.
@@ -145,9 +152,9 @@ A verified graduate sets weekly availability; a verified member requests a time;
 - A graduate adds weekly windows (Bangladesh time, at most 8 hours each, at most 10 windows). The database generates 30-minute slots for the next two weeks, at once and then every night at 02:00 Bangladesh time (pg_cron).
 - A request waits 72 hours. Unanswered requests expire in a sweep that runs every 15 minutes, and the slot reopens. Accepting needs an https meeting link and creates the session.
 - Limits, enforced by the database: 3 live requests per member, one pending request per mentor, and the mentor's own weekly cap (1 to 10). Counts run after the statement, so one request cannot add many rows at once.
-- The mentor closes a finished session as completed or no-show. Ratings (1 to 5, optional comment) are blind: each side sees the other's only once both have rated, or 7 days after the session closed.
+- Both people are asked whether a finished session took place, and the first answer stands. With no answer in 3 days it closes as completed with `closed_by` empty, so figures can leave those out. Ratings (1 to 5, optional comment) are blind: each side sees the other's only once both have rated, or 7 days after the session closed.
 - A private graduate's slots cannot be requested. The meeting link is visible only to the two people in the session.
-- No email, reminder or calendar file is sent yet (needs the project sender, D-010).
+- Both people are reminded before a session. No calendar file is made.
 
 ## Jobs board
 
@@ -163,15 +170,28 @@ Verified graduates post jobs; verified members apply inside the app and track th
 - Limits, enforced by the database: 10 active jobs per graduate and 20 live applications per member, counted after the statement so one request cannot add many rows at once. One application per member per job.
 - A closed job disappears for everyone but its poster and admins. Deleting a job deletes its applications. Rejected and withdrawn applications cannot be reopened.
 - **CV on an application (D-025):** optional, one PDF of at most 2 MB, kept in the private `application-cvs` bucket at `{applicant_id}/{application_id}.pdf`. The server checks the file's first bytes, not its name. Only the applicant and the poster can open it, and the poster loses access when the application is withdrawn. **Admins cannot open CVs.** To change a CV, withdraw and apply again. A member whose own profile is private is warned on the apply form that the poster cannot open it.
-- Not built yet: editing a posted job, search and filters (see D-022); email notices to the poster.
+- Not built yet: editing a posted job, search and filters (see D-022).
 
 ## Notifications
 
-`/notifications` lists what changed on your sessions and jobs; the main nav shows the unread count.
+`/notifications` lists what changed on your verification, sessions, jobs and events; the main nav shows the unread count.
 
 - A notification is a row made by a database trigger: a new session request (to the mentor), an accepted, declined, expired or cancelled request, a new job application (to the poster), a shortlist, rejection or withdrawal. Members cannot create one.
-- A row holds a kind and an in-app path only, never a name or text a member typed; the app turns the kind into one fixed sentence (`lib/notifications/text.ts`).
-- Members read, mark read (Open, or Mark all as read) and delete their own. Nothing is emailed yet and there are no preferences or reminders (see D-023).
+- A row holds a kind and an in-app path only, never a name or text a member typed; the app turns the kind into one fixed sentence (`supabase/functions/send-emails/text.ts`, shared by the app and the emails).
+- Members read, mark read (Open, or Mark all as read) and delete their own. There is no setting to turn emails off yet.
+
+### Email
+
+Every five minutes the database calls the Edge Function `send-emails` if a notice is due, and the function sends it through Gmail (D-062). Made-up addresses get nothing, and at most 200 go out in 24 hours, 10 to one person. Until all four secrets exist, nothing is sent.
+
+1. In the SQL editor, once per project:
+
+   ```sql
+   select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/send-emails', 'email_job_url');
+   select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'email_job_secret');
+   ```
+
+2. In the dashboard, under Edge Functions → Secrets: `GMAIL_USER` (the address) and `GMAIL_APP_PASSWORD` (a Google app password, not the account's own password).
 
 ## Security model
 
@@ -188,7 +208,7 @@ Authorization is enforced in the database with Row Level Security. The app only 
 - `e2e/security_anon.py` needs no accounts: signed-out redirects, redirect-target abuse, security headers, anonymous database and storage access, narrow-screen overflow. Exits non-zero if a header is missing.
 - `e2e/security_member.py` signs up a throwaway member (`audit-user@example.com`), tries privilege escalation and script injection, and leaves the account behind; delete it afterwards in the dashboard or with `delete from auth.users where email = 'audit-user@example.com'`.
 - `e2e/search.py` checks the ranked, typo-tolerant directory search. It needs no empty database: its seed SQL (five accounts with made-up words) is in its docstring, and it leaves nothing behind once you run the clean-up line there. The search evaluation (20 queries, precision@10 and latency against the old search) is `supabase/eval/search_eval.sql`; it deletes every auth user and rolls back, so run it only on a database whose data you can lose.
-- `docs/uat/` is the user-test kit for 30 Nov to 2 Dec: `UAT_Kit.md` (script, task cards, SUS, consent form), `results_template.csv`, and `sus_score.py` (`python docs/uat/sus_score.py --selftest`, then `python docs/uat/sus_score.py docs/uat/results.csv`).
+- `docs/uat/` is the user-test kit (dates not set): `UAT_Kit.md` (script, task cards, SUS, consent form), `results_template.csv`, and `sus_score.py` (`python docs/uat/sus_score.py --selftest`, then `python docs/uat/sus_score.py docs/uat/results.csv`).
 - `e2e/perf_signed_in.py [runs] [3g]` times five signed-in pages under Slow 4G (or Slow 3G) and 4x CPU against a production build (`npm run build`, `npm run start`); the seed and clean-up are in `docs/evidence/2026-11-25_signed_in_performance.txt`.
 - `auth`, `signup`, `verify`, `directory`, `recovery`, `mentorship`, `jobs` and `notifications` are the per-sprint flows (`jobs.py` and `notifications.py` need three seeded accounts and no SQL by hand; `notifications.py` leaves a job behind, so clear `jobs` before running another script). Some need synthetic accounts seeded first (see the top of each file); with "Confirm email" on, insert them straight into `auth.users` already confirmed (with a bcrypt password from `extensions.crypt`) and move them through `private.transition_verification`. `jobs.py` also uploads a real test PDF and leaves it in the `application-cvs` bucket (deleting the job orphans it); remove it in the dashboard or let the daily purge do it. `mentorship.py` also pauses twice (`expiry`, `session`) and names a marker file; run the matching SQL from the docstring at the top of the script, then create that file. Delete the four `e2e-*@example.com` accounts afterwards.
 

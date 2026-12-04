@@ -6,3 +6,10 @@ project_id = "iiuc-connect"
 [db]
 # Keep in step with the hosted database (Postgres 17).
 major_version = 17
+
+# Called by the database's own job, which sends a shared secret instead of a user's token.
+[functions.send-emails]
+verify_jwt = false
+
+[functions.purge-files]
+verify_jwt = false

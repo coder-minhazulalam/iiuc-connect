@@ -30,8 +30,8 @@ export default function SignUpPage() {
         <ol className="mt-3 flex flex-col gap-3 text-sm leading-6 text-muted">
           {[
             "Confirm your email. We send you a link.",
-            "Send your student ID, department, batch and a photo or scan of a document.",
-            "An admin checks it. Then Network, Mentoring and Jobs open up.",
+            "Send your student ID, batch, section and a photo or scan of a document. CSE only for now.",
+            "An admin checks it. Then Network, Mentoring, Events and Jobs open up.",
           ].map((step, i) => (
             <li key={step} className="flex gap-3">
               <span

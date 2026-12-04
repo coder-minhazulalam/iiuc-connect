@@ -244,6 +244,36 @@ html {
     @apply text-lg leading-snug font-extrabold;
   }
 
+  /* D-058: the form as one card, with its buttons on a darker foot. No overflow rule here, since
+     that would stop the pinned buttons below from sticking. */
+  .form-card {
+    @apply flex flex-col rounded-3xl border border-border bg-surface;
+    container-type: inline-size;
+  }
+
+  .form-card > [role="alert"] {
+    @apply mx-5 mt-5 sm:mx-8 sm:mt-8;
+  }
+
+  .form-card .form-section,
+  .form-card .form-pad {
+    @apply p-5 sm:p-8;
+  }
+
+  .form-pad {
+    @apply flex flex-col gap-5;
+  }
+
+  /* Titles move beside their fields only where both columns have room. */
+  @container (min-width: 44rem) {
+    .form-card .form-section {
+      display: grid;
+      grid-template-columns: 13rem minmax(0, 1fr);
+      align-items: start;
+      column-gap: 2.5rem;
+    }
+  }
+
   /* Related fields side by side from the small breakpoint up. */
   .form-grid {
     @apply grid gap-5 sm:grid-cols-2;
@@ -251,6 +281,37 @@ html {
 
   .form-footer {
     @apply flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-end;
+  }
+
+  .form-card .form-footer {
+    @apply rounded-b-[calc(var(--radius-3xl)-1px)] bg-background px-5 py-4 sm:px-8;
+  }
+
+  /* On phones the buttons of a long form stay in reach, just above the tab bar. */
+  @media (max-width: 47.999rem) {
+    .form-card .form-pin {
+      position: sticky;
+      bottom: calc(4rem + 1px + env(safe-area-inset-bottom));
+      z-index: 20;
+      flex-direction: row;
+    }
+
+    .form-pin > p {
+      display: none;
+    }
+
+    .form-pin > .button-quiet {
+      flex: 1;
+    }
+
+    .form-pin > .button-primary {
+      flex: 2;
+    }
+
+    /* A field brought into view by the keyboard must not end up behind them. */
+    html:has(.form-pin) {
+      scroll-padding-block: 6rem 11rem;
+    }
   }
 
   /* One option of a radio group (or a switch), drawn as a box that fills when chosen. */

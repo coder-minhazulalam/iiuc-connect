@@ -1,6 +1,6 @@
 # IIUC Connect — Build State
 
-Updated: 2026-12-03 · No feature freeze (lifted by the owner, D-054) · Pre-defense: about early January 2027, exact date to be confirmed
+Updated: 2026-12-04 · No feature freeze (lifted by the owner, D-054) · Pre-defense: about early January 2027, exact date to be confirmed
 
 ## Today's position
 
@@ -12,9 +12,19 @@ Later on 2 Dec the meaning match was made stricter (D-047): scores are now measu
 
 On 3 Dec scroll-driven motion was made to glide (it played in three frames with OS animations off), the mouse wheel now scrolls smoothly and transitions were softened site-wide (D-049). Still to be tried on the owner's laptop and a phone.
 
-The member-facing forms have a new layout (D-057, `e2e/forms.py`); reset password and resend confirmation were not exercised in a browser, and no real phone has been tried.
+The member-facing forms have a new layout matching the approved design (D-057, D-058, `e2e/forms.py`). Three lasting test accounts exist (D-059, `e2e/test_accounts.sql`): delete them before real members are onboarded. For the forms, reset password and resend confirmation were not exercised in a browser, and no real phone has been tried.
 
-The section called People is now Network (D-056). Piece 1 of the new build order, the directory filters (D-055), is built: department, batch, graduation year, location, industry and open to mentor. Next: profile photos, after checking the free-tier storage limits. `e2e/directory.py` was not rerun: it needs seeded accounts, one of them an admin, with passwords that are public in this repository, on the database behind the live site.
+The section called People is now Network (D-056). Piece 1 of the new build order, the directory filters (D-055), is built: department, batch, graduation year, location, industry and open to mentor. Next was profile photos; D-060 replaced that order (see below). `e2e/directory.py` was not rerun: it needs seeded accounts, one of them an admin, with passwords that are public in this repository, on the database behind the live site.
+
+On 4 Dec the scope became CSE only and the build order changed (D-060). The first piece, verified groups, is built and live: members give a batch and section when they verify, an admin checks the card, and only the official directory, uploaded at `/admin/directory`, can confirm a section. `/profile` shows a member their groups. `private.in_audience` is the one rule that events, the feed and chats must use. The hosted database holds a made-up directory (IDs starting `DEMO-`): run `demo_cleanup.sql` before the real one is loaded. Evidence: `docs/evidence/2026-12-04_verified_groups_checks.txt`.
+
+Events and workshops (D-061) are built and live, the second piece of that order. A verified member creates an event for all of CSE, their batch or their section; an admin approves it at `/admin/events`, linked from Home with the number waiting. Seats, a waiting list, changes, cancelling and notifications work; workshops also show on Mentoring. Six made-up events run until 20 December (`supabase/demo/demo_events.sql`). 441 unit tests and 588 pgTAP assertions pass. Evidence: `docs/evidence/2026-12-04_events_checks.txt`. 
+
+Closing the loop (D-062) is built and live, the first step of the plan review of 4 December: verification results, admin alerts, session reminders, either person closing a session, students becoming graduates, and an email sender. 440 unit tests and 643 pgTAP assertions pass. Evidence: `docs/evidence/2026-12-04_loop_checks.txt`. **Blocked on the owner:** `GMAIL_USER` and `GMAIL_APP_PASSWORD` in Supabase → Edge Functions → Secrets; until then no email goes out.
+
+Old ID documents and CVs are now deleted daily from Supabase (D-063), with a warning for admins if it stops. A real run deleted three test files. 410 unit tests and 668 pgTAP assertions pass. Evidence: `docs/evidence/2026-12-04_purge_checks.txt`. **To look at:** whether the first scheduled run (4 December, 20:30 UTC) cleared the other 21 files. The first real ID document is due on 24 December.
+
+Order recommended by the review (only the first step is approved so far): make it safe to open (separate database, report and suspend, account deletion, the "Everyone" privacy option), reorder Home, Mentoring and the member page, recruit 10 to 15 graduates, user testing with the kit in `docs/uat/`, Questions, contact requests.
 
 ## Key identifiers
 
@@ -25,7 +35,7 @@ The section called People is now Network (D-056). Piece 1 of the new build order
 | Supabase project | `iiuc-connect`, ref `zhogqnudiosaqihzvkiq`, Singapore, free plan; the development database (D-016), kept empty between runs |
 | Vercel project | `iiuc-connect`, id `prj_Pm4jRUeatW9D3bYDXO7DIi2Mj5wl`, team `maruf khan's projects` |
 | Framework | Next.js 16.4.6, React 19.3, Tailwind 4, Node 22+ |
-| Latest migration | `20261203120000_directory_filters` |
+| Latest migration | `20261205120000_purge_job` |
 | CI | GitHub Actions: `verify` (lint, typecheck, test, build) and `database` (all migrations, pgTAP). Supabase CLI pinned to 3.3.0 |
 
 ## Plan against actual (dates from Master File v2.1, section 12)
@@ -49,8 +59,8 @@ The section called People is now Network (D-056). Piece 1 of the new build order
 - Database: identity, verification (state machine, append-only audit), directory, and mentorship (`mentor_profiles`, `mentor_availability_rules`, `mentor_slots`, `mentorship_requests`, `sessions`, `session_feedback`), with RLS, triggers, and pg_cron jobs for expiry and nightly slot generation.
 - App: sign-up and sign-in, password reset, onboarding, verification submit and admin review, profiles with privacy, directory with search and filters, mentorship screens at `/sessions` and `/members/[id]`. Full frontend redesign (D-031, D-032): IIUC crest palette (green `#0f5132`, maroon `#7f0218`, navy `#0f0165`), Plus Jakarta Sans, shared `components/ui` and `components/shell`, app shell with top bar (desktop) and bottom tab bar (mobile), editorial portrait layout across all pages.
 - Jobs board: `jobs` and `job_applications` with RLS, limits and status moves; screens at `/jobs`, `/jobs/new`, `/jobs/[id]`. Applications can carry an optional PDF CV (private bucket, applicant and poster only, admins excluded) and the poster can open the applicant's profile, which can list GitHub and portfolio addresses (D-025).
-- In-app notifications: trigger-made rows for mentorship and job events, owner-only read, `/notifications` and an unread count in the nav. Email notifications wired (D-033): daily Vercel Cron at `/api/cron/send-notifications` queries un-emailed rows and calls Resend. Activated once `RESEND_API_KEY` and `NOTIFICATIONS_FROM` are set on Vercel.
-- Tests: 382 pgTAP assertions across eight files (all nine files have run in CI, including 009, 35 assertions), 286 unit tests (13 fewer than before: the tests of the substring helpers D-029 deleted), `e2e/*.py` Playwright scripts including `mentorship.py` (25 checks), `jobs.py` (44), `notifications.py` (17) and `search.py` (20). `e2e/directory.py` predates D-029 and has not been re-run (it needs its own empty world).
+- In-app notifications: trigger-made rows for mentorship and job events, owner-only read, `/notifications` and an unread count in the nav. Email notifications were first wired as (replaced by D-062): daily Vercel Cron at `/api/cron/send-notifications` queries un-emailed rows and calls Resend. Activated once `RESEND_API_KEY` and `NOTIFICATIONS_FROM` are set on Vercel.
+- Tests (4 Dec): 507 pgTAP assertions across 14 files, all passing in CI, 405 unit tests, `e2e/*.py` Playwright scripts including `mentorship.py` (25 checks), `jobs.py` (44), `notifications.py` (17) and `search.py` (20). `e2e/directory.py` predates D-029 and has not been re-run (it needs its own empty world).
 - Demo data: `supabase/demo/demo_data.sql` fills a test database with six members, two mentors with open slots, five jobs and an application; `demo_cleanup.sql` removes it all. The hosted development database currently holds the demo data and two real test accounts (a verified student and an admin), to be deleted after testing.
 - Report records: `docs/plan/Requirements.md` (requirement IDs mapped to tests, seeded 25 Nov, not yet checked line by line) and the Master File's new section 14, "Amendments since v2.1".
 - Search: `search_members()` ranks by field weight and tolerates typos (D-029). On synthetic data (20 queries, 2,000 members) normalised P@10 is 1.000 against 0.914 for the old search on plain queries and 1.000 against 0.000 on typo queries. Server-side p95 latency is 109 ms at 2,000 members and 274 ms at 5,000 (the old search: 3 and 6 ms); it grows linearly because the search scans every profile.
@@ -58,7 +68,7 @@ The section called People is now Network (D-056). Piece 1 of the new build order
 
 ## Next up
 
-000. **Drafted 25 Nov (D-030, Proposed):** the user-test kit in `docs/uat/` (script, task cards, observer sheet, SUS, consent form, results sheet, `sus_score.py` with a passing self-check). Waits on the supervisor for consent wording and any ethics sign-off, and on recruiting 10 participants. Nobody has done the tasks yet.
+000. **Drafted 25 Nov (D-030, Proposed):** the user-test kit in `docs/uat/` (script, task cards, observer sheet, SUS, consent form, results sheet, `sus_score.py` with a passing self-check). Events tasks added 4 Dec; the consent text changed too. Waits on the supervisor for consent wording and any ethics sign-off, and on recruiting 10 participants. Nobody has done the tasks yet.
 
 00. **Done 26 Nov (D-031, D-032), merged to `main` at `b95a687`:** full frontend redesign and logic fixes. E2e suite not re-confirmed against the new UI; `e2e/auth.py` was the last run interrupted.
 
@@ -71,6 +81,7 @@ The section called People is now Network (D-056). Piece 1 of the new build order
 
 ## Waiting on the team
 
+- [ ] Official CSE student directory as a spreadsheet (student ID, full name, batch, section such as 4DM), with the department's written permission. Section groups stay closed until it is loaded (D-060). Remove the made-up rows first.
 - [ ] Invite Minhajul to the GitHub repository and the Supabase project.
 - [x] Project Gmail account, 2-Step Verification, app password, entered in Supabase SMTP settings (D-010). Done 24 Nov; an invitation email arrived. Supabase's SMTP covers auth emails only; app emails need the same sender in the server's environment.
 - [x] "Confirm email" turned back on 24 Nov. A real sign-up, the confirmation link and the password-reset link were each tried by hand with real mailboxes and worked.
@@ -78,10 +89,10 @@ The section called People is now Network (D-056). Piece 1 of the new build order
 - [x] The two email templates (Confirm signup, Reset password) now link to the app's own pages, with a designed layout. Done 24 Nov.
 - [ ] Production address is now known: `https://iiuc-connect.vercel.app`. In Supabase Authentication → URL Configuration set the Site URL to it and keep `/auth/confirm` and `/auth/reset` redirect URLs for it (and for `http://localhost:3000`). Until then confirmation emails link to localhost and testers cannot finish signing up.
 - [ ] Vercel → project Settings → Deployment Protection → Vercel Authentication: switch off, so testers can open the address without a Vercel login (a free database with dummy data, so the owner accepted the exposure on 25 Nov).
-- [ ] `SUPABASE_SECRET_KEY` and `CRON_SECRET` on Vercel. `vercel.json` now registers both cron jobs (purge-evidence daily, send-notifications daily); they fire once the env vars are set.
+- [x] `SUPABASE_SECRET_KEY` and `CRON_SECRET` on Vercel: no longer needed (D-062, D-063).
 - [ ] `RESEND_API_KEY` and `NOTIFICATIONS_FROM` on Vercel (see `.env.example`). Sign up at resend.com (free tier); verify a sender domain or use `onboarding@resend.dev` for internal testing only.
 - [x] First admin on the development database made 24 Nov with the README's SQL; approval of a real student claim was tried by hand and worked. Repeat on any other database.
-- [ ] Delete leftover synthetic images in the verification storage bucket, if any, and the two test CV files in the `application-cvs` bucket (dashboard → Storage), or let the purge do it once the keys are set.
+- [x] Leftover test files in both buckets: the daily job deletes them (D-063).
 - [ ] Turn on leaked-password protection (Authentication, password security). The security advisor flags it; it is an Auth setting, not code.
 - [ ] Decide D-021: keep password sign-in or build email OTP.
 - [ ] Student ID format: what each character of `c231226` means; letters for other departments.
@@ -97,7 +108,7 @@ The section called People is now Network (D-056). Piece 1 of the new build order
 - `npm audit`: moderate advisories in the ESLint toolchain, development only. Re-check before the defense.
 - Performance advisor INFO: `session_feedback_reviewer_id_fkey` has no covering index; `profiles_dept_batch_year_idx` unused. `profiles_search_text_idx` (trigram) is no longer used by the directory since D-029 and will be flagged as unused once the advisor has seen it; drop it or keep it for the planned shortlist.
 - Search latency grows linearly with membership (about 55 microseconds per member per query; 274 ms p95 at 5,000 members). No target is set. If the network ever passes a few thousand members, add the GIN index on `search_vector` and a trigram shortlist (D-029).
-- pg_cron jobs were created but have not been seen firing on schedule. The CV cleanup in the daily purge route has not deleted a real file either (needs `SUPABASE_SECRET_KEY` and `CRON_SECRET`).
+- pg_cron: `purge-files`, `close-sessions` and `nudge-admins` have not been seen firing on schedule; others have.
 - Docker Desktop does not start on Maruf's machine, so the local Supabase stack runs only in CI.
 
 ## Risks

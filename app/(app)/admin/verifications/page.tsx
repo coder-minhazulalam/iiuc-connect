@@ -10,6 +10,8 @@ import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentAdmin } from "@/lib/auth/admin";
+import { type DirectoryMatch, compareWithDirectory } from "@/lib/groups/match";
+import { sectionCode } from "@/lib/groups/section";
 import { createClient } from "@/lib/supabase/server";
 import { DOCUMENT_KIND_LABELS } from "@/lib/verification/claim";
 
@@ -46,7 +48,7 @@ async function Queue({
   const { data: requests, error } = await supabase
     .from("verification_requests")
     .select(
-      "id, created_at, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_graduation_year, profiles!verification_requests_user_id_fkey(full_name), verification_documents(id, kind, storage_path)",
+      "id, created_at, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender, claimed_graduation_year, profiles!verification_requests_user_id_fkey(full_name, verification_status), verification_documents(id, kind, storage_path)",
     )
     .eq("status", "pending")
     .order("created_at", { ascending: true });
@@ -68,6 +70,18 @@ async function Queue({
     (signed ?? []).map((s) => [s.path, s.signedUrl] as const),
   );
 
+  const studentIds = requests.flatMap((r) => (r.claimed_student_id ? [r.claimed_student_id] : []));
+  const { data: directory, error: directoryError } = studentIds.length
+    ? await supabase
+        .from("student_directory")
+        .select("student_id, full_name, batch, section_letter, section_gender")
+        .in("student_id", studentIds)
+    : { data: [], error: null };
+  const directoryRow = new Map((directory ?? []).map((d) => [d.student_id, d] as const));
+
+  const { data: purgeLate, error: purgeError } = await supabase.rpc("purge_is_late");
+  if (purgeError) console.error("purge check failed:", purgeError.code);
+
   const notice =
     typeof params.done === "string" ? NOTICES[params.done] : undefined;
 
@@ -82,6 +96,12 @@ async function Queue({
       />
 
       {notice ? <Alert tone="success">{notice}</Alert> : null}
+      {purgeLate ? (
+        <Alert tone="danger">
+          Old ID documents and CVs have not been deleted for two days. Tell whoever looks after the site: the README explains
+          what to check, under &quot;Deleting old files&quot;.
+        </Alert>
+      ) : null}
 
       <details className="group rounded-2xl border border-border bg-surface" open={requests.length > 0}>
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 font-bold marker:hidden [&::-webkit-details-marker]:hidden">
@@ -91,7 +111,8 @@ async function Queue({
         <ul className="faq-answer grid gap-2 px-5 pb-5 text-muted sm:grid-cols-2">
           {[
             "The name on the document matches the name the member gave.",
-            "The student ID, department and batch match what they typed.",
+            "The student ID on the card is the one they typed, and the card is theirs.",
+            "The directory's name for that ID is the same person. Spellings may vary.",
             "The document is readable and looks unedited.",
             "A graduate's certificate or transcript shows a graduation year that fits their batch.",
             "If anything is unclear, decline with a note that tells the member exactly what to fix.",
@@ -130,12 +151,43 @@ async function Queue({
                   {" · batch "}
                   {request.claimed_batch}
                 </p>
+                {request.profiles?.verification_status === "verified_student" ? (
+                  <p className="font-semibold text-brand">
+                    Already verified as a student. Approving makes them a graduate, who can mentor and post jobs.
+                  </p>
+                ) : null}
                 <p className="text-muted">
                   Student ID{" "}
                   <span className="font-medium text-foreground">
                     {request.claimed_student_id}
                   </span>
                 </p>
+                <p className="text-muted">
+                  Section{" "}
+                  <span className="font-medium text-foreground">
+                    {request.claimed_section_letter && request.claimed_section_gender
+                      ? sectionCode(request.claimed_section_letter, request.claimed_section_gender)
+                      : "not given"}
+                  </span>
+                </p>
+                {directoryError ? (
+                  <p className="text-sm font-semibold text-danger">
+                    The directory could not be checked. Refresh the page before you decide.
+                  </p>
+                ) : (
+                  <DirectoryLine
+                    match={compareWithDirectory(
+                      {
+                        batch: request.claimed_batch,
+                        section:
+                          request.claimed_section_letter && request.claimed_section_gender
+                            ? sectionCode(request.claimed_section_letter, request.claimed_section_gender)
+                            : null,
+                      },
+                      directoryRow.get(request.claimed_student_id ?? ""),
+                    )}
+                  />
+                )}
               </div>
 
               <DecisionForm
@@ -158,5 +210,22 @@ async function Queue({
         Back to Home
       </Link>
     </div>
+  );
+}
+
+/** What the official directory says about this student ID. */
+function DirectoryLine({ match }: { match: DirectoryMatch }) {
+  if (match.kind === "missing") {
+    return (
+      <p className="text-sm text-muted">Not in the directory. If you approve, their section waits.</p>
+    );
+  }
+  const says = `${match.name}, batch ${match.batch}, section ${match.section}`;
+  return match.kind === "match" ? (
+    <p className="text-sm font-semibold text-brand">Matches the directory: {says}.</p>
+  ) : (
+    <p className="text-sm font-semibold text-warn">
+      Differs from the directory, which says {says}. If you approve, the directory&apos;s batch and section are used.
+    </p>
   );
 }

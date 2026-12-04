@@ -21,19 +21,26 @@ const kept = [
   ["Your account", "Your email address and a password. The password is handled by our sign-in provider; we never see it."],
   ["Your profile", "Whatever you add: name, headline, about, skills, job title, company, city, industry and links."],
   ["Search summary", "A list of numbers made from your profile text, so the Network search can find you by meaning. It is made on the same server that stores your data and is never sent to another company. It is removed when your profile is set to \"Only me\" or is not verified."],
-  ["Verification", "The details you give (student ID, department, batch, graduation year), the document you attach, and the admin's decision. Every change of status is recorded in a log nobody can edit."],
+  ["Verification", "The details you give (student ID, department, batch, section, graduation year), the document you attach, and the admin's decision. Every change of status is recorded in a log nobody can edit."],
+  ["The student list", "The official list of CSE students: student ID, name, batch and section. It includes students who have not joined. We use it only to confirm sections."],
   ["Mentorship", "Mentor settings, session requests (goal and questions), meeting links, session outcomes and feedback."],
   ["Jobs", "Jobs you post, applications you send with their messages, and any CV you attach."],
-  ["Notifications", "A short record of what changed on your sessions and jobs."],
+  ["Events", "Events you create, which ones you join, and an admin's decision on each."],
+  ["Notifications", "A short record of what changed on your verification, sessions, jobs and events. We may also send it to your email address through Gmail. The email says what kind of thing changed and links to it; it names nobody and holds nothing anyone wrote."],
 ] as const;
 
 const seen = [
   ["Your student ID", "You and admins."],
+  ["Your section", "You and admins. Sections are separate for men and women, so it is kept off your profile and out of search. Others in your section will know you are in it when you take part in its group."],
+  ["The student list", "Admins only."],
   ["Verification documents", "You and admins."],
   ["Profile details", "Whoever your visibility setting allows: verified IIUC members, everyone including visitors who are not signed in, or only you."],
   ["A job application and its message", "You, the person who posted the job, and admins. The poster can open your profile."],
   ["A CV", "You and the person who posted the job. Admins cannot open it."],
   ["Session requests and feedback", "You, the other person in the session, and admins."],
+  ["An event", "The people it is for: all verified members, one batch or one section. Admins read every event, including a section's, because they approve it."],
+  ["That you are going to an event", "The organiser and admins see your name. Others see only how many are going."],
+  ["An event's online link", "People who are going, the organiser and admins."],
   ["Notifications", "You only."],
 ] as const;
 

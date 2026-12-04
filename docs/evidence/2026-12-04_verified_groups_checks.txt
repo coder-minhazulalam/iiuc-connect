@@ -1,0 +1,76 @@
+Verified groups (D-060): checks, 4 December 2026
+Released to main at 3bd3638. Migrations: verified_groups (before the release), claim_rules (after the
+new form was live). Database: the hosted development database, which is also behind the live site.
+
+CODE
+  npm run lint, npm run typecheck, npm run build   clean (build run after the directory page was added;
+                                                   CI built the final code)
+  npm test                                         28 files, 405 tests, all passed
+
+DATABASE
+  CI on the branch, tests only, no rules yet (run 47213546149): 8 of 11 assertions in file 015 failed,
+    nothing else did.
+  CI with the rules (run 47213595656) and on the last branch commit: 14 files, 507 tests, all passed.
+  CI on main (run 47215805103): passed.
+  Hosted database, in a rolled-back transaction, beside 16 demo sections: 014 57 of 57, 015 11 of 11.
+    The other 12 files were run in CI only, not on the hosted database.
+  Import of 5,000 made-up rows, rolled back: 180 ms the first time, 201 ms unchanged. The same size of
+    file was not uploaded through the browser.
+  Security advisors: 4 warnings, one for each admin function that a signed-in user may call
+    (import_student_directory, directory_differences, apply_directory_placement, correct_batch). Each
+    checks is_admin() first and file 014 shows a member being refused. The older warning about leaked
+    password protection is still there.
+
+BROWSER (local dev server, hosted database, accounts of D-059, 375 px unless said)
+  e2e/groups.py   28 checks, 0 failed: claim with a section, approved and waiting, a faulty file
+                  refused, a good file confirms, a later difference settled by an admin, axe with no
+                  violations on 5 screens, the section absent from the page other members see.
+  e2e/verify.py   32 of 32, before and again after claim_rules was applied (a student and a graduate
+                  claim through the real form). Now uses the lasting accounts.
+  e2e/forms.py    main stage, 0 failed. Its field list changed on purpose: department is gone, section
+                  is new.
+  Screenshots looked at: claim, waiting, directory, difference (phone), admin queue (desktop).
+  After the runs: no test account is an admin; their claims, sections and directory rows are gone.
+    Uploaded test files are left for the daily purge, which was not observed.
+
+LIVE SITE
+  /privacy, /sign-up, /about and /help show the new wording. Signed-in pages were not opened there.
+
+SEARCH EVALUATION (scripts/semantic-eval.mjs): not identical, as the plan had expected
+  Before
+floor   tuning recall  noise   reported recall  noise   noise-queries meaning rows (mean)
+0.08         0.775    3.30           0.762    2.50         5.63
+0.10         0.762    2.20           0.725    2.40         3.50
+0.12         0.700    1.70           0.650    1.90         1.88
+0.15         0.563    0.80           0.600    1.10         0.75
+0.18         0.487    0.30           0.512    0.50         0.63
+0.20         0.463    0.10           0.450    0.30         0.38
+
+  After
+floor   tuning recall  noise   reported recall  noise   noise-queries meaning rows (mean)
+0.08         0.762    3.60           0.762    2.70         5.38
+0.10         0.738    2.40           0.725    2.50         3.63
+0.12         0.700    1.70           0.650    1.90         1.88
+0.15         0.563    0.80           0.613    1.10         0.75
+0.18         0.487    0.30           0.525    0.50         0.63
+0.20         0.463    0.10           0.450    0.30         0.38
+
+  A second run after the change gave the same output, so this is the data and not chance. What changed
+  in the data: every demo department became CSE, and three members of demo_data.sql, who are not
+  labelled, got new text. Scores are measured after removing the average profile (D-047), so new text
+  in any searchable profile can move all of them. That is the likely cause; it was not isolated from
+  the department change. At the floor in use (0.15) recall on the reported queries is 0.613 (was
+  0.600) and noise is the same. At 0.08 and 0.10 the tuning queries are slightly worse. The figures in
+  D-045 and D-047 stay as records of their day; the "after" table is the baseline from now on.
+
+DEPARTURES FROM THE SPEC
+  1. The 64 labelled demo members keep their old text, so some still read as lawyers or pharmacists.
+  2. An import never confirms the admin who runs it; another admin has to. The list of differences also
+     shows members the directory holds who are still waiting.
+  3. Two migrations, not one, so the live form kept working during the release.
+  4. The member with batch 2022 was an old test account (e2e/ui_audit.py), not a student. Its batch is
+     cleared and needs no correction.
+
+NOT TESTED
+  The official directory (not received), a real phone, other browsers, a screen reader, the loading and
+  error states of the new screens, correcting a batch through the browser (the function is tested in 014).

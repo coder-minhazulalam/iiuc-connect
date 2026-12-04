@@ -11,7 +11,7 @@ const student = {
   fullName: "  Rahim Uddin ",
   affiliation: "student",
   studentId: " c201001 ",
-  department: "CSE",
+  section: "4DM",
   batch: "45",
   graduationYear: "",
   documentKind: "student_id_card",
@@ -105,9 +105,32 @@ describe("claimSchema", () => {
     ).toBe(false);
   });
 
+  it("reads the section and drops the semester", () => {
+    expect(claimSchema.parse(student).section).toEqual({ letter: "D", gender: "M" });
+  });
+
+  it.each(["", "  ", null, undefined])("requires a section from a student (%j)", (section) => {
+    const result = claimSchema.safeParse({ ...student, section });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(["section"]);
+  });
+
+  it.each(["", null, undefined])("lets a graduate leave the section out (%j)", (section) => {
+    expect(claimSchema.parse({ ...alumnus, section }).section).toBeNull();
+  });
+
+  it.each(["D", "4D", "boys"])("refuses the section %s from anyone", (section) => {
+    expect(claimSchema.safeParse({ ...student, section }).success).toBe(false);
+    expect(claimSchema.safeParse({ ...alumnus, section }).success).toBe(false);
+  });
+
+  it.each(["", "2022", "055", "55th"])("refuses the batch %j", (batch) => {
+    expect(claimSchema.safeParse({ ...student, batch }).success).toBe(false);
+  });
+
   it("rejects missing fields without throwing", () => {
     expect(claimSchema.safeParse({}).success).toBe(false);
-    expect(claimSchema.safeParse({ ...student, department: null }).success).toBe(
+    expect(claimSchema.safeParse({ ...student, batch: null }).success).toBe(
       false,
     );
   });
