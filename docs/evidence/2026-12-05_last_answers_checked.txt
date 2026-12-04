@@ -1,0 +1,358 @@
+The last five Perplexity answers, checked on 5 December 2026 (Bibliography.md).
+
+1. READ IN THE DOCUMENT ITSELF
+B9   eujournal.org PDF, Table 1 (p. 389): centre 32, counsellor 19, fair 40, internship 23, job placement 22, alumni association 48, of 72. Table 2: 14 with none.
+     The text on p. 387 says 49 do not provide internship placement, which agrees with the table.
+A9   ewubd.edu PDF, pages 2 and 61 as printed; 9,329 answers of 20,376 graduates (PDF page 33).
+W7   publicationsdrdo.in PDF, pp. 473 to 475: 20 websites, 150 answers of 200, average 107.43 s.
+W9   mecs-press.org PDF, p. 47: ten shops, maximum 17.78 s.
+N17  arXiv 2004.07044, p. 7, Table 5: 65.7, 73.2, 52.8, 70.5, 79.2, 69.3, 68.3, 71.7, 65.4; 30 participants.
+Q4   aclanthology.org D10-1122, p. 1262, Table 4: M-HASH 70.65, B-HASH 77.79, Double Metaphone 54.00, BM25 56.92.
+D5   vldb.org PDF, pp. 921 and 927.   D6  vldb.org PDF, title page and headings.
+H3   arXiv 2411.15153, pp. 3 and 6.
+
+2. PAGES OPENED
+vercel.com/legal/terms (19 Oct. 2026): "You shall only use the Services under a Hobby plan for your personal or non-commercial use."
+vercel.com/docs/plans/hobby (12 Nov. 2026): "you will have to wait until 30 days have passed before you can use the feature again"
+supabase.com/pricing: 500 MB, 5 GB egress, 1 GB files, 50,000 users, "Limit of 2 active projects", automatic backups not included, logs 1 day.
+supabase.com/docs/guides/platform/free-project-pausing: "Typically a few user requests to the database each day over the previous week is enough to keep the project from being paused."
+docs.github.com, events that trigger workflows: "scheduled workflows are automatically disabled when no repository activity has occurred in 60 days"
+iiuc.ac.bd/web/about/history: "500 teachers (365 Regular Teachers) and approximately 13,000 students"
+iciset.iiuc.ac.bd/iciset2026/about-iiuc: "teachers about 400 (Full time: 270 & Adjunct: 130) and students around 12000 from home and abroad( needed to be verified)"
+iiuc.ac.bd/web/division/international-affairs: Job Placement Unit. iiuc.ac.bd/web/iqac/academic-guidance: an adviser for each section.
+Almabase, two help pages. Hivebrite, mentoring and directory. Vaave, product page and blog. LinkedIn, alumni tab.
+Graduway (gravyty.my.site.com): "You will not be able to set your limit to higher than the admin-set limit for your affiliation."; sending a request; asking for a meeting; registering by email.
+
+3. COULD NOT BE CONFIRMED, SO NOT USED
+graduwayhelp.zendesk.com: "this help center no longer exists". peoplegrove.zendesk.com: asks for a customer's login.
+SUS average 71.68 (N18) and the pages of W8 and H1 as full text: the publishers refused the script.
+Number of graduates, graduates at each convocation, number of CSE students: no official figure found. The annual reports of the University Grants Commission were not searched.
+
+4. REGISTRY ANSWERS (Crossref, OpenAlex, arXiv; summaries left out; where a title search gave several answers, the first match was used)
+[CS1] ['The Capstone game factory: From throwaway projects to legacy software'] 
+   AUTH ['Maura Cerioli', 'Giovanni Lagorio', 'Marina Ribaudo']
+   IN ['Software Quality Journal'] vol 34 no 3 pp 45 | [[2026, 8, 14]] print [[2026, 9]] | Springer Science and Business Media LLC | 10.1007/s11219-026-09780-5 | journal-article
+   retracted False
+[LK1] ['Critical analysis of vendor lock-in and its impact on cloud computing migration: a business perspective'] 
+   AUTH ['Justice Opara-Martins', 'Reza Sahandi', 'Feng Tian']
+   IN ['Journal of Cloud Computing'] vol 5 no 1 pp 4 | [[2016, 4, 15]] print [[2016, 12]] | Springer Science and Business Media LLC | 10.1186/s13677-016-0054-z | journal-article
+   retracted False
+[BD3] ['Investigating usability of mobile health applications in Bangladesh'] 
+   AUTH ['Muhammad Nazrul Islam', 'Md. Mahboob Karim', 'Toki Tahmid Inan', 'A. K. M. Najmul Islam']
+   IN ['BMC Medical Informatics and Decision Making'] vol 20 no 1 pp 19 | [[2020, 2, 3]] print [[2020, 12]] | Springer Science and Business Media LLC | 10.1186/s12911-020-1033-3 | journal-article
+   retracted False
+[BD4] ['Usability and User Experience Evaluation of a Travel Planning App Developed in Bangla Utilizing User-Centered Design Principle'] 
+   AUTH ['Tasnuba Badrul', 'Faria Anjum', 'Md. Shahim Uddin Saba', 'Tayaba Sultana Hossain', 'Ashraful Islam']
+   IN ['Algorithms for Intelligent Systems', 'Proceedings of International Conference on Advanced Computing and Systems'] vol None no None pp 299-310 | [[2025]] print [[2025]] | Springer Nature Singapore | 10.1007/978-981-97-9532-1_24 | book-chapter
+   retracted False
+[BD5] ['Factors associated with career choice among university students in Bangladesh: a cross-sectional study'] 
+   AUTH ['Ayub Ali', 'Md. Minhajul Arefin', 'Md Abu Bakkar Siddik', 'Mohammad Ahsan Habib', 'Mehedi Hasan', 'Abubakar Mohammad Safwan', 'Zobayer Ahmed', 'Most Mabia Akther', 'Nasrin Akhter', 'Md Saiful Islam Saiful']
+   IN ['Discover Education'] vol 5 no 1 pp 438 | [[2026, 4, 6]] print None | Springer Science and Business Media LLC | 10.1007/s44217-026-01183-9 | journal-article
+   retracted False
+[BD1] NOT IN CROSSREF 10.3390/computers10030057 None
+[NM2] ['Soft Bigram distance for names matching'] 
+   AUTH ['Mohammed Hadwan', 'Mohammed A. Al-Hagery', 'Maher Al-Sanabani', 'Salah Al-Hagree']
+   IN ['PeerJ Computer Science'] vol 7 no None pp e465 | [[2021, 4, 21]] print None | PeerJ | 10.7717/peerj-cs.465 | journal-article
+   retracted False
+[DB1] ['Business policy modeling and enforcement in databases'] 
+   AUTH ['Ahmed A. Ataullah', 'Frank Wm. Tompa']
+   IN ['Proceedings of the VLDB Endowment'] vol 4 no 11 pp 921-931 | [[2011, 8]] print [[2011, 8]] | Association for Computing Machinery (ACM) | 10.14778/3402707.3402730 | journal-article
+   retracted False
+###### LK2: Addressing Serverless Computing Vendor Lock-In through Cloud Service Abstraction
+[LK2] ['Addressing Serverless Computing Vendor Lock-In through Cloud Service Abstraction'] 
+   AUTH ['Di Mo', 'Robert Cordingly', 'Donald Chinn', 'Wes Lloyd']
+   IN ['2023 IEEE International Conference on Cloud Computing Technology and Science (CloudCom)'] vol None no None pp 193-199 | [[2023, 12, 4]] print [[2023, 12, 4]] | IEEE | 10.1109/cloudcom59040.2023.00040 | proceedings-article
+   retracted False
+[LK2] ['YASF: A Vendor-Agnostic Framework for Serverless Computing'] ['']
+   AUTH ['Mikael Giacomini', 'Amjad Ullah']
+   IN ['Proceedings of the 13th International Conference on Cloud Computing and Services Science'] vol None no None pp 46-56 | [[2023]] print [[2023]] | SCITEPRESS - Science and Technology Publications | 10.5220/0011847700003488 | proceedings-article
+[LK2] ['Object as a Service (OaaS): Enabling Object Abstraction in Serverless Clouds'] 
+   AUTH ['Pawissanutt Lertpongrujikorn', 'Mohsen Amini Salehi']
+   IN ['2023 IEEE 16th International Conference on Cloud Computing (CLOUD)'] vol None no None pp 238-248 | [[2023, 7]] print [[2023, 7]] | IEEE | 10.1109/cloud60044.2023.00035 | proceedings-article
+###### LK3: A Systematic Review of Cloud Lock-In Solutions
+[LK3] ['A Systematic Review of Cloud Lock-In Solutions'] 
+   AUTH ['Gabriel Costa Silva', 'Louis M. Rose', 'Radu Calinescu']
+   IN ['2013 IEEE 5th International Conference on Cloud Computing Technology and Science'] vol None no None pp 363-368 | [[2013, 12]] print [[2013, 12]] | IEEE | 10.1109/cloudcom.2013.130 | proceedings-article
+   retracted False
+[LK3] ['Cloud Computing and Technological Lock-In - Literature Review'] ['']
+   AUTH ['Robert Viseur', 'Etienne Charlier', 'Michael Van de Borne']
+   IN ['Proceedings of 3rd International Conference on Data Management Technologies and Applications'] vol None no None pp 305-313 | [[2014]] print [[2014]] | SCITEPRESS - Science and and Technology Publications | 10.5220/0005109903050313 | proceedings-article
+[LK3] ['Adverse effects associated with ethanol catheter lock solutions: a systematic review'] 
+   AUTH ['Leonard A. Mermel', 'Neha Alang']
+   IN ['Journal of Antimicrobial Chemotherapy'] vol 69 no 10 pp 2611-2619 | [[2014, 6, 2]] print [[2014, 10, 1]] | Oxford University Press (OUP) | 10.1093/jac/dku182 | journal-article
+###### CO1: eLearning Cost Analysis of On-Premise versus Cloud-hosted Implementation in Sub-Saharan Countries
+[CO1] ['Cost analysis of on-premise versus cloud-based implementation of moodle in Kufa University during the pandemic'] 
+   AUTH ['Abdulhussein Abdulmohson', 'Mohammed Falih Kadhim', 'Othman M. Hussein Anssari', 'Ahmed A. Al-Jobouri']
+   IN ['Indonesian Journal of Electrical Engineering and Computer Science'] vol 25 no 3 pp 1787 | [[2022, 3, 1]] print None | Institute of Advanced Engineering and Science | 10.11591/ijeecs.v25.i3.pp1787-1794 | journal-article
+   retracted False
+[CO1] ['The opportunity cost of not repurposing public expenditure in food and agriculture in sub-Saharan African countries'] 
+   AUTH []
+   IN None vol None no None pp None | [[2024, 12, 19]] print [[2024, 12, 19]] | FAO | 10.4060/cd3753en | edited-book
+[CO1] ['Implementation Obstacles and Political Appeal of Environmental Taxes in Sub-Saharan Africa: Reflections from Selected Countries'] 
+   AUTH ['Giovanni Occhiali']
+   IN None vol None no None pp None | [[2023, 11, 29]] print None | Institute of Development Studies | 10.19088/ictd.2023.058 | report
+###### CO3: A Model for Total Cost Determination in Open-Source Software Ownership: Case of Kenyan Universities Learning Management System
+[CO3] ['A Model for Total Cost Determination in Open-Source Software Ownership: Case of Kenyan Universities’ Learning Management System'] 
+   AUTH ['Duncan Kereu Kodhek', 'John Wachira Kamau', 'Faith Mueni Musyoka']
+   IN ['Computer and Information Science'] vol 17 no 1 pp 18 | [[2024, 3, 8]] print None | Canadian Center of Science and Education | 10.5539/cis.v17n1p18 | journal-article
+   retracted False
+[CO3] ['Beyond Total Cost of Ownership: Applying Balanced Scorecards to Open-Source Software'] 
+   AUTH ['Luigi Lavazza']
+   IN ['International Conference on Software Engineering Advances (ICSEA 2007)'] vol None no None pp 74-74 | [[2007, 8]] print [[2007, 8]] | IEEE | 10.1109/icsea.2007.19 | proceedings-article
+[CO3] ['Framing the Conundrum of Total Cost of Ownership of Open Source Software'] 
+   AUTH ['Maha Shaikh', 'Tony Cornford']
+   IN ['IFIP Advances in Information and Communication Technology', 'Open Source Systems: Grounding Research'] vol None no None pp 208-219 | [[2011]] print [[2011]] | Springer Berlin Heidelberg | 10.1007/978-3-642-24418-6_14 | book-chapter
+###### SV: A comparison between traditional and Serverless technologies in a microservices setting
+[SV] ['OPTIMIZING MICROSERVICES AND SERVERLESS APPLICATIONS WITH MICRONAUT: A HIGH-PERFORMANCE ALTERNATIVE TO TRADITIONAL JAVA FRAMEWORKS'] 
+   AUTH []
+   IN ['IJESRT'] vol None no None pp None | [[2025]] print [[2025]] | Granthaalayah Publications and Printers | 10.29121/ijesrtp.v14.i6.2025.1 | journal-article
+   retracted False
+[SV] ['Microservices vs Serverless: A Performance Comparison on a Cloud-native Web Application'] ['']
+   AUTH ['Chen-Fu Fan', 'Anshul Jindal', 'Michael Gerndt']
+   IN ['Proceedings of the 10th International Conference on Cloud Computing and Services Science'] vol None no None pp 204-215 | [[2020]] print [[2020]] | SCITEPRESS - Science and Technology Publications | 10.5220/0009792702040215 | proceedings-article
+[SV] ['Programming with Glitch: microservices and serverless computing'] 
+   AUTH ['Roderic Page']
+   IN None vol None no None pp None | [[2017, 5, 31]] print None | Front Matter | 10.59350/2dnsm-hmx13 | posted-content
+###### BD2: Evaluation of Usage of University Websites in Bangladesh Islam Tsuji
+[BD2] ['Evaluation of Usage of University Websites in Bangladesh'] 
+   AUTH ['Anwarul Islam', 'Keita Tsuji']
+   IN ['DESIDOC Journal of Library &amp; Information Technology'] vol 31 no 6 pp 469-479 | [[2011, 11, 1]] print [[2011, 11, 1]] | Defence Scientific Information and Documentation Centre | 10.14429/djlit.31.6.1322 | journal-article
+   retracted False
+[BD2] ["Assessing students' perceptions of ease of use and satisfaction with\n\t\t\t\t\t\tmobile library websites: a private university perspective in\n\t\t\t\t\t\tBangladesh"] 
+   AUTH ['MD. Maidul Islam']
+   IN ['M-Libraries 5'] vol None no None pp 59-72 | [[None]] print None | Facet | 10.29085/9781783300730.009 | book-chapter
+[BD2] ['Evaluation of Public University Libraries Websites in Bangladesh'] 
+   AUTH ['Md. Abdul Hakim Shah', 'Md. Sharif Hossain']
+   IN ['Journal of Information Management and Practices'] vol 2 no 1 pp None | [[2022, 7, 2]] print [[2022, 7, 2]] | The Islamia University of Bahawalpur | 10.52461/jimp.v2i1.1024 | journal-article
+###### BD6: academic and career counselling universities Bangladesh European Scientific Journal
+[BD6] ['Career Counseling at the Universities: The Bangladesh Scenario'] 
+   AUTH ['A. K. Ziauddin Ahmed', 'Laboni Ferdous', 'Abdullah Mohammad Sharif']
+   IN ['European Scientific Journal, ESJ'] vol 13 no 28 pp 381 | [[2017, 10, 31]] print None | European Scientific Institute, ESI | 10.19044/esj.2017.v13n28p381 | journal-article
+   retracted False
+[BD6] ['Memorandum on Academic Training and Research in Career Guidance and Counselling'] 
+   AUTH []
+   IN ['European Competence Standards for the Academic Training of Career Practitioners'] vol None no None pp 11-14 | [[2016, 8, 15]] print [[2016, 8, 15]] | Verlag Barbara Budrich | 10.2307/j.ctvd7w8vf.4 | book-chapter
+[BD6] ['Understanding the Significance of Career Counselling for Final-Year Engineering Students: A Study of Private Universities in Vadodara'] 
+   AUTH []
+   IN ['European Economic Letters'] vol None no None pp None | [[2025]] print None | Science Research Society | 10.52783/eel.v15i1.2373 | journal-article
+###### BD7: Career Aspirations, Preparedness, and Skill development: A study among the University Students in Bangladesh
+[BD7] ['Career Aspirations, Preparedness, and Skill development: A study among the University Students in Bangladesh'] 
+   AUTH ['Sonya Farhana Sony', 'Ahsanul Haque Rifat']
+   IN ['Indonesian Journal of Education and Social Sciences'] vol 4 no 1 pp 15-35 | [[2025, 1, 1]] print None | Paguyuban Panalungtik Sunda | 10.56916/ijess.v4i1.779 | journal-article
+   retracted False
+[BD7] ['Influences on Aspirations for University Study among Regional and Outer-Metropolitan Year II Students'] 
+   AUTH ['Peter Shaw', 'Ann Larson']
+   IN ['Australian Journal of Career Development'] vol 12 no 3 pp 42-54 | [[2003, 10]] print [[2003, 10]] | SAGE Publications | 10.1177/103841620301200307 | journal-article
+[BD7] ['A Study of the Career Aspirations of Selected Jamaican College Students : Implications for Educational Program and National Manpower Development'] 
+   AUTH ['', 'Andrews University', 'Newton Hoilette']
+   IN None vol None no None pp None | [[None]] print None | James White Library | 10.32597/dissertations/444/ | dissertation
+###### BD8: Usability evaluation of university website Bangladesh students experts administrators
+[BD8] ['Evaluating information access and usability of a university website: a mixed-method study on students, experts and authority'] 
+   AUTH ['Md. Atikuzzaman']
+   IN ['Information Discovery and Delivery'] vol 54 no 4 pp 781-792 | [[2025, 9, 9]] print [[2026, 10, 22]] | Emerald | 10.1108/idd-11-2024-0177 | journal-article
+   retracted False
+[BD8] ['Factors Influencing Students’ Perceptions of Website Usability: Evidence from a Public University in Bangladesh'] 
+   AUTH ['Shanewaz Islam Pranty', 'Md. Atikuzzaman']
+   IN ['New Review of Information Networking'] vol 29 no 1-2 pp 1-23 | [[2024, 7, 2]] print [[2024, 7, 2]] | Informa UK Limited | 10.1080/13614576.2025.2499746 | journal-article
+[BD8] ['Website Usability Measurement: A Case of Fatih University / Website Usability Measurement: A Case of Fatih University'] 
+   AUTH ['Mehmet Goceri', 'Tugba Goceri']
+   IN ['Brazilian Journal of Business'] vol 2 no 3 pp 2948-2957 | [[2020, 9, 11]] print None | Brazilian Journals | 10.34140/bjbv2n3-072 | journal-article
+###### NM1: Hashing-Based Approaches to Spelling Correction of Personal Names
+[NM1] ['NOTE ON PLACE NAMES, PERSONAL NAMES, AND SPELLING'] 
+   AUTH []
+   IN ['Three Centuries of Conflict in East Timor'] vol None no None pp xi-xii | [[2019, 12, 31]] print [[2019, 12, 31]] | Rutgers University Press | 10.36019/9780813574127-002 | book-chapter
+   retracted False
+[NM1] ['Appendix 1 - Spelling of Geographic and Personal Names 279'] 
+   AUTH []
+   IN ['Contested Ethnic Identity'] vol None no None pp None | [[None]] print None | Peter Lang | 10.3726/978-3-0353-0007-9/12 | book-chapter
+[NM1] ['NOTE ON PLACE NAMES, PERSONAL NAMES, AND SPELLING'] 
+   AUTH []
+   IN ['Three Centuries of Conflict in East Timor'] vol None no None pp xi-xii | [[2015, 8, 20]] print [[2015, 8, 20]] | Rutgers University Press | 10.2307/j.ctt166grhp.4 | book-chapter
+###### NM3: Retrieval Effectiveness of Proper Name Search Methods
+[NM3] ['Retrieval effectiveness of proper name search methods'] 
+   AUTH ['Ulrich Pfeifer', 'Thomas Poersch', 'Norbert Fuhr']
+   IN ['Information Processing &amp; Management'] vol 32 no 6 pp 667-679 | [[1996, 11]] print [[1996, 11]] | Elsevier BV | 10.1016/s0306-4573(96)00042-8 | journal-article
+   retracted False
+[NM3] ['Greater Priming Effects with Proper than Common Name Homophones on Proper Name Retrieval'] ['(520602012-226)']
+   AUTH ['Deborah M. Burke', 'Brett Erspamer', 'Elizabeth Graham']
+   IN ['PsycEXTRA Dataset'] vol None no None pp None | [[2011]] print [[2011]] | American Psychological Association (APA) | 10.1037/e520602012-226 | dataset
+[NM3] ['Spoken Proper Name Retrieval in Audio Streams for Limited-Resource Languages Via Lattice Based Search Using Hybrid Representations'] 
+   AUTH ['M. Akbacak', 'J.H.L. Hansen']
+   IN ['2006 IEEE International Conference on Acoustics Speed and Signal Processing Proceedings'] vol 1 no None pp I-953-I-956 | [[None]] print None | IEEE | 10.1109/icassp.2006.1660180 | proceedings-article
+###### NM4: Improving Precision and Recall for Soundex Retrieval
+[NM4] ['Improving precision and recall for Soundex retrieval'] 
+   AUTH ['D. Holmes', 'M.C. McCabe']
+   IN ['Proceedings. International Conference on Information Technology: Coding and Computing'] vol None no None pp 22-26 | [[None]] print None | IEEE Comput. Soc | 10.1109/itcc.2002.1000354 | proceedings-article
+   retracted False
+[NM4] ['Figure 5: Retrieval precision of nine algorithms under different recall rates.'] 
+   AUTH []
+   IN None vol None no None pp None | [[None]] print None | PeerJ | 10.7717/peerj-cs.1227/fig-5 | component
+[NM4] ['Improving Recall of Browsing Sets in Image Retrieval from a Semiotics Perspective'] 
+   AUTH ['JungWon Yoon']
+   IN None vol None no None pp None | [[None]] print None | University of North Texas Libraries | 10.12794/metadc5237 | dissertation
+###### BN1: A Double Metaphone Encoding for Approximate Name Searching and Matching in Bangla
+[BN1] ['A Double Metaphone Encoding for Bangla and its Application in Spelling Checker'] 
+   AUTH ['N. UzZaman', 'M. Khan']
+   IN ['2005 International Conference on Natural Language Processing and Knowledge Engineering'] vol None no None pp 705-710 | [[None]] print None | IEEE | 10.1109/nlpke.2005.1598827 | proceedings-article
+   retracted False
+[BN1] ['Approximate String Searching'] 
+   AUTH ['G.M. Landau', 'U. Vishkin']
+   IN ['Pattern Matching Algorithms'] vol None no None pp None | [[1997, 7, 31]] print [[1997, 7, 31]] | Oxford University Press | 10.1093/oso/9780195113679.003.0009 | book-chapter
+[BN1] ['fullmetaphone: Full-Length Metaphone and Double Metaphone Phonetic Codes'] 
+   AUTH ['Anil Kumar Goyal', 'Atharv Tyagi']
+   IN ['CRAN: Contributed Packages'] vol None no None pp None | [[2026, 10, 15]] print [[2026, 10, 15]] | The R Foundation | 10.32614/cran.package.fullmetaphone | dataset
+###### BN2: Phonetic Encoding for Bangla and its Application to Spelling checker, Name searching, Transliteration and Cross language information retrieval
+[BN2] ['A Double Metaphone Encoding for Bangla and its Application in Spelling Checker'] 
+   AUTH ['N. UzZaman', 'M. Khan']
+   IN ['2005 International Conference on Natural Language Processing and Knowledge Engineering'] vol None no None pp 705-710 | [[None]] print None | IEEE | 10.1109/nlpke.2005.1598827 | proceedings-article
+   retracted False
+[BN2] ['Phonetic name matching for cross-lingual Spoken Sentence Retrieval'] 
+   AUTH ['Heng Ji', 'Ralph Grishman', 'Wen Wang']
+   IN ['2008 IEEE Spoken Language Technology Workshop'] vol None no None pp 281-284 | [[2008, 12]] print [[2008, 12]] | IEEE | 10.1109/slt.2008.4777895 | proceedings-article
+[BN2] ['Cross‐Language Information Retrieval'] 
+   AUTH ['Daqing He', 'Jianqiang Wang']
+   IN ['Information Retrieval'] vol None no None pp 233-253 | [[2009, 10, 23]] print [[2009, 10, 23]] | Wiley | 10.1002/9780470033647.ch11 | other
+###### DB2: Practical Applications of Triggers and Constraints: Success and Lingering Issues
+[DB2] ['Photochromic materials for holography: issues and constraints'] 
+   AUTH ['Andrea Bianco', 'Chiara Bertarelli', 'Rossella Castagna', 'Giorgio Pariani', 'Alessio Zanutta']
+   IN ['Practical Holography XXVI: Materials and Applications'] vol None no None pp 3 | [[2012, 2, 10]] print [[2012, 2, 10]] | SPIE | 10.1117/12.908039 | proceedings-article
+   retracted False
+[DB2] ['Constraints on the Diffusion of Small-Scale Hydropower in Northern Pakistan'] 
+   AUTH ['A. A. Williams']
+   IN ['Technology and Developing Countries'] vol None no None pp 60-69 | [[2020, 4, 28]] print [[2020, 4, 28]] | Routledge | 10.1201/9781315037516-8 | book-chapter
+[DB2] ['DIACHRONIC CONSTRAINTS OF PRACTICAL RATIONALITY'] 
+   AUTH ['Luca Ferrero']
+   IN ['Philosophical Issues'] vol 22 no 1 pp 144-164 | [[2012, 10]] print [[2012, 10]] | Wiley | 10.1111/j.1533-6077.2012.00222.x | journal-article
+###### DB3: Modeling and In-Database Management of Relational, Data-Aware Processes
+[DB3] ['Modeling and In-Database Management of Relational, Data-Aware Processes'] 
+   AUTH ['Diego Calvanese', 'Marco Montali', 'Fabio Patrizi', 'Andrey Rivkin']
+   IN ['Lecture Notes in Computer Science', 'Advanced Information Systems Engineering'] vol None no None pp 328-345 | [[2019]] print [[2019]] | Springer International Publishing | 10.1007/978-3-030-21290-2_21 | book-chapter
+   retracted False
+[DB3] ['NoSQL Data Modeling'] ['']
+   AUTH []
+   IN ['Advances in Data Mining and Database Management', 'Bridging Relational and NoSQL Databases'] vol None no None pp 94-123 | [[2018]] print [[2018]] | IGI Global | 10.4018/978-1-5225-3385-6.ch003 | book-chapter
+[DB3] ['Intuitive Relational Data Modeling and Normalization'] 
+   AUTH ['Gavin Powell']
+   IN ['Database Modeling Step-by-Step'] vol None no None pp 61-114 | [[2020, 1, 6]] print [[2020, 1, 6]] | Auerbach Publications | 10.1201/9780367822767-3 | book-chapter
+###### DB4: In-memory business process management data knowledge engineering state machine stored procedures
+[DB4] ['Business process management'] 
+   AUTH ['Barbara Pernici', 'Mathias Weske']
+   IN ['Data &amp; Knowledge Engineering'] vol 56 no 1 pp 1-3 | [[2006, 1]] print [[2006, 1]] | Elsevier BV | 10.1016/j.datak.2005.02.003 | journal-article
+   retracted False
+[DB4] ['Guest editorial: Business process management'] 
+   AUTH ['Marlon Dumas', 'Manfred Reichert']
+   IN ['Data &amp; Knowledge Engineering'] vol 68 no 9 pp 775-776 | [[2009, 9]] print [[2009, 9]] | Elsevier BV | 10.1016/j.datak.2009.02.011 | journal-article
+[DB4] ['Business process management'] 
+   AUTH ['Schahram Dustdar', 'José Luiz Fiadeiro', 'Amit Sheth']
+   IN ['Data &amp; Knowledge Engineering'] vol 64 no 1 pp 1-2 | [[2008, 1]] print [[2008, 1]] | Elsevier BV | 10.1016/j.datak.2007.06.004 | journal-article
+###### PS1: Social search and discovery using a unified approach IBM WWW 2009
+[PS1] ['Social search and discovery using a unified approach'] 
+   AUTH ['Einat Amitay', 'David Carmel', "Nadav Har'El", 'Shila Ofek-Koifman', 'Aya Soffer', 'Sivan Yogev', 'Nadav Golbandi']
+   IN ['Proceedings of the 18th international conference on World wide web'] vol None no None pp 1211-1212 | [[2009, 4, 20]] print [[2009, 4, 20]] | ACM | 10.1145/1526709.1526933 | proceedings-article
+   retracted False
+[PS1] ['Social search and discovery using a unified approach'] 
+   AUTH ['Einat Amitay', 'David Carmel', "Nadav Har'El", 'Shila Ofek-Koifman', 'Aya Soffer', 'Sivan Yogev', 'Nadav Golbandi']
+   IN ['Proceedings of the 20th ACM conference on Hypertext and hypermedia'] vol None no None pp 199-208 | [[2009, 6, 29]] print [[2009, 6, 29]] | ACM | 10.1145/1557914.1557950 | proceedings-article
+[PS1] ['Socially filtered web search'] ['an approach using social bookmarking tags to personalize web search']
+   AUTH ['Kay-Uwe Schmidt', 'Tobias Sarnow', 'Ljiljana Stojanovic']
+   IN ['Proceedings of the 2009 ACM symposium on Applied Computing'] vol None no None pp 670-674 | [[2009, 3, 8]] print [[2009, 3, 8]] | ACM | 10.1145/1529282.1529420 | proceedings-article
+###### PS1b: Personalized social search based on the user's social network enterprise people search
+[PS1b] ['Ontology-based User Model for Personalized Search in a Social Network'] 
+   AUTH ['Maha Maalej', 'Achraf Mtibaa', 'Faïez Gargouri']
+   IN ['Research in Computing Science'] vol 147 no 10 pp 87-106 | [[2018, 12, 31]] print None | Instituto Politecnico Nacional/Centro de Investigacion en Computacion | 10.13053/rcs-147-10-8 | journal-article
+   retracted False
+[PS1b] ['Personalized Multimedia Search'] 
+   AUTH ['Jitao Sang']
+   IN ['Springer Theses', 'User-centric Social Multimedia Computing'] vol None no None pp 57-79 | [[2014]] print [[2014]] | Springer Berlin Heidelberg | 10.1007/978-3-662-44671-3_4 | book-chapter
+[PS1b] ['Personalized Search Using User Preferences on Social Media'] 
+   AUTH ['Kyoungsoo Bok', 'Jinwoo Song', 'Jongtae Lim', 'Jaesoo Yoo']
+   IN ['Electronics'] vol 11 no 19 pp 3049 | [[2022, 9, 24]] print None | MDPI AG | 10.3390/electronics11193049 | journal-article
+###### PS2: People searching in a biotechnology company enterprise search log Information Research
+[PS2] ['People searching for people'] ['analysis of a people search engine log']
+   AUTH ['Wouter Weerkamp', 'Richard Berendsen', 'Bogomil Kovachev', 'Edgar Meij', 'Krisztian Balog', 'Maarten de Rijke']
+   IN ['Proceedings of the 34th international ACM SIGIR conference on Research and development in Information Retrieval'] vol None no None pp 45-54 | [[2011, 7, 24]] print [[2011, 7, 24]] | ACM | 10.1145/2009916.2009927 | proceedings-article
+   retracted False
+[PS2] ['End user searching: A Web log analysis of NAVER, a Korean Web search engine'] 
+   AUTH ['Soyeon Park', 'Joon Ho Lee', 'Hee Jin Bae']
+   IN ['Library &amp; Information Science Research'] vol 27 no 2 pp 203-221 | [[2005, 3]] print [[2005, 3]] | Elsevier BV | 10.1016/j.lisr.2005.01.013 | journal-article
+[PS2] ['ACCESS RIGHTS IN ENTERPRISE FULL-TEXT SEARCH - Searching Large Intranets Effectively using Virtual Terms'] ['']
+   AUTH []
+   IN ['Proceedings of the 12th International Conference on Enterprise Information Systems'] vol None no None pp 32-39 | [[2010]] print [[2010]] | SciTePress - Science and and Technology Publications | 10.5220/0002896900320039 | proceedings-article
+###### PS3: Searching the Enterprise Kruschwitz Hull
+[PS3] ['Searching the Enterprise'] 
+   AUTH ['Udo Kruschwitz', 'Charlie Hull']
+   IN None vol None no None pp None | [[2017]] print [[2017]] | now Publishers Inc | 10.1561/9781680833058 | monograph
+   retracted False
+[PS3] ['Searching the Enterprise'] 
+   AUTH ['Udo Kruschwitz', 'Charlie Hull']
+   IN ['Foundations and Trends® in Information Retrieval'] vol 11 no 1 pp 1-142 | [[2017, 7, 12]] print [[2017, 7, 12]] | Emerald | 10.1561/1500000053 | journal-article
+[PS3] ['Future Searching'] 
+   AUTH ['T. Russell-Rose', 'U. Kruschwitz', 'A. MacFarlane']
+   IN ['ITNOW'] vol 53 no 1 pp 14-15 | [[2010, 12, 23]] print [[2011, 1, 1]] | Oxford University Press (OUP) | 10.1093/itnow/bwq226 | journal-article
+###### SW: student capstone projects deployed sustained after course ends maintenance community partners software abandonment
+[SW] ['Evaluating Student Project Choice, Course Satisfaction, and Performance between Community Service, Internal Projects, and Industry-Sponsored Projects in a Multidisciplinary Industry-Sponsored Capstone Program'] 
+   AUTH ['Edward Latorre', 'Elizabeth Meier']
+   IN ['2023 ASEE Annual Conference &amp; Exposition Proceedings'] vol None no None pp None | [[None]] print None | ASEE Conferences | 10.18260/1-2--43425 | proceedings-article
+   retracted False
+[SW] ['Student-Sponsored Projects in a Capstone Course : Reflections and Lessons Learned'] 
+   AUTH ['Ethan Butt', 'Suzette Person', 'Christopher Bohn']
+   IN ['2022 IEEE/ACM 44th International Conference on Software Engineering: Software Engineering Education and Training (ICSE-SEET)'] vol None no None pp 254-264 | [[2022, 5]] print [[2022, 5]] | IEEE | 10.1109/icse-seet55299.2022.9794270 | proceedings-article
+[SW] ['Student-sponsored projects in a capstone course'] ['reflections and lessons learned']
+   AUTH ['Ethan Bütt', 'Suzette Person', 'Christopher Bohn']
+   IN ['Proceedings of the ACM/IEEE 44th International Conference on Software Engineering: Software Engineering Education and Training'] vol None no None pp 254-264 | [[2022, 5, 21]] print [[2022, 5, 21]] | ACM | 10.1145/3510456.3514160 | proceedings-article
+[arXiv] http://arxiv.org/abs/2209.09367v4 Supporting Multi-Cloud in Serverless Computing 
+   Haidong Zhao | Zakaria Benomar | Tobias Pfandzelter | Nikolaos Georgantas 2022-09-19T22:21:11Z 
+   JR 2022 IEEE/ACM 15th International Conference on Utility and Cloud Computing (UCC) 10.1109/UCC56403.2022.00051 Accepted for the 15th IEEE/ACM International Conference on Utility and Cloud Computing Companion (UCC'22 Companion) 
+   Serverless computing is a widely adopted cloud execution model composed of Function-as-a-Service (FaaS) and Backend-as-a-Service (BaaS) offerings. The increased level of abstraction makes vendor lock-in inherent to serverless computing, raising more concerns than previous cloud paradigms. Multi-cloud serverless is a promising emerging approach against vendor lock-in, yet multiple challenges mus
+[arXiv] http://arxiv.org/abs/2606.15831v1 An Integrated System for Real-Time Student Assessment and Career Guidance Using Neural Networks in Computing Disciplines 
+   Sakir Hossain Faruque | Md. Jubair Hossain | Sharun Akter Khushbu 2026-06-14T14:09:58Z 
+   JR   25 pages, 24 figures 
+   Many undergraduate students in Computer Science (CS) and Software Engineering (SWE) struggle to identify suitable career paths, particularly when their academic performance, abilities, and interests do not fully align. To address this issue, this study proposes an AI-driven Student Assessment and Career Prediction System that integrates a Career Guidance Expert (CGE) system with a Web-Based Stu
+[arXiv] http://arxiv.org/abs/2305.13933v1 A comparison between traditional and Serverless technologies in a microservices setting 
+   Juan Mera Menéndez | Jose Emilio Labra Gayo | Enrique Riesgo Canal | Aitor Echevarría Fernández 2023-05-23T10:56:28Z 
+   JR   11 pages, 4 figures, 3 tables 
+   Serverless technologies, also known as FaaS (Function as a Service), are promoted as solutions that provide dynamic scalability, speed of development, cost-per-consumption model, and the ability to focus on the code while taking attention away from the infrastructure that is managed by the vendor. A microservices architecture is defined by the interaction and management of the application state
+[arXiv] http://arxiv.org/abs/1902.03383v1 Cloud Programming Simplified: A Berkeley View on Serverless Computing 
+   Eric Jonas | Johann Schleier-Smith | Vikram Sreekanti | Chia-Che Tsai | Anurag Khandelwal | Qifan Pu | Vaishaal Shankar | Joao Carreira | Karl Krauth | Neeraja Yadwadkar | Joseph E. Gonzalez | Raluca Ada Popa | Ion Stoica | David A. Patterson 2019-02-09T07:25:09Z 
+   JR    
+   Serverless cloud computing handles virtually all the system administration operations needed to make it easier for programmers to use the cloud. It provides an interface that greatly simplifies cloud programming, and represents an evolution that parallels the transition from assembly language to high-level programming languages. This paper gives a quick history of cloud computing, including an 
+[arXiv] http://arxiv.org/abs/2411.15153v1 Developing and Sustaining a Student-Driven Software Solutions Center -- An Experience Report 
+   Saheed Popoola | Vineela Kunapareddi | Hazem Said 2024-11-07T21:55:48Z 
+   JR Journal of Systems and Software, Volume 220, page 112279, 2025 10.1016/j.jss.2024.112279  
+   This paper presents an experience report on the establishment and sustenance of a student-driven software solutions center named Information Technology Solutions Center (ITSC), a unit within the School of Information Technology at the University of Cincinnati. A student-driven solution center empowers students to drive the design, development, execution, and maintenance of software solutions fo
+[arXiv] http://arxiv.org/abs/1810.08062v3 Modeling and In-Database Management of Relational, Data-Aware Processes (Extended Version) 
+   Diego Calvanese | Marco Montali | Fabio Patrizi | Andrey Rivkin 2018-10-18T13:57:49Z 
+   JR    
+   During the last two decades, it has been increasingly acknowledged that the engineering of information systems usually requires a huge effort in integrating master data and business processes. This has led to a plethora of proposals, both from academia and the industry. However, such approaches typically come with ad-hoc abstractions to represent and interact with the data component. This has a
+[arXiv] http://arxiv.org/abs/1909.09469v2 Sustainable Research Software Hand-Over 
+   Jörg Fehr | Christian Himpe | Stephan Rave | Jens Saak 2019-09-19T05:57:18Z 
+   JR Journal of Open Research Software, 9(1), 2021 10.5334/jors.307  
+   Scientific software projects evolve rapidly in their initial development phase, yet at the end of a funding period, the completion of a research project, thesis, or publication, further engagement in the project may slow down or cease completely. To retain the invested effort for the sciences, this software needs to be preserved or handed over to a succeeding developer or team, such as the next
+
+5. LOOKED UP AFTERWARDS, UNDER THE NAMES USED IN THE BIBLIOGRAPHY
+[W8] ['Towards Developing a Framework to Analyze the Qualities of the University Websites'] 
+   AUTH ['Maliha Rashida', 'Kawsarul Islam', 'A. S. M. Kayes', 'Mohammad Hammoudeh', 'Mohammad Shamsul Arefin', 'Mohammad Ashfak Habib']
+   IN ['Computers'] vol 10 no 5 pp 57 | [[2021, 4, 27]] print None | MDPI AG | 10.3390/computers10050057 | journal-article
+[A10] ['Enhancing Mentoring Between Alumni and Students via Smart Alumni System'] 
+   AUTH ['Hongmei Chi', 'Edward L. Jones', 'Lakshmi P. Grandham']
+   IN ['Procedia Computer Science'] vol 9 no None pp 1390-1399 | [[2012]] print [[2012]] | Elsevier BV | 10.1016/j.procs.2012.04.153 | journal-article
+[M9] ['University alumni mentoring programs: a win-win?'] 
+   AUTH ['Mollie Dollinger', 'Sophia Arkoudis', 'Samantha Marangell']
+   IN ['Journal of Higher Education Policy and Management'] vol 41 no 4 pp 375-389 | [[2019, 5, 14]] print [[2019, 7, 4]] | Informa UK Limited | 10.1080/1360080x.2019.1617657 | journal-article
+[Q5] ['Searching for people in the workplace: aims, behaviour, and challenges'] 
+   AUTH ['Tanja Svarre', 'Marianne Lykke', 'Ann Bygholm']
+   IN ['Information Research an international electronic journal'] vol 29 no 2 pp 573-588 | [[2024, 6, 18]] print None | University of Borås | 10.47989/ir292848 | journal-article
+[H3] ['Developing and sustaining a student-driven software solutions center—An experience report'] 
+   AUTH ['Saheed Popoola', 'Vineela Kunapareddi', 'Hazem Said']
+   IN ['Journal of Systems and Software'] vol 220 no None pp 112279 | [[2025, 2]] print [[2025, 2]] | Elsevier BV | 10.1016/j.jss.2024.112279 | journal-article
+[H4] ['Sustainable Research Software Hand-Over'] 
+   AUTH ['J. Fehr', 'C. Himpe', 'S. Rave', 'J. Saak']
+   IN ['Journal of Open Research Software'] vol 9 no 1 pp 5 | [[2021, 4, 30]] print None | Ubiquity Press, Ltd. | 10.5334/jors.307 | journal-article
+[W9] ['Web Performance Analysis: An Empirical Analysis of E-Commerce Sites in Bangladesh'] 
+   AUTH ['Department of Computer Science & Engineering, Stamford University Bangladesh, Dhaka, Bangladesh', 'Md. Tutul Hossain', 'Rakib Hassan', 'Mahfida Amjad', 'Md. Abdur Rahman']
+   IN ['International Journal of Information Engineering and Electronic Business'] vol 13 no 4 pp 47-54 | [[2021, 8, 8]] print [[2021, 8, 8]] | MECS Publisher | 10.5815/ijieeb.2021.04.04 | journal-article
+[H7] ['Supporting Multi-Cloud in Serverless Computing'] 
+   AUTH ['Haidong Zhao', 'Zakaria Benomar', 'Tobias Pfandzelter', 'Nikolaos Georgantas']
+   IN ['2022 IEEE/ACM 15th International Conference on Utility and Cloud Computing (UCC)'] vol None no None pp 285-290 | [[2022, 12]] print [[2022, 12]] | IEEE | 10.1109/ucc56403.2022.00051 | proceedings-article
+[H1] OpenAlex eLearning Cost Analysis of On-Premise versus Cloud- hosted Implementation in Sub-Saharan Countries ['Joel Samson Mtebe', 'Roope Raisamo'] 2014 {'volume': '6', 'issue': '2', 'first_page': '2', 'last_page': None}
+[Q7] OpenAlex A double metaphone encoding for approximate name searching and matching in Bangla ['Naushad UzZaman', 'Mumit Khan'] 2005 {'volume': None, 'issue': None, 'first_page': '108', 'last_page': '113'}

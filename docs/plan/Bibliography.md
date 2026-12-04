@@ -89,7 +89,7 @@ Perplexity found these or pointed to them. Claude looked every one up at Crossre
 | D3 | K. Eykholt, A. Prakash, and B. Mozafari, "Ensuring authorized updates in multi-user database-backed applications," in *Proc. 26th USENIX Secur. Symp.*, 2017, pp. 1445–1462. [Online]. Available: https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/eykholt | Why web applications often cannot use the database's own rules: they share connections. In a survey of popular applications, 21% of the tables on average needed a join to know whose row it is. On PostgreSQL, rules with joins were about ten times slower than the authors' system | document, in part | |
 | D4 | F. Sun, L. Xu, and Z. Su, "Static detection of access control vulnerabilities in web applications," in *Proc. 20th USENIX Secur. Symp.*, 2011. [Online]. Available: https://static.usenix.org/event/sec11/tech/full_papers/Sun.pdf | Missing checks in application code are common and dangerous. The page numbers were not found | document, in part | |
 
-**Slow phones and networks (2.7, thesis claim 5).** No study measured in Bangladesh was found for this list; say that instead of implying it.
+**Slow phones and networks (2.7, thesis claim 5).** No study of phones or mobile networks in Bangladesh was found; say that instead of implying it. For websites in Bangladesh see W7 to W10 below.
 
 | | Reference | What it supports, and nothing more | Read | Opened by |
 |---|---|---|---|---|
@@ -189,6 +189,77 @@ What the Act says, as Claude read the Bangla text (the authors should read these
 | 20 | The authority must be told of a breach likely to do serious harm | Not built; a limitation |
 | 29 | Transfer abroad is allowed on conditions, one of them consent | The database and the site are run by foreign companies. Check that sign-up says so |
 
+### Added on 5 December, from the last five Perplexity answers
+
+Same check as before. Perplexity had opened few papers and left out most authors. Two papers that it called preprints are published in journals (H3, H4).
+
+**Career help and alumni at universities in Bangladesh (1.1, 2.2, 2.3).**
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| B9 | A. K. Z. Ahmed, L. Ferdous, and A. M. Sharif, "Career counseling at the universities: The Bangladesh scenario," *Eur. Sci. J.*, vol. 13, no. 28, pp. 381–393, Oct. 2017, doi: 10.19044/esj.2017.v13n28p381. | **The best local source for the gap.** 72 of 135 universities, from their websites or by phone: 48 (67%) had an alumni association, some for a few departments only; 32 (44%) a career centre; 19 (26%) a professional counsellor; 22 (31%) job placement; 14 had none of the six things asked (Tables 1 and 2, p. 389). The data are from 2017 | document, in part | |
+| A9 | A. M. T. Hussain, A. Siddica, and E. Bari, "Developing an alumni profile for East West University," East West Univ. Center Res. Training, Dhaka, Working Paper 20, 2021. [Online]. Available: https://www.ewubd.edu/storage/app/media/crt/Publication/Working%20Paper/CRT_Working%20Paper%2020.pdf | Answers from 9,329 of 20,376 graduates. Contact details are taken at graduation but not kept up to date (p. 2); without a formal platform the network of alumni and students is "rather slack" (p. 61). It also says that many universities in Bangladesh already have alumni directories. One university, not peer-reviewed | document, in part | |
+
+**Alumni mentoring (2.5, claim 4).**
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| A10 | H. Chi, E. L. Jones, and L. P. Grandham, "Enhancing mentoring between alumni and students via smart alumni system," *Procedia Comput. Sci.*, vol. 9, pp. 1390–1399, 2012, doi: 10.1016/j.procs.2012.04.153. | **Close related work, found by Claude in A9.** An alumni system with mentoring for students, as a design and a partial prototype. It recommends mentors by data mining, which IIUC Connect does not | abstract | |
+| M9 | M. Dollinger, S. Arkoudis, and S. Marangell, "University alumni mentoring programs: A win-win?," *J. Higher Educ. Policy Manage.*, vol. 41, no. 4, pp. 375–389, 2019, doi: 10.1080/1360080X.2019.1617657. | **Found by Claude in A9.** Three programmes at one Australian university, 197 people: students and alumni both reported benefits. It also says that such programmes are common and little studied | abstract | |
+
+**Websites and usability tests in Bangladesh (2.7, 6.4, 6.6).** This changes the earlier note: there are measurements from Bangladesh, but they are of desktop pages. None of them measures cheap phones or mobile networks.
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| W7 | A. Islam and K. Tsuji, "Evaluation of usage of university websites in Bangladesh," *DESIDOC J. Library Inf. Technol.*, vol. 31, no. 6, pp. 469–479, Nov. 2011, doi: 10.14429/djlit.31.6.1322. | 20 university websites: 107 seconds to load on average, by a tool (pp. 474–475), and 150 students who were mostly not satisfied. The measurements are of about 2010: history, not today's speed | document, in part | |
+| W8 | M. Rashida, K. Islam, A. S. M. Kayes, M. Hammoudeh, M. S. Arefin, and M. A. Habib, "Towards developing a framework to analyze the qualities of the university websites," *Computers*, vol. 10, no. 5, Art. no. 57, 2021, doi: 10.3390/computers10050057. | A tool that rates university websites of Bangladesh by content, loading time and performance | abstract | |
+| W9 | M. T. Hossain, R. Hassan, M. Amjad, and M. A. Rahman, "Web performance analysis: An empirical analysis of e-commerce sites in Bangladesh," *Int. J. Inf. Eng. Electron. Bus.*, vol. 13, no. 4, pp. 47–54, 2021, doi: 10.5815/ijieeb.2021.04.04. | Found by Claude. Ten shops measured with WebPageTest, PageSpeed Insights and GTmetrix; the slowest took 17.78 s to load (average of the tools) | document, in part | |
+| W10 | M. Atikuzzaman, "Evaluating information access and usability of a university website: A mixed-method study on students, experts and authority," *Inf. Discovery Del.*, vol. 54, no. 4, pp. 781–792, 2026, doi: 10.1108/IDD-11-2024-0177. | 339 students of one public university rated its website as medium; experts named load time and navigation | abstract | |
+| N17 | M. N. Islam, M. M. Karim, T. T. Inan, and A. K. M. N. Islam, "Investigating usability of mobile health applications in Bangladesh," *BMC Med. Inform. Decis. Mak.*, vol. 20, Art. no. 19, 2020, doi: 10.1186/s12911-020-1033-3. | **The SUS used in Bangladesh**, to compare with ours: nine health apps, 30 people, averages from 52.8 to 79.2 (Table 5, p. 7) | document, in part | |
+| N18 | T. Badrul, F. Anjum, M. S. U. Saba, T. S. Hossain, and A. Islam, "Usability and user experience evaluation of a travel planning app developed in Bangla utilizing user-centered design principle," in *Proc. Int. Conf. Adv. Comput. Syst.*, 2025, pp. 299–310, doi: 10.1007/978-981-97-9532-1_24. | An app in Bangla tested with the SUS. Perplexity gives 46 people and an average of 71.68; Claude could not open the page, so look before citing the numbers | record | |
+
+No checked translation of the SUS into Bangla was found. If the questions are translated for our tests, the report must say that the translation is our own and was not validated.
+
+**Names and people search (5.4.2, 6.7, claim 3).** Nothing was found that measures names from Bangladesh written in English letters, which is what our search meets.
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| Q4 | R. Udupa and S. Kumar, "Hashing-based approaches to spelling correction of personal names," in *Proc. Conf. Empirical Methods Natural Lang. Process. (EMNLP)*, 2010, pp. 1256–1265. [Online]. Available: https://aclanthology.org/D10-1122.pdf | **The nearest case to ours:** 200 misspelt names of employees from a company's search log. The right name came first in 54.0% of cases by sound (Double Metaphone), 56.9% by matching letter pairs (BM25), and 70.7% and 77.8% with the authors' trained methods (Table 4, p. 1262) | document, in part | |
+| Q5 | T. Svarre, M. Lykke, and A. Bygholm, "Searching for people in the workplace: Aims, behaviour, and challenges," *Inf. Res.*, vol. 29, no. 2, pp. 573–588, 2024, doi: 10.47989/ir292848. | In one biotechnology company 59.5% of all queries were searches for people, for a contact or for expertise | abstract | |
+| Q6 | U. Pfeifer, T. Poersch, and N. Fuhr, "Retrieval effectiveness of proper name search methods," *Inf. Process. Manage.*, vol. 32, no. 6, pp. 667–679, 1996, doi: 10.1016/S0306-4573(96)00042-8. | Compares matching by letter groups with matching by sound. Perplexity says letter pairs did better; read it before citing that | record | |
+| Q7 | N. UzZaman and M. Khan, "A double metaphone encoding for approximate name searching and matching in Bangla," 2005, pp. 108–113. [Online]. Available: http://hdl.handle.net/10361/312 | **Why names are hard here:** a Bangla name is often spelt in several ways, all held to be correct. For names in Bangla letters. The conference is not in the record: find it before citing. The address refuses scripts; open it in a browser | abstract | |
+
+**Rules of a process inside the database (2.6, 4.6, claims 1 and 4).**
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| D5 | A. A. Ataullah and F. W. Tompa, "Business policy modeling and enforcement in databases," *Proc. VLDB Endow.*, vol. 4, no. 11, pp. 921–931, 2011, doi: 10.14778/3402707.3402730. | **The main source for the state machines.** Business rules written as states are turned into database constraints that stop forbidden changes; in their tests the extra cost was very small (p. 927). It also warns that many triggers written by hand become hard to reason about (p. 921). Ours are written by hand, so this belongs in the limitations | document, in part | |
+| D6 | S. Ceri, R. J. Cochrane, and J. Widom, "Practical applications of triggers and constraints: Successes and lingering issues," in *Proc. 26th Int. Conf. Very Large Data Bases (VLDB)*, 2000, pp. 254–262. [Online]. Available: https://www.vldb.org/conf/2000/P254.pdf | What triggers are good for in practice, and what stays difficult | document, in part | |
+
+**Running it on free services, and after we leave (3.4, 7.5, claim 6).** No study of a university platform built only on free plans was found, and none measures Vercel or Supabase. The studies of cost are about paid cloud hosting.
+
+| | Reference | What it supports, and nothing more | Read | Opened by |
+|---|---|---|---|---|
+| H1 | J. S. Mtebe and R. Raisamo, "eLearning cost analysis of on-premise versus cloud-hosted implementation in Sub-Saharan countries," *Afr. J. Inf. Syst.*, vol. 6, no. 2, Art. no. 2, 2014. [Online]. Available: https://digitalcommons.kennesaw.edu/ajis/vol6/iss2/2 | Tanzania: hosting e-learning in the cloud costs much less than own servers | abstract | |
+| H2 | A. Abdulmohson, M. F. Kadhim, O. M. H. Anssari, and A. A. Al-Jobouri, "Cost analysis of on-premise versus cloud-based implementation of Moodle in Kufa University during the pandemic," *Indonesian J. Elect. Eng. Comput. Sci.*, vol. 25, no. 3, pp. 1787–1794, 2022, doi: 10.11591/ijeecs.v25.i3.pp1787-1794. | **Both sides, found by Claude.** Iraq: the cloud costs about 20% less, but own servers may still suit the university because of sensitive data | abstract | |
+| H3 | S. Popoola, V. Kunapareddi, and H. Said, "Developing and sustaining a student-driven software solutions center: An experience report," *J. Syst. Softw.*, vol. 220, Art. no. 112279, 2025, doi: 10.1016/j.jss.2024.112279. | Course projects get no long-term support, because students stop caring when the course ends (p. 6 of the arXiv copy, 2411.15153). Their answer is a centre with paid staff and student interns | document, in part | |
+| H4 | J. Fehr, C. Himpe, S. Rave, and J. Saak, "Sustainable research software hand-over," *J. Open Res. Softw.*, vol. 9, no. 1, Art. no. 5, 2021, doi: 10.5334/jors.307. | Checklists for handing software to the next person. About research software. Useful for our own hand-over | abstract | |
+| H5 | M. Cerioli, G. Lagorio, and M. Ribaudo, "The Capstone game factory: From throwaway projects to legacy software," *Softw. Qual. J.*, vol. 34, no. 3, Art. no. 45, 2026, doi: 10.1007/s11219-026-09780-5. | Student prototypes are often abandoned; proposes that each year's students take over the last year's work. About teaching games, and the full cycle was not tested | abstract | |
+| H6 | J. Opara-Martins, R. Sahandi, and F. Tian, "Critical analysis of vendor lock-in and its impact on cloud computing migration: A business perspective," *J. Cloud Comput.*, vol. 5, Art. no. 4, 2016, doi: 10.1186/s13677-016-0054-z. | Depending on one supplier is a main barrier; survey of 114 people in business. Advises suppliers with standard formats | abstract | |
+| H7 | H. Zhao, Z. Benomar, T. Pfandzelter, and N. Georgantas, "Supporting multi-cloud in serverless computing," in *Proc. IEEE/ACM 15th Int. Conf. Utility Cloud Comput. (UCC)*, 2022, doi: 10.1109/UCC56403.2022.00051. | Lock-in is built into serverless and ready-made backend services, such as those used here | abstract | |
+
+What the suppliers' own pages say, read on 5 December 2026. **Open them again on the day you write**, because these limits change.
+
+| Service | Limit or rule | Page |
+|---|---|---|
+| Vercel Hobby | **"personal or non-commercial use" only**; Vercel may end a free project without notice | https://vercel.com/legal/terms (updated 19 Oct. 2026) |
+| Vercel Hobby | 100 GB of data transfer, 1,000,000 function calls and 1,000,000 requests a month. Over a limit, the feature usually stays off until 30 days have passed | https://vercel.com/docs/plans/hobby (updated 12 Nov. 2026) |
+| Supabase Free | 500 MB database, 1 GB files, 5 GB transfer, 50,000 active users a month, two active projects. **No automatic backups.** Logs kept one day | https://supabase.com/pricing |
+| Supabase Free | **A project with too little activity in 7 days is paused**, after a warning by email about a week before. "A few user requests to the database each day" is normally enough. It can be restored for a year | https://supabase.com/docs/guides/platform/free-project-pausing |
+| GitHub Actions | Free for public repositories on standard machines. Scheduled jobs stop after 60 days without activity in a public repository | https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows |
+
+Not used: D. Calvanese *et al.*, CAiSE 2019, doi: 10.1007/978-3-030-21290-2_21 (a language for processes in a database); D. K. Kodhek *et al.*, 2024, doi: 10.5539/cis.v17n1p18 (a cost formula without our case); G. C. Silva *et al.*, 2013, doi: 10.1109/CloudCom.2013.130, and D. Mo *et al.*, 2023, doi: 10.1109/CloudCom59040.2023.00040 (lock-in, H6 and H7 are enough); M. Hadwan *et al.*, 2021, doi: 10.7717/peerj-cs.465, and D. Holmes and M. C. McCabe, 2002, doi: 10.1109/ITCC.2002.1000354 (other name methods); E. Amitay *et al.*, WWW 2009, doi: 10.1145/1526709.1526933 (the reported scores are for documents, not for people); E. Jonas *et al.*, arXiv:1902.03383, and J. Mera Menéndez *et al.*, arXiv:2305.13933 (Amazon's services, not ours); S. F. Sony and A. H. Rifat, 2025, doi: 10.56916/ijess.v4i1.779 (students at one university; lack of mentoring was named most often as an obstacle, by 20%; small journal); A. Ali *et al.*, 2026, doi: 10.1007/s44217-026-01183-9 (its summary is about wanting to study abroad, not about "goal-aligned careers" as Perplexity wrote). Student projects and pages on Scribd, Studocu and Academia.edu are not sources.
+
 ### Platforms seen on 5 December 2026 (2.2, 2.3)
 
 From their own public pages, without an account. **Try them yourselves before the comparison table is written.**
@@ -203,9 +274,20 @@ From their own public pages, without an account. **Try them yourselves before th
 | BUET Alumni, alumni.buet.ac.bd | Association site, reunion registration |
 | CUET Alumni, alumni.cuet.ac.bd | Alumni, events, news, notices |
 
-NSU's and BRAC University's own portals refused automatic reading and were not seen. The foreign products (Graduway, Almabase, Hivebrite, PeopleGrove, Vaave) are still to be checked.
+NSU's and BRAC University's own portals refused automatic reading and were not seen.
 
-**What this means for the gap (2.8).** Do not write that IIUC has no alumni system, or that no platform in Bangladesh checks its members. What can be claimed, after trying them: none of the pages seen describes a booking with limits, expiry and double-blind feedback, or publishes tests of its access rules.
+**Foreign products**, from their own help and product pages. These are paid services for universities. "Not stated" means that the pages seen do not say it, not that the product cannot do it.
+
+| Product | Who may enter | Mentoring | What a member can hide |
+|---|---|---|---|
+| **Almabase** [help page](https://docs.almabase.com/en/articles/8019741-understanding-the-approval-system-for-new-sign-ups-on-your-platform) | Let in at once if the email matches the university's records or by an invitation link; otherwise an admin approves, blocks or asks for more. Until then the person sees nothing | Not checked | Being in the directory, if the admin allows it; [off by default](https://docs.almabase.com/en/articles/10243737-how-do-i-enable-users-to-opt-in-or-opt-out-of-the-alumni-directory) |
+| **Graduway** (Gravyty) [help pages](https://gravyty.my.site.com/Support/s/topic/0TOUK0000001vnR4AQ/mentoring) | Email confirmed, then let in at once or after approval | **Request with area and message; accept, decline or cancel; a limit for each person, set by the admin, which the person can lower.** The meeting is proposed as a calendar invitation, not chosen from free times | Not confirmed: the page that Perplexity quoted is gone |
+| **Hivebrite** [mentoring](https://hivebrite.io/features/mentoring/), [directory](https://hivebrite.io/features/member-directory/) | Not stated | Students apply to mentors, or admins match them; admins see each mentor's capacity | The whole profile, the place on the map, or single fields |
+| **Vaave** (India) [product page](https://www.vaave.com/offerings/products/alumni-portal) | "Authentication & Database Matching"; approval and confirmation by other members | Named, not described | Not stated |
+| **LinkedIn** alumni tab [help page](https://www.linkedin.com/help/linkedin/answer/a567083) | Not stated | Named, not described | Not stated there |
+| PeopleGrove | Its help pages now ask for a customer's login, so nothing could be confirmed. See M5 for how it was used | | |
+
+**What this means for the gap (2.8).** Do not write that IIUC has no alumni system, that no platform in Bangladesh checks its members, or that limits on mentoring requests are new: Graduway has them. Checking members, hiding fields and mentoring all exist in paid products. What can be claimed, after trying them: none of the pages seen describes mentors offering fixed times that students book, requests that expire, and double-blind feedback **together**, and none publishes its access rules with tests. The code is also public and runs on free plans (claim 6).
 
 ## 2. Figures: what may be written
 
@@ -218,9 +300,10 @@ NSU's and BRAC University's own portals refused automatic reading and were not s
 | New: how unemployed people look for work | Asking relatives, friends and others was the most common way, 35.8%; placing or answering advertisements 25.8%; putting a CV on professional or social networking sites 2.0% [B8, Table 8.5.1, p. 78]. This is **all** unemployed people, not graduates, and how they search, not how they found work. It fits the argument that contacts matter; it does not show that an alumni network helps |
 | "58% find their network helpful, against 9% nationally" (proposal) | **Do not use.** The 58% is the seller's own survey of its own users. The 9% is a 2018 Strada-Gallup survey of graduates in the United States |
 | "Over 90% use mobile internet" | **Write "about 89%".** The regulator counts 124.24 million mobile of 139.95 million internet subscribers in October 2026 (88.8%, our calculation). BTRC, "Internet subscribers" (in Bangla), https://btrc.gov.bd/pages/static-pages/6922e0a3933eb65569e27f59, opened 5 Dec. 2026. Its figures also give 89% for September 2025, so B3's "over 90%" does not hold |
-| "12,000+ students, 430 faculty, tens of thousands of alumni" | No source but Wikipedia. Ask the university or take it from its own site |
+| "12,000+ students, 430 faculty, tens of thousands of alumni" | **IIUC's own pages disagree.** Its history page (no date): "approximately 13,000 students" and 500 teachers, 365 of them regular, https://www.iiuc.ac.bd/web/about/history. Its conference page: about 12,000 and 400, marked "needed to be verified". Write "about 13,000 students, according to the university [link, date opened]", or ask the registrar. No official number of graduates or of CSE students was found |
+| "IIUC has no career service" | **Do not write it.** The International Affairs and Student Welfare Division has a Job Placement Unit that offers counselling and arranges job fairs, https://www.iiuc.ac.bd/web/division/international-affairs, and every section has an academic adviser, https://www.iiuc.ac.bd/web/iqac/academic-guidance. A service where graduates mentor students was not found |
 | "DUNITE is the only notable university network" and the table comparing it | **Wrong.** See "Platforms seen" in section 1: several exist, and AANSU Global is closer to this project than DUNITE. Try them and write the table from what you saw, with the date |
-| "Most alumni networks in Bangladesh are informal groups" | No source. "Why alumni associations matter and why most of them don't work in Bangladesh," *The Business Standard* (tbsnews.net/node/1312216), gives opinions, not counts. Your ten talks (O3) are better evidence |
+| "Most alumni networks in Bangladesh are informal groups" | **Not true as written.** In 2017, 48 of 72 universities had an alumni association, though some covered only a few departments [B9]. "Why alumni associations matter and why most of them don't work in Bangladesh," *The Business Standard* (tbsnews.net/node/1312216), gives opinions, not counts. Your ten talks (O3) are better evidence |
 | "A SUS score near 68 is average" (testing kit) | Fine with N12, which names the book it comes from |
 
 ## 3. Left out, and why

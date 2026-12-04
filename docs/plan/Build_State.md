@@ -30,7 +30,7 @@ The testing kit is ready (T1.1, T1.2, D-069): five cards, about 40 minutes, one 
 
 The real site (separate database, switch, invitations; B9 to B15) waits until the thesis is defended and is not part of the report (D-071).
 
-The bibliography is checked (D7): use only `docs/plan/Bibliography.md`. **For the authors:** open every source before citing it. **IIUC already has an alumni site and NSU's alumni have a checked network, so the report's gap must be worded with care** ("Platforms seen" there). The Labour Force Survey 2024 has been read; its figures, with tables and pages, are in section 2 there.
+The bibliography is checked (D7): use only `docs/plan/Bibliography.md`. **For the authors:** open every source before citing it. **IIUC already has an alumni site and NSU's alumni have a checked network, so the report's gap must be worded with care** ("Platforms seen" there). Limits on mentoring requests are not new either: Graduway has them. The Labour Force Survey 2024 has been read; its figures, with tables and pages, are in section 2 there.
 
 **What is done and what is next is kept in `docs/plan/Tasks.md` (D-064).** This file records the state in words; "Next up" below is history.
 
@@ -123,7 +123,7 @@ The bibliography is checked (D7): use only `docs/plan/Bibliography.md`. **For th
 
 - Five days to the freeze. "Could" items drop first.
 - Finding 5 alumni for UAT at short notice.
-- Supabase free projects pause when idle; keep it active through the defense.
+- Supabase pauses a free project with too little activity in 7 days, after an email about a week before. Scheduled jobs inside the database may not count as activity, so open the site every day before a test or the defense. **The free plan has no automatic backups**, and no copy of the live site's database is made today.
 - Email deliverability on a free sender.
 - AI-use policy unknown; must be settled before the report is written.
 

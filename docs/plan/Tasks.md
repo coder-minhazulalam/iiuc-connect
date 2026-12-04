@@ -102,7 +102,7 @@ On the site as it is now, with the made-up members.
 | [ ] | D4 | Real Android phone and iPhone: main flows by hand | List of what was tried and seen. Maruf holds the phones | C7 | |
 | [ ] | D5 | Requirements table checked line by line against the tests | Every row names the check that proves it | D1 | |
 | [ ] | D6 | Export the thesis figures before any account is deleted | File with counts, no names | C6 | |
-| [x] | D7 | Check every source in the bibliography | No source that cannot be found | | `docs/plan/Bibliography.md`; `docs/evidence/2026-12-04_bibliography_registry.txt`. `docs/evidence/2026-12-04_labour_force_survey_2024.txt`. The authors still have to open each source they cite |
+| [x] | D7 | Check every source in the bibliography | No source that cannot be found | | `docs/plan/Bibliography.md`; `docs/evidence/2026-12-04_bibliography_registry.txt`. `docs/evidence/2026-12-04_labour_force_survey_2024.txt`, `docs/evidence/2026-12-05_bibliography_registry.txt`, `docs/evidence/2026-12-05_last_answers_checked.txt`. The authors still have to open each source they cite |
 | [ ] | D8 | Report chapters 3 to 5: requirements, design, implementation | Draft read by both authors | O2, D5 | |
 | [ ] | D9 | Report chapter 6: testing and results | Every number traced to a file | D1 to D6 | |
 | [ ] | D10 | Report chapters 1, 2, 7, 8 and abstract | Draft read by both authors | D7 | |
