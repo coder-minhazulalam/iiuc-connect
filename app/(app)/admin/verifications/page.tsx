@@ -79,6 +79,9 @@ async function Queue({
     : { data: [], error: null };
   const directoryRow = new Map((directory ?? []).map((d) => [d.student_id, d] as const));
 
+  const { data: purgeLate, error: purgeError } = await supabase.rpc("purge_is_late");
+  if (purgeError) console.error("purge check failed:", purgeError.code);
+
   const notice =
     typeof params.done === "string" ? NOTICES[params.done] : undefined;
 
@@ -93,6 +96,12 @@ async function Queue({
       />
 
       {notice ? <Alert tone="success">{notice}</Alert> : null}
+      {purgeLate ? (
+        <Alert tone="danger">
+          Old ID documents and CVs have not been deleted for two days. Tell whoever looks after the site: the README explains
+          what to check, under &quot;Deleting old files&quot;.
+        </Alert>
+      ) : null}
 
       <details className="group rounded-2xl border border-border bg-surface" open={requests.length > 0}>
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 font-bold marker:hidden [&::-webkit-details-marker]:hidden">
