@@ -75,7 +75,7 @@ async function AccountStatus() {
   const copy = VERIFICATION_COPY[profile.verification_status];
   const firstName = profile.full_name?.trim().split(/\s+/)[0] ?? "";
   const signedIn = user.email ? `Signed in as ${user.email}` : undefined;
-  const [waitingClaims, waitingEvents, suspended] =
+  const [waitingClaims, waitingEvents, suspended, reports] =
     profile.role === "admin"
       ? await Promise.all([
           supabase.from("verification_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
@@ -85,14 +85,16 @@ async function AccountStatus() {
             .eq("status", "waiting")
             .gt("starts_at", new Date().toISOString()),
           supabase.from("profiles").select("id", { count: "exact", head: true }).eq("verification_status", "suspended"),
+          supabase.from("reports").select("id", { count: "exact", head: true }).is("closed_at", null),
         ])
-      : [null, null, null];
+      : [null, null, null, null];
   const adminLink =
     profile.role === "admin" ? (
       <span className="flex flex-wrap gap-x-5 gap-y-2">
         <Link href="/admin/verifications">Members to verify ({waitingClaims?.count ?? 0})</Link>
         <Link href="/admin/directory">Student directory</Link>
         <Link href="/admin/events">Events to check ({waitingEvents?.count ?? 0})</Link>
+        <Link href="/admin/reports">Reports ({reports?.count ?? 0})</Link>
         <Link href="/admin/suspended">Suspended members ({suspended?.count ?? 0})</Link>
       </span>
     ) : null;

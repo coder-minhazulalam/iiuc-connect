@@ -17,6 +17,7 @@ import { bookableAfter, formatDhaka } from "@/lib/mentorship/time";
 import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
+import { ReportLink } from "../../report/report-link";
 import { MemberCard, type Member as DirectoryMember } from "../../directory/member-card";
 
 import { AdminPanel } from "./admin-panel";
@@ -271,6 +272,7 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
           {own && member.affiliation === "alumni" ? <Link href="/sessions">Manage your mentoring</Link> : null}
           <Link href="/directory">Back to Network</Link>
         </div>
+        {!own && !hidden && me && isVerified(me.verification_status) ? <ReportLink kind="member" id={member.id} /> : null}
       </div>
 
       {mentor ? (

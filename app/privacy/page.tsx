@@ -27,7 +27,8 @@ const kept = [
   ["Jobs", "Jobs you post, applications you send with their messages, and any CV you attach."],
   ["Events", "Events you create, which ones you join, and an admin's decision on each."],
   ["Suspensions", "When an admin suspends a member or lifts it: the reason, the date and which admin. It cannot be edited, and it goes when the account goes."],
-  ["Notifications", "A short record of what changed on your verification, sessions, jobs and events. We may also send it to your email address through Gmail. The email says what kind of thing changed and links to it; it names nobody and holds nothing anyone wrote."],
+  ["Reports", "When a member reports someone, a job or an event: who sent it, the reason, what they wrote, a copy of what it was about, and an admin's note. It is deleted 12 months after it was closed, or with the account it is about."],
+  ["Notifications", "A short record of what changed on your verification, sessions, jobs, events and reports. We may also send it to your email address through Gmail. The email says what kind of thing changed and links to it; it names nobody and holds nothing anyone wrote."],
 ] as const;
 
 const seen = [
@@ -37,6 +38,7 @@ const seen = [
   ["Verification documents", "You and admins."],
   ["Profile details", "Whoever your visibility setting allows: verified IIUC members, or only you. Visitors who are not signed in see no profiles. Admins can open any profile, to deal with a problem."],
   ["A suspension and its reason", "You and admins. You are not told which admin it was."],
+  ["A report", "Admins only, and never an admin it is about. The person who was reported is not told about it or who sent it."],
   ["A job application and its message", "You, the person who posted the job, and admins. The poster can open your profile."],
   ["A CV", "You and the person who posted the job. Admins cannot open it."],
   ["Session requests and feedback", "You, the other person in the session, and admins."],

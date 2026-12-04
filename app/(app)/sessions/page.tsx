@@ -13,6 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
 import { EVENT_COLUMNS, EventCard } from "../events/event-card";
+import { ReportLink } from "../report/report-link";
 
 import { cancelRequest, markOutcome, removeRule } from "./actions";
 import { FeedbackForm } from "./feedback-form";
@@ -408,6 +409,12 @@ async function Sessions({
                       Their rating appears once both of you have rated, or after 7 days.
                     </p>
                   ) : null}
+                  <ReportLink
+                    kind="member"
+                    id={iAmMentor ? s.mentee_id : s.mentor_id}
+                    label="Report this person"
+                    about={other}
+                  />
                 </li>
               );
             })}
@@ -449,6 +456,12 @@ async function Sessions({
                   ) : (
                     <CancelButton requestId={r.id} label="Cancel session" />
                   )}
+                  <ReportLink
+                    kind="member"
+                    id={r.mentee_id}
+                    label="Report this person"
+                    about={r.mentee?.full_name || "a verified member"}
+                  />
                 </li>
               ))}
             </ul>

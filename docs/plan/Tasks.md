@@ -48,8 +48,8 @@ Design: `docs/superpowers/specs/2026-12-04-safe-to-open-design.md`, sections 1 t
 | [x] | A4 | Suspension, admin controls on the member page | An admin suspends and lifts with a reason, on a phone | A3 | `e2e/safety.py`, 52 of 52 in run 47302137198; `docs/evidence/2026-12-04_suspension_screens_checks.txt` |
 | [x] | A5 | Suspension, what the member sees | Reason and whom to contact; nothing else of other people | A3 | same run and file |
 | [~] | A6 | Reports, database: member, job, event; limits; admin notice | The reported person can learn nothing; an admin never sees reports about themselves | A3 | |
-| [ ] | A7 | Report form on member, job and event pages | Sent from a phone in under a minute; second report is refused in plain words | A6 | |
-| [ ] | A8 | Admin queue for reports, and closing a job | Read, act, close with a note; number waiting on Home | A4, A6 | |
+| [~] | A7 | Report form on member, job and event pages | Sent from a phone in under a minute; second report is refused in plain words | A6 | |
+| [~] | A8 | Admin queue for reports, and closing a job | Read, act, close with a note; number waiting on Home | A4, A6 | |
 | [ ] | A9 | Delete my account, database: password checked there, others told, last admin refused | Rows gone, names cleared, wrong password changes nothing | A3 | |
 | [ ] | A10 | Delete my account, screen | Says what goes, asks for the password, signs out | A9 | |
 | [ ] | A11 | Rules page, linked from sign-up, footer and report form | Public, short, readable | | |

@@ -83,7 +83,7 @@ begin
 
   if p_kind = 'member' then
     -- Also someone hidden whom they deal with: they read each other's words there.
-    select p.id, concat_ws(E'\n', p.full_name, p.headline, concat_ws(', ', p.job_title, p.company), p.bio,
+    select p.id, concat_ws(E'\n', p.full_name, p.headline, nullif(concat_ws(', ', p.job_title, p.company), ''), p.bio,
                            p.linkedin_url, p.portfolio_url, p.github_url,
                            (select m.bio from public.mentor_profiles m where m.id = p.id))
       into v_owner, v_text

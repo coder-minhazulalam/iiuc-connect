@@ -29,4 +29,7 @@ export const NOTIFICATION_TEXT = {
   event_new: "There is a new event for your batch or section.",
   account_suspended: "Your account is suspended. Open it to read why.",
   account_restored: "Your account is open again.",
+  report_waiting: "A report is waiting to be read.",
+  report_closed: "An admin looked at your report. Thank you.",
+  job_closed: "An admin closed your job. Open it to read why.",
 } as const;

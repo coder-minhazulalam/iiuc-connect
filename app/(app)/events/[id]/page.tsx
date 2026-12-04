@@ -13,7 +13,9 @@ import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { EVENT_TYPE_LABEL, audienceLabel, eventWhen, seatsLabel, toDhakaInput } from "@/lib/events/format";
 import { createClient } from "@/lib/supabase/server";
+import { isVerified } from "@/lib/verification/status";
 
+import { ReportLink } from "../../report/report-link";
 import { joinEvent, leaveEvent } from "../actions";
 import { EVENT_COLUMNS, EVENT_STATUS, whereLabel } from "../event-card";
 import { CancelForm, ChangeForm } from "../forms";
@@ -62,7 +64,7 @@ async function Event({ params, searchParams }: Pick<PageProps<"/events/[id]">, "
       .select(`${EVENT_COLUMNS}, description, organiser_id, organiser:profiles!events_organiser_id_fkey(full_name, visibility), event_links(url)`)
       .eq("id", id)
       .maybeSingle(),
-    supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("role, verification_status").eq("id", user.id).maybeSingle(),
     supabase.from("event_attendees").select("state").eq("event_id", id).eq("user_id", user.id).maybeSingle(),
     supabase.rpc("my_place_in_line", { p_event: id }),
     supabase.from("event_decisions").select("action, reason").eq("event_id", id).not("reason", "is", null).limit(1).maybeSingle(),
@@ -97,6 +99,13 @@ async function Event({ params, searchParams }: Pick<PageProps<"/events/[id]">, "
       : null;
 
   const mine = place.data?.state;
+  // As in send_report. An event withdrawn before it was approved is seen by nobody but admins.
+  const reportable =
+    !organiser &&
+    event.organiser_id !== null &&
+    (event.status === "approved" || event.status === "cancelled") &&
+    !!me.data &&
+    isVerified(me.data.verification_status);
   const panel = (
     <>
       <section aria-labelledby="going-heading" className="flex flex-col gap-4">
@@ -269,6 +278,7 @@ async function Event({ params, searchParams }: Pick<PageProps<"/events/[id]">, "
             </details>
           </Card>
         ) : null}
+        {reportable ? <ReportLink kind="event" id={event.id} /> : null}
         <Link href="/events">Back to events</Link>
       </SidePanelLayout>
     </>

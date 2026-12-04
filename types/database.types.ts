@@ -264,6 +264,8 @@ export type Database = {
           location: string | null
           poster_id: string
           status: Database["public"]["Enums"]["job_status"]
+          take_down_reason: string | null
+          taken_down_at: string | null
           title: string
           updated_at: string
         }
@@ -277,6 +279,8 @@ export type Database = {
           location?: string | null
           poster_id?: string
           status?: Database["public"]["Enums"]["job_status"]
+          take_down_reason?: string | null
+          taken_down_at?: string | null
           title: string
           updated_at?: string
         }
@@ -289,6 +293,8 @@ export type Database = {
           location?: string | null
           poster_id?: string
           status?: Database["public"]["Enums"]["job_status"]
+          take_down_reason?: string | null
+          taken_down_at?: string | null
           title?: string
           updated_at?: string
         }
@@ -909,6 +915,74 @@ export type Database = {
         }
         Relationships: []
       }
+      reports: {
+        Row: {
+          closed_at: string | null
+          closed_by: string | null
+          closing_note: string | null
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["report_kind"]
+          note: string | null
+          reason: Database["public"]["Enums"]["report_reason"]
+          reported_id: string
+          reporter_id: string | null
+          snapshot: string
+          target_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          closed_by?: string | null
+          closing_note?: string | null
+          created_at?: string
+          id?: string
+          kind: Database["public"]["Enums"]["report_kind"]
+          note?: string | null
+          reason: Database["public"]["Enums"]["report_reason"]
+          reported_id: string
+          reporter_id?: string | null
+          snapshot: string
+          target_id: string
+        }
+        Update: {
+          closed_at?: string | null
+          closed_by?: string | null
+          closing_note?: string | null
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["report_kind"]
+          note?: string | null
+          reason?: Database["public"]["Enums"]["report_reason"]
+          reported_id?: string
+          reporter_id?: string | null
+          snapshot?: string
+          target_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_closed_by_fkey"
+            columns: ["closed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_reported_id_fkey"
+            columns: ["reported_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suspensions: {
         Row: {
           action: string
@@ -1149,6 +1223,10 @@ export type Database = {
           link: string
         }[]
       }
+      close_report: {
+        Args: { p_note: string; p_report: string }
+        Returns: undefined
+      }
       correct_batch: {
         Args: { p_batch: string; p_reason: string; p_user_id: string }
         Returns: undefined
@@ -1308,8 +1386,21 @@ export type Database = {
           total: number
         }[]
       }
+      send_report: {
+        Args: {
+          p_kind: Database["public"]["Enums"]["report_kind"]
+          p_note?: string
+          p_reason: Database["public"]["Enums"]["report_reason"]
+          p_target: string
+        }
+        Returns: undefined
+      }
       suspend_member: {
         Args: { p_reason: string; p_user: string }
+        Returns: undefined
+      }
+      take_down_job: {
+        Args: { p_job: string; p_reason: string }
         Returns: undefined
       }
       update_event: {
@@ -1366,12 +1457,22 @@ export type Database = {
         | "session_ended"
         | "account_suspended"
         | "account_restored"
+        | "report_waiting"
+        | "report_closed"
+        | "job_closed"
       placement_cause:
         | "approval"
         | "directory_import"
         | "admin_applied"
         | "batch_corrected"
       profile_visibility: "public" | "iiuc_community" | "private"
+      report_kind: "member" | "job" | "event"
+      report_reason:
+        | "harassment"
+        | "false_identity"
+        | "spam"
+        | "offensive"
+        | "other"
       request_status:
         | "pending"
         | "accepted"
@@ -1558,6 +1659,9 @@ export const Constants = {
         "session_ended",
         "account_suspended",
         "account_restored",
+        "report_waiting",
+        "report_closed",
+        "job_closed",
       ],
       placement_cause: [
         "approval",
@@ -1566,6 +1670,14 @@ export const Constants = {
         "batch_corrected",
       ],
       profile_visibility: ["public", "iiuc_community", "private"],
+      report_kind: ["member", "job", "event"],
+      report_reason: [
+        "harassment",
+        "false_identity",
+        "spam",
+        "offensive",
+        "other",
+      ],
       request_status: [
         "pending",
         "accepted",

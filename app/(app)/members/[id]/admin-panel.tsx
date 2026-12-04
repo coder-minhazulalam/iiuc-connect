@@ -3,7 +3,9 @@ import { Alert } from "@/components/ui/feedback";
 import { createClient } from "@/lib/supabase/server";
 import { formatDay } from "@/lib/ui/format";
 
-import { SuspensionForm } from "./suspension-form";
+import { NoteForm } from "../../note-form";
+
+import { liftSuspension, suspendMember } from "./admin-actions";
 
 /** For admins only: suspend or lift, and what was done before. Row Level Security hides the record from others. */
 export async function AdminPanel({ userId, name, suspended }: { userId: string; name: string; suspended: boolean }) {
@@ -33,7 +35,15 @@ export async function AdminPanel({ userId, name, suspended }: { userId: string; 
             Lifting gives back what this member was before. Cancelled sessions and events do not come back; a graduate
             can open their jobs again.
           </p>
-          <SuspensionForm key="lift" userId={userId} name={name} suspended />
+          <NoteForm
+            key="lift"
+            action={liftSuspension}
+            id={userId}
+            label="Why it is lifted"
+            hint="Kept in the record. Only admins read it."
+            button="Lift the suspension"
+            about={name}
+          />
         </>
       ) : (
         <details>
@@ -45,7 +55,16 @@ export async function AdminPanel({ userId, name, suspended }: { userId: string; 
               They are shut out at once and nobody finds them. Their open requests, coming sessions and events are
               cancelled, the other people are told, and their jobs are closed. You can lift it later.
             </p>
-            <SuspensionForm key="suspend" userId={userId} name={name} suspended={false} />
+            <NoteForm
+              key="suspend"
+              action={suspendMember}
+              id={userId}
+              label="Reason"
+              hint="The member reads this. Name nobody who complained."
+              button="Suspend this member"
+              about={name}
+              danger
+            />
           </div>
         </details>
       )}
