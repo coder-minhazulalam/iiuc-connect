@@ -154,7 +154,7 @@ with sync_playwright() as p:
 
     def ask(page, name, who):
         """From the member page that is open."""
-        box = page.locator('section[aria-labelledby="request-heading"] ul > li').first
+        box = page.locator('section[aria-labelledby="request-heading"] ul > li').filter(has=page.locator("summary")).first
         box.locator("summary").click()
         box.get_by_label("What do you want from this session?").fill("I want to become a backend developer.")
         box.get_by_label("Your first question").fill("What should I learn first?")

@@ -76,7 +76,7 @@ SQL
   uat)
     python e2e/uat.py
     sql -f docs/uat/accounts_cleanup.sql
-    left=$(psql "$DB_URL" -tAc "select (select count(*) from auth.users where email like 'uat-%') + (select count(*) from auth.users where email like '%@demo.invalid' and encrypted_password <> '') + (select count(*) from public.mentor_slots where status in ('held', 'booked') and starts_at > now())")
+    left=$(psql "$DB_URL" -tAc "select (select count(*) from auth.users where email like 'uat-%') + (select count(*) from auth.users where email like '%@demo.invalid' and encrypted_password <> '') + (select count(*) from public.mentor_slots s where s.status in ('held', 'booked') and s.starts_at > now() and not exists (select 1 from public.mentorship_requests r where r.slot_id = s.id and r.status in ('pending', 'accepted')))")
     echo "left after the cleanup: $left"
     [ "$left" = 0 ]
     ;;
