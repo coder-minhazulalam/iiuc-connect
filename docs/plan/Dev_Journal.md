@@ -451,3 +451,9 @@ A reviewer that had not built the code found one blocking fault: suspending some
 ## 2026-12-04 — Phase A released (A13)
 
 The database went first, because the old site runs on the new database but not the other way round. The stored migrations were compared with the tested files by checksum, since they are sent as text. Reporting, suspending and lifting were then tried on the hosted database in a transaction that undoes itself, so no made-up report stayed behind. The release went out without a contact address for suspended members, which only the owner can choose. Evidence: `docs/evidence/2026-12-04_phase_a_release.txt`.
+
+## 2026-12-04 — The testing kit rehearsed and shortened (T1.1, T1.2, D-069, D-070)
+
+The kit had been written in November and never walked. Two cards could not be done at all, and nothing in the repository made the accounts it asked for. A script now does every card as a student and as a graduate, with the observer's part in between. It also showed that a graduate needs a meeting link to accept, so the card gives one. Faults of the site that people may or may not notice are listed in the kit and left alone until the first test.
+
+Mistake, ours: eight old test accounts were still on the live site's database, seven with passwords that are written in this public repository. A note from 3 December already said to disable them, and nobody did. They are locked now. A note is not a task: this one should have gone on the list on the same day. Evidence: `docs/evidence/2026-12-04_testing_kit_checks.txt`.

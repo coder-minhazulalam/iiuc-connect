@@ -1,0 +1,29 @@
+The testing kit rehearsed and shortened (Tasks T1.1 and T1.2, D-069, D-070), 4 December 2026
+
+WALK THROUGH THE CARDS   e2e/uat.py, GitHub run 47359954087, a throwaway database with the made-up members and events
+                         of supabase/demo/ and the accounts of docs/uat/accounts_setup.sql. Phone width, 375 px.
+  28 of 28. A student and a graduate each did all five cards through the screens. The observer approved the two claims,
+  accepted the student's request as Rahim Chowdhury, and asked the graduate as Test Helper.
+  After docs/uat/accounts_cleanup.sql: 0 test accounts, 0 made-up graduates who can sign in, 0 times held by nobody.
+  Earlier runs: 47357002136 and 47357823554 stopped or failed on mistakes in the script, not in the site;
+  47358935824 passed with the older kit text.
+
+HOSTED DATABASE (the live site's)
+  Both SQL files were run there in one transaction that was undone, with one request for a session in between.
+  Made: 5 participants, and 6 graduates to answer as, with 4 to 16 open times each. "CSE alumni and students evening"
+  is on 13 December, 17:30. After the clean-up the counts equalled those before: 85 accounts, 12 identities, 94 open
+  times, 6 events. Checked again after the undo: 0 uat- accounts.
+  Search as a verified member: "python", "pyton", "python software" and "software python" find people who know Python.
+  "phyton developer" finds nobody by spelling (the search by meaning was not tried there).
+  12 graduates whom members can find are marked "Open to mentor"; 6 of them have no open times.
+
+KIT   python docs/uat/sus_score.py --selftest: ok. A made-up sheet with five rows in the new columns was read correctly.
+OTHER lint and typecheck clean, 426 unit tests pass.
+
+OLD TEST ACCOUNTS   8 accounts e2e-...@example.com on the hosted database, 7 with passwords written in this public
+  repository, 6 of those verified members, none an admin. All recorded sessions came from our own connections.
+  They got random passwords and their sessions were deleted. All 8 sign-ins were then refused (400).
+
+NOT TESTED
+  The cards by a person, and the 40 minutes. The cards on iiuc-connect.vercel.app itself, signed in.
+  The two SQL files pasted into the Supabase SQL editor by hand. Real phones.
