@@ -55,7 +55,7 @@ async function Report({ params }: Pick<PageProps<"/report/[kind]/[id]">, "params
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <PageHeader
-        motif="check"
+        motif="underline"
         title={`Report this ${kind}`}
         description="Only admins read it. The person is not told that you reported them."
       />

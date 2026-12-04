@@ -113,7 +113,6 @@ with sync_playwright() as p:
     check("an admin has no such button for themselves", "For admins" not in text(adm))
     goto(adm, member(4))
     check("an admin opens a member seen by nobody, and is told", "Only admins see this page" in text(adm) and "Check Hidden" in text(adm))
-    goto(graduate, "/profile?edit=1")  # left open while they are suspended
 
     # 2. Reports
     check("Home counts reports", "Reports (0)" in text_of(adm, "/dashboard"))
@@ -165,6 +164,7 @@ with sync_playwright() as p:
     check("nor does the queue show it", "About the admin" not in text(adm) and "Waiting (3)" in text(adm))
     check("it shows who sent what", "Check Student" in text(adm) and "They want 500 taka first." in text(adm) and "Their request was rude." in text(adm))
     adm.locator("summary", has_text="What it said").first.click()
+    adm.wait_for_timeout(800)  # it glides open
     check("and what the job said", "Send 500 taka before the interview" in text(adm))
     audit(adm, "reports")
 
@@ -199,6 +199,7 @@ with sync_playwright() as p:
     check("the one who sent it is told, without the note", "An admin looked at your report." in text_of(student, "/notifications") and DONE not in text(student))
 
     # 3. Suspend
+    goto(graduate, "/profile?edit=1")  # left open while they are suspended
     stale = adm.context.new_page()
     for page in (stale, adm):
         goto(page, member(2))
