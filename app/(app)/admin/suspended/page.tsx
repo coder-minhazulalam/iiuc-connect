@@ -54,7 +54,7 @@ async function SuspendedMembers() {
             return (
               <Card as="li" key={member.id} interactive className="flex flex-col gap-2">
                 <h2 className="text-lg font-bold break-words">
-                  <Link href={`/members/${member.id}`} className="text-foreground no-underline after:absolute after:inset-0">
+                  <Link href={`/members/${member.id}`} className="font-bold text-foreground no-underline after:absolute after:inset-0">
                     {member.full_name || "Name not given"}
                   </Link>
                 </h2>

@@ -46,6 +46,7 @@ def sign_in(page, n, lands="/dashboard"):
 
 
 def audit(page, name):
+    page.wait_for_timeout(1500)  # a page that is still fading in fails on contrast
     page.add_script_tag(content=AXE.read_text(encoding="utf-8"))
     found = page.evaluate("tags => axe.run(document, {runOnly: {type: 'tag', values: tags}}).then(r => r.violations.map(v => v.id))", TAGS)
     check(f"{name}: no accessibility violations", not found, ", ".join(found))
@@ -159,7 +160,7 @@ with sync_playwright() as p:
     check("the record keeps both steps", "Suspended on" in text(adm) and "Lifted on" in text(adm) and NOTE in text(adm) and REASON in text(adm))
     audit(adm, "lifted")
     goto(graduate, "/dashboard")
-    check("the member is back on Home", graduate.url.endswith("/dashboard") and "suspended" not in text(graduate).lower(), graduate.url)
+    check("the member is back on Home", graduate.url.endswith("/dashboard") and "Welcome back" in text(graduate), graduate.url)
     goto(graduate, "/notifications")
     check("and was told", "Your account is open again." in text(graduate))
     goto(graduate, "/verify")

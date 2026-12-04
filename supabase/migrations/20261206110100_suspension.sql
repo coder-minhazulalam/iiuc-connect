@@ -323,8 +323,10 @@ begin
   insert into public.suspensions (user_id, actor_id, action, reason, earlier_status)
   values (p_user, v_me, 'suspended', v_reason, v_status)
   returning id into v_id;
+  -- Members read their own status log and their events' decisions, so neither names the
+  -- admin; only the row above does.
   -- This also gives up their seats in coming events (profiles_after_group_change).
-  perform private.transition_verification(p_user, 'suspended', v_me, 'suspension:' || v_id, null);
+  perform private.transition_verification(p_user, 'suspended', null, 'suspension:' || v_id, null);
 
   -- The triggers free the time, cancel the session and tell the other person.
   update public.mentorship_requests r
@@ -341,8 +343,8 @@ begin
      where organiser_id = p_user and status in ('waiting', 'approved') and ends_at > now()
     returning id
   )
-  insert into public.event_decisions (event_id, actor_id, action)
-  select gone.id, v_me, 'cancelled' from gone;
+  insert into public.event_decisions (event_id, action)
+  select gone.id, 'cancelled' from gone;
 
   perform private.notify(p_user, 'account_suspended', '/verify');
 end;
@@ -383,7 +385,7 @@ begin
   insert into public.suspensions (user_id, actor_id, action, reason, earlier_status)
   values (p_user, v_me, 'lifted', v_note, v_earlier)
   returning id into v_id;
-  perform private.transition_verification(p_user, v_earlier, v_me, 'suspension:' || v_id, null);
+  perform private.transition_verification(p_user, v_earlier, null, 'suspension:' || v_id, null);
 
   -- The nightly job made them no times meanwhile.
   perform private.generate_slots(p_user);
