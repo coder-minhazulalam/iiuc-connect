@@ -125,7 +125,7 @@ The testing kit is ready (T1.1, T1.2, D-069): five cards, about 40 minutes, one 
 
 ## 3 Dec: site-wide visual layer (D-050)
 
-All pages now carry the landing page's motion and motif. Open: try it on the owner's laptop and a phone before 5 Dec; run the signed-in flow scripts; delete the other `e2e-*` accounts still on the development database (locked on 4 December, D-070). The leftover admin test account `e2e-ui-audit@example.com` was demoted to member and banned on 3 Dec; to reuse it, clear `auth.users.banned_until` and delete it afterwards.
+All pages now carry the landing page's motion and motif. Open: try it on the owner's laptop and a phone before 5 Dec; run the signed-in flow scripts; the other `e2e-*` accounts on the development database stay, locked (owner, 4 December, D-070); they go with the other test accounts before real members are onboarded. The leftover admin test account `e2e-ui-audit@example.com` was demoted to member and banned on 3 Dec; to reuse it, clear `auth.users.banned_until` and delete it afterwards.
 
 ## 3 Dec: per-page drawings (D-051) and a full review
 

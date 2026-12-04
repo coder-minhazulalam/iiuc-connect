@@ -825,7 +825,7 @@ Date: 2026-12-04
 Module: Security, testing
 Decision: No account on the hosted database may have a password that is written in the repository. The eight old `e2e-` accounts there got random passwords that nobody knows, and their sessions were ended. The older browser scripts run only in the throwaway database.
 Rationale: Seven of the eight had passwords that anyone can read in the public repository, and six of those were verified members. Until 4 December anyone could have signed in to the live site as one of them and read members' profiles. No account was an admin.
-Alternatives considered: Deleting the accounts (the owner's decision, since it cannot be undone).
+Alternatives considered: Deleting the accounts. The owner chose to keep them, locked (4 December 2026).
 Trade-offs accepted: The recorded sessions of these accounts all came from our own connections, but the database does not keep old sessions for ever, so this does not prove that nobody else signed in. The profiles there belong to made-up people and to the few real test accounts.
 Source: Found by Claude while preparing the testing kit.
 Status: Closed on 4 December 2026. All eight sign-ins were tried afterwards and refused.
