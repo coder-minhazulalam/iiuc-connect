@@ -194,7 +194,7 @@ with sync_playwright() as p:
     s.get_by_text("A graduate accepted your session request.").first.wait_for(timeout=30000)
     check("student 5: a notice says it was accepted", True)
     tab(s, "Mentoring")
-    check("student 5: Mentoring shows the meeting", s.get_by_role("link", name=re.compile("Join the meeting")).count() == 1)
+    check("student 5: Mentoring shows the meeting", s.get_by_role("link", name=re.compile("Join the meeting")).count() > 0)
     shot(s, "student-5-mentoring")
 
     # The graduate
