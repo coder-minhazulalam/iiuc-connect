@@ -12,7 +12,7 @@ create temp table _tap_out (seq serial primary key, line text not null);
 grant all on _tap_out to public;
 grant all on sequence _tap_out_seq_seq to public;
 
-insert into _tap_out (line) select extensions.plan(51);
+insert into _tap_out (line) select extensions.plan(55);
 
 create function pg_temp.act(n int) returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -136,11 +136,20 @@ insert into _tap_out (line) select extensions.lives_ok(
 insert into _tap_out (line) select extensions.throws_ok(
   $$ update public.verification_requests set status = 'approved' where user_id = pg_temp.person(3) and status = 'pending' $$,
   '42501', null, 'they cannot approve it themselves');
+-- While it waits an admin corrects the batch, and the directory says something else again.
+reset role;
+update public.profiles set batch = '998' where id = pg_temp.person(3);
+insert into public.student_directory (student_id, full_name, batch, section_letter, section_gender)
+values ('DEMO-LOOP3', 'Loop 3', '995', 'Y', 'M');
+set local role authenticated;
 select pg_temp.act(1);
 update public.verification_requests set status = 'approved' where user_id = pg_temp.person(3) and status = 'pending';
 insert into _tap_out (line) select extensions.results_eq(
   $$ select verification_status::text, affiliation::text, batch, graduation_year::int from public.profiles where id = pg_temp.person(3) $$,
-  $$ values ('verified_alumni', 'alumni', '997', 2026) $$, 'approval makes them a graduate of the same batch');
+  $$ values ('verified_alumni', 'alumni', '998', 2026) $$, 'approval makes them a graduate and keeps the batch on their record');
+insert into _tap_out (line) select extensions.is(
+  (select count(*)::int from public.member_sections where user_id = pg_temp.person(3)), 0,
+  'nor does it apply a directory difference that no admin has applied');
 insert into _tap_out (line) select extensions.is(
   (select count(*)::int from public.verification_events where user_id = pg_temp.person(3)
      and from_status = 'verified_student' and to_status = 'verified_alumni' and actor_id = pg_temp.person(1)), 1,
@@ -187,11 +196,11 @@ insert into _tap_out (line) select extensions.is(pg_temp.notices(4, 'session_rem
 insert into _tap_out (line) select extensions.is(pg_temp.notices(5, 'session_reminder'), 1, 'so is the mentee');
 insert into _tap_out (line) select extensions.is(pg_temp.notices(4, 'session_soon'), 1, 'the mentor is reminded within the hour');
 insert into _tap_out (line) select extensions.is(pg_temp.notices(5, 'session_soon'), 1, 'so is the mentee');
-insert into _tap_out (line) select extensions.is(pg_temp.notices(4, 'session_ended'), 3, 'after it ends the mentor is asked how it went');
-insert into _tap_out (line) select extensions.is(pg_temp.notices(5, 'session_ended'), 3, 'so is the mentee');
+insert into _tap_out (line) select extensions.is(pg_temp.notices(4, 'session_ended'), 2, 'after it ends the mentor is asked how it went');
+insert into _tap_out (line) select extensions.is(pg_temp.notices(5, 'session_ended'), 2, 'so is the mentee, but not about one that is past the 3 days');
 select private.remind_sessions();
 insert into _tap_out (line) select extensions.is(
-  (select count(*)::int from public.notifications where user_id in (pg_temp.person(4), pg_temp.person(5)) and kind::text like 'session_%'), 10,
+  (select count(*)::int from public.notifications where user_id in (pg_temp.person(4), pg_temp.person(5)) and kind::text like 'session_%'), 8,
   'a second run tells nobody anything');
 
 set local role authenticated;
@@ -271,9 +280,21 @@ insert into _tap_out (line) select extensions.ok(
   'one that failed is tried again, then marked as sent');
 insert into public.notifications (user_id, kind, link, email_attempts) values (pg_temp.person(4), 'session_soon', '/sessions', 3);
 insert into _tap_out (line) select extensions.is((select count(*)::int from private.emails_due()), 0, 'after three tries it is left alone');
-insert into public.notifications (user_id, kind, link, email_claimed_at, emailed_at)
-  select pg_temp.person(5), 'session_soon', '/sessions', now(), now() from generate_series(1, 200);
+insert into public.notifications (user_id, kind, link)
+  select pg_temp.person(5), 'session_soon', '/sessions' from generate_series(1, 12);
+set local role service_role;
+insert into _tap_out (line) select extensions.is(
+  (select count(*)::int from public.claim_emails('loop-secret', 50)), 10, 'one person gets at most 10 in a day');
+reset role;
+delete from public.notifications where user_id = pg_temp.person(5);
 insert into public.notifications (user_id, kind, link) values (pg_temp.person(5), 'session_ended', '/sessions');
+insert into _tap_out (line) select extensions.is(
+  (select count(*)::int from private.emails_due()), 0, 'and deleting the notices gives none back');
+insert into public.notifications (user_id, kind, link) values (pg_temp.person(4), 'session_ended', '/sessions');
+insert into _tap_out (line) select extensions.is(
+  (select count(*)::int from private.emails_due()), 1, 'while another person''s is still sent');
+delete from private.email_log;
+insert into private.email_log (user_id) select gen_random_uuid() from generate_series(1, 200);
 set local role service_role;
 insert into _tap_out (line) select extensions.is_empty(
   $$ select * from public.claim_emails('loop-secret', 50) $$, 'nothing is handed out after 200 in a day');
