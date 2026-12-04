@@ -21,7 +21,7 @@ SHOTS.mkdir(exist_ok=True)
 PICTURE = {"name": "card.png", "mimeType": "image/png", "buffer": b"\x89PNG\r\n\x1a\n" + b"0" * 300}
 EVENT = "CSE alumni and students evening"
 PLACE = "Central auditorium lobby"
-LINK = "https://meet.example.com/uat"
+LINK = "https://example.com/meet"
 failed = []
 
 

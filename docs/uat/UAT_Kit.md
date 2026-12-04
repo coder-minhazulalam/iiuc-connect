@@ -1,101 +1,115 @@
-# IIUC Connect — User Acceptance Test (UAT) Kit
+# IIUC Connect: User Acceptance Test (UAT) Kit
 
-For Report Chapter 6 (usability) and Appendix D. Sessions: dates not set (the first plan, 30 Nov to 2 Dec 2026, has passed). Target: 10 participants from CSE (5 current students, 5 alumni), because the site is open to CSE only (D-060). Seed for RQ4 ("usability of verification and mentorship"); the two events tasks (E1, E2) are extra.
+For Report Chapter 6 (usability) and Appendix D. Two tests with the same five cards, so the results can be compared: five people now (T1.3 in `docs/plan/Tasks.md`) and five other people after the fixes (C5). Each time, people from CSE (D-060): three current students and two graduates. Each session takes about 40 minutes.
 
-**Status:** drafted 25 Nov 2026; events tasks added 4 Dec 2026 (D-061). Not yet run. The consent wording has not been seen by the supervisor, and whether IIUC needs an ethics sign-off is still an open question (Build_State, "Waiting on the team"). Do not recruit until both are answered.
+**Status:** shortened on 4 Dec 2026 (D-069). Every card was walked by a script, as a student and as a graduate (`e2e/uat.py`); no person has done them yet. The consent wording has not been seen by the supervisor, and whether IIUC needs an ethics sign-off is still open (O2). Do not recruit until both are answered.
 
 ## 1. What this measures
 
-| Measure | How | Why |
-|---|---|---|
-| Task completion | Observer marks each task: 2 = alone, 1 = after a hint, 0 = failed or gave up | Master File section 10 |
-| Time on task | Observer's stopwatch, start when the participant begins reading the task card, stop when they say "done" or the cap is hit | Same |
-| Errors and confusion | Observer notes wrong clicks, hesitations over 10 seconds, quotes | Finds what to fix |
-| SUS | 10-item System Usability Scale after the tasks (section 5) | Same |
+| Measure | How |
+|---|---|
+| Task completion | 2 = alone, 1 = after a hint, 0 = failed or gave up |
+| Time on task | Stopwatch from when the person starts reading the card until they say "done" or the time is up |
+| Errors and confusion | Wrong taps, hesitations over 10 seconds, quotes |
+| SUS | 10-item System Usability Scale after the tasks (section 5) |
 
-Limits to state in the report: ten people recruited by the authors are not a random sample; SUS from ten people has a wide margin; tasks run on fictional data on a free-tier site; the observers are the builders, which biases toward kindness.
+Limits to state in the report: people recruited by the authors are not a random sample; SUS from five or ten people has a wide margin; the data is made up and the site is on a free plan; the observers built the site, which makes people kinder. Not tested with people: creating an event, the privacy choice, and jobs. They were left out to fit 40 minutes; only scripts check them (`e2e/events.py`, `privacy.py`, `jobs.py`).
 
-## 2. Before each session (observer, 15 minutes)
+## 2. Before the first session (once, 15 minutes)
 
-1. Deployed site `https://iiuc-connect.vercel.app` is up (open `/sign-in`).
-2. Demo data is loaded (the files in `supabase/demo/`): members, mentors with open slots, jobs and events. Open the site and look, because slots and events run out. For task E1, "CSE alumni and students evening" must be ahead and have free seats. If it has passed, run the first `delete` in `demo_cleanup.sql` (it removes the demo members' events only), then `demo_events.sql` again; the dates count from the day you run it.
-3. One **pre-made, already verified** test account per participant, student or alumni to match them (see decision D-030). Create it before the session, write the email and a one-time password on the participant's card, and delete the account after the session. Never ask a participant for their real password.
-4. One signed-in admin window for the observer, to approve the verification claim in task V. Because the pre-made accounts are already verified, task V needs one extra account that is **not** yet verified (a "fresh" account per participant is simplest: seed it confirmed but unverified, like the e2e accounts in README "Browser checks"). The claim form asks for a student ID, a batch, a section (students) or the year of graduation (alumni), and a photo of a document. Write made-up answers on the card, so nobody types their own: ID `DEMO-UAT-01` for P01 and so on, batch `998`, section `4DM` or `4DF`, year `2022`. Put a picture that is not a real document on the device. The admin page will say the ID is not in the directory; approve it anyway.
-5. A free mentor slot exists for the student tasks.
-6. Printed or on-screen: this kit's consent form, task cards, SUS form. A phone or laptop for the participant. Prefer the participant's own phone, since the product is mobile-first.
-7. Stopwatch. Observer sheet (one per participant, section 4).
+1. Open `docs/uat/accounts_setup.sql`, copy it into the Supabase SQL editor, put a password of your own in place of `CHANGE-ME` there, and run it. Never save the password in the file: the repository is public. Choose one that is easy to type on a phone, with at least 10 characters.
+2. Read the list it shows. There must be 5 participants, made-up graduates with open times, and "CSE alumni and students evening" must be ahead. If the evening has passed, run the first `delete` in `supabase/demo/demo_cleanup.sql` (it removes only the made-up members' events), then `supabase/demo/demo_events.sql`; its dates count from the day you run it.
+3. Print the cards, observer sheets, SUS forms and consent forms.
+4. Do one practice session with a friend, on `uat-p05`. Correct the times here and in the consent form if they are wrong. Then run `accounts_cleanup.sql` and `accounts_setup.sql` again, so that P05 starts fresh.
 
-If Supabase confirmation emails still link to localhost (Site URL unset), do not give a sign-up task; the pre-made accounts avoid it.
+| Code | Role | Signs in as | Card 1 details |
+|---|---|---|---|
+| P01, P02, P03 | student | `uat-p01@example.com` and so on | ID `DEMO-UAT-01` and so on, batch `998`, section `4DM` or `4DF` |
+| P04, P05 | graduate | `uat-p04@example.com`, `uat-p05@example.com` | ID `DEMO-UAT-04`, `DEMO-UAT-05`, batch `998`, graduated `2022` |
+
+If the five people are not three students and two graduates, change who gets which card. The accounts are all the same until card 1 is done.
+
+**Before each session (2 minutes):** `https://iiuc-connect.vercel.app` opens. On your own laptop, have two windows ready: one signed in as an admin, and one private window for the other side of the tasks. The participant uses their own phone if they agree, because the site is made for phones; a private tab there keeps the test account apart.
 
 ## 3. Script
 
-Read aloud, keep it short.
+| | Minutes |
+|---|---|
+| **Welcome.** "Thank you. We are testing the website, not you. If something is confusing, that is our fault, and it is what we need to find out. You can stop at any time." | 1 |
+| **Consent.** Hand over section 6. Wait for a signature. Do not go on without it. | 3 |
+| **Background.** Student or graduate; how often they use LinkedIn or Facebook groups to find seniors or jobs. | 1 |
+| **Sign in.** Help them sign in with the test account. This is not a task. | 2 |
+| **Five cards,** one at a time. "Please think aloud. I will not help at first. If you stay stuck I will give a hint and write it down." Give a hint when half the time is gone; when all of it is gone, say "let's move on" and mark 0. | up to 20 |
+| **SUS.** Section 5. "Answer quickly, first reaction." | 3 |
+| **Debrief.** Section 7. Thank them. | 4 |
 
-1. **Welcome (2 min).** "Thank you. We are testing the website, not you. Nothing you do is wrong; if something is confusing, that is our fault, and that is what we need to find out. You can stop at any time."
-2. **Consent (3 min).** Hand over the consent form (section 6). Wait for a signature. Answer questions. Do not continue without it.
-3. **Background (1 min).** Student or alumni, how often they use LinkedIn or Facebook groups to find seniors or jobs. Write on the observer sheet.
-4. **Tasks (25 to 35 min).** Hand over one task card at a time. Say: "Please think aloud while you do this. I will not help unless you are stuck for more than two minutes; then I will give a hint and write it down." Cap each task at its limit; at the cap say "let's move on" and mark 0.
-5. **SUS (3 min).** Hand over section 5. "Answer quickly, first reaction."
-6. **Debrief (4 min).** Ask the three questions in section 7. Thank them.
+That is 34 minutes, with 6 to spare.
 
-Total about 40 to 50 minutes. The times are estimates: do one practice session with a friend first, and correct them here and in the consent form.
+## 4. Cards and observer sheet
 
-## 4. Tasks and observer sheet
+Cards use plain words, never the names of buttons. Do them in this order: cards 3 and 4 give you time to answer before card 5. On the sheet the cards are V, D, T1, E1 and T2.
 
-Task cards use plain words and never the names of buttons. The person reads the card; the observer does not explain how.
+### Cards for students
 
-### Everyone
-
-| # | Card text | Success means | Cap |
+| Card | Text | Success means | Time |
 |---|---|---|---|
-| V | "You have just joined and want the site to know you are from IIUC. Do whatever the site asks so that your account becomes verified. Use the made-up details on this card, not your own." (observer approves the claim in the admin window when it is submitted) | Claim submitted with a document; observer sees it in the admin queue | 5 min |
-| D | "Find a person who works in software and has experience with Python." Observer then says "now search for the same thing again, but type it however you normally would" and records whether the participant misspells it | Opens a profile of a person who lists Python | 3 min |
-| P | "You do not want strangers outside IIUC to see your profile. Change who can see it." | Visibility changed and saved | 3 min |
-| E1 | "Graduates and students of CSE are going to meet in person one evening soon. Find out where, and let the organiser know you are coming." | Says the right place, and the event shows them as going | 3 min |
-| E2 | "You want to bring some CSE people together for tea in about a week. Use the website to set it up. Make up the details." Afterwards the observer asks "Can other people see it now?" and writes down the answer | Event sent; observer sees it in the admin queue (`/admin/events`). The answer to the question does not change the score | 6 min |
+| 1 (V) | "You have just joined. The website wants to know that you are from IIUC. Do what it asks. Use these details, not your own: ID `DEMO-UAT-__`, batch `998`, section `____`. Where it asks for a photo, use any photo without a person in it, not a real document." | Sent; the website says it is being reviewed | 5 min |
+| 2 (D) | "Find someone who works in software and knows Python. Open their page." | The page of a person who lists Python is open | 3 min |
+| 3 (T1) | "You want career advice from a graduate. Ask one of them for a session." | Request sent | 5 min |
+| 4 (E1) | "Graduates and students of CSE are going to meet in person one evening soon. Find out where, and let the organiser know you are coming." | Says "Central auditorium lobby", and the event says they are going | 3 min |
+| 5 (T2) | "The graduate has had time to answer. Find out what they said, and where you will meet." | Says it was accepted, and finds the link to the meeting | 4 min |
 
-Do E1 and E2 on the verified account. Leave the E2 event waiting: do not approve it, or everyone on the site sees it. An event must start at least 24 hours ahead; if the form refuses the date, that is something to note, not a hint to give. On a phone, events are reached from Home, not from the bottom menu; note how long people look for them.
+### Cards for graduates
 
-### Students (T1 to T3 on the sheet)
+Cards 2 and 4 are the same. Card 1 has "batch `998`, graduated `2022`" instead of the section.
 
-| # | Card text | Success means | Cap |
+| Card | Text | Success means | Time |
 |---|---|---|---|
-| S1 | "You want career advice from a graduate. Ask one of them for a session." | Request sent for a free slot | 5 min |
-| S2 | "Find out whether they answered." (observer accepts or declines the request from the mentor demo account) | Finds the answer on the Mentoring page or in notifications | 3 min |
-| S3 | "Find a job that suits you and apply with a short message." | Application sent | 5 min |
+| 3 (T1) | "You are willing to advise students. Set yourself up so that they can book time with you on a weekday evening." | Mentor profile and one weekday evening saved | 5 min |
+| 5 (T2) | "A student has asked you for a session. Reply and make it happen. If you need a link for the meeting, use `https://example.com/meet`." | Request accepted | 4 min |
 
-### Alumni (T1 to T3 on the sheet)
+### What the observer does between the cards
 
-| # | Card text | Success means | Cap |
-|---|---|---|---|
-| A1 | "You are willing to mentor students. Set yourself up so that students can book time with you on weekday evenings." | Mentor profile and a weekly availability rule saved | 5 min |
-| A2 | "A student has asked for a session. Reply to them and make it happen." (observer sends a request beforehand) | Request accepted with a meeting link, or declined | 4 min |
-| A3 | "Your company is hiring a junior developer. Post the job." | Job visible on the jobs board | 5 min |
+| When | Do this |
+|---|---|
+| Card 1 is sent | Stop the stopwatch. In the admin window: Home, "Members to verify", open the document, approve. It says the ID is not in the directory; that is expected. Ask the participant to open Home again. If the time ran out, finish the form together and approve it, because the other cards need it. |
+| Card 2 is done | Say: "Now search for the same thing again, typing the way you normally do." Write down whether they misspelt it and whether they still found someone. Not timed. |
+| Card 3, student | Look which graduate they asked. If that graduate has no open times and they have to look for another, write it down: it is a known weakness. |
+| During card 4, student | In the private window, sign in as that graduate (the list from the setup file has the addresses, and the password is the same). Mentoring, the request, meeting link `https://example.com/meet`, accept. If card 3 failed, ask for a session together first. |
+| During card 4, graduate | In the private window, sign in as `uat-helper@example.com`, find "Test Person 4" or "5" in Network, and ask for one of their times. If card 3 failed, set it up together first. |
 
 ### Observer sheet (one per participant)
 
 ```
-Participant ID: P__   Date: ____   Role: student / alumni
+Participant: P__   Date: ____   Role: student / alumni
 Device: phone / laptop   Browser: ______   Observer: ______
 Uses LinkedIn/Facebook to find seniors or jobs: never / sometimes / often
 
-Task | Score (0/1/2) | Seconds | Hint given? | Errors / hesitations / quotes
-V    |               |         |             |
-D    |               |         |             |  misspelled the search? Y/N  found after typo? Y/N
-P    |               |         |             |
-E1   |               |         |             |  where did they look first?
-E2   |               |         |             |  knew it waits for approval? Y/N
-T1   |               |         |             |  (S1 or A1)
-T2   |               |         |             |  (S2 or A2)
-T3   |               |         |             |  (S3 or A3)
+Card    | Score (0/1/2) | Seconds | Hint? | Errors / hesitations / quotes
+1 (V)   |               |         |       |
+2 (D)   |               |         |       |
+   second search: misspelt? Y/N    found someone anyway? Y/N
+3 (T1)  |               |         |       |
+4 (E1)  |               |         |       | where did they look first?
+5 (T2)  |               |         |       | where did they look first?
 
-SUS total (from sus_score.py): ____
-Bugs found (what, where, severity): 
-Top thing that confused them:
-Top thing they liked:
+Bugs found (what, where, severity):
+Most confusing:
+What they liked:
+Would use it instead of the groups? Why:
 ```
 
-Severity: 3 blocks the task, 2 slows or confuses, 1 cosmetic. Fix severity 3 before the next participant if it takes under an hour. Log every bug in `Dev_Journal.md`; between sessions fix only bugs and add no features, so that all ten people test the same website.
+Severity: 3 stops the task, 2 slows or confuses, 1 looks only. Between sessions fix only what stops a task, and write down after which participant it was fixed. Log every bug in `Dev_Journal.md`.
+
+### Seen while rehearsing, left as it is
+
+These are not fixed before the first test, so that it shows whether they matter to people. They go into the ranking in T1.4.
+
+- On a phone, a person's own requests and sessions, and a graduate's settings, are far down the Mentoring page, below the workshops and the four steps.
+- Most graduates marked "Open to mentor" may have no open times. This shows only after opening their page.
+- An accepted session is shown twice on the same page, under "Your requests" and "Your sessions".
+- Events are reached from Home and not from the bar at the bottom.
+- Two swapped letters together with a second word ("phyton developer") find nobody by spelling; "pyton" and "python software" do.
 
 ## 5. SUS questionnaire
 
@@ -112,14 +126,14 @@ Hand this over with the word "system" replaced by "website". Each item is 1 (str
 9. I felt very confident using the website.
 10. I needed to learn a lot of things before I could get going with this website.
 
-Scoring is in `sus_score.py`: odd items score minus 1, even items 5 minus the answer, sum times 2.5, giving 0 to 100. A score near 68 is the commonly cited average; report the mean, the range and n, and do not call the result "good" or "bad" from ten people.
+Scoring is in `sus_score.py`: odd items score minus 1, even items 5 minus the answer, sum times 2.5, giving 0 to 100. A score near 68 is the commonly cited average; report the mean, the range and n, and do not call the result "good" or "bad" from five or ten people.
 
 ## 6. Consent form
 
 > **Title:** Usability study of IIUC Connect
 > **Researchers:** Maruf Khan and Md Minhajul Alam, Department of CSE, International Islamic University Chittagong. Supervisor: Jamil As-ad.
 >
-> **What this is.** We built a website for IIUC students and alumni to find each other, arrange mentoring sessions, meet at events and see jobs. For our undergraduate thesis we want to see whether people can use it. You will do about eight short tasks on the website, fill in a 10-question form, and answer three questions. It takes about 50 minutes.
+> **What this is.** We built a website for IIUC students and alumni to find each other, arrange mentoring sessions and meet at events. For our undergraduate thesis we want to see whether people can use it. You will do five short tasks on the website, fill in a 10-question form, and answer three questions. It takes about 40 minutes.
 >
 > **What we record.** Your role (student or alumni), how long each task took, whether you finished it, what you said while doing it, and your answers on the form. We give you a code (for example P03) and do not write your name on any of these. This signature page is the only place your name appears, and it is kept apart from the results.
 >
@@ -129,7 +143,7 @@ Scoring is in `sus_score.py`: odd items score minus 1, even items 5 minus the an
 >
 > **Use of results.** Combined results and short unnamed quotes may appear in our thesis, and the thesis may be kept in the university library. We will not publish anything that identifies you. We do not audio or video record unless you tick the box below.
 >
-> **Data.** Paper forms are kept by the researchers and typed into a spreadsheet by participant code. Test accounts are deleted after your session. Results are kept until the thesis is assessed, then deleted unless the university requires otherwise. *(Retention wording to be confirmed with the supervisor.)*
+> **Data.** Paper forms are kept by the researchers and typed into a spreadsheet by participant code. The test accounts are deleted after the last session. Results are kept until the thesis is assessed, then deleted unless the university requires otherwise. *(Retention wording to be confirmed with the supervisor.)*
 >
 > **Questions.** Ask the researchers now, or later at the address on the thesis cover page. *(Insert a contact the researchers are happy to publish; do not use a personal email without checking.)*
 >
@@ -149,8 +163,8 @@ Offer a Bangla version if a participant prefers one; the authors translate and t
 
 ## 8. After the sessions
 
-1. Type observer sheets into `results_template.csv` (copy it to `results.csv`; the codes are anonymous, but keep the file out of git until the supervisor has said what may be stored).
+1. Type the sheets into a copy of `results_template.csv` called `results.csv`. Keep it out of git until the supervisor has said what may be stored.
 2. Run `python docs/uat/sus_score.py docs/uat/results.csv`.
-3. Report: completion rate per task (share scored 2, share scored 1 or 2), median time per task, mean and range of SUS, list of bugs by severity with what was fixed, quotes. Say how many of the ten were students and how many alumni.
-4. Save the evidence in `docs/evidence/` and update `Requirements.md` (R-VER-01, R-MEN-01, R-MEN-02, R-EVT-01, R-EVT-04) and `Build_State.md`.
-5. After each session, delete the participant's test accounts, and delete the event from E2 first (`delete from public.events where organiser_id = '<account id>'`). Deleting only the account leaves the event behind as cancelled.
+3. On the day of the last session, after typing the results, run `docs/uat/accounts_cleanup.sql` in the Supabase SQL editor. It deletes the test accounts with everything they did, frees the times they took and locks the made-up graduates again. `left_over` must be 0. Until then every participant knows a password that also opens the made-up graduates' accounts.
+4. Report: completion per task (share scored 2, share scored 1 or 2), median time per task, mean and range of SUS, bugs by severity with what was fixed, quotes, and how many were students and graduates.
+5. Save the evidence in `docs/evidence/` and update `Requirements.md` (R-VER-01, R-MEN-01, R-MEN-02, R-EVT-01) and `Tasks.md`.
