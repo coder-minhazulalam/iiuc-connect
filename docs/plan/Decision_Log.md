@@ -753,3 +753,15 @@ Alternatives considered: Setting the two values on Vercel (puts a key that bypas
 Trade-offs accepted: Deletion cannot be undone. A failed day is made up for the next day. The 30 days are fixed in the code. The privacy page does not mention the periods yet, because the schedule has not been seen running.
 Source: Owner in chat, 4 December 2026.
 Status: Built and released on 4 December 2026. Evidence: `docs/evidence/2026-12-04_purge_checks.txt`.
+
+---
+
+Decision #: D-064
+Date: 2026-12-04
+Module: Scope, schedule, tracking
+Decision: The work up to the pre-defense is cut to four phases and kept in one list, `docs/plan/Tasks.md`: safe basics (privacy option, suspension, reports, account deletion, rules) by 11 December; written help beside the present booking, Home, and a separate real database by 18 December; closing dates on jobs and a second user test by 25 December; then no new features, only faults, evidence and the report. A first user test runs on the site as it is. Connect, messages, feed, phone notifications, batch pages and photos wait until after the pre-defense. The profile option "Everyone, even visitors" is removed.
+Rationale: No user had tried the site. The larger plans of the same day left no time for testing and the report, and rebuilding mentoring would have put thesis claim 4 at risk a month before the defense.
+Alternatives considered: Minhajul's full feature list in seven pieces (`2026-12-04-merged-plan.md`); rebuilding Home, mentoring and the member page first (`2026-12-04-product-blueprint.md`); starting again from zero.
+Trade-offs accepted: The owner's and Minhajul's social features come later. Adding features stops on 25 December, which ends the "no freeze" of D-054. Help in writing and booked sessions stay two things.
+Source: Owner in chat, 4 December 2026 ("Okay", after Claude's critique of its own plan), asking for small pieces and a record of what is done. Minhajul has not agreed yet (task O4).
+Status: Accepted

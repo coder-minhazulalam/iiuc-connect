@@ -1,14 +1,16 @@
+> Set aside on 4 December 2026 by D-064. The list of work is `docs/plan/Tasks.md`.
+
 # One merged plan: Minhajul's ideas and what is built
 
-4 December 2026. **Proposed, not approved. Nothing here is built.** The order, and the mentoring, jobs and group-chat parts, are replaced by `2026-12-04-product-blueprint.md`. It would replace the order in `2026-12-04-verified-groups-design.md` and steps 3 to 7 of the plan review. Sources: Minhajul's messages and his "IIUC Connect — Full Project Plan" screenshots (sections 8 to 16 seen, not the whole document).
+4 December 2026. **Proposed, not approved. Nothing here is built.** The order, and the mentoring, jobs and group-chat parts, are replaced by `2026-12-04-product-blueprint.md`. It would replace the order in `2026-12-04-verified-groups-design.md` and steps 3 to 7 of the plan review. Sources: Minhajul's messages and the "IIUC Connect — Full Project Plan" screenshots (sections 8 to 16 seen, not the whole document).
 
 ## What each idea becomes
 
 | Idea | Verdict | What we build |
 |---|---|---|
-| Connect: request, accept, reject | **Take it** | His five button states, with two changes below. Being connected opens one-to-one messages; without that the button does nothing useful |
+| Connect: request, accept, reject | **Take it** | Minhajul's five button states, with two changes below. Being connected opens one-to-one messages; without that the button does nothing useful |
 | Connect and mentoring are separate | **Take it** | Either works without the other |
-| Request mentorship from the profile | **Mostly built; take his missing half** | Today it works only when a graduate has open times. Add: ask without a time, and the graduate offers one |
+| Request mentorship from the profile | **Mostly built; take the missing half** | Today it works only when a graduate has open times. Add: ask without a time, and the graduate offers one |
 | Topic, reason, goals, way to talk | **Merge** | The form already has the goal and questions. Add topic and way to talk (video, phone, in person). "Reason" and "goals" ask the same thing, so one box |
 | Active mentorship, completed | **Take it, on top of sessions** | Accepting starts a mentorship: one page for the pair with their sessions, the next step agreed, "Book again" and "Finish" |
 | Feed with like, comment, save, share | **Take it, smaller** | Five kinds of post, like, comment, save, report. Share copies a link that only members can open. Jobs and events appear in the feed by themselves |
@@ -31,7 +33,7 @@
 
 ## Rules that make the ideas safe
 
-- **Connect.** After a "no", the sender is not told and cannot ask the same person again for 30 days. His table shows "Connect" again at once, which lets someone press it every day. At most 10 requests a day. Either side can disconnect or block at any time.
+- **Connect.** After a "no", the sender is not told and cannot ask the same person again for 30 days. Minhajul's table shows "Connect" again at once, which lets someone press it every day. At most 10 requests a day. Either side can disconnect or block at any time.
 - **Messages.** Only between connected people, or the two in an active mentorship. Text and links, no files at first. Block and report are in every chat and come in the same release. Protected by access rules, not end-to-end encryption, so that a reported message can be checked. Admins read only what is reported.
 - **Batch and section chats.** Membership comes from the verified record and changes with it. One person can mute a chat. Section chats stay closed until the official directory is loaded, as with section events.
 - **Feed.** Five kinds: Question, Advice and experience, Research, Scholarship, Achievement. Questions come first and the asker can mark the best answer; this is the "helpline" the owner asked for. Newest first, no hidden ranking.

@@ -1,3 +1,5 @@
+> Cut down on 4 December 2026 by D-064. The list of work is `docs/plan/Tasks.md`; sections 1, 2 and 9 still hold, the order in section 10 does not.
+
 # Product blueprint: how each feature should work, starting from real life
 
 4 December 2026. **Proposed, not approved. Nothing here is built.** Replaces the order, and the mentoring, jobs and group-chat parts, of `2026-12-04-merged-plan.md`. The rest of that file stands.

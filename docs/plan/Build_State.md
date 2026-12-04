@@ -1,6 +1,6 @@
 # IIUC Connect — Build State
 
-Updated: 2026-12-04 · No feature freeze (lifted by the owner, D-054) · Pre-defense: about early January 2027, exact date to be confirmed
+Updated: 2026-12-04 · Features stop on 25 December (D-064) · Pre-defense: about early January 2027, exact date to be confirmed
 
 ## Today's position
 
@@ -24,7 +24,7 @@ Closing the loop (D-062) is built and live, the first step of the plan review of
 
 Old ID documents and CVs are now deleted daily from Supabase (D-063), with a warning for admins if it stops. A real run deleted three test files. 410 unit tests and 668 pgTAP assertions pass. Evidence: `docs/evidence/2026-12-04_purge_checks.txt`. **To look at:** whether the first scheduled run (4 December, 20:30 UTC) cleared the other 21 files. The first real ID document is due on 24 December.
 
-**Proposed on 4 December, not approved:** one plan that merges Minhajul's ideas (`docs/superpowers/specs/2026-12-04-merged-plan.md`), and the blueprint that refines it and sets the order (`docs/superpowers/specs/2026-12-04-product-blueprint.md`). Step 2, "safe to open", is designed in `docs/superpowers/specs/2026-12-04-safe-to-open-design.md` and waits for the owner's approval; nothing is built. Order recommended by the review (the first step is done): make it safe to open (separate database, report and suspend, account deletion, the "Everyone" privacy option), reorder Home, Mentoring and the member page, recruit 10 to 15 graduates, user testing with the kit in `docs/uat/`, Questions, contact requests.
+**What is done and what is next is kept in `docs/plan/Tasks.md` (D-064).** This file records the state in words; "Next up" below is history.
 
 ## Key identifiers
 

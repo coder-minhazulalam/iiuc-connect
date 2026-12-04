@@ -1,6 +1,6 @@
 # Safe to open: reports, suspension, account deletion, privacy and a real database
 
-Step 2 of the plan review of 4 December 2026 (decision D-064 once approved). **Waiting for the owner's approval. Nothing is built.**
+Step 2 of the plan review of 4 December 2026 (D-064). **Part A approved by the owner on 4 December 2026 in the smaller form below; progress is in `docs/plan/Tasks.md`. Part B (section 6) comes in phase B, and switching the address needs its own yes.**
 
 ## Problem
 
@@ -18,12 +18,12 @@ The site is about to get real students and graduates, and today:
 
 ## 1. Reports
 
-- Verified members can report a **member, a job or an event** they can see. They can also report the other person in their own session or job application, even when that profile is private.
+- Verified members can report a **member, a job or an event** they can see.
 - They choose a reason (harassment or threats; false identity; spam or scam; offensive content; something else) and may add up to 1,000 characters. "Something else" needs text.
 - The reported person is never told who reported them, or that a report exists.
 - One open report per person per thing, and at most 10 a day.
 - Admins get a notice and an email (at most one an hour, as for verification) and a queue at `/admin/reports`, linked from Home with the number waiting. An admin never sees reports about themselves, and nobody decides their own report.
-- An admin closes a report with **No action**, **Take down** (job or event) or **Suspend the member**, and a private note. The person who reported is told that it was looked at, not what was done.
+- An admin reads the report, acts where the thing itself is (suspend the member on the member page, cancel the event, close the job, which is new for admins), and closes the report with a private note. The person who reported is told that it was looked at, not what was done.
 
 ## 2. Suspension
 
@@ -75,11 +75,11 @@ A short public page, `/rules`: be who you say you are, be respectful, no spam or
 
 ## Screens
 
-They follow the present design, at 375 px first: report form (member, job, event, session, application), `/admin/reports` (waiting, empty, closed, error), suspend and lift on the member page for admins, the suspended screen at `/verify`, `/profile/delete`, `/rules`, the test-site band.
+They follow the present design, at 375 px first: report form (member, job, event), `/admin/reports` (waiting, empty, closed, error), suspend and lift on the member page for admins, the suspended screen at `/verify`, `/profile/delete`, `/rules`, the test-site band.
 
 ## Acceptance criteria
 
-1. A verified member can report a member, a job, an event and the other person in their session; an unverified or suspended one cannot, nor someone who cannot see the thing.
+1. A verified member can report a member, a job and an event; an unverified or suspended one cannot, nor someone who cannot see the thing.
 2. No one but admins can read a report. The reported person cannot find out who reported or that a report exists; an admin cannot see or close one about themselves.
 3. A second open report on the same thing and an eleventh in a day are refused, in plain words.
 4. Suspending removes the member from search, lists, mentoring and events, cancels what is coming and tells the other people. The suspended member reads the reason and can reach nothing else of other members', also when calling the database directly.
