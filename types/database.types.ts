@@ -1386,6 +1386,7 @@ export type Database = {
           total: number
         }[]
       }
+      delete_my_account: { Args: { p_password: string }; Returns: string }
       send_report: {
         Args: {
           p_kind: Database["public"]["Enums"]["report_kind"]

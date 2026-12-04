@@ -263,6 +263,9 @@ async function Profile({
             </Link>
           </Card>
         </ul>
+        <p className="border-t border-border pt-6 text-sm">
+          <Link href="/profile/delete">Delete your account</Link>
+        </p>
       </div>
     </div>
   );

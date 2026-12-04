@@ -47,6 +47,9 @@ export function ReportForm({
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="targetId" value={targetId} />
       {state.message ? <Alert tone="danger">{state.message}</Alert> : null}
+      <p className="text-muted">
+        Not sure? <Link href="/rules">Read the rules</Link>.
+      </p>
       <fieldset aria-describedby={reasonError ? `${id}-why-error` : undefined}>
         <legend className="mb-2 text-sm font-bold">What is wrong?</legend>
         <div className="grid gap-3 sm:grid-cols-2">

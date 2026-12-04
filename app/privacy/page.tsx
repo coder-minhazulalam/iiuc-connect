@@ -125,7 +125,11 @@ export default function PrivacyPage() {
             <li>Change who sees your profile on <Link href="/profile">your profile</Link>.</li>
             <li>Withdraw a verification request, an application, or cancel a session before it happens.</li>
             <li>Stop showing up under Network by choosing &quot;Only me&quot;.</li>
-            <li>There is no self-service account deletion yet.</li>
+            <li>
+              <Link href="/profile/delete">Delete your account</Link>. It goes at once, and your files within two days.
+              The log of verification decisions, events you organised and reports you sent stay without your name. A
+              suspended member has to ask an admin.
+            </li>
           </ul>
         </Reveal>
       </div>

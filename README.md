@@ -120,6 +120,7 @@ where id = (select id from auth.users where email = 'admin@example.com');
 
 ### Known gaps
 
+- **Deleting an account** is at `/profile/delete`. The database checks the password (5 wrong ones an hour), cancels what is coming and refuses the last admin and suspended members (D-067).
 - **Files outlive a deleted account by up to two days.** The daily job removes them (see "Deleting old files").
 - **Institutional email method** is not open. It needs the IIUC email domain and a working mailer.
 - **One file per claim** in the form (the database allows three).

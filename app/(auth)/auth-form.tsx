@@ -166,6 +166,12 @@ export function AuthForm({ mode, next, notice }: AuthFormProps) {
           ) : null}
         </div>
 
+        {isSignUp ? (
+          <p className="text-sm text-muted">
+            By creating an account you agree to <Link href="/rules">the rules</Link>.
+          </p>
+        ) : null}
+
         <button
           type="submit"
           disabled={pending}

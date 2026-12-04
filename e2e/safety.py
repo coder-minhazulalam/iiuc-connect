@@ -1,4 +1,4 @@
-"""Reports, closing a job, suspending a member and lifting it (D-064, tasks A4, A5, A7, A8), on a phone.
+"""Reports, closing a job, suspending, lifting, deleting an account and the rules (D-064, tasks A4 to A11), on a phone.
 
 It changes what people are, so it runs against a throwaway database and not the hosted one:
 .github/workflows/browser.yml starts one, fills it with e2e/ci_seed.sql and runs this.
@@ -80,6 +80,17 @@ def report(page, reason, note=""):
     page.get_by_label(reason).check()
     page.get_by_label("What happened").fill(note)
     page.get_by_role("button", name="Send report").click()
+
+
+def delete(page, password, says):
+    """Sends the delete form and waits for the answer."""
+    page.get_by_label("Your password").fill(password)
+    page.get_by_role("button", name="Delete my account").click()
+    page.wait_for_timeout(300)
+    page.get_by_role("button", name="Delete my account").wait_for(timeout=30000)  # not "Deleting…" any more
+    error = page.locator("p[id$='-password-error']", has_text=says)
+    error.wait_for(timeout=30000)
+    return error.count() == 1
 
 
 def sent(page):
@@ -277,6 +288,68 @@ with sync_playwright() as p:
     check("what they wrote while suspended was not saved", "Written while suspended" not in text(graduate))
     goto(student, member(2))
     check("their page and times are back", "Check Graduate" in text(student) and "Request this time" in text(student))
+
+    # 7. The rules
+    visitor = browser.new_context(viewport={"width": 375, "height": 812}, is_mobile=True).new_page()
+    visitor.on("pageerror", lambda e: errors.append(str(e)))
+    goto(visitor, "/sign-up")
+    audit(visitor, "sign-up")
+    visitor.get_by_role("link", name="the rules").click()
+    visitor.get_by_role("heading", level=1, name="The rules").wait_for(timeout=30000)
+    check("a visitor opens the rules from sign-up", "/rules" in visitor.url and "Be who you say you are" in text(visitor))
+    visitor.mouse.wheel(0, 4000)
+    audit(visitor, "rules")
+    check("the footer links to them", visitor.locator("footer").get_by_role("link", name="Rules").get_attribute("href") == "/rules")
+    goto(student, "/report/member/" + member(2)[9:])
+    check("so does the report form", student.get_by_role("link", name="Read the rules").get_attribute("href") == "/rules")
+
+    # 8. Deleting an account
+    goto(visitor, "/profile/delete")
+    check("a visitor is asked to sign in first", "/sign-in" in visitor.url, visitor.url)
+    goto(adm, "/profile/delete")
+    check("the only admin cannot go", delete(adm, PASSWORD, "You are the only admin"))
+
+    goto(student, member(2))
+    student.locator("summary, button", has_text="Request this time").first.click()
+    student.wait_for_timeout(800)
+    student.locator('[name="goal"]:visible').first.fill("A goal for a browser check")
+    student.locator('[name="question1"]:visible').first.fill("A question?")
+    student.locator("form:visible", has=student.locator('[name="goal"]')).first.locator('button[type="submit"]').click()
+    student.wait_for_timeout(4000)
+    check("the student has asked the graduate for a time", "Waiting" in text_of(student, "/sessions") or "waiting" in text(student), text(student)[:300])
+    before = text_of(graduate, "/notifications").count("cancelled")
+
+    goto(student, "/profile")
+    student.get_by_role("link", name="Delete your account").click()
+    student.get_by_role("heading", level=1, name="Delete your account").wait_for(timeout=30000)
+    check("the page says what goes and what stays", "What goes" in text(student) and "What stays" in text(student))
+    check("a wrong password deletes nothing", delete(student, "not the password", "That is not your password"))
+    audit(student, "delete-form")
+    check("the password is not kept in the form", student.get_by_label("Your password").input_value() == "")
+    student.get_by_label("Your password").fill(PASSWORD)
+    student.get_by_role("button", name="Delete my account").click()
+    student.wait_for_url(re.compile("notice=deleted"), timeout=30000)
+    student.get_by_text("Your account is deleted.").wait_for(timeout=30000)
+    check("the right one deletes it and says so", "/sign-in" in student.url)
+    audit(student, "deleted")
+    check("they are signed out", not [c for c in student.context.cookies() if c["name"].startswith("sb-")])
+    goto(student, "/dashboard")
+    check("and every page asks to sign in", "/sign-in" in student.url, student.url)
+    form = student.locator("main form:visible").first
+    form.locator('input[type="email"]').fill("tmp-forms-3@example.com")
+    form.locator('input[name="password"]').fill(PASSWORD)
+    form.locator('button[type="submit"]').click()
+    student.locator("p[role=alert]").first.wait_for(timeout=30000)
+    check("the old email and password open nothing", "/sign-in" in student.url)
+    check("the graduate is told that the request is cancelled", text_of(graduate, "/notifications").count("cancelled") == before + 1)
+    check("the report they sent stays without their name", "Check Student" not in text_of(adm, "/admin/reports") and "False identity" in text(adm))
+
+    goto(graduate, "/profile/delete")
+    for n in range(5):
+        check(f"wrong password {n + 1}", delete(graduate, f"wrong {n}", "That is not your password"))
+        graduate.wait_for_timeout(1500)
+    check("after five, the right one is refused too", delete(graduate, PASSWORD, "Too many wrong passwords"))
+    check("and the account is still there", "Check Graduate" in text_of(graduate, "/profile"))
 
     check("no page errors", not errors, "; ".join(errors)[:300])
     browser.close()
