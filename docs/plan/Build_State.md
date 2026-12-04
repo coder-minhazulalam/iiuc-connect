@@ -30,7 +30,7 @@ The testing kit is ready (T1.1, T1.2, D-069): five cards, about 40 minutes, one 
 
 The real site (separate database, switch, invitations; B9 to B15) waits until the thesis is defended and is not part of the report (D-071).
 
-The bibliography is checked (D7): use only `docs/plan/Bibliography.md`. **For the authors:** open every source before citing it, and get the Labour Force Survey 2024 from bbs.gov.bd.
+The bibliography is checked (D7): use only `docs/plan/Bibliography.md`. **For the authors:** open every source before citing it. The Labour Force Survey 2024 has been read; its figures, with tables and pages, are in section 2 there.
 
 **What is done and what is next is kept in `docs/plan/Tasks.md` (D-064).** This file records the state in words; "Next up" below is history.
 
