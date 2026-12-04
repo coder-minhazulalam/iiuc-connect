@@ -134,7 +134,7 @@ where id = (select id from auth.users where email = 'admin@example.com');
 | `/members/[id]` | Verified members | One member's profile |
 
 - **Search** matches every word you type against name, headline, job, company, city, industry, department, batch and skills (case-insensitive, any part of a word). Filter by students or graduates. It runs on one `search_text` column kept up to date by a database trigger and indexed with `pg_trgm`; at 20,000 profiles a two-word search uses the index and takes about a millisecond.
-- **Who can find you** (each member chooses): *Verified IIUC members* (the default), *Everyone* (public), or *Only me*. The *Everyone* setting means visitors who are not signed in can read the profile through the database API, so the form says so in plain words. There is no public profile page yet.
+- **Who can find you** (each member chooses): *Verified IIUC members* (the default) or *Only me*. Visitors who are not signed in, and members who are not verified, can read no one else's profile, also not through the API (D-064).
 - **What an admin approved cannot be edited**: department, batch and graduation year have no member write access, and a verified member's name is locked (the database enforces both). Contact details (`profile_private`) never appear in the directory.
 - The LinkedIn address must be on `linkedin.com` over https. The database refuses anything else, and the member page re-checks it before showing a link.
 - The optional GitHub address must be on `github.com` (or `www.github.com`) over https; the optional portfolio address may be on any host over https. Neither may carry credentials in the host (`https://github.com@evil.example/` is refused), and the member page re-checks both before showing a link (D-025).

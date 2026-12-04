@@ -13,7 +13,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { memberLine } from "@/lib/directory/format";
 import { sectionLabel } from "@/lib/groups/section";
-import { VISIBILITY_LABELS } from "@/lib/profile/schema";
+import { VISIBILITY_LABELS, visibilityOf } from "@/lib/profile/schema";
 import { profileStrength } from "@/lib/profile/strength";
 import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
@@ -79,7 +79,7 @@ async function Profile({
             linkedinUrl: profile.linkedin_url ?? "",
             portfolioUrl: profile.portfolio_url ?? "",
             githubUrl: profile.github_url ?? "",
-            visibility: profile.visibility,
+            visibility: visibilityOf(profile.visibility),
           }}
         />
       </div>
@@ -91,7 +91,7 @@ async function Profile({
   const missing = details.filter((d) => !d.value);
   const ratio = filled.length / details.length;
   const graduate = profile.affiliation === "alumni";
-  const visibility = VISIBILITY_LABELS[profile.visibility];
+  const visibility = VISIBILITY_LABELS[visibilityOf(profile.visibility)];
   const { data: groups, error: groupsError } = verified
     ? await supabase.rpc("my_groups").maybeSingle()
     : { data: null, error: null };

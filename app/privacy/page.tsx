@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const summary: { icon: IconName; title: string; body: string }[] = [
   { icon: "shield-check", title: "Private by default", body: "Your student ID and verification documents are visible only to you and admins." },
-  { icon: "user", title: "You choose who sees your profile", body: "Verified IIUC members, everyone, or only you." },
+  { icon: "user", title: "You choose who sees your profile", body: "Verified IIUC members, or only you. Never visitors." },
   { icon: "link", title: "No ads, no trackers", body: "One cookie keeps you signed in. We do not use advertising or analytics scripts." },
   { icon: "info", title: "A student project", body: "This page is a plain summary, not a legal policy." },
 ];
@@ -34,7 +34,7 @@ const seen = [
   ["Your section", "You and admins. Sections are separate for men and women, so it is kept off your profile and out of search. Others in your section will know you are in it when you take part in its group."],
   ["The student list", "Admins only."],
   ["Verification documents", "You and admins."],
-  ["Profile details", "Whoever your visibility setting allows: verified IIUC members, everyone including visitors who are not signed in, or only you."],
+  ["Profile details", "Whoever your visibility setting allows: verified IIUC members, or only you. Visitors who are not signed in see no profiles."],
   ["A job application and its message", "You, the person who posted the job, and admins. The poster can open your profile."],
   ["A CV", "You and the person who posted the job. Admins cannot open it."],
   ["Session requests and feedback", "You, the other person in the session, and admins."],

@@ -111,8 +111,8 @@ export const faqGroups: FaqGroup[] = [
         q: "Who can see my profile?",
         a: (
           <p>
-            You choose: verified IIUC members only, everyone (even visitors who are not signed in, who can then read
-            your name, headline and work details), or only you. Change it any time on your{" "}
+            You choose: verified IIUC members, or only you. Visitors who are not signed in see no profiles. Change it any
+            time on your{" "}
             <Link href="/profile">profile</Link>.
           </p>
         ),
