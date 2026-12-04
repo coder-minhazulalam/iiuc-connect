@@ -243,3 +243,92 @@ Crossref 10.1145/321796.321811: The String-to-String Correction Problem | Robert
 
 Opened at their own address: B1 to B6, A1, A3, A4, A6, R4, T1 and the official documents (HTTP 200). B5 is the World Bank's PDF: page 36, 'Tertiary educated unemployed youth as a share of the total unemployed rose significantly from 9.7 percent in 2013 to 27.8 percent in 2022'.
 Not opened: bbs.gov.bd (its certificate cannot be verified), so the Labour Force Survey 2024 was not read. Full texts behind a paywall.
+
+SECOND ROUND, same day: papers from Perplexity's answers (V, D and W in Bibliography.md)
+
+[ROSNER] ['Verbal Venting in the Social Web: Effects of Anonymity and Group Norms on Aggressive Language Use in Online Comments']
+   AUTH ['Leonie Rösner', 'Nicole C. Krämer']
+   IN ['Social Media + Society'] vol 2 no 3 pp 2056305116664220 | [[2016, 7]] print [[2016, 7]] | SAGE Publications | 10.1177/2056305116664220 | journal-article
+   retracted False
+[EDGERLY] ['The Blue Check of Credibility: Does Account Verification Matter When Evaluating News on Twitter?']
+   AUTH ['Stephanie Edgerly', 'Emily K. Vraga']
+   IN ['Cyberpsychology, Behavior, and Social Networking'] vol 22 no 4 pp 283-287 | [[2019, 4, 5]] print [[2019, 4, 5]] | SAGE Publications | 10.1089/cyber.2018.0475 | journal-article
+   retracted False
+[GEELS] ['Virtual lab coats: The effects of verified source information on social media post credibility']
+   AUTH ['Jorrit Geels', 'Paul Graßl', 'Hanna Schraffenberger', 'Martin Tanis', 'Mariska Kleemans']
+   IN ['PLOS ONE'] vol 19 no 5 pp e0302323 | [[2024, 5, 29]] print None | Public Library of Science (PLoS) | 10.1371/journal.pone.0302323 | journal-article
+   retracted False
+[ZAKI] ['Dissecting Web Latency in Ghana']
+   AUTH ['Yasir Zaki', 'Jay Chen', 'Thomas Pötsch', 'Talal Ahmad', 'Lakshminarayanan Subramanian']
+   IN ['Proceedings of the 2014 Conference on Internet Measurement Conference'] vol None no None pp 241-248 | [[2014, 11, 5]] print [[2014, 11, 5]] | ACM | 10.1145/2663716.2663748 | proceedings-article
+   retracted False
+[SLIMWEB] ['To Block or Not to Block: Accelerating Mobile Web Pages On-The-Fly Through JavaScript Classification']
+   AUTH ['Moumena Chaqfeh', 'Muhammad Haseeb', 'Waleed Hashmi', 'Patrick Inshuti', 'Manesha Ramesh', 'Matteo Varvello', 'Lakshminarayanan Subramanian', 'Fareed Zaffar', 'Yasir Zaki']
+   IN ['International Conference on Information &amp; Communication Technologies and Development 2022'] vol None no None pp 1-12 | [[2022, 6, 27]] print [[2022, 6, 27]] | ACM | 10.1145/3572334.3572397 | proceedings-article
+   retracted False
+[MAML] ['MAML: Towards a Faster Web in Developing Regions']
+   AUTH ['Ayush Pandey', 'Matteo Varvello', 'Syed Ishtiaque Ahmed', 'Shurui Zhou', 'Lakshmi Subramanian', 'Yasir Zaki']
+   IN ['Proceedings of the ACM on Web Conference 2025'] vol None no None pp 727-739 | [[2025, 4, 22]] print [[2025, 4, 22]] | ACM | 10.1145/3696410.3714584 | proceedings-article
+   retracted False
+[BHUIYAN] ['Digital Disparities: A Comparative Web Measurement Study Across Economic Boundaries']
+   AUTH ['Masudul Hasan Masud Bhuiyan', 'Matteo Varvello', 'Cristian-Alexandru Staicu', 'Yasir Zaki']
+   IN ['Proceedings of the ACM on Web Conference 2025'] vol None no None pp 1889-1900 | [[2025, 4, 22]] print [[2025, 4, 22]] | ACM | 10.1145/3696410.3714647 | proceedings-article
+   retracted False
+[OPTSEC] ['Optimal security-aware query processing']
+   AUTH ['Marco Guarnieri', 'David Basin']
+   IN ['Proceedings of the VLDB Endowment'] vol 7 no 12 pp 1307-1318 | [[2014, 8]] print [[2014, 8]] | Association for Computing Machinery (ACM) | 10.14778/2732977.2733003 | journal-article
+   retracted False
+[MOORE] ['Deliberation and Identity Rules: The Effect of Anonymity, Pseudonyms and Real-Name Requirements on the Cognitive Complexity of Online News Comments']
+   AUTH ['Alfred Moore', 'Rolf Fredheim', 'Dominik Wyss', 'Simon Beste']
+   IN ['Political Studies'] vol 69 no 1 pp 45-65 | [[2020, 4, 13]] print [[2021, 2]] | SAGE Publications | 10.1177/0032321719891385 | journal-article
+   retracted False
+###### VAIDYA
+[VAIDYA] ['Does Being Verified Make You More Credible?'] ["Account Verification's Effect on Tweet Credibility"]
+   AUTH ['Tavish Vaidya', 'Daniel Votipka', 'Michelle L. Mazurek', 'Micah Sherr']
+   IN ['Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems'] vol None no None pp 1-13 | [[2019, 5, 2]] print [[2019, 5, 2]] | ACM | 10.1145/3290605.3300755 | proceedings-article
+   retracted False
+[VAIDYA] ['Does being wealthy make you more charitable?']
+   AUTH ['Ashley Whillans']
+   IN None vol None no None pp None | [[2016, 12, 21]] print None | The Conversation Media Group Ltd | 10.64628/aai.tngye6px9 | posted-content
+###### BADGES
+[BADGES] ['Mixed Messages: An Examination of Reviewer Badges and Consumer Trust with Online Review Platforms']
+   AUTH ['Washington State University', 'Long The Nguyen', 'Traci J. Hess', 'University of Massachusetts Amherst', 'Zachary J. Sheffler', 'University of Massachusetts Amherst', 'Ying Liu', 'University of Massachusetts Amherst']
+   IN ['AIS Transactions on Human-Computer Interaction'] vol 16 no 2 pp 237-271 | [[2024, 6, 30]] print None | Association for Information Systems | 10.17705/1thci.00206 | journal-article
+   retracted False
+[BADGES] ['Individual Badges and Specific Messages in Multicomponent Pheromones of Bees']
+   AUTH ['Abraham Hefetz']
+   IN ['Entomologia Generalis'] vol 15 no 2 pp 103-113 | [[1990, 6, 1]] print [[1990, 6, 1]] | Schweizerbart | 10.1127/entom.gen/15/1990/103 | journal-article
+###### RIZVI
+[RIZVI] ['Extending query rewriting techniques for fine-grained access control']
+   AUTH ['Shariq Rizvi', 'Alberto Mendelzon', 'S. Sudarshan', 'Prasan Roy']
+   IN ['Proceedings of the 2004 ACM SIGMOD international conference on Management of data'] vol None no None pp 551-562 | [[2004, 6, 13]] print [[2004, 6, 13]] | ACM | 10.1145/1007568.1007631 | proceedings-article
+   retracted False
+[RIZVI] ['Fine-Grained Mandatory Query Access Control Model and Its Efficient Realization for Spatial Vector Data'] ['Fine-Grained Mandatory Query Access Control Model and Its Efficient Realization for Spatial Vector Data']
+   AUTH ['Yan ZHANG', 'Chi CHEN', 'Deng-Guo FENG']
+   IN ['Journal of Software'] vol 22 no 8 pp 1872-1883 | [[2011, 9, 9]] print [[2011, 9, 9]] | China Science Publishing & Media Ltd. | 10.3724/sp.j.1001.2011.03868 | journal-article
+###### KABRA
+[KABRA] ['Redundancy and information leakage in fine-grained access control']
+   AUTH ['Govind Kabra', 'Ravishankar Ramamurthy', 'S. Sudarshan']
+   IN ['Proceedings of the 2006 ACM SIGMOD international conference on Management of data'] vol None no None pp 133-144 | [[2006, 6, 27]] print [[2006, 6, 27]] | ACM | 10.1145/1142473.1142489 | proceedings-article
+   retracted False
+[KABRA] ['Restricting data-leakage using fine-grained access control on OSN objects']
+   AUTH ['Nemi Chandra Rathore', 'Somanath Tripathy']
+   IN ['International Journal of Information Security'] vol 22 no 1 pp 93-106 | [[2022, 11, 1]] print [[2023, 2]] | Springer Science and Business Media LLC | 10.1007/s10207-022-00629-z | journal-article
+###### DASARI
+[DASARI] ['Impact of Device Performance on Mobile Internet QoE']
+   AUTH ['Mallesham Dasari', 'Santiago Vargas', 'Arani Bhattacharya', 'Aruna Balasubramanian', 'Samir R. Das', 'Michael Ferdman']
+   IN ['Proceedings of the Internet Measurement Conference 2018'] vol None no None pp 1-7 | [[2018, 10, 31]] print [[2018, 10, 31]] | ACM | 10.1145/3278532.3278533 | proceedings-article
+   retracted False
+[DASARI] ['QoE-Aware Device-to-Device Multimedia Communications']
+   AUTH ['Liang ZHOU']
+   IN ['Proceedings of the 8th International Conference on Mobile Multimedia Communications'] vol None no None pp None | [[2015]] print [[2015]] | ACM | 10.4108/icst.mobimedia.2015.259031 | proceedings-article
+###### TDP
+[TDP] ['Row-Level Permissioning and Fine-Grained Access Control']
+   AUTH ['Jessica Megan Larson']
+   IN ['Snowflake Access Control'] vol None no None pp 147-170 | [[2022]] print [[2022]] | Apress | 10.1007/978-1-4842-8038-6_13 | book-chapter
+   retracted False
+[TDP] ['PAbAC: A Privacy Preserving Attribute based Framework for Fine Grained Access Control in Clouds'] ['']
+   AUTH ['Sana Belguith', 'Nesrine Kaaniche', 'Abderrazak Jemai', 'Maryline Laurent', 'Rabah Attia']
+   IN ['Proceedings of the 13th International Joint Conference on e-Business and Telecommunications'] vol None no None pp None | [[2016]] print [[2016]] | SCITEPRESS - Science and Technology Publications | 10.5220/0005968201330146 | proceedings-article
+
+Opened: the PDFs of V1, D1, D3 and D4. D3's pages (1445-1462) are from the USENIX page; none are given there for D4. D2's PDF opened but its text could not be read.
