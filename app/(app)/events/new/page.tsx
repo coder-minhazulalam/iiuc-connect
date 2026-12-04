@@ -54,6 +54,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/events/new">, "search
       </div>
     );
   }
+  if (me.data.verification_status === "suspended") redirect("/verify");
   if (!isVerified(me.data.verification_status)) {
     return (
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">

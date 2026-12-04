@@ -1,0 +1,26 @@
+Suspending a member: screens (Tasks A4 and A5, D-064, D-065), checks, 4 December 2026
+On branch sprint-safety. NOT on main, and NOT on the hosted database until A13.
+
+CODE
+  npm run lint, npm run typecheck, npm run build   clean
+  npm test   30 files, 418 tests, all passed (7 new; the new ones were seen failing first)
+
+DATABASE
+  Three checks added to 019: nothing a member can read names the admin who suspended them. CI run 47301448254
+  failed on exactly these three; after the change, run 47302137209: 18 files, 751 tests, all passed.
+
+BROWSER (e2e/safety.py in .github/workflows/browser.yml: a throwaway database with this branch's migrations and
+four made-up people, a production build, Chromium at 375 px)
+  Run 47302137198: 52 checks, 0 failed. Suspend with too short and with a good reason, a second admin with an old
+  page, the list and the number on Home, 11 pages that all lead to the reason, a profile form left open, signing in
+  again, what the other member sees, lifting, both steps in the record; axe and width on 6 screens.
+  First run (47301448353): 2 of 52 failed, both faults of the script. It measured contrast while the page was fading
+  in, and it took an old notice on Home for the suspended state. It now waits, and looks for the greeting.
+  Screenshots looked at: the suspend form with its error, the admin's view of a suspended member, the suspended
+  screen, the list.
+
+NOT TESTED
+  The hosted database and the live site. A real phone. Wider screens. The email about a suspension. The wording shown
+  when no contact address is set (the script sets one).
+  A local database on the author's computer was tried and given up: Docker Desktop did not start, and only 1.6 GB of
+  memory was free.

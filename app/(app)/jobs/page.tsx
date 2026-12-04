@@ -98,6 +98,7 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
     if (result.error) console.error(`jobs page: ${name} failed:`, result.error.code);
   }
 
+  if (me.data?.verification_status === "suspended") redirect("/verify");
   const verified = !!me.data && isVerified(me.data.verification_status);
   const canPost =
     me.data?.affiliation === "alumni" &&

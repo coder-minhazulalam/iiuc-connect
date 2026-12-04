@@ -427,3 +427,45 @@ A review of the whole plan found that several flows stopped halfway, so this cam
 ## 2026-12-04 — Old files are really deleted (D-063)
 
 The deletion of ID documents had been written and unit-tested on 22 November and had never run, because two settings were missing on the host. Passing tests hid that. Moving it beside the email sender removed the settings. The first version of the new job could still fail silently, since the database only queues the call and records "succeeded"; the review caught it, so the function now reports back and admins are warned. The first real run was kept to three test files. Evidence: `docs/evidence/2026-12-04_purge_checks.txt`.
+
+## 2026-12-04 — One list of work, and the first three tasks of phase A (D-064)
+
+The plans of the day were cut to one list, `docs/plan/Tasks.md`, with small tasks that each name their proof. Built from it on a branch: no more public profiles (A1, A2) and suspending a member in the database (A3). The design said that a new status would be enough, because every rule asks for a verified one. Reading the rules showed that it was not: those that ask only "is it yours?" would have let a suspended graduate read applicants' CVs, open a job again, or change the name that had been checked. One more policy on each of those tables closes them. The browser check for the privacy texts first failed because it did not read closed answers, which had also let another check pass without looking.
+
+## 2026-12-04 — Suspension on the screens (A4, A5, D-065)
+
+An admin suspends and lifts on the member's page, and a suspended member is sent to one screen with the reason. Writing the privacy text found a fault: it promised that a member is not told which admin it was, while two records they could read through the database held the admin's id. Three checks were added and seen failing before the migration was changed. The screens needed the new migration, which must not reach the hosted database yet, so the browser script now runs on GitHub against a throwaway database.
+
+## 2026-12-04 — Reports, and closing a job (A6 to A8, D-066)
+
+The tests for the database were written first and the migration passed them on its first run. Two gaps in the design showed while writing the tests: a poster could have opened a closed job again, and could have changed or deleted it before an admin read the report. A closed job now stays closed, and a report keeps a copy of the text. The four admin forms (suspend, lift, close a job, close a report) are now one form and one server function. The browser run failed once, through two faults of the script.
+
+## 2026-12-04 — Deleting an account, and the rules (A9 to A11, D-067)
+
+The tests were written first; the migration and the new browser steps both passed on their first run. One detail decided the shape of the function: a wrong password has to be an answer and not an error, because an error undoes everything in the transaction, also the count of tries. Earlier work paid off, since events, seats and the logs already knew what to do when an account goes. Still open is whether the sign-in provider asks for the old password before it sets a new one; if it does not, an open session could get round the password check.
+
+## 2026-12-04 — Phase A checked as a whole (A12, D-068)
+
+A reviewer that had not built the code found one blocking fault: suspending someone with an open claim let them read which admin it was. It also asked whether a wrong password could be tried without being counted. That was not proven, but it was possible in principle, so the function was split in two. A second agent then attacked the running app with its own script and found no fault. Its first run was mostly empty, because its made-up jobs broke a rule on text length; a check that passes on missing data proves nothing. Running all the older browser scripts took longest. Five of them stopped, none because of a fault in the app: four had wording from before the forms changed, and one demo file had an error. Evidence: `docs/evidence/2026-12-04_phase_a_checks.txt`.
+
+## 2026-12-04 — Phase A released (A13)
+
+The database went first, because the old site runs on the new database but not the other way round. The stored migrations were compared with the tested files by checksum, since they are sent as text. Reporting, suspending and lifting were then tried on the hosted database in a transaction that undoes itself, so no made-up report stayed behind. The release went out without a contact address for suspended members, which only the owner can choose. Evidence: `docs/evidence/2026-12-04_phase_a_release.txt`.
+
+## 2026-12-04 — The testing kit rehearsed and shortened (T1.1, T1.2, D-069, D-070)
+
+The kit had been written in November and never walked. Two cards could not be done at all, and nothing in the repository made the accounts it asked for. A script now does every card as a student and as a graduate, with the observer's part in between. It also showed that a graduate needs a meeting link to accept, so the card gives one. Faults of the site that people may or may not notice are listed in the kit and left alone until the first test.
+
+Mistake, ours: eight old test accounts were still on the live site's database, seven with passwords that are written in this public repository. A note from 3 December already said to disable them, and nobody did. They are locked now. A note is not a task: this one should have gone on the list on the same day. Evidence: `docs/evidence/2026-12-04_testing_kit_checks.txt`.
+
+## 2026-12-04 — The bibliography checked (D7)
+
+The list of the first plan called itself "confirmed". All 35 sources exist, but 14 had a wrong author, title, journal or DOI, and 14 do not fit what was built. One source had been cited for the opposite of what it found. The worst was a figure: the 27.8% in the problem statement is the share of unemployed people who are educated youth, and the plan and the proposal both called it an unemployment rate. Some press reports mix up these figures too, so only the World Bank's own report settled it. The statistics bureau's site has a faulty certificate, so the Labour Force Survey 2024 was not read; a person has to open it. Lesson: a reference that exists is not yet a reference that is right. Evidence: `docs/evidence/2026-12-04_bibliography_registry.txt`.
+
+Later the same day the owner ran four prompts in Perplexity and 14 papers were added, for identity checks, rules in the database and slow phones. All the papers it listed exist. It left out some of the best for want of a DOI, which the registry had. The studies on verified marks mostly found no effect, so the report may claim that the check controls who gets in, not that the mark creates trust.
+
+The Labour Force Survey 2024 was found and read. The bureau's page is empty in Bangla and lists the report only in English, so the link first given to the owner was useless; it should have been opened before it was sent. The report is a scan, so its tables were read as pictures. 13.5% and 885,000 are right, "nearly three times the national average" is not (about 3.7 times), and the press's two national rates come from two definitions.
+
+## 2026-12-05 — Ten more answers checked
+
+Ten Perplexity answers were checked and 33 sources added. Three things the plan took for granted were wrong. IIUC already has an alumni site with a directory. AANSU Global, for North South University, already checks its members and lets them choose who sees their profile. And contacts are not simply good: in Bangladesh jobs found through them went with lower pay. One paper describes nearly the same short mentoring as ours, with engineering students; its difficulty was keeping them active. The plan's 20 search queries may be too few.

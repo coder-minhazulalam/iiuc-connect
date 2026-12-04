@@ -83,7 +83,7 @@ describe("profileSchema", () => {
 
   it("treats fields missing from the form (null) as blank", () => {
     const parsed = profileSchema.parse({
-      visibility: "public",
+      visibility: "iiuc_community",
       headline: null,
       skills: null,
       linkedinUrl: null,
@@ -196,6 +196,10 @@ describe("profileSchema", () => {
     const parsed = profileSchema.parse({ ...base, portfolioUrl: "  ", githubUrl: "" });
     expect(parsed.portfolio_url).toBeNull();
     expect(parsed.github_url).toBeNull();
+  });
+
+  it("no longer takes the option that showed a profile to visitors", () => {
+    expect(profileSchema.safeParse({ ...base, visibility: "public" }).success).toBe(false);
   });
 
   it("rejects an unknown visibility", () => {

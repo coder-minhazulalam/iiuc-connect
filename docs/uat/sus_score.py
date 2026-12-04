@@ -3,8 +3,7 @@
     python docs/uat/sus_score.py docs/uat/results.csv
     python docs/uat/sus_score.py --selftest
 
-E1 and E2 are the events tasks, done by everyone.
-T1..T3 are the role-specific tasks (students S1..S3, alumni A1..A3).
+Cards 1 to 5 are V, D, T1, E1 and T2. T1 and T2 differ for students and graduates.
 Blank rows (no SUS answers) are skipped.
 """
 import csv
@@ -49,7 +48,7 @@ def report(path):
     print(f"SUS mean {statistics.mean(scores):.1f}, median {statistics.median(scores):.1f}, "
           f"range {min(scores):.1f} to {max(scores):.1f}")
     print("\ntask   n  done alone  done with hint  failed  median seconds")
-    for t in ("V", "D", "P", "E1", "E2", "T1", "T2", "T3"):
+    for t in ("V", "D", "T1", "E1", "T2"):
         sc = [s for s in (num(r, f"{t}_score") for r in rows) if s is not None]
         secs = [s for s in (num(r, f"{t}_sec") for r in rows) if s is not None]
         if not sc:
@@ -59,9 +58,9 @@ def report(path):
     typo = [r["D_typo"].strip().upper() for r in rows if (r.get("D_typo") or "").strip()]
     if typo:
         print(f"\nsearch typed with a typo: {typo.count('Y')} of {len(typo)}")
-    knew = [r["E2_knew_waiting"].strip().upper() for r in rows if (r.get("E2_knew_waiting") or "").strip()]
-    if knew:
-        print(f"knew their event waits for approval: {knew.count('Y')} of {len(knew)}")
+    found = [(r.get("D_typo_found") or "").strip().upper() for r in rows if (r.get("D_typo") or "").strip().upper() == "Y"]
+    if found:
+        print(f"found someone despite the typo: {found.count('Y')} of {len(found)}")
 
 
 if __name__ == "__main__":

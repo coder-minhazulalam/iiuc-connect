@@ -1,0 +1,30 @@
+Deleting your own account, and the rules page (Tasks A9 to A11, D-064, D-067), checks, 4 December 2026
+On branch sprint-safety. NOT on main, and NOT on the hosted database until A13.
+
+CODE
+  npm run lint, npm run typecheck, npm run build (in CI)   clean
+  npm test   32 files, 426 tests, all passed
+
+DATABASE (supabase/tests/021_delete_account.test.sql, 51 checks)
+  CI run 47328890059, without the migration: failed, "relation private.deletion_attempts does not exist".
+  CI run 47329115309, with it: 20 files, 859 tests, all passed. CI run 47329673285, on the final code: passed.
+  Hosted database, read only: passwords are bcrypt, which the function checks; its owner may delete accounts; the
+  sign-in provider's own log table, which can hold addresses, is empty.
+
+BROWSER (e2e/safety.py in .github/workflows/browser.yml: a throwaway database with this branch's migrations and
+four made-up people, a production build, Chromium at 375 px)
+  Run 47329673170: 123 checks, 0 failed (30 new), on the first run. The rules are opened from sign-up, and linked from
+  the footer and the report form. The only admin is refused. A wrong password deletes nothing and is not kept in the
+  form. The right one deletes the account, clears the sign-in cookies and says so; the old email and password open
+  nothing; the graduate is told that the request is cancelled; the report they sent has no name. After five wrong
+  passwords the right one is refused too.
+  Screenshots looked at: sign-up, rules, the delete form with its error, the sign-in page afterwards.
+
+NOT TESTED
+  The hosted database and the live site. A real phone and wider screens. The last two admins deleting at the same
+  moment, and tries sent at the same moment (the locks are there; pgTAP has one connection). The files really going
+  in the nightly job (the test shows that the job finds them). The emails. Resetting a password while signed in.
+
+LIMITATION
+  The password protects only as far as the sign-in provider asks for the old one before setting a new one. Whether
+  that setting is on in the hosted project was not looked at.

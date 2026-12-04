@@ -18,7 +18,7 @@ Title Page · Declaration of Originality · Supervisor Approval Page · Abstract
 ### Chapter 2: Literature Review
 2.1 Graduate Unemployment in Bangladesh
 2.2 Alumni Engagement Platforms — Global Survey
-2.3 Existing Solutions in Bangladesh (DUNITE, Facebook groups)
+2.3 Existing Solutions in Bangladesh (IIUC's own alumni site, AANSU Global, DUNITE, DUDSAA, Facebook groups; see `Bibliography.md`, "Platforms seen")
 2.4 Identity Verification and Trust in Online Communities *(added)*
 2.5 Mentorship Platforms *(added)*
 2.6 People Search and Database-Level Authorization *(added)*
@@ -70,7 +70,7 @@ Title Page · Declaration of Originality · Supervisor Approval Page · Abstract
 
 ### Chapter 7: Evaluation and Discussion
 7.1 Achievement of Objectives
-7.2 Comparison with DUNITE and Other Systems
+7.2 Comparison with IIUC's Alumni Site, AANSU Global, DUNITE and Other Systems
 7.3 User Feedback (SUS and open responses)
 7.4 Pilot Usage Metrics *(was "Platform Metrics at Launch")*
 7.5 Limitations and Future Work

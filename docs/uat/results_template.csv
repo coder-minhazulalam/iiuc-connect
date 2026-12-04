@@ -1,2 +1,6 @@
-participant,role,device,V_score,V_sec,D_score,D_sec,D_typo,P_score,P_sec,E1_score,E1_sec,E2_score,E2_sec,E2_knew_waiting,T1_score,T1_sec,T2_score,T2_sec,T3_score,T3_sec,sus1,sus2,sus3,sus4,sus5,sus6,sus7,sus8,sus9,sus10,bugs,notes
-P01,student,phone,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+participant,role,device,V_score,V_sec,D_score,D_sec,D_typo,D_typo_found,T1_score,T1_sec,E1_score,E1_sec,T2_score,T2_sec,sus1,sus2,sus3,sus4,sus5,sus6,sus7,sus8,sus9,sus10,bugs,notes
+P01,student,phone,,,,,,,,,,,,,,,,,,,,,,,,
+P02,student,phone,,,,,,,,,,,,,,,,,,,,,,,,
+P03,student,phone,,,,,,,,,,,,,,,,,,,,,,,,
+P04,alumni,phone,,,,,,,,,,,,,,,,,,,,,,,,
+P05,alumni,phone,,,,,,,,,,,,,,,,,,,,,,,,

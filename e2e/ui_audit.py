@@ -46,9 +46,9 @@ ROOT = pathlib.Path(__file__).parent
 SHOTS = ROOT / "shots" / "ui"
 AXE = ROOT.parent / "node_modules" / "axe-core" / "axe.min.js"
 
-PUBLIC = ["/", "/sign-in", "/sign-up", "/forgot-password", "/about", "/help", "/privacy", "/no-such-page"]
+PUBLIC = ["/", "/sign-in", "/sign-up", "/forgot-password", "/about", "/help", "/privacy", "/rules", "/no-such-page"]
 SIGNED_IN = ["/dashboard", "/directory", "/directory?q=python", "/jobs", "/jobs/new", "/sessions",
-             "/notifications", "/profile", "/profile?edit=1", "/verify"]
+             "/notifications", "/profile", "/profile?edit=1", "/profile/delete", "/verify"]
 SIZES = {"375": (375, 812), "768": (768, 1024), "1280": (1280, 800)}
 AXE_SIZES = {"375", "1280"}
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
@@ -57,7 +57,7 @@ args = sys.argv[1:]
 if "--email" in args:  # another seeded account, same password (for example one not yet verified)
     CREDS = (args[args.index("--email") + 1], CREDS[1])
 if "--admin" in args:  # the account has role = 'admin' for this run
-    SIGNED_IN.append("/admin/verifications")
+    SIGNED_IN += ["/admin/verifications", "/admin/events", "/admin/reports", "/admin/suspended"]
 only = None
 if "--routes" in args:
     only = args[args.index("--routes") + 1].split(",")

@@ -7,6 +7,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { checkCv, cvPath } from "@/lib/jobs/cv";
 import type { JobField, JobFormState } from "@/lib/jobs/form-state";
 import { applySchema, decisionSchema, jobSchema } from "@/lib/jobs/schemas";
+import type { NoteFormState } from "@/lib/moderation/note";
+import { runNote } from "@/lib/moderation/run-note";
 import { createClient } from "@/lib/supabase/server";
 
 const idSchema = z.uuid();
@@ -227,4 +229,14 @@ export async function withdrawApplication(formData: FormData) {
     redirect("/jobs?problem=1");
   }
   redirect("/jobs?withdrawn=1");
+}
+
+/** An admin closes someone else's job for good, with a reason the poster reads. */
+export async function takeDownJob(_previous: NoteFormState, formData: FormData) {
+  return runNote(
+    formData,
+    "take down job",
+    (supabase, id, reason) => supabase.rpc("take_down_job", { p_job: id, p_reason: reason }),
+    (id) => `/jobs/${id}?takendown=1`,
+  );
 }

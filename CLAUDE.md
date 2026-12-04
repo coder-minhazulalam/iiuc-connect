@@ -1,10 +1,10 @@
 # IIUC Connect: rules for Claude Code
 
-CSE thesis by Maruf Khan and Md Minhajul Alam (supervisor Jamil As-ad). Pre-defense moved on 3 Dec 2026 to about **early January 2027** (exact date to be confirmed). **No feature freeze**: keep building (D-054). Free tiers only.
+CSE thesis by Maruf Khan and Md Minhajul Alam (supervisor Jamil As-ad). Pre-defense moved on 3 Dec 2026 to about **early January 2027** (exact date to be confirmed). Features stop on 25 December, then only faults, evidence and the report (D-064). Free tiers only.
 
 ## Read first, every session
 
-1. `docs/plan/Build_State.md`: sprint map, what is done, what is blocked.
+1. `docs/plan/Tasks.md`: the one list of work. Take the next task from it, change its status in the same commit as the work, and name the proof. Then `docs/plan/Build_State.md`: the state in words, what is blocked.
 2. `docs/plan/IIUC_Connect_Master_File_v2.md`: scope and priorities. It is the source of truth; do not contradict it silently.
 3. `docs/plan/Decision_Log.md`: thesis Appendix F. Log every significant choice, including deviations from the master file.
 4. `docs/plan/Project_Instructions_v2.md`: the working rules (judgment before obedience, honesty, engineering standards). They apply here too.
@@ -16,7 +16,7 @@ CSE thesis by Maruf Khan and Md Minhajul Alam (supervisor Jamil As-ad). Pre-defe
 - One thing at a time, finished fully: schema, RLS, pgTAP tests, server code, UI, loading/empty/error states.
 - Never say something works unless you ran it and saw the result. Say exactly what is unverified.
 - Evaluate instructions before obeying them. If a better way exists, say so first with the cost of each option.
-- At the end of each session update `Build_State.md`, `Decision_Log.md` and `Dev_Journal.md`, and save evidence in `docs/evidence/`.
+- At the end of each session update `Tasks.md`, `Build_State.md`, `Decision_Log.md` and `Dev_Journal.md`, and save evidence in `docs/evidence/`.
 
 ## Mechanics
 

@@ -12,7 +12,9 @@ import { Icon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { sectionCode } from "@/lib/groups/section";
+import { publicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
+import { formatDay } from "@/lib/ui/format";
 import { DOCUMENT_KIND_LABELS, EVIDENCE_MAX_BYTES } from "@/lib/verification/claim";
 
 import { withdrawClaim } from "./actions";
@@ -28,14 +30,6 @@ export default function VerifyPage({ searchParams }: PageProps<"/verify">) {
     </Suspense>
   );
 }
-
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Asia/Dhaka",
-  });
 
 async function VerifyContent({ searchParams }: Pick<PageProps<"/verify">, "searchParams">) {
   const params = await searchParams;
@@ -62,6 +56,7 @@ async function VerifyContent({ searchParams }: Pick<PageProps<"/verify">, "searc
   if (!profile) {
     return <Alert tone="danger">We could not load your account. Refresh the page to try again.</Alert>;
   }
+  if (profile.verification_status === "suspended") return <Suspended />;
 
   const latest = requests?.[0];
   const sent = latest ? (
@@ -79,7 +74,7 @@ async function VerifyContent({ searchParams }: Pick<PageProps<"/verify">, "searc
       <Item label="Document">
         {latest.verification_documents.map((d) => DOCUMENT_KIND_LABELS[d.kind]).join(", ") || "None attached"}
       </Item>
-      <Item label="Sent on">{formatDate(latest.created_at)}</Item>
+      <Item label="Sent on">{formatDay(latest.created_at)}</Item>
     </dl>
   ) : null;
   const withdraw = (
@@ -327,6 +322,45 @@ async function VerifyContent({ searchParams }: Pick<PageProps<"/verify">, "searc
       );
     }
   }
+}
+
+/** All that a suspended member gets: every other page sends them here. */
+async function Suspended() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_suspension").maybeSingle();
+  if (error) console.error("suspension reason failed:", error.code);
+  const contact = publicEnv.NEXT_PUBLIC_CONTACT_EMAIL;
+  return (
+    <Page
+      title="Your account is suspended"
+      intro={data ? `Since ${formatDay(data.since)}. Other members cannot find you, and you cannot use the site.` : undefined}
+    >
+      {data ? (
+        <div className="flex flex-col gap-1">
+          <h2 className="font-bold">Reason</h2>
+          <p className="break-words whitespace-pre-line">{data.reason}</p>
+        </div>
+      ) : (
+        <Alert tone="danger">We could not load the reason. Refresh the page to try again.</Alert>
+      )}
+      <p className="text-muted">
+        Your open requests, coming sessions and events were cancelled, and your jobs were closed.
+      </p>
+      <div className="flex flex-col gap-1 border-t border-border pt-6">
+        <h2 className="font-bold">Is this a mistake?</h2>
+        <p className="break-words text-muted">
+          {contact ? (
+            <>
+              Write to <a href={`mailto:${contact}`}>{contact}</a> from the address you signed up with.
+            </>
+          ) : (
+            "Speak to one of the people who run IIUC Connect."
+          )}{" "}
+          An admin can lift the suspension.
+        </p>
+      </div>
+    </Page>
+  );
 }
 
 const PROGRESS = ["Send your details", "Admin review", "Verified"] as const;

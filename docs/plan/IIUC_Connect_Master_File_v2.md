@@ -19,7 +19,7 @@ IIUC Connect is a verified alumni and professional networking platform for Inter
 
 ## 3. Problem statement — figures pending source audit
 
-The v1 unemployment figures (13.5%, 885,000, 9.7% → 27.8%) have no matching bibliography entry and disagree with source B1. No figure enters the report until traced to a primary source with a page number.
+The v1 unemployment figures (13.5%, 885,000, 9.7% → 27.8%) had no matching bibliography entry and disagreed with source B1. The first two are now confirmed in the Labour Force Survey 2024 (source B8). No figure enters the report until traced to a primary source with a page number. Audited on 4 December 2026: `Bibliography.md`, section 2, says which figures may be written and how (the 9.7% and 27.8% are a share of the unemployed, not a rate).
 
 ## 4. Scope, in priority order
 
@@ -168,7 +168,7 @@ No "first in Bangladesh" claims.
 
 ## 11. Ethics and law
 
-- The Digital Security Act 2018 cited in v1 is repealed. Cite the current personal data protection law (originating in the Personal Data Protection Ordinance 2025) and the current cyber security law after confirming exact titles.
+- The Digital Security Act 2018 cited in v1 is repealed. Cite the Personal Data Protection Act, 2026 (Act No. 63) and the Cyber Security Act, 2026 (Act No. 81), both of 10 April 2026 (`Bibliography.md`, L1 and L2).
 - Written consent from every UAT participant. Ask the supervisor whether IIUC needs an ethics sign-off.
 - Seed data is fictional. Identity documents: private bucket, admin-only, deleted after 30 days.
 

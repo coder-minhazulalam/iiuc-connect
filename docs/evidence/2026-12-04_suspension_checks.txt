@@ -1,0 +1,25 @@
+Suspending a member, database part (Task A3, D-064): checks, 4 December 2026
+On branch sprint-safety. NOT on main, and NOT on the hosted database until A13. There is no screen for it yet (A4, A5).
+
+DATABASE (20261206110000_suspension_kinds.sql, 20261206110100_suspension.sql; tests in 019_suspension.test.sql)
+  CI with the tests and no migration (run 47298986420): failed at the first call, "suspend_member does not exist".
+    So that run shows the function was missing, not that each of the 78 checks can fail.
+  CI with the migration (run 47299218918): 18 files, 749 tests, all passed (78 new).
+
+WHAT THE STATUS ALONE DID NOT STOP, found by reading every rule before writing it
+  A suspended graduate would still have read applicants' messages and CVs and what mentees had written.
+  They could have opened a closed job again, because that rule asks only whose job it is.
+  They could have changed the name that was checked, and come back as verified under another one.
+  A student who had once asked for one of their times could have asked for it again.
+  An admin could not have cancelled a request, and the notice would have gone to the wrong person.
+  Each is closed and has a check.
+
+CHOICES NOT SPELLED OUT IN THE DESIGN
+  A graduate's free times are hidden and not cancelled, so they come back when the suspension is lifted.
+  Applications they sent to other people's jobs stay: withdrawing is final and could not be undone by lifting.
+  An account with an unconfirmed email cannot be suspended. It can reach nothing.
+  The record goes with the member's own account.
+
+NOT TESTED
+  The hosted database and its security advisors. Two admins acting in the same second, or a request sent in the
+  moment of the suspension (it could stay open; the other person can cancel it). Suspended people in the app itself.

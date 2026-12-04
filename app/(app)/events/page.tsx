@@ -59,6 +59,7 @@ async function Events({ searchParams }: Pick<PageProps<"/events">, "searchParams
     supabase.rpc("my_groups").maybeSingle(),
     supabase.from("event_attendees").select("event_id, state").eq("user_id", user.id),
   ]);
+  if (me.data?.verification_status === "suspended") redirect("/verify");
   const verified = !!me.data && isVerified(me.data.verification_status);
   const state = new Map((places.data ?? []).map((p) => [p.event_id, p.state] as const));
 

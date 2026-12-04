@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const summary: { icon: IconName; title: string; body: string }[] = [
   { icon: "shield-check", title: "Private by default", body: "Your student ID and verification documents are visible only to you and admins." },
-  { icon: "user", title: "You choose who sees your profile", body: "Verified IIUC members, everyone, or only you." },
+  { icon: "user", title: "You choose who sees your profile", body: "Verified IIUC members, or only you. Never visitors." },
   { icon: "link", title: "No ads, no trackers", body: "One cookie keeps you signed in. We do not use advertising or analytics scripts." },
   { icon: "info", title: "A student project", body: "This page is a plain summary, not a legal policy." },
 ];
@@ -26,7 +26,9 @@ const kept = [
   ["Mentorship", "Mentor settings, session requests (goal and questions), meeting links, session outcomes and feedback."],
   ["Jobs", "Jobs you post, applications you send with their messages, and any CV you attach."],
   ["Events", "Events you create, which ones you join, and an admin's decision on each."],
-  ["Notifications", "A short record of what changed on your verification, sessions, jobs and events. We may also send it to your email address through Gmail. The email says what kind of thing changed and links to it; it names nobody and holds nothing anyone wrote."],
+  ["Suspensions", "When an admin suspends a member or lifts it: the reason, the date and which admin. It cannot be edited, and it goes when the account goes."],
+  ["Reports", "When a member reports someone, a job or an event: who sent it, the reason, what they wrote, a copy of what it was about, and an admin's note. It is deleted 12 months after it was closed, or with the account it is about."],
+  ["Notifications", "A short record of what changed on your verification, sessions, jobs, events and reports. We may also send it to your email address through Gmail. The email says what kind of thing changed and links to it; it names nobody and holds nothing anyone wrote."],
 ] as const;
 
 const seen = [
@@ -34,7 +36,9 @@ const seen = [
   ["Your section", "You and admins. Sections are separate for men and women, so it is kept off your profile and out of search. Others in your section will know you are in it when you take part in its group."],
   ["The student list", "Admins only."],
   ["Verification documents", "You and admins."],
-  ["Profile details", "Whoever your visibility setting allows: verified IIUC members, everyone including visitors who are not signed in, or only you."],
+  ["Profile details", "Whoever your visibility setting allows: verified IIUC members, or only you. Visitors who are not signed in see no profiles. Admins can open any profile, to deal with a problem."],
+  ["A suspension and its reason", "You and admins. You are not told which admin it was."],
+  ["A report", "Admins only, and never an admin it is about. The person who was reported is not told about it or who sent it."],
   ["A job application and its message", "You, the person who posted the job, and admins. The poster can open your profile."],
   ["A CV", "You and the person who posted the job. Admins cannot open it."],
   ["Session requests and feedback", "You, the other person in the session, and admins."],
@@ -121,7 +125,11 @@ export default function PrivacyPage() {
             <li>Change who sees your profile on <Link href="/profile">your profile</Link>.</li>
             <li>Withdraw a verification request, an application, or cancel a session before it happens.</li>
             <li>Stop showing up under Network by choosing &quot;Only me&quot;.</li>
-            <li>There is no self-service account deletion yet.</li>
+            <li>
+              <Link href="/profile/delete">Delete your account</Link>. It goes at once, and your files within two days.
+              The logs of verification decisions and of batch and section changes, events you organised and reports you sent stay without your name. A
+              suspended member has to ask an admin.
+            </li>
           </ul>
         </Reveal>
       </div>

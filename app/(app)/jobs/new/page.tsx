@@ -31,6 +31,7 @@ async function NewJob() {
     .select("affiliation, verification_status")
     .eq("id", user.id)
     .maybeSingle();
+  if (me?.verification_status === "suspended") redirect("/verify");
   const canPost =
     me?.affiliation === "alumni" &&
     (me.verification_status === "verified_alumni" || me.verification_status === "trusted_member");

@@ -90,7 +90,7 @@ with sync_playwright() as p:
     sign_in(mem, MEMBER)
     body = mem.inner_text("main")
     check("dashboard offers 'Verify my IIUC affiliation'", "Verify my IIUC affiliation" in body)
-    check("a member sees no admin section", "Review verification requests" not in body)
+    check("a member sees no admin section", "Members to verify" not in body)
     mem.get_by_role("link", name="Verify my IIUC affiliation").click()
     mem.wait_for_url(re.compile(r"/verify"), timeout=10000)
     mem.get_by_role("heading", level=1).wait_for()
@@ -140,8 +140,8 @@ with sync_playwright() as p:
     # 5. Admin reviews.
     actx, adm = new_ctx(1100, 900, mobile=False)
     sign_in(adm, ADMIN)
-    check("an admin sees the review link on the dashboard", adm.get_by_role("link", name="Review verification requests").is_visible())
-    adm.get_by_role("link", name="Review verification requests").click()
+    check("an admin sees the review link on the dashboard", adm.get_by_role("link", name="Members to verify").is_visible())
+    adm.get_by_role("link", name="Members to verify").click()
     adm.wait_for_url(re.compile(r"/admin/verifications"), timeout=10000)
     adm.get_by_role("heading", name="Rahim Uddin").wait_for(timeout=15000)
     amain = adm.inner_text("main")
@@ -156,7 +156,7 @@ with sync_playwright() as p:
     r_bad = adm.request.get(re.sub(r"token=[^&]+", "token=tampered", href))
     check("a tampered link is refused", r_bad.status in (400, 401, 403, 404), str(r_bad.status))
     path_part = re.search(r"/object/sign/verification-documents/(.+?)\?", href).group(1)
-    origin = re.match(r"https://[^/]+", href).group(0)
+    origin = re.match(r"https?://[^/]+", href).group(0)
     try:
         public_status = urllib.request.urlopen(f"{origin}/storage/v1/object/public/verification-documents/{path_part}", timeout=15).status
     except urllib.error.HTTPError as e:

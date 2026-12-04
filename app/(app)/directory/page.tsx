@@ -74,6 +74,7 @@ async function Directory({
     .eq("id", user.id)
     .maybeSingle();
 
+  if (me?.verification_status === "suspended") redirect("/verify");
   if (!me || !isVerified(me.verification_status)) {
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">

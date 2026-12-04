@@ -4,26 +4,18 @@ import { z } from "zod";
 export const MAX_SKILLS = 30;
 export const SKILL_MAX_LENGTH = 40;
 
-export const VISIBILITY_OPTIONS = [
-  "public",
-  "iiuc_community",
-  "private",
-] as const;
+/** The database type also has "public", which it refuses since D-064. */
+export const VISIBILITY_OPTIONS = ["iiuc_community", "private"] as const;
 
-export const VISIBILITY_LABELS: Record<
-  (typeof VISIBILITY_OPTIONS)[number],
-  { title: string; detail: string }
-> = {
+export type Visibility = (typeof VISIBILITY_OPTIONS)[number];
+
+/** The stored value as one of the two choices. */
+export const visibilityOf = (stored: string): Visibility => (stored === "private" ? "private" : "iiuc_community");
+
+export const VISIBILITY_LABELS: Record<Visibility, { title: string; detail: string }> = {
   iiuc_community: {
     title: "Verified IIUC members",
     detail: "Only members whose affiliation is verified can find you.",
-  },
-  // Matches the database rules: a verified member with this setting can be read
-  // by visitors who are not signed in, so say so plainly.
-  public: {
-    title: "Everyone, even visitors who are not signed in",
-    detail:
-      "Your name, headline and work details become publicly readable. Choose this only if you are comfortable with that.",
   },
   private: {
     title: "Only me",

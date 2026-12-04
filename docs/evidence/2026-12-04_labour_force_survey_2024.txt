@@ -1,0 +1,22 @@
+Labour Force Survey 2024, Bangladesh Bureau of Statistics, June 2025, ISBN 978-984-475-379-2
+Read on 4 December 2026 by Claude, from the bureau's own file.
+
+Page:  https://bbs.gov.bd/pages/files/6a608a53a1eaf8d1868d0ae0
+       (listed on https://bbs.gov.bd/pages/static-pages/6922ddd1933eb65569e166e7?lang=en; the Bangla version of that page is empty)
+File:  https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-bbs/2026/6/1ea6c3c0-db53-4fea-90e8-da4be96125da.pdf
+       207,170,057 bytes; MD5 equals the server's; SHA-256 a0a228109252da824423ea974f35b781437a23c6b11c2f73244d03cf55a62dc2
+The file is a scan without text. The pages below were read as pictures. The report is not copied here (its page ii forbids it).
+PDF page = printed page + 54 (arabic) or + 2 (roman).
+
+Table 8.2.1, p. 75   unemployed aged 15+, thousands: tertiary 557 men, 328 women, 885 total; all 2,624
+Table 8.3.1, p. 76   unemployment rate: national 3.66%
+Table 8.4.1, p. 76   unemployment rate, tertiary: men 11.31%, women 20.39%, total 13.54%
+Table 8.5.1, p. 78   way of looking for a job, all unemployed: relatives, friends and others 35.80%;
+                     place or answer advertisements 25.80%; CV on professional/social networking sites 2.00%
+p. xxxii             key indicators "According to 13th ICLS": 2024 rate 3.66%
+p. xlvi; Table 17.4.1, p. 154   "According to 19th ICLS": 2024 rate 4.48%
+
+Our calculations: 885 / 2,624 = 33.7%; 13.54 / 3.66 = 3.70
+Check: 557/0.1131 + 328/0.2039 = 6,533 thousand in the tertiary labour force; 885/0.1354 = 6,536. They agree.
+Note: p. 5 says the core indicators follow the 19th ICLS, but the key-indicator tables label 3.66% as 13th. The tables were followed.
+Not read: the rest of the report, including the youth tables.

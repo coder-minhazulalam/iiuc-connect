@@ -1,0 +1,73 @@
+name: Browser
+
+# Runs browser scripts against a throwaway Supabase with this branch's migrations, so screens can be
+# checked before a migration reaches the hosted database. Made-up people only; no secrets.
+# A sprint branch runs e2e/safety.py. For every script: git push origin HEAD:check/all
+on:
+  push:
+    branches: ["sprint-*", "check/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  script:
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        script: ${{ fromJSON(github.ref_name == 'check/uat' && '["uat"]' || startsWith(github.ref_name, 'check/') && '["safety","privacy","names","forms","events","loop","groups","verify","jobs","notifications","mentorship","search","filters","ui_audit","uat"]' || '["safety"]') }}
+    name: ${{ matrix.script }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.3.0
+      - run: npm ci
+      - run: pip install playwright==1.62.0 && playwright install --with-deps chromium
+      - name: Start the throwaway database
+        run: |
+          supabase start -x studio,imgproxy,logflare,vector,edge-runtime,realtime,mailpit,postgres-meta,supavisor
+          supabase status -o env > "$RUNNER_TEMP/status.env"
+          . "$RUNNER_TEMP/status.env"
+          PASSWORD=$(openssl rand -hex 16)
+          echo "::add-mask::$PASSWORD"
+          DB_URL="$DB_URL" FORMS_PASSWORD="$PASSWORD" bash e2e/ci_run.sh seed ${{ matrix.script }}
+          {
+            echo "DB_URL=$DB_URL"
+            echo "FORMS_PASSWORD=$PASSWORD"
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}"
+            echo "NEXT_PUBLIC_CONTACT_EMAIL=help@example.com"
+          } >> "$GITHUB_ENV"
+          # Some older scripts read the address and the public key from this file.
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}"
+            echo "NEXT_PUBLIC_CONTACT_EMAIL=help@example.com"
+          } > .env.local
+      - run: npm run build
+      - name: Run the browser script
+        run: |
+          npm run start > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000 > /dev/null && break; sleep 1; done
+          bash e2e/ci_run.sh run ${{ matrix.script }}
+      - name: Server log
+        if: failure()
+        run: tail -60 server.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.script == 'safety' && 'shots' || format('shots-{0}', matrix.script) }}
+          path: e2e/shots
+          retention-days: 7

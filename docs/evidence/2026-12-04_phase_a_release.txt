@@ -1,0 +1,36 @@
+Release of phase A, safe basics (Task A13, D-064 to D-068), 4 December 2026
+
+BEFORE   Branch sprint-safety: CI and the browser run passed. Owner's yes in chat.
+         Hosted database: 85 profiles, none "Everyone", so the migration changed no row.
+
+DATABASE (project zhogqnudiosaqihzvkiq)
+  Six migrations applied, 20261206100000 to 20261206130000 (stored as 20261204142105 to 20261204142305).
+  The checksum of each stored migration equals that of the file tested in CI.
+  Security advisors: the known warnings about functions that check their caller themselves, now 21 with the new ones;
+  three private tables without policies, on purpose; leaked password protection is off (a dashboard setting, B11).
+  With the public key only: profiles, reports, suspensions, jobs and event decisions are refused (401), and so are
+  suspend_member and delete_my_account.
+  As real accounts, in a transaction that was undone: a member sends a report and reads none; a wrong password is
+  refused; the admin reads the report, closes it and suspends the member, who then reads no job and one profile (their
+  own) and sees the reason; lifting makes them a verified student again. Afterwards: 85 profiles, 0 reports,
+  0 suspensions, 17 open jobs, as before.
+
+FUNCTION send-emails   version 2, with the five new sentences. Without or with a wrong secret: 401.
+
+CODE
+  Merge b749f42 on main: CI run 47354693712 passed, Vercel deployed it.
+  Live site, signed out, 375 and 1280 px: /, /rules, /privacy, /about, /help, /sign-up open without browser errors and
+  nothing wider than the screen; /report/... and /admin/reports ask to sign in.
+  Signed in, the same code on this computer with the hosted database, 375 px: e2e/privacy.py passed; 11 pages, two jobs,
+  two events, two members and the report form of each open without errors; an ordinary member is sent away from
+  the admin pages.
+
+NOT TESTED
+  Signing in on the live address itself. The admin pages on the hosted database (they are tested in CI). A real
+  deletion of an account on the hosted database. Emails (O1 is open). A real phone.
+OPEN
+  O7: no contact address yet. The suspended screen says "Speak to one of the people who run IIUC Connect".
+
+WAY BACK
+  Promote the earlier deployment in Vercel (main before: 5acb1eb). It runs on the new database as it is, but it has no
+  screen for a suspended member.
