@@ -1,6 +1,6 @@
 export type DeleteFormState = { status: "idle" | "error"; message?: string };
 
-const UNEXPECTED = "We could not delete your account. Nothing was deleted. Try again.";
+const UNEXPECTED = "We could not confirm this. Reload the page to see whether your account is still there.";
 
 /** Answers and refusals of delete_my_account in the database, as sentences. */
 const TEXT = new Map([

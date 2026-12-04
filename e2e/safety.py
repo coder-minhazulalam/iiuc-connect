@@ -345,10 +345,12 @@ with sync_playwright() as p:
     check("the report they sent stays without their name", "Check Student" not in text_of(adm, "/admin/reports") and "False identity" in text(adm))
 
     goto(graduate, "/profile/delete")
-    for n in range(5):
+    for n in range(4):
         check(f"wrong password {n + 1}", delete(graduate, f"wrong {n}", "That is not your password"))
         graduate.wait_for_timeout(1500)
-    check("after five, the right one is refused too", delete(graduate, PASSWORD, "Too many wrong passwords"))
+    check("wrong password 5 makes them wait", delete(graduate, "wrong 4", "Too many wrong passwords"))
+    graduate.wait_for_timeout(1500)
+    check("after that, the right one is refused too", delete(graduate, PASSWORD, "Too many wrong passwords"))
     check("and the account is still there", "Check Graduate" in text_of(graduate, "/profile"))
 
     check("no page errors", not errors, "; ".join(errors)[:300])

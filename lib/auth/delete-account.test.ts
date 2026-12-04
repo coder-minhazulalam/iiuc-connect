@@ -12,7 +12,7 @@ describe("deleteMessage", () => {
 
   it("never shows words it does not know", () => {
     for (const answer of ["connection reset", "", null, undefined]) {
-      expect(deleteMessage(answer)).toEqual({ known: false, text: expect.stringContaining("Try again") });
+      expect(deleteMessage(answer)).toEqual({ known: false, text: expect.stringContaining("Reload the page") });
     }
   });
 });

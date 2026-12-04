@@ -272,6 +272,110 @@ create policy files_not_suspended on storage.objects as restrictive for all to a
   using (not (select private.is_suspended((select auth.uid()))))
   with check (not (select private.is_suspended((select auth.uid()))));
 
+-- A job posted or opened again in the same moment as the suspension: whoever comes
+-- second sees what the first one did.
+create or replace function private.jobs_after_write()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.status = 'active' then
+    perform 1 from public.profiles p where p.id = new.poster_id for share;
+    if private.is_suspended(new.poster_id) then
+      raise exception 'the poster is suspended' using errcode = '42501';
+    end if;
+  end if;
+  if (select count(*) from public.jobs j
+       where j.poster_id = new.poster_id and j.status = 'active') > 10 then
+    raise exception 'too many active jobs' using errcode = '54000';
+  end if;
+  return null;
+end;
+$$;
+
+-- As before, except that a claim withdrawn by a suspension does not name the admin in
+-- the member's own status log.
+create or replace function private.verification_requests_after_update()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_old_section text;
+  v_before public.profiles%rowtype;
+begin
+  if old.status <> 'pending' or new.status = 'pending' then
+    return new;
+  end if;
+  select p.* into v_before from public.profiles p where p.id = new.user_id for update;
+
+  if new.status = 'approved' then
+    perform private.transition_verification(
+      new.user_id,
+      case new.claimed_affiliation
+        when 'student' then 'verified_student'::public.verification_status
+        else 'verified_alumni'::public.verification_status
+      end,
+      new.reviewer_id, 'request:' || new.id::text, new.review_notes
+    );
+
+    -- Someone already verified only becomes a graduate. Their ID, batch and section
+    -- stay as they are now, even if an admin corrected them while the claim waited.
+    if v_before.verification_status = 'verified_student' then
+      update public.profiles
+         set affiliation     = new.claimed_affiliation,
+             batch           = coalesce(batch, new.claimed_batch),
+             graduation_year = coalesce(new.claimed_graduation_year, graduation_year)
+       where id = new.user_id;
+      update public.profile_private set student_id = new.claimed_student_id
+       where user_id = new.user_id and student_id is null;
+      return new;
+    end if;
+
+    update public.profiles
+       set affiliation     = new.claimed_affiliation,
+           department      = new.claimed_department,
+           batch           = new.claimed_batch,
+           graduation_year = coalesce(new.claimed_graduation_year, graduation_year)
+     where id = new.user_id;
+
+    -- Raises unique_violation when another member already holds this ID, which
+    -- rolls the whole approval back and tells the admin why.
+    update public.profile_private
+       set student_id = new.claimed_student_id
+     where user_id = new.user_id;
+
+    if not private.place_from_directory(new.user_id, new.reviewer_id, 'approval') then
+      -- Approved again with an ID the directory lacks: an old section must not stay.
+      delete from public.member_sections ms where ms.user_id = new.user_id
+      returning ms.section_letter || ms.section_gender into v_old_section;
+      if v_old_section is not null then
+        insert into public.placement_events (user_id, actor_id, cause, old_batch, new_batch, old_section)
+        values (new.user_id, new.reviewer_id, 'approval', new.claimed_batch, new.claimed_batch, v_old_section);
+      end if;
+    end if;
+  elsif v_before.verification_status = 'affiliation_pending' then
+    -- rejected or cancelled: back to a confirmed email, nothing else changes.
+    perform private.transition_verification(
+      new.user_id, 'email_verified',
+      case when new.status = 'cancelled' and new.user_id is distinct from auth.uid() then null
+           else coalesce(new.reviewer_id, auth.uid()) end,
+      'request:' || new.id::text,
+      case when new.status = 'rejected' then new.review_notes end
+    );
+  end if;
+
+  return new;
+end;
+$$;
+
+-- Nor can an organiser read which admin decided about their event. The app never asks.
+revoke select on public.event_decisions from authenticated;
+grant select (id, event_id, action, reason, created_at) on public.event_decisions to authenticated;
+
 -- -----------------------------------------------------------------------------
 -- 5. Suspending and lifting
 -- -----------------------------------------------------------------------------

@@ -20,7 +20,7 @@ const GOES = [
 ];
 
 const STAYS = [
-  "The log of verification decisions, without your name.",
+  "The logs of verification decisions and of batch and section changes, without your name.",
   "Events you organised, without you as organiser. What you wrote in them stays.",
   "Reports you sent about others, without your name.",
   "The university's student list, which is not ours to change.",

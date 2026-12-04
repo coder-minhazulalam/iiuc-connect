@@ -127,7 +127,7 @@ export default function PrivacyPage() {
             <li>Stop showing up under Network by choosing &quot;Only me&quot;.</li>
             <li>
               <Link href="/profile/delete">Delete your account</Link>. It goes at once, and your files within two days.
-              The log of verification decisions, events you organised and reports you sent stay without your name. A
+              The logs of verification decisions and of batch and section changes, events you organised and reports you sent stay without your name. A
               suspended member has to ask an admin.
             </li>
           </ul>

@@ -7,19 +7,48 @@
 -- Files follow in the nightly job, which deletes what no row points to.
 -- =============================================================================
 
--- Wrong passwords only. Gone with the account.
+-- Gone with the account.
 create table private.deletion_attempts (
   id       bigint generated always as identity primary key,
   user_id  uuid not null references public.profiles (id) on delete cascade,
-  tried_at timestamptz not null default now()
+  matched  boolean not null,
+  tried_at timestamptz not null default clock_timestamp()
 );
 create index deletion_attempts_user_idx on private.deletion_attempts (user_id, tried_at);
 alter table private.deletion_attempts enable row level security;
 revoke all on private.deletion_attempts from public, anon, authenticated, service_role;
 
--- Answers 'deleted', 'wrong_password' or 'too_many'. A wrong password is an answer and
--- not an error, because an error would also undo the count of tries.
-create function public.delete_my_account(p_password text)
+-- Two calls, each its own transaction. The caller shapes the query around a call and can
+-- make it fail afterwards, which undoes what the call wrote. If one call both counted the
+-- try and gave the answer, they could read the answer and undo the count. So this one
+-- counts and answers nothing, and the next one answers from what is already counted.
+create function public.try_my_password(p_password text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_me uuid := (select auth.uid());
+  v_hash text;
+begin
+  -- The lock makes tries sent together count each other.
+  perform 1 from public.profiles p where p.id = v_me for update;
+  if not found then
+    raise exception 'not for you' using errcode = '42501';
+  end if;
+  delete from private.deletion_attempts a where a.user_id = v_me and a.tried_at <= now() - interval '1 hour';
+  if (select count(*) from private.deletion_attempts a where a.user_id = v_me and not a.matched) >= 5 then
+    return;
+  end if;
+  select nullif(u.encrypted_password, '') into v_hash from auth.users u where u.id = v_me;
+  insert into private.deletion_attempts (user_id, matched)
+  values (v_me, coalesce(extensions.crypt(p_password, v_hash) = v_hash, false));
+end;
+$$;
+
+-- Answers 'deleted', 'wrong_password' or 'too_many'.
+create function public.delete_my_account()
 returns text
 language plpgsql
 security definer
@@ -29,7 +58,6 @@ declare
   v_me uuid := (select auth.uid());
   v_role public.user_role;
   v_status public.verification_status;
-  v_hash text;
 begin
   -- Claims before the profile, the order in which a decision and a suspension lock them.
   perform 1 from public.verification_requests r where r.user_id = v_me and r.status = 'pending' for update;
@@ -37,7 +65,6 @@ begin
   if private.is_admin() then
     perform 1 from public.profiles p where p.role = 'admin' order by p.id for update;
   end if;
-  -- The lock also makes tries sent together count each other.
   select p.role, p.verification_status into v_role, v_status from public.profiles p where p.id = v_me for update;
   if not found then
     raise exception 'not for you' using errcode = '42501';
@@ -50,13 +77,13 @@ begin
     raise exception 'last admin' using errcode = '22023';
   end if;
 
-  delete from private.deletion_attempts a where a.user_id = v_me and a.tried_at <= now() - interval '1 hour';
-  if (select count(*) from private.deletion_attempts a where a.user_id = v_me) >= 5 then
+  if (select count(*) from private.deletion_attempts a
+       where a.user_id = v_me and not a.matched and a.tried_at > now() - interval '1 hour') >= 5 then
     return 'too_many';
   end if;
-  select nullif(u.encrypted_password, '') into v_hash from auth.users u where u.id = v_me;
-  if v_hash is null or p_password is null or extensions.crypt(p_password, v_hash) <> v_hash then
-    insert into private.deletion_attempts (user_id) values (v_me);
+  -- The last try, and only for a minute.
+  if not coalesce((select a.matched and a.tried_at > now() - interval '1 minute'
+                     from private.deletion_attempts a where a.user_id = v_me order by a.id desc limit 1), false) then
     return 'wrong_password';
   end if;
 
@@ -72,5 +99,7 @@ begin
   return 'deleted';
 end;
 $$;
-revoke all on function public.delete_my_account(text) from public, anon;
-grant execute on function public.delete_my_account(text) to authenticated;
+revoke all on function public.try_my_password(text) from public, anon;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.try_my_password(text) to authenticated;
+grant execute on function public.delete_my_account() to authenticated;

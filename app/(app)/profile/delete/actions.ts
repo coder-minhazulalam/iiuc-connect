@@ -18,7 +18,9 @@ export async function deleteAccount(_previous: DeleteFormState, formData: FormDa
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("delete_my_account", { p_password: password.data });
+  // Two calls on purpose: the try is counted before anything depends on it.
+  const tried = await supabase.rpc("try_my_password", { p_password: password.data });
+  const { data, error } = tried.error ? { data: null, error: tried.error } : await supabase.rpc("delete_my_account");
   if (data !== "deleted") {
     const { known, text } = deleteMessage(error ? error.message : data);
     if (!known) console.error("delete account failed:", error?.code);
