@@ -1,6 +1,6 @@
 # One merged plan: Minhajul's ideas and what is built
 
-4 December 2026. **Proposed, not approved. Nothing here is built.** It would replace the order in `2026-12-04-verified-groups-design.md` and steps 3 to 7 of the plan review. Sources: Minhajul's messages and his "IIUC Connect — Full Project Plan" screenshots (sections 8 to 16 seen, not the whole document).
+4 December 2026. **Proposed, not approved. Nothing here is built.** The order, and the mentoring, jobs and group-chat parts, are replaced by `2026-12-04-product-blueprint.md`. It would replace the order in `2026-12-04-verified-groups-design.md` and steps 3 to 7 of the plan review. Sources: Minhajul's messages and his "IIUC Connect — Full Project Plan" screenshots (sections 8 to 16 seen, not the whole document).
 
 ## What each idea becomes
 
