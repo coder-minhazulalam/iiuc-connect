@@ -226,7 +226,7 @@ with sync_playwright() as p:
     check("API: the CV path is the applicant's folder and the application id", bool(re.fullmatch(r"[0-9a-f-]{36}/" + re.escape(app1) + r"\.pdf", cv1 or "")), str(cv1))
     check("API: an application without a CV has no path", m2[0]["cv_path"] is None)
     check("the poster sees Open CV for the applicant who attached one and No CV attached for the other", body.count("Open CV (PDF") == 1 and body.count("No CV attached.") == 1)
-    link = po.get_by_role("link", name="Sid Student")
+    link = po.get_by_role("link", name="Sid Student", exact=True)
     check("the applicant's name is a link to their profile", link.count() == 1 and "/members/" in (link.get_attribute("href") or ""))
     link.click()
     po.wait_for_url(re.compile(r"/members/[0-9a-f-]{36}"), timeout=30000)
