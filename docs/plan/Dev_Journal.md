@@ -435,3 +435,7 @@ The plans of the day were cut to one list, `docs/plan/Tasks.md`, with small task
 ## 2026-12-04 — Suspension on the screens (A4, A5, D-065)
 
 An admin suspends and lifts on the member's page, and a suspended member is sent to one screen with the reason. Writing the privacy text found a fault: it promised that a member is not told which admin it was, while two records they could read through the database held the admin's id. Three checks were added and seen failing before the migration was changed. The screens needed the new migration, which must not reach the hosted database yet, so the browser script now runs on GitHub against a throwaway database.
+
+## 2026-12-04 — Reports, and closing a job (A6 to A8, D-066)
+
+The tests for the database were written first and the migration passed them on its first run. Two gaps in the design showed while writing the tests: a poster could have opened a closed job again, and could have changed or deleted it before an admin read the report. A closed job now stays closed, and a report keeps a copy of the text. The four admin forms (suspend, lift, close a job, close a report) are now one form and one server function. The browser run failed once, through two faults of the script.

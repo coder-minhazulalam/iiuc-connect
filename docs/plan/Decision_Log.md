@@ -775,3 +775,15 @@ Alternatives considered: Admin actions on a separate page with a member picker; 
 Trade-offs accepted: "Only me" does not hide a profile from admins. The browser run adds about three minutes of CI to each push on a sprint branch.
 Source: Built by Claude under D-064. The owner approved the design in its smaller form; point 1 and 2 are details it did not settle.
 Status: Accepted, on the branch
+
+---
+
+Decision #: D-066
+Date: 2026-12-04
+Module: Safety, jobs, privacy
+Decision: (1) A job that an admin closes stays closed: its poster reads the reason, not who wrote it, and can post a corrected one. This adds two columns to `jobs` and the notice `job_closed`, which the approved design did not list. (2) A report keeps a copy of what the profile, job or event said when it was reported. (3) A member can also report someone seen by nobody, if they have a mentoring request or a job application with them; the form does not name that person. (4) An admin cannot close a report they sent.
+Rationale: (1) The poster could otherwise open the job again at once. (2) The poster can edit or delete a job, which would remove the evidence. (3) A hidden member can write to a graduate in a request, so there must be a way to report it.
+Alternatives considered: Letting the poster reopen after a correction (an admin would have to check again); keeping only a link to the job; suspending the member as the only way to remove a job.
+Trade-offs accepted: Nothing stops a poster from posting the same job again; then the member can be suspended. A site with one admin cannot close a report about that admin or sent by them, so the real site needs two. A report holds a copy of a profile text for up to 12 months after it was closed, or until the account goes.
+Source: Built by Claude under D-064; the owner can overrule these details.
+Status: Accepted, on the branch
