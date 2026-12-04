@@ -175,7 +175,7 @@ Verified graduates post jobs; verified members apply inside the app and track th
 
 ### Email
 
-Every five minutes the database calls the Edge Function `send-emails` if a notice is due, and the function sends it through Gmail (D-062). Made-up addresses get nothing, and at most 200 go out in 24 hours. Until all four secrets exist, nothing is sent.
+Every five minutes the database calls the Edge Function `send-emails` if a notice is due, and the function sends it through Gmail (D-062). Made-up addresses get nothing, and at most 200 go out in 24 hours, 10 to one person. Until all four secrets exist, nothing is sent.
 
 1. In the SQL editor, once per project:
 

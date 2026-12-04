@@ -2,7 +2,7 @@
 // when something is due (private.run_email_job); nobody else knows the secret it needs.
 //
 // The database decides who gets what and how many: claim_emails() skips made-up addresses, read
-// notices and batch announcements, and stops at 200 a day. This only sends and reports back.
+// notices and batch announcements, and stops at 200 a day, 10 to one person. This only sends and reports back.
 //
 // Secrets (dashboard -> Edge Functions -> Secrets): GMAIL_USER and GMAIL_APP_PASSWORD. Without
 // them nothing is claimed, so nothing is lost. Port 465, because 25 and 587 are blocked here.
@@ -55,15 +55,18 @@ Deno.serve(async (req) => {
     return json({ error: "Gmail refused the sign-in." }, 502);
   }
 
-  const { data, error } = await db.rpc("claim_emails", { p_secret: secret, p_limit: BATCH });
-  if (error) {
-    console.error("claim failed:", error.code);
-    return json({ error: "Could not read the queue." }, 500);
-  }
-
+  // One notice is claimed at a time and the run stops at the first failure. If Gmail refuses
+  // everything, for example at its daily limit, only that one uses up a try.
   let sent = 0;
-  let failed = 0;
-  for (const due of (data ?? []) as Due[]) {
+  for (let i = 0; i < BATCH; i++) {
+    const { data, error } = await db.rpc("claim_emails", { p_secret: secret, p_limit: 1 });
+    if (error) {
+      console.error("claim failed:", error.code);
+      return json({ error: "Could not read the queue.", sent }, 500);
+    }
+    const due = (data as Due[])[0];
+    if (!due) break;
+
     const sentence = NOTIFICATION_TEXT[due.kind as keyof typeof NOTIFICATION_TEXT] ?? "Something changed.";
     try {
       await mail.sendMail({
@@ -74,14 +77,15 @@ Deno.serve(async (req) => {
         headers: { "Auto-Submitted": "auto-generated" },
       });
     } catch (e) {
-      failed++;
       console.error("send failed:", due.id, (e as { code?: string }).code);
-      continue;
+      return json({ error: "Gmail did not take an email.", sent }, 502);
     }
     sent++;
-    // One at a time, so a run that is cut short does not send the rest twice.
     const marked = await db.rpc("mark_emailed", { p_secret: secret, p_ids: [due.id] });
-    if (marked.error) console.error("sent but not marked:", due.id, marked.error.code);
+    if (marked.error) {
+      console.error("sent but not marked:", due.id, marked.error.code);
+      return json({ error: "Could not mark an email as sent.", sent }, 500);
+    }
   }
-  return json({ sent, failed });
+  return json({ sent });
 });

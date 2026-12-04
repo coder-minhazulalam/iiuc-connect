@@ -29,7 +29,7 @@ const NOTICES = {
   declined: "Request declined.",
   cancelled: "Cancelled.",
   closed: "Saved. Thank you for saying how it went.",
-  already: "The other person had already answered, so theirs stands.",
+  already: "This session was already closed, so that answer stands.",
   rated: "Thank you. Your rating is saved.",
   saved: "Mentor profile saved.",
   rule: "Window added. Slots will appear in a moment.",

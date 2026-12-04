@@ -197,6 +197,7 @@ begin
     update public.sessions set asked_at = now()
      where status = 'scheduled' and asked_at is null
        and starts_at + duration_minutes * interval '1 minute' <= now()
+       and starts_at + duration_minutes * interval '1 minute' > now() - interval '3 days'
     returning mentor_id, mentee_id
   loop
     perform private.notify(s.mentor_id, 'session_ended', '/sessions');
@@ -262,10 +263,12 @@ set search_path = ''
 as $$
 declare
   v_old_section text;
+  v_before public.profiles%rowtype;
 begin
   if old.status <> 'pending' or new.status = 'pending' then
     return new;
   end if;
+  select p.* into v_before from public.profiles p where p.id = new.user_id for update;
 
   if new.status = 'approved' then
     perform private.transition_verification(
@@ -276,6 +279,19 @@ begin
       end,
       new.reviewer_id, 'request:' || new.id::text, new.review_notes
     );
+
+    -- Someone already verified only becomes a graduate. Their ID, batch and section
+    -- stay as they are now, even if an admin corrected them while the claim waited.
+    if v_before.verification_status = 'verified_student' then
+      update public.profiles
+         set affiliation     = new.claimed_affiliation,
+             batch           = coalesce(batch, new.claimed_batch),
+             graduation_year = coalesce(new.claimed_graduation_year, graduation_year)
+       where id = new.user_id;
+      update public.profile_private set student_id = new.claimed_student_id
+       where user_id = new.user_id and student_id is null;
+      return new;
+    end if;
 
     update public.profiles
        set affiliation     = new.claimed_affiliation,
@@ -299,7 +315,7 @@ begin
         values (new.user_id, new.reviewer_id, 'approval', new.claimed_batch, new.claimed_batch, v_old_section);
       end if;
     end if;
-  elsif (select p.verification_status from public.profiles p where p.id = new.user_id) = 'affiliation_pending' then
+  elsif v_before.verification_status = 'affiliation_pending' then
     -- rejected or cancelled: back to a confirmed email, nothing else changes.
     perform private.transition_verification(
       new.user_id, 'email_verified',
@@ -324,12 +340,25 @@ create extension if not exists pg_net with schema extensions;
 alter table public.notifications
   add column email_claimed_at timestamptz,
   add column email_attempts   smallint not null default 0;
-create index notifications_claimed_idx on public.notifications (email_claimed_at) where email_claimed_at is not null;
+
+-- One row for each email handed out. The daily limits count these and not the
+-- notices, because members can delete their notices. Kept for 2 days.
+create table private.email_log (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null,
+  claimed_at timestamptz not null default now()
+);
+create index email_log_claimed_idx on private.email_log (claimed_at);
+alter table private.email_log enable row level security;
+revoke all on private.email_log from public, anon, authenticated, service_role;
 
 -- Unread notices of the last two days for real, confirmed addresses. Demo and
 -- test people use reserved domains and are never emailed: a mailbox that bounces
 -- would harm the same Gmail account that sends the sign-up emails. A notice for a
 -- whole batch or section stays in the app (D-061).
+-- At most 200 in 24 hours, because Gmail allows about 500 and sign-up and password
+-- emails need the rest; at most 10 to one person; and everyone's first notice goes
+-- before anyone's second, so one busy person cannot hold up the others.
 create function private.emails_due()
 returns setof uuid
 language sql
@@ -337,7 +366,11 @@ stable
 security definer
 set search_path = ''
 as $$
-  select n.id
+  select q.id from (
+  select n.id, n.created_at,
+         row_number() over (partition by n.user_id order by n.created_at, n.id)
+           + (select count(*) from private.email_log l
+               where l.user_id = n.user_id and l.claimed_at > now() - interval '24 hours') as place
     from public.notifications n
     join auth.users u on u.id = n.user_id
    where n.emailed_at is null
@@ -351,7 +384,10 @@ as $$
      and (u.banned_until is null or u.banned_until < now())
      and u.email !~* '(\.|@)(invalid|test|example|localhost)$'
      and u.email !~* '(\.|@)example\.(com|org|net)$'
-   order by n.created_at;
+  ) q
+   where q.place <= 10
+   order by q.place, q.created_at
+   limit greatest(0, 200 - (select count(*) from private.email_log l where l.claimed_at > now() - interval '24 hours'));
 $$;
 
 create function private.check_email_secret(p_secret text)
@@ -369,8 +405,7 @@ end;
 $$;
 
 -- Hands out a batch and marks it taken in one step, so two runs cannot send the
--- same email. At most 200 in 24 hours: Gmail allows about 500, and sign-up and
--- password emails need the rest.
+-- same email.
 create function public.claim_emails(p_secret text, p_limit integer default 20)
 returns table (id uuid, email text, kind public.notification_kind, link text)
 language plpgsql
@@ -378,21 +413,18 @@ security definer
 set search_path = ''
 as $$
 #variable_conflict use_column
-declare
-  v_room integer;
 begin
   perform private.check_email_secret(p_secret);
   perform pg_advisory_xact_lock(hashtext('claim_emails'));
-  select 200 - count(*) into v_room from public.notifications n where n.email_claimed_at > now() - interval '24 hours';
-  if v_room <= 0 then
-    return;
-  end if;
+  delete from private.email_log l where l.claimed_at < now() - interval '2 days';
   return query
     with taken as (
       update public.notifications n
          set email_claimed_at = now(), email_attempts = n.email_attempts + 1
-       where n.id in (select d from private.emails_due() d limit least(greatest(p_limit, 0), v_room))
+       where n.id in (select d from private.emails_due() d limit greatest(p_limit, 0))
       returning n.id, n.user_id, n.kind, n.link
+    ), logged as (
+      insert into private.email_log (user_id) select t.user_id from taken t
     )
     select t.id, u.email::text, t.kind, t.link from taken t join auth.users u on u.id = t.user_id;
 end;
@@ -450,6 +482,9 @@ revoke all on function public.claim_emails(text, integer) from public, anon, aut
 revoke all on function public.mark_emailed(text, uuid[]) from public, anon, authenticated;
 grant execute on function public.claim_emails(text, integer) to service_role;
 grant execute on function public.mark_emailed(text, uuid[]) to service_role;
+
+-- Sessions forgotten before today are closed now, so nobody is asked about them.
+select private.close_sessions();
 
 select cron.schedule('remind-sessions', '*/5 * * * *', 'select private.remind_sessions()');
 select cron.schedule('close-sessions', '20 * * * *', 'select private.close_sessions()');

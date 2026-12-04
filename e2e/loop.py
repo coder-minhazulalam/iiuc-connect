@@ -155,7 +155,7 @@ with sync_playwright() as p:
     audit(mentee, "ended")
     answer(mentee, "Saved. Thank you", "It took place")
     check("the mentee's answer closes it", mentee.get_by_role("button", name="It took place").count() == 1 and "Completed" in text(mentee))
-    answer(adm, "The other person had already answered", "It did not take place")
+    answer(adm, "This session was already closed", "It did not take place")
     check("the first answer stands", adm.get_by_role("button", name="It took place").count() == 1 and "Completed" in text(adm))
     answer(adm, "Saved. Thank you", "It did not take place")
     check("the mentor is named as the one who said so", "You said it did not take place" in text(adm))
