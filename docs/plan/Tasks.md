@@ -19,7 +19,7 @@ The one list of work. Agreed on 4 December 2026 (D-064). Where another plan disa
 | Phase | By | State |
 |---|---|---|
 | Built before this list | 4 Dec | Live |
-| A. Safe basics | 11 Dec | Started |
+| A. Safe basics | 11 Dec | A1 to A3 of 13 built on branch `sprint-safety`, nothing live yet |
 | T1. First test with people | 11 Dec | Not started |
 | B. Written help and the real site | 18 Dec | Not started |
 | C. Last features and second test | 25 Dec | Not started |
@@ -44,7 +44,7 @@ Design: `docs/superpowers/specs/2026-12-04-safe-to-open-design.md`, sections 1 t
 |---|---|---|---|---|---|
 | [x] | A1 | Privacy option, database: visitors read no profile; "Everyone" is refused | A visitor and an unverified member read no one; old values are moved | | `001`, `003` in CI run 47297677074; `docs/evidence/2026-12-04_privacy_checks.txt` |
 | [x] | A2 | Privacy option, screens: two choices; privacy, About, help and landing texts | No text promises the old option | A1 | `e2e/privacy.py`, 14 of 14; same evidence file |
-| [~] | A3 | Suspension, database: status, record that cannot be edited, suspend and lift | Access, search, mentoring, events and jobs all stop; only admins can do it, never to themselves or an admin | A1 | |
+| [x] | A3 | Suspension, database: status, record that cannot be edited, suspend and lift | Access, search, mentoring, events and jobs all stop; only admins can do it, never to themselves or an admin | A1 | `019` (78 checks) in CI run 47299218918; `docs/evidence/2026-12-04_suspension_checks.txt` |
 | [ ] | A4 | Suspension, admin controls on the member page | An admin suspends and lifts with a reason, on a phone | A3 | |
 | [ ] | A5 | Suspension, what the member sees | Reason and whom to contact; nothing else of other people | A3 | |
 | [ ] | A6 | Reports, database: member, job, event; limits; admin notice | The reported person can learn nothing; an admin never sees reports about themselves | A3 | |

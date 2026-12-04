@@ -24,6 +24,8 @@ Closing the loop (D-062) is built and live, the first step of the plan review of
 
 Old ID documents and CVs are now deleted daily from Supabase (D-063), with a warning for admins if it stops. A real run deleted three test files. 410 unit tests and 668 pgTAP assertions pass. Evidence: `docs/evidence/2026-12-04_purge_checks.txt`. **To look at:** whether the first scheduled run (4 December, 20:30 UTC) cleared the other 21 files. The first real ID document is due on 24 December.
 
+Phase A (safe basics) is being built on the branch `sprint-safety`; nothing of it is on `main` or the hosted database until A13. Done there: profiles are for verified members only (A1, A2) and an admin can suspend a member and lift it, in the database only (A3). 749 pgTAP assertions pass in CI. Evidence: `docs/evidence/2026-12-04_privacy_checks.txt`, `docs/evidence/2026-12-04_suspension_checks.txt`. **Next: A4, the admin's controls.** The generated database types still lack `suspended` and the two new notices; A4 starts with them.
+
 **What is done and what is next is kept in `docs/plan/Tasks.md` (D-064).** This file records the state in words; "Next up" below is history.
 
 ## Key identifiers

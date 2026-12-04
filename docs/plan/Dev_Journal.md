@@ -427,3 +427,7 @@ A review of the whole plan found that several flows stopped halfway, so this cam
 ## 2026-12-04 — Old files are really deleted (D-063)
 
 The deletion of ID documents had been written and unit-tested on 22 November and had never run, because two settings were missing on the host. Passing tests hid that. Moving it beside the email sender removed the settings. The first version of the new job could still fail silently, since the database only queues the call and records "succeeded"; the review caught it, so the function now reports back and admins are warned. The first real run was kept to three test files. Evidence: `docs/evidence/2026-12-04_purge_checks.txt`.
+
+## 2026-12-04 — One list of work, and the first three tasks of phase A (D-064)
+
+The plans of the day were cut to one list, `docs/plan/Tasks.md`, with small tasks that each name their proof. Built from it on a branch: no more public profiles (A1, A2) and suspending a member in the database (A3). The design said that a new status would be enough, because every rule asks for a verified one. Reading the rules showed that it was not: those that ask only "is it yours?" would have let a suspended graduate read applicants' CVs, open a job again, or change the name that had been checked. One more policy on each of those tables closes them. The browser check for the privacy texts first failed because it did not read closed answers, which had also let another check pass without looking.

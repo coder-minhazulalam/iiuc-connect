@@ -28,7 +28,7 @@ The site is about to get real students and graduates, and today:
 ## 2. Suspension
 
 - An admin suspends a member from a report or from the member's page, with a reason that the member can read. Admins cannot suspend themselves or another admin.
-- **How:** a new verification status, `suspended`. Every rule in the database already asks for a verified status, so a suspended member loses access and disappears from search, lists and mentoring without changing each rule.
+- **How:** a new verification status, `suspended`. Every rule in the database already asks for a verified status, so a suspended member loses access and disappears from search, lists and mentoring without changing each rule. Rules that ask only "is it yours?" get one more policy that shuts a suspended member out (found while building A3).
 - **At once:** their open claims, mentoring requests, coming sessions and events are cancelled and their jobs closed. The other people get the notices that exist today. They cannot reopen a job or send a new claim.
 - They can still sign in. They see only that they are suspended, why, and whom to contact.
 - An admin can lift it, with a note. The earlier status returns; what was cancelled does not.
