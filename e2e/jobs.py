@@ -287,7 +287,7 @@ with sync_playwright() as p:
     b.goto(f"{BASE}/jobs/{job_id}")
     b.wait_for_timeout(2500)
     gone = b.inner_text("body")
-    check("a closed job is not found by another member", "could not be found" in gone.lower() and TITLE not in gone, gone[:80].replace("\n", " "))
+    check("a closed job is not found by another member", "page is not here" in gone.lower() and TITLE not in gone, gone[:80].replace("\n", " "))
     open_job(po, job_id)
     po.get_by_role("button", name="Reopen this job").click()
     po.wait_for_url(re.compile(r"reopened=1"), timeout=30000)
