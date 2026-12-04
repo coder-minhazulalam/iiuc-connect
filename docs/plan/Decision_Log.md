@@ -829,3 +829,15 @@ Alternatives considered: Deleting the accounts. The owner chose to keep them, lo
 Trade-offs accepted: The recorded sessions of these accounts all came from our own connections, but the database does not keep old sessions for ever, so this does not prove that nobody else signed in. The profiles there belong to made-up people and to the few real test accounts.
 Source: Found by Claude while preparing the testing kit.
 Status: Closed on 4 December 2026. All eight sign-ins were tried afterwards and refused.
+
+---
+
+Decision #: D-071
+Date: 2026-12-04
+Module: Scope, schedule
+Decision: The change to a real product waits until the thesis is defended: the separate database, the test site, its settings, the switch, the weekly copy and the invitations to graduates (B9 to B15). The thesis report does not cover them. This changes that part of D-064.
+Rationale: The owner's choice. The time before the defense goes to written help, the user tests, the evidence and the report.
+Alternatives considered: A real database by 18 December with 10 to 15 invited graduates (D-064).
+Trade-offs accepted: Evidence from people comes only from the user tests with made-up data, and the report must not claim real use. No real members are invited before the switch, because the present database holds made-up people and test accounts.
+Source: Owner in chat, 4 December 2026.
+Status: Accepted

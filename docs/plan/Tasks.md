@@ -21,7 +21,7 @@ The one list of work. Agreed on 4 December 2026 (D-064). Where another plan disa
 | Built before this list | 4 Dec | Live |
 | A. Safe basics | 11 Dec | Live since 4 December. Only the contact address (O7) is missing |
 | T1. First test with people | 11 Dec | Kit ready. Waits for the supervisor (O2) and five people |
-| B. Written help and the real site | 18 Dec | Not started |
+| B. Written help | 18 Dec | Not started |
 | C. Last features and second test | 25 Dec | Not started |
 | D. Evidence, report, defense | Pre-defense, about early January | Not started |
 
@@ -67,7 +67,7 @@ On the site as it is now, with the made-up members.
 | [!] | T1.3 | Run it with 5 people, after one practice session with a friend. Start with section 2 of the kit. **Maruf and Minhajul** | Five filled sheets and signed consent forms | T1.2, O2 | |
 | [ ] | T1.4 | Score it and rank the problems | Scores file and a list, worst first, added to B1 | T1.3 | |
 
-## B. Written help and the real site (by 18 December)
+## B. Written help (by 18 December)
 
 | | # | Task | Finished when | Needs | Proof |
 |---|---|---|---|---|---|
@@ -79,13 +79,6 @@ On the site as it is now, with the made-up members.
 | [ ] | B6 | Written help, notices and emails, "was this useful?" | Both sides told; the answer is stored for the thesis | B4, B5 | |
 | [ ] | B7 | Home: what needs your answer comes first | One list from mentoring, help, jobs, events; empty state says what to do | B5 | |
 | [ ] | B8 | Check and release written help and Home | As A12 and A13, with the **owner's yes** | B3 to B7 | |
-| [ ] | B9 | New Supabase project for the real site: migrations, functions, job secrets | All pgTAP files that can run there pass; advisors read; no made-up person in it | A13 | |
-| [ ] | B10 | Test site: second Vercel project on the present database, with a "Test site" band | Opens without a Vercel login; the band is on every page | A13 | |
-| [!] | B11 | Email, address, template and password settings (a new password only with the old one, D-067) in the new project. **Maruf**, from a list Claude writes | A sign-up email arrives | B9 | |
-| [ ] | B12 | One person from sign-up to verified on the new database | Seen from start to finish | B11 | |
-| [ ] | B13 | Point `iiuc-connect.vercel.app` to the real database | **Owner's yes**; way back written down; two admins exist | B10, B12 | |
-| [ ] | B14 | Weekly copy of the real database, kept off the repository | One copy made and opened once | B13 | |
-| [!] | B15 | Invite 10 to 15 graduates by a personal message. **Maruf and Minhajul**; Claude drafts it | At least 10 verified | B13 | |
 
 ## C. Last features and second test (by 25 December)
 
@@ -93,7 +86,7 @@ On the site as it is now, with the made-up members.
 |---|---|---|---|---|---|
 | [ ] | C1 | Closing date on jobs, database: closes by itself | Old jobs keep working | B8 | |
 | [ ] | C2 | Closing date on jobs, screens | Shown on lists and pages, in Dhaka time | C1 | |
-| [ ] | C3 | Extend the made-up data so slots, events and jobs last until the defense | Nothing on the test site has run out | C2 | |
+| [ ] | C3 | Extend the made-up data so slots, events and jobs last until the defense | Nothing on the site has run out | C2 | |
 | [ ] | C4 | Release C1 to C3 | **Owner's yes** | C3 | |
 | [!] | C5 | Second test with 5 other people. **Maruf and Minhajul** | Five filled sheets | C4 | |
 | [ ] | C6 | Score it, compare with the first test, fix what stops people | Both results in one table | C5 | |
@@ -127,6 +120,20 @@ On the site as it is now, with the made-up members.
 | [!] | O5 | Check that the live address opens without a Vercel login and that Supabase's Site URL is the live address | Otherwise testers cannot sign up |
 | [!] | O6 | The official CSE student list, with the department's written permission | Sections stay closed without it. Not needed for A to C |
 | [!] | O7 | The address a suspended member can write to. It is public, so the project's and not a personal one. It goes into Vercel as `NEXT_PUBLIC_CONTACT_EMAIL` | Without it the suspended screen names nobody to write to. The site is live without it and says: speak to one of the people who run IIUC Connect |
+
+## After the thesis is defended: the real site
+
+The owner's decision of 4 December 2026 (D-071). Not part of the thesis report. Until then the site runs on the present database with made-up members, and real members are not invited.
+
+| | # | Task | Finished when | Needs | Proof |
+|---|---|---|---|---|---|
+| [ ] | B9 | New Supabase project for the real site: migrations, functions, job secrets | All pgTAP files that can run there pass; advisors read; no made-up person in it | A13 | |
+| [ ] | B10 | Test site: second Vercel project on the present database, with a "Test site" band | Opens without a Vercel login; the band is on every page | A13 | |
+| [!] | B11 | Email, address, template and password settings (a new password only with the old one, D-067) in the new project. **Maruf**, from a list Claude writes | A sign-up email arrives | B9 | |
+| [ ] | B12 | One person from sign-up to verified on the new database | Seen from start to finish | B11 | |
+| [ ] | B13 | Point `iiuc-connect.vercel.app` to the real database | **Owner's yes**; way back written down; two admins exist | B10, B12 | |
+| [ ] | B14 | Weekly copy of the real database, kept off the repository | One copy made and opened once | B13 | |
+| [!] | B15 | Invite 10 to 15 graduates by a personal message. **Maruf and Minhajul**; Claude drafts it | At least 10 verified | B13 | |
 
 ## After the pre-defense
 

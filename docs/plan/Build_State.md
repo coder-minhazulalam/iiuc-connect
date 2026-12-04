@@ -28,6 +28,8 @@ Phase A (safe basics) is live since 4 December (A13, merge `b749f42`, `docs/evid
 
 The testing kit is ready (T1.1, T1.2, D-069): five cards, about 40 minutes, one account per person, two SQL files for the accounts. A script finished every card as a student and as a graduate; no person has. **Blocked on the owner and the supervisor:** consent wording and ethics (O2), then five people. While preparing it, old test accounts with public passwords were found on the live site's database and locked (D-070).
 
+The real site (separate database, switch, invitations; B9 to B15) waits until the thesis is defended and is not part of the report (D-071).
+
 **What is done and what is next is kept in `docs/plan/Tasks.md` (D-064).** This file records the state in words; "Next up" below is history.
 
 ## Key identifiers
