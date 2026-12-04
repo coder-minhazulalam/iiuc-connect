@@ -47,5 +47,13 @@ Deno.serve(async (req) => {
   const show = (r: PromiseSettledResult<unknown>) => (r.status === "fulfilled" ? r.value : "failed");
   const result = { evidence: show(evidence), cvs: show(cvs) };
   console.log("purge:", JSON.stringify(result));
-  return json(result, evidence.status === "fulfilled" && cvs.status === "fulfilled" ? 200 : 500);
+  if (evidence.status === "rejected" || cvs.status === "rejected") return json(result, 500);
+
+  // Admins are warned when this has not been said for two days.
+  const finished = await db.rpc("purge_finished", { p_secret: secret });
+  if (finished.error) {
+    console.error("could not report back:", finished.error.code);
+    return json(result, 500);
+  }
+  return json(result);
 });

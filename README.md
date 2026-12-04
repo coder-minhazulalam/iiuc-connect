@@ -78,7 +78,7 @@ These need your Supabase dashboard or GitHub account, so the code cannot do them
 
 ### Deleting old files
 
-Once a day (20:30 UTC) the database calls the Edge Function `purge-files` if anything is due (D-063). It deletes at most 100 files of each kind:
+Once a day (20:30 UTC) the database calls the Edge Function `purge-files` if anything is due (D-063). It deletes at most 100 expired documents, 100 without a claim and 100 CVs:
 
 - **ID documents** whose claim was decided over 30 days ago, and files that no claim points to (for example, the account was deleted), once they are a day old. `purged_at` is set only when the file is gone.
 - **CVs** that no application points to, or whose application was withdrawn over a day ago.
@@ -90,7 +90,7 @@ select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/purge
 select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'purge_job_secret');
 ```
 
-To see whether it works: `select status, return_message, start_time from cron.job_run_details where command like '%run_purge_job%' order by start_time desc` (it fails if files are due and a secret is missing), and the function's own log for what it deleted.
+If no run has finished for two days, admins see a warning at `/admin/verifications`. Then look at the function's log, and at `select status, return_message, start_time from cron.job_run_details where command like '%run_purge_job%' order by start_time desc`, which shows a failure if a secret is missing.
 
 ## Affiliation verification
 

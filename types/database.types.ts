@@ -1090,6 +1090,10 @@ export type Database = {
         Args: { p_event: string; p_note?: string }
         Returns: undefined
       }
+      check_purge_secret: {
+        Args: { p_secret: string }
+        Returns: undefined
+      }
       claim_emails: {
         Args: { p_limit?: number; p_secret: string }
         Returns: {
@@ -1193,6 +1197,8 @@ export type Database = {
         }[]
       }
       my_place_in_line: { Args: { p_event: string }; Returns: number }
+      purge_finished: { Args: { p_secret: string }; Returns: undefined }
+      purge_is_late: { Args: Record<PropertyKey, never>; Returns: boolean }
       search_members: {
         Args: {
           p_filters?: Json

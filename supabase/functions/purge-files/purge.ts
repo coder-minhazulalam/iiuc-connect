@@ -20,7 +20,7 @@ export const EVIDENCE_BUCKET = "verification-documents";
 export const CV_BUCKET = "application-cvs";
 const MAX = 100;
 
-/** The number of files of each kind to delete at most. Anything odd means the usual 100. */
+/** At most this many expired documents, documents without a claim, and CVs. Anything odd means the usual 100. */
 export function readLimit(body: unknown): number {
   const limit = (body as { limit?: unknown } | null)?.limit;
   return Number.isInteger(limit) && (limit as number) >= 1 && (limit as number) <= MAX ? (limit as number) : MAX;
