@@ -1,0 +1,22 @@
+No public profiles (Tasks A1 and A2, D-064): checks, 4 December 2026
+On branch sprint-safety. NOT on main, and the migration is NOT on the hosted database until A13.
+
+DATABASE (migration 20261206100000_no_public_profiles.sql)
+  CI with the tests and no migration (run 47297240439): failed, four new checks.
+  CI with the migration (run 47297677074): 17 files, 671 tests, all passed.
+  Hosted database before the change: 0 of 85 accounts use "public", so nobody's setting will move.
+
+CODE
+  npm run lint, npm run typecheck, npm run build   clean
+  npm test                                         411 tests, all passed; one new test was seen failing first
+
+BROWSER (e2e/privacy.py, local dev server, hosted database, tmp-forms-2, 375 px)
+  14 checks, 0 failed: /privacy, /about and /help promise no public profile and say visitors see none; the
+  landing page and the profile form show two choices; both choices save; axe finds nothing on the form and
+  nothing is wider than the phone.
+  First run: /help failed because the script did not read closed answers. The page was right; the script now
+  reads them and also opens the answer by hand.
+  Screenshots looked at: the landing page's demo and the profile form.
+
+NOT TESTED
+  The migration on the hosted database. The screens of the live site. A real phone.
