@@ -152,6 +152,8 @@ with sync_playwright() as p:
     goto(mentee, "/sessions")
     goto(adm, "/sessions")  # opened before the mentee answers
     check("both people are asked", mentee.get_by_role("button", name="It took place").count() == 2 and adm.get_by_role("button", name="It took place").count() == 2)
+    for who, page in (("mentee", mentee), ("mentor", adm)):
+        check(f"nothing is left to join or cancel: {who}", page.get_by_role("button", name="Cancel session").count() == 0 and "Join the meeting" not in text(page))
     audit(mentee, "ended")
     answer(mentee, "Saved. Thank you", "It took place")
     check("the mentee's answer closes it", mentee.get_by_role("button", name="It took place").count() == 1 and "Completed" in text(mentee))

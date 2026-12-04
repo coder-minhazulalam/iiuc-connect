@@ -183,9 +183,11 @@ async function Sessions({
   const asMentee = allRequests.filter((r) => r.mentee_id === user.id);
   const asMentor = allRequests.filter((r) => r.mentor_id === user.id);
   const byId = new Map(allRequests.map((r) => [r.id, r]));
-  // An accepted request can only be cancelled while its session is still scheduled.
+  // Once its session has ended, a request has nothing left to join or cancel.
   const scheduled = new Set(
-    (sessions.data ?? []).filter((s) => s.status === "scheduled").map((s) => s.request_id),
+    (sessions.data ?? [])
+      .filter((s) => s.status === "scheduled" && nowMs < new Date(s.starts_at).getTime() + s.duration_minutes * 60000)
+      .map((s) => s.request_id),
   );
   const live = asMentor.filter((r) => r.status === "pending" || scheduled.has(r.id));
   const allFeedback = feedback.data ?? [];
