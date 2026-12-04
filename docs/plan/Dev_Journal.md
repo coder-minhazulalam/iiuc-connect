@@ -419,3 +419,7 @@ Tests first: file 016 was pushed without its tables and failed, then the migrati
 ## 2026-12-04 — Events tasks in the user-test kit
 
 Added E1 (join a get-together) and E2 (organise one) to the cards, observer sheet, results sheet and `sus_score.py`. The kit was also behind the site: the claim form now needs a batch, a section and an ID, so each card carries made-up ones, and old dates and the lifted freeze are gone. The scorer was run on invented rows kept outside the repository. Nobody has tried the cards; the timings are estimates until a practice session.
+
+## 2026-12-04 — Closing the loop (D-062)
+
+A review of the whole plan found that several flows stopped halfway, so this came before any new feature. The database part went to CI first. The independent review before the release found two faults that my own 51 tests had missed. The daily email limit counted notices, and a member can delete those, so the limit now counts a separate log. Approving a graduate wrote back the batch from the claim, which could undo a correction made while it waited. Both got a failing test before the fix. A screenshot then showed a "Cancel session" button on a session that was over; no check had looked for it. The email sender answers correctly but has not sent a real email. Evidence: `docs/evidence/2026-12-04_loop_checks.txt`.

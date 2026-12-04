@@ -21,6 +21,8 @@ Created 2026-11-25. This is the seed for Report Chapter 3.3 and 3.6 and for the 
 | R-VER-03 | An admin can approve or reject a claim, never their own, and rejection needs a reason | Must | `supabase/tests/002_verification_flow.test.sql`, `e2e/verify.py`; approval tried by hand 24 Nov | Tested |
 | R-VER-04 | Uploaded documents are private, readable by the owner and by admins through short links, and are purged after review | Must | `supabase/tests/002_verification_flow.test.sql`, `lib/evidence/purge.test.ts`, `lib/evidence/cron.test.ts` | Tested; the purge has not been seen running on schedule |
 | R-VER-05 | Institutional mailbox verification | Should | none | Planned; ID format of the mailbox still unconfirmed |
+| R-VER-06 | A verified student can become a graduate with a certificate, stays verified meanwhile, and keeps their ID, batch and section (D-062) | Must | `supabase/tests/017_loop.test.sql` (section 3), `e2e/loop.py` | Tested |
+| R-VER-07 | Members are told the result of a verification and admins are told what is waiting (D-062) | Must | `supabase/tests/017_loop.test.sql` (sections 1 and 2), `e2e/loop.py` | Tested |
 | R-GRP-01 | A new claim is for CSE, with a plain batch number, a student ID in capitals and, for a student, a section (D-060) | Must | `supabase/tests/015_claim_rules.test.sql` (11), `lib/verification/claim.test.ts`, `e2e/verify.py` | Tested |
 | R-GRP-02 | A section is set only from the official directory after an admin approved the claim; no member or admin can type one in, and no admin can place themselves (D-060) | Must | `supabase/tests/014_verified_groups.test.sql`, `e2e/groups.py` | Tested with a made-up directory; the official one has not arrived |
 | R-GRP-03 | One rule decides who belongs to the community, a batch or a section, and refuses the other gender's section (D-060) | Must | `supabase/tests/014_verified_groups.test.sql` (section 3) | Tested; events use it |
@@ -35,7 +37,8 @@ Created 2026-11-25. This is the seed for Report Chapter 3.3 and 3.6 and for the 
 | R-MEN-03 | A mentor can accept (with a meeting link) or decline; unanswered requests expire after 72 hours | Must | `supabase/tests/005_mentorship.test.sql` | Tested; expiry job not seen firing on schedule |
 | R-MEN-04 | After a session each side leaves feedback that stays hidden until both have submitted | Should | `supabase/tests/005_mentorship.test.sql`, `lib/mentorship/schemas.test.ts` | Tested |
 | R-MEN-06 | Mentoring lists upcoming workshops above one-to-one booking (D-060, D-061) | Should | `e2e/events.py` | Tested |
-| R-MEN-05 | Session reminders and a calendar file | Could | none | Planned |
+| R-MEN-05 | Both people are reminded before a session (D-062) | Should | `supabase/tests/017_loop.test.sql` (section 4) | Tested; no calendar file |
+| R-MEN-07 | Either person says whether a session took place, the first answer stands, and with none it closes after 3 days (D-062) | Must | `supabase/tests/017_loop.test.sql` (section 4), `e2e/loop.py` | Tested; the closing job not seen firing on schedule |
 | R-JOB-01 | A verified member can post, close and delete a job; a poster has at most 10 active jobs | Should | `supabase/tests/006_jobs.test.sql`, `lib/jobs/schemas.test.ts`, `e2e/jobs.py` | Tested |
 | R-JOB-02 | A verified member can apply once per job, with an optional message, and withdraw | Should | `supabase/tests/006_jobs.test.sql`, `e2e/jobs.py` | Tested |
 | R-JOB-03 | Only the poster sees the applications to their job; the poster can shortlist or reject | Should | `supabase/tests/006_jobs.test.sql`, `e2e/jobs.py` | Tested |
@@ -43,7 +46,7 @@ Created 2026-11-25. This is the seed for Report Chapter 3.3 and 3.6 and for the 
 | R-JOB-05 | The poster can open an applicant's profile from the application list; a private profile is not opened (D-025) | Should | `e2e/jobs.py` (profile link and links shown to the poster) | Tested for a public profile; the private-profile case is written but not exercised in a browser |
 | R-PRF-04 | A member can add optional portfolio and GitHub addresses; only https, GitHub only on github.com, no credentials in the host (D-025) | Should | `supabase/tests/008_job_cv.test.sql`, `lib/profile/schema.test.ts`, `e2e/jobs.py` | Tested |
 | R-NOT-01 | A member sees in-app notifications for mentorship and job events, and no one can read another member's | Should | `supabase/tests/007_notifications.test.sql`, `lib/notifications/text.test.ts`, `e2e/notifications.py` | Tested |
-| R-NOT-02 | Email notifications and reminders | Could | none | Planned; needs the app's own email sender |
+| R-NOT-02 | Notices are emailed, within a daily limit, to real addresses only (D-062) | Should | `supabase/tests/017_loop.test.sql` (section 5) | Queue tested; no real email sent, the Gmail secrets are not set |
 | R-ADM-01 | An admin can be created only by the database owner, never through sign-up | Must | `supabase/tests/001_identity_rls.test.sql`; first admin made by SQL 24 Nov | Tested |
 | R-EVT-01 | A verified member can create a get-together, workshop or other event for all of CSE, their own batch or their own confirmed section; the database copies the audience from their record (D-061) | Must | `supabase/tests/016_events.test.sql` (section 1), `lib/events/schemas.test.ts`, `e2e/events.py` | Tested |
 | R-EVT-02 | An admin approves each event before anyone else sees it, or rejects it with a reason; the title, text and audience cannot change afterwards (D-061) | Must | `supabase/tests/016_events.test.sql` (sections 2 and 5), `e2e/events.py` | Tested |

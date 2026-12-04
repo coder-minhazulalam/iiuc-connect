@@ -18,7 +18,11 @@ The section called People is now Network (D-056). Piece 1 of the new build order
 
 On 4 Dec the scope became CSE only and the build order changed (D-060). The first piece, verified groups, is built and live: members give a batch and section when they verify, an admin checks the card, and only the official directory, uploaded at `/admin/directory`, can confirm a section. `/profile` shows a member their groups. `private.in_audience` is the one rule that events, the feed and chats must use. The hosted database holds a made-up directory (IDs starting `DEMO-`): run `demo_cleanup.sql` before the real one is loaded. Evidence: `docs/evidence/2026-12-04_verified_groups_checks.txt`.
 
-Events and workshops (D-061) are built and live, the second piece of that order. A verified member creates an event for all of CSE, their batch or their section; an admin approves it at `/admin/events`, linked from Home with the number waiting, because nothing else alerts admins. Seats, a waiting list, changes, cancelling and notifications work; workshops also show on Mentoring. Six made-up events run until 20 December (`supabase/demo/demo_events.sql`). 441 unit tests and 588 pgTAP assertions pass. Evidence: `docs/evidence/2026-12-04_events_checks.txt`. **Next: the stop for user testing with the kit in `docs/uat/`, then safety (report, block, admin removal), the feed, and messages.**
+Events and workshops (D-061) are built and live, the second piece of that order. A verified member creates an event for all of CSE, their batch or their section; an admin approves it at `/admin/events`, linked from Home with the number waiting. Seats, a waiting list, changes, cancelling and notifications work; workshops also show on Mentoring. Six made-up events run until 20 December (`supabase/demo/demo_events.sql`). 441 unit tests and 588 pgTAP assertions pass. Evidence: `docs/evidence/2026-12-04_events_checks.txt`. 
+
+Closing the loop (D-062) is built and live, the first step of the plan review of 4 December: verification results, admin alerts, session reminders, either person closing a session, students becoming graduates, and an email sender. 440 unit tests and 643 pgTAP assertions pass. Evidence: `docs/evidence/2026-12-04_loop_checks.txt`. **Blocked on the owner:** `GMAIL_USER` and `GMAIL_APP_PASSWORD` in Supabase → Edge Functions → Secrets; until then no email goes out. **Open problem:** the daily deletion of ID documents is not running, because `SUPABASE_SECRET_KEY` and `CRON_SECRET` are not set on Vercel; the oldest file reaches the promised 30 days about 22 December.
+
+Order recommended by the review (only the first step is approved so far): make it safe to open (separate database, report and suspend, account deletion, the "Everyone" privacy option), reorder Home, Mentoring and the member page, recruit 10 to 15 graduates, user testing with the kit in `docs/uat/`, Questions, contact requests.
 
 ## Key identifiers
 
@@ -29,7 +33,7 @@ Events and workshops (D-061) are built and live, the second piece of that order.
 | Supabase project | `iiuc-connect`, ref `zhogqnudiosaqihzvkiq`, Singapore, free plan; the development database (D-016), kept empty between runs |
 | Vercel project | `iiuc-connect`, id `prj_Pm4jRUeatW9D3bYDXO7DIi2Mj5wl`, team `maruf khan's projects` |
 | Framework | Next.js 16.4.6, React 19.3, Tailwind 4, Node 22+ |
-| Latest migration | `20261204150100_events` |
+| Latest migration | `20261205100100_loop` |
 | CI | GitHub Actions: `verify` (lint, typecheck, test, build) and `database` (all migrations, pgTAP). Supabase CLI pinned to 3.3.0 |
 
 ## Plan against actual (dates from Master File v2.1, section 12)

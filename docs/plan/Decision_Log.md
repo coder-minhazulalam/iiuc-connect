@@ -729,3 +729,15 @@ Alternatives considered: Free creation for one's own batch or section, with only
 Trade-offs accepted: Events wait for an admin. Admins of either gender read section events, the one exception to the section rule in D-060; the form and the privacy page say so. New-event notices and reminders stay in the app because the free email limit is 100 a day.
 Source: Owner in chat, 4 December 2026; `docs/superpowers/specs/2026-12-04-events-workshops-design.md`.
 Status: Built and released on 4 December 2026 (`7957a2b`). Evidence: `docs/evidence/2026-12-04_events_checks.txt`. Known limitation: the place and the link can change after approval without a second check; those going are told, admins are not.
+
+---
+
+Decision #: D-062
+Date: 2026-12-04
+Module: Notifications, mentoring, verification, email
+Decision: (1) Members are told the result of a verification, and admins are told of waiting members and events, at most once an hour for each kind, with a daily reminder. (2) Either person may say whether a session took place, and the first answer stands. Both are reminded before it and asked after it. With no answer in 3 days it closes as completed with `closed_by` empty. (3) A verified student can send a certificate to become a graduate and stays verified until an admin approves; ID, batch and section do not change. (4) Notices are emailed by a Supabase Edge Function through a Gmail account, called by the database. At most 200 a day and 10 to one person, never to made-up addresses, with no names and no typed text. This replaces the Resend route on Vercel, which was never switched on.
+Rationale: A plan review found flows that stopped halfway. Nobody was told that they were verified or that someone was waiting, sessions stayed open unless the mentor returned, and a student who graduated had no way to become a mentor.
+Alternatives considered: Only the mentor closes a session (one absent person leaves it open and blocks feedback); no automatic closing; a new account on graduating (loses the history); Resend (needs a domain to write to anyone but the owner).
+Trade-offs accepted: A session that nobody answered counts as completed, so thesis figures must report those with `closed_by` empty apart. Gmail allows about 500 emails a day, shared with sign-up emails. There is no setting to turn the emails off, and no calendar file.
+Source: Owner in chat, 4 December 2026 (agreed to the review's first step); the details are Claude's and the owner can overrule them.
+Status: Built and released on 4 December 2026 (`664ade1`). Evidence: `docs/evidence/2026-12-04_loop_checks.txt`. No email goes out until the owner sets `GMAIL_USER` and `GMAIL_APP_PASSWORD` (README, "Email").
