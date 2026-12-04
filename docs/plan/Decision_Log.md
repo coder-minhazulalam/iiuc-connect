@@ -787,3 +787,13 @@ Alternatives considered: Letting the poster reopen after a correction (an admin 
 Trade-offs accepted: Nothing stops a poster from posting the same job again; then the member can be suspended. A site with one admin cannot close a report about that admin or sent by them, so the real site needs two. A report holds a copy of a profile text for up to 12 months after it was closed, or until the account goes.
 Source: Built by Claude under D-064; the owner can overrule these details.
 Status: Accepted, on the branch
+
+Decision #: D-067
+Date: 2026-12-04
+Module: Account, privacy, safety
+Decision: (1) A member deletes their account at `/profile/delete`; one database function checks the password, cancels what is coming and deletes the account, and foreign keys do the rest. (2) Only wrong passwords count towards the 5 in an hour. (3) Reports they sent stay without their name; reports about them go. (4) The rules page has five rules: the four of the approved design, and "Post only what is real"; the fifth also covers what is said in a session.
+Rationale: (1) A server job with the service key would be a second way to delete anyone. (2) The right password ends the account, so there is nothing else to count. (3) A report is about someone else, and deleting must not make it disappear.
+Alternatives considered: Marking an account as deleted and keeping its rows; a waiting time of some days in which it can be undone; a link by email.
+Trade-offs accepted: It cannot be undone. A session and its feedback go for the other person too, so thesis figures are exported first (D6). Someone who was reported, but not yet suspended, can delete their account and the reports with it. What an organiser wrote in an event stays, also their own name. The password check is only as strong as the sign-in provider's rule for changing a password; that setting belongs to B11.
+Source: Built by Claude under D-064; the owner can overrule these details.
+Status: Accepted, on the branch

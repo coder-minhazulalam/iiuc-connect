@@ -19,7 +19,7 @@ The one list of work. Agreed on 4 December 2026 (D-064). Where another plan disa
 | Phase | By | State |
 |---|---|---|
 | Built before this list | 4 Dec | Live |
-| A. Safe basics | 11 Dec | A1 to A8 of 13 built on branch `sprint-safety`, nothing live yet |
+| A. Safe basics | 11 Dec | A1 to A11 of 13 built on branch `sprint-safety`, nothing live yet |
 | T1. First test with people | 11 Dec | Not started |
 | B. Written help and the real site | 18 Dec | Not started |
 | C. Last features and second test | 25 Dec | Not started |
@@ -50,9 +50,9 @@ Design: `docs/superpowers/specs/2026-12-04-safe-to-open-design.md`, sections 1 t
 | [x] | A6 | Reports, database: member, job, event; limits; admin notice | The reported person can learn nothing; an admin never sees reports about themselves | A3 | `020` (57 checks) in CI run 47307671246; `docs/evidence/2026-12-04_reports_checks.txt` |
 | [x] | A7 | Report form on member, job and event pages | Sent from a phone in under a minute; second report is refused in plain words | A6 | `e2e/safety.py`, 93 of 93 in run 47309784383; same file. Not timed with a person |
 | [x] | A8 | Admin queue for reports, and closing a job | Read, act, close with a note; number waiting on Home | A4, A6 | same run and file |
-| [ ] | A9 | Delete my account, database: password checked there, others told, last admin refused | Rows gone, names cleared, wrong password changes nothing | A3 | |
-| [ ] | A10 | Delete my account, screen | Says what goes, asks for the password, signs out | A9 | |
-| [ ] | A11 | Rules page, linked from sign-up, footer and report form | Public, short, readable | | |
+| [x] | A9 | Delete my account, database: password checked there, others told, last admin refused | Rows gone, names cleared, wrong password changes nothing | A3 | `021` (51 checks) in CI run 47329115309; `docs/evidence/2026-12-04_delete_account_checks.txt` |
+| [x] | A10 | Delete my account, screen | Says what goes, asks for the password, signs out | A9 | `e2e/safety.py`, 123 of 123 in run 47329673170; same file |
+| [x] | A11 | Rules page, linked from sign-up, footer and report form | Public, short, readable | | same run and file. The supervisor has not read it |
 | [ ] | A12 | Check the whole phase: `e2e/safety.py`, `reviewer`, `qa`, all earlier scripts that touch these pages | No blocking finding open | A1 to A11 | |
 | [ ] | A13 | Release phase A | **Owner's yes**, O7, the function `send-emails` deployed again (new notices), database types generated again, migrations on the hosted database, `main` green, live site looked at | A12 | |
 
@@ -81,7 +81,7 @@ On the site as it is now, with the made-up members.
 | [ ] | B8 | Check and release written help and Home | As A12 and A13, with the **owner's yes** | B3 to B7 | |
 | [ ] | B9 | New Supabase project for the real site: migrations, functions, job secrets | All pgTAP files that can run there pass; advisors read; no made-up person in it | A13 | |
 | [ ] | B10 | Test site: second Vercel project on the present database, with a "Test site" band | Opens without a Vercel login; the band is on every page | A13 | |
-| [!] | B11 | Email, address and template settings in the new project. **Maruf**, from a list Claude writes | A sign-up email arrives | B9 | |
+| [!] | B11 | Email, address, template and password settings (a new password only with the old one, D-067) in the new project. **Maruf**, from a list Claude writes | A sign-up email arrives | B9 | |
 | [ ] | B12 | One person from sign-up to verified on the new database | Seen from start to finish | B11 | |
 | [ ] | B13 | Point `iiuc-connect.vercel.app` to the real database | **Owner's yes**; way back written down; two admins exist | B10, B12 | |
 | [ ] | B14 | Weekly copy of the real database, kept off the repository | One copy made and opened once | B13 | |

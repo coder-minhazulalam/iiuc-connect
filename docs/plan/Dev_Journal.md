@@ -439,3 +439,7 @@ An admin suspends and lifts on the member's page, and a suspended member is sent
 ## 2026-12-04 — Reports, and closing a job (A6 to A8, D-066)
 
 The tests for the database were written first and the migration passed them on its first run. Two gaps in the design showed while writing the tests: a poster could have opened a closed job again, and could have changed or deleted it before an admin read the report. A closed job now stays closed, and a report keeps a copy of the text. The four admin forms (suspend, lift, close a job, close a report) are now one form and one server function. The browser run failed once, through two faults of the script.
+
+## 2026-12-04 — Deleting an account, and the rules (A9 to A11, D-067)
+
+The tests were written first; the migration and the new browser steps both passed on their first run. One detail decided the shape of the function: a wrong password has to be an answer and not an error, because an error undoes everything in the transaction, also the count of tries. Earlier work paid off, since events, seats and the logs already knew what to do when an account goes. Still open is whether the sign-in provider asks for the old password before it sets a new one; if it does not, an open session could get round the password check.
