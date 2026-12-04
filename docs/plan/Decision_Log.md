@@ -753,3 +753,57 @@ Alternatives considered: Setting the two values on Vercel (puts a key that bypas
 Trade-offs accepted: Deletion cannot be undone. A failed day is made up for the next day. The 30 days are fixed in the code. The privacy page does not mention the periods yet, because the schedule has not been seen running.
 Source: Owner in chat, 4 December 2026.
 Status: Built and released on 4 December 2026. Evidence: `docs/evidence/2026-12-04_purge_checks.txt`.
+
+---
+
+Decision #: D-064
+Date: 2026-12-04
+Module: Scope, schedule, tracking
+Decision: The work up to the pre-defense is cut to four phases and kept in one list, `docs/plan/Tasks.md`: safe basics (privacy option, suspension, reports, account deletion, rules) by 11 December; written help beside the present booking, Home, and a separate real database by 18 December; closing dates on jobs and a second user test by 25 December; then no new features, only faults, evidence and the report. A first user test runs on the site as it is. Connect, messages, feed, phone notifications, batch pages and photos wait until after the pre-defense. The profile option "Everyone, even visitors" is removed.
+Rationale: No user had tried the site. The larger plans of the same day left no time for testing and the report, and rebuilding mentoring would have put thesis claim 4 at risk a month before the defense.
+Alternatives considered: Minhajul's full feature list in seven pieces (`2026-12-04-merged-plan.md`); rebuilding Home, mentoring and the member page first (`2026-12-04-product-blueprint.md`); starting again from zero.
+Trade-offs accepted: The owner's and Minhajul's social features come later. Adding features stops on 25 December, which ends the "no freeze" of D-054. Help in writing and booked sessions stay two things.
+Source: Owner in chat, 4 December 2026 ("Okay", after Claude's critique of its own plan), asking for small pieces and a record of what is done. Minhajul has not agreed yet (task O4).
+Status: Accepted
+
+Decision #: D-065
+Date: 2026-12-04
+Module: Safety, testing
+Decision: (1) Admins can open the page of any member, also one who chose "Only me", is not verified or is suspended; the page tells them that nobody else sees it, and the privacy and About pages say so. (2) A member is told why they are suspended and not by which admin. The admin's name is only in `suspensions`, which members cannot read. (3) A branch whose migrations are not on the hosted database is checked in the browser on GitHub Actions, against a throwaway Supabase with made-up people (`.github/workflows/browser.yml`).
+Rationale: (1) Someone who misbehaves could otherwise hide from admins with one setting, and a suspension could not be lifted. (2) It protects the admin, who may share a class with the member. (3) The hosted database is also behind the live site, so it gets a migration only at the release, and screens must be seen before that.
+Alternatives considered: Admin actions on a separate page with a member picker; applying each migration to the hosted database at once; a local Supabase (Docker did not start and the computer has too little free memory); a paid Supabase branch.
+Trade-offs accepted: "Only me" does not hide a profile from admins. The browser run adds about three minutes of CI to each push on a sprint branch.
+Source: Built by Claude under D-064. The owner approved the design in its smaller form; point 1 and 2 are details it did not settle.
+Status: Accepted, on the branch
+
+---
+
+Decision #: D-066
+Date: 2026-12-04
+Module: Safety, jobs, privacy
+Decision: (1) A job that an admin closes stays closed: its poster reads the reason, not who wrote it, and can post a corrected one. This adds two columns to `jobs` and the notice `job_closed`, which the approved design did not list. (2) A report keeps a copy of what the profile, job or event said when it was reported. (3) A member can also report someone seen by nobody, if they have a mentoring request or a job application with them; the form does not name that person. (4) An admin cannot close a report they sent.
+Rationale: (1) The poster could otherwise open the job again at once. (2) The poster can edit or delete a job, which would remove the evidence. (3) A hidden member can write to a graduate in a request, so there must be a way to report it.
+Alternatives considered: Letting the poster reopen after a correction (an admin would have to check again); keeping only a link to the job; suspending the member as the only way to remove a job.
+Trade-offs accepted: Nothing stops a poster from posting the same job again; then the member can be suspended. A site with one admin cannot close a report about that admin or sent by them, so the real site needs two. A report holds a copy of a profile text for up to 12 months after it was closed, or until the account goes.
+Source: Built by Claude under D-064; the owner can overrule these details.
+Status: Accepted, on the branch
+
+Decision #: D-067
+Date: 2026-12-04
+Module: Account, privacy, safety
+Decision: (1) A member deletes their account at `/profile/delete`; one database function checks the password, cancels what is coming and deletes the account, and foreign keys do the rest (since D-068 two functions: one counts the try, one answers and deletes). (2) Only wrong passwords count towards the 5 in an hour. (3) Reports they sent stay without their name; reports about them go. (4) The rules page has five rules: the four of the approved design, and "Post only what is real"; the fifth also covers what is said in a session.
+Rationale: (1) A server job with the service key would be a second way to delete anyone. (2) The right password ends the account, so there is nothing else to count. (3) A report is about someone else, and deleting must not make it disappear.
+Alternatives considered: Marking an account as deleted and keeping its rows; a waiting time of some days in which it can be undone; a link by email.
+Trade-offs accepted: It cannot be undone. A session and its feedback go for the other person too, so thesis figures are exported first (D6). Someone who was reported, but not yet suspended, can delete their account and the reports with it. What an organiser wrote in an event stays, also their own name. The password check is only as strong as the sign-in provider's rule for changing a password; that setting belongs to B11.
+Source: Built by Claude under D-064; the owner can overrule these details.
+Status: Accepted, on the branch
+
+Decision #: D-068
+Date: 2026-12-04
+Module: Safety, account, testing
+Decision: What the review of phase A changed. (1) Deleting an account takes two calls: `try_my_password` counts the try and answers nothing, `delete_my_account` answers from the counted tries and deletes. A right password counts for one minute. (2) No record a member can read names the admin who suspended them: a claim that a suspension cancels is logged without a name, and members cannot read who decided about their event. (3) A job cannot become active while its poster is being suspended. (4) A signed-in member who opens something that is gone sees a short page inside the app, not the visitors' page with "Sign in". (5) Every browser script can run on GitHub against a throwaway database: `git push origin HEAD:check/all`.
+Rationale: (1) One call could be made to fail after the function had run, which would undo the count of a wrong try. (2) D-065 promises it. (4) Closed jobs and deleted accounts make that page common. (5) Four older scripts had not been run since the forms changed, and nobody had noticed.
+Alternatives considered: (1) A count outside the transaction (needs an extension or a second connection); a limit in the web server, which a direct call to the database goes round.
+Trade-offs accepted: For one minute after the right password, the same open session can delete without it. An ordinary verification decision still shows its admin's id to the member through the database, as before. A poster keeps the message and CV that a suspended member had sent them, without the name. Two admins acting on one job and its poster at the same moment, or a suspension at the moment the poster sends "reopen" again, can stop each other; the database then undoes one of the two and trying again works (read in the code, not reproduced).
+Source: Findings of the `reviewer` and `qa` agents; built by Claude under D-064.
+Status: Accepted, on the branch

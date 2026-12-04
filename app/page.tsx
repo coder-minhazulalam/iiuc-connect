@@ -256,7 +256,7 @@ export default function HomePage() {
                 <div>
                   <h3 className="text-xl font-bold">Privacy you control</h3>
                   <p className="mt-2 max-w-lg text-lg text-muted">
-                    Choose who sees your profile: everyone, verified IIUC members, or only you. Your student
+                    Choose who sees your profile: verified IIUC members, or only you. Your student
                     ID and verification documents are never shown to other members.
                   </p>
                 </div>

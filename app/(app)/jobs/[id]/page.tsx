@@ -17,7 +17,9 @@ import { createClient } from "@/lib/supabase/server";
 import { relativeTime } from "@/lib/ui/format";
 import { isVerified } from "@/lib/verification/status";
 
-import { decideApplication, deleteJob, setJobStatus, withdrawApplication } from "../actions";
+import { NoteForm } from "../../note-form";
+import { ReportLink } from "../../report/report-link";
+import { decideApplication, deleteJob, setJobStatus, takeDownJob, withdrawApplication } from "../actions";
 import { ApplyForm } from "../apply-form";
 
 export const metadata: Metadata = { title: "Job" };
@@ -29,6 +31,7 @@ const NOTICES = {
   closed: "Job closed. It no longer appears to other members.",
   reopened: "Job reopened.",
   decided: "Saved.",
+  takendown: "Job closed. The person who posted it was told and can read your reason.",
 } as const;
 
 const APPLICATION: Record<string, { text: string; tone: Tone }> = {
@@ -71,13 +74,13 @@ async function Job({
     supabase
       .from("jobs")
       .select(
-        "id, poster_id, title, company, location, job_type, description, status, created_at, poster:profiles!jobs_poster_id_fkey(full_name)",
+        "id, poster_id, title, company, location, job_type, description, status, created_at, taken_down_at, take_down_reason, poster:profiles!jobs_poster_id_fkey(full_name)",
       )
       .eq("id", id)
       .maybeSingle(),
     supabase
       .from("profiles")
-      .select("verification_status, visibility")
+      .select("verification_status, visibility, role")
       .eq("id", user.id)
       .maybeSingle(),
     // Row Level Security: the poster sees every application, anyone else only their own.
@@ -106,6 +109,7 @@ async function Job({
 
   const verified = !!me.data && isVerified(me.data.verification_status);
   const isPoster = job.poster_id === user.id;
+  const admin = me.data?.role === "admin";
   const list = applications.data ?? [];
   const mine = list.find((a) => a.applicant_id === user.id);
 
@@ -177,6 +181,12 @@ async function Job({
             : "That did not work. Reload the page and try again."}
         </Alert>
       ) : null}
+      {job.taken_down_at ? (
+        <Alert tone="warn" title="An admin closed this job.">
+          <p className="break-words whitespace-pre-line">They wrote: {job.take_down_reason}</p>
+          {isPoster ? <p className="mt-2">It cannot be opened again. You can post a corrected one.</p> : null}
+        </Alert>
+      ) : null}
     </>
   );
 
@@ -186,13 +196,15 @@ async function Job({
         <h2 id="manage-heading" className="text-lg font-bold">
           Manage this job
         </h2>
-        <form action={setJobStatus}>
-          <input type="hidden" name="jobId" value={job.id} />
-          <input type="hidden" name="status" value={job.status === "active" ? "closed" : "active"} />
-          <button type="submit" className="button button-quiet w-full">
-            {job.status === "active" ? "Close this job" : "Reopen this job"}
-          </button>
-        </form>
+        {job.taken_down_at ? null : (
+          <form action={setJobStatus}>
+            <input type="hidden" name="jobId" value={job.id} />
+            <input type="hidden" name="status" value={job.status === "active" ? "closed" : "active"} />
+            <button type="submit" className="button button-quiet w-full">
+              {job.status === "active" ? "Close this job" : "Reopen this job"}
+            </button>
+          </form>
+        )}
         <details className="flex flex-col gap-3">
           <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-danger">
             Delete this job
@@ -285,6 +297,7 @@ async function Job({
                           ))}
                         </div>
                       ) : null}
+                      <ReportLink kind="member" id={a.applicant_id} label="Report this person" about={name} />
                     </Card>
                   );
                 })}
@@ -297,7 +310,7 @@ async function Job({
     );
   }
 
-  const panel = (
+  const apply = (
     <section aria-labelledby="apply-heading" className="flex flex-col gap-4">
       <h2 id="apply-heading" className="text-lg font-bold">
         Apply
@@ -338,6 +351,35 @@ async function Job({
       )}
     </section>
   );
+  const panel = (
+    <>
+      {apply}
+      {admin && !job.taken_down_at ? (
+        <section aria-labelledby="admin-heading" className="border-t border-border pt-6">
+          <h2 id="admin-heading" className="text-lg font-bold">
+            For admins
+          </h2>
+          <details className="mt-2">
+            <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-danger">Close this job</summary>
+            <div className="flex flex-col gap-4 pt-2">
+              <p className="text-sm leading-6 text-muted">
+                Members no longer see it, and the person who posted it cannot open it again.
+              </p>
+              <NoteForm
+                action={takeDownJob}
+                id={job.id}
+                label="Reason"
+                hint="The person who posted it reads this. Name nobody who complained."
+                button="Close this job"
+                about={job.title}
+                danger
+              />
+            </div>
+          </details>
+        </section>
+      ) : null}
+    </>
+  );
 
   return (
     <>
@@ -369,6 +411,7 @@ async function Job({
             </ul>
           </section>
         ) : null}
+        {verified && job.status === "active" ? <ReportLink kind="job" id={job.id} /> : null}
         {back}
       </SidePanelLayout>
     </>

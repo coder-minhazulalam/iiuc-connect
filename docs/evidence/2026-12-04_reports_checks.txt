@@ -1,0 +1,26 @@
+Reports, and an admin closing a job (Tasks A6 to A8, D-064, D-066), checks, 4 December 2026
+On branch sprint-safety. NOT on main, and NOT on the hosted database until A13.
+
+CODE
+  npm run lint, npm run typecheck, npm run build (in CI)   clean
+  npm test   31 files, 424 tests, all passed (the new ones were seen failing first)
+
+DATABASE (supabase/tests/020_reports.test.sql, 57 checks)
+  CI run 47307215337, without the migration: failed, "relation public.reports does not exist".
+  CI run 47307671246, with it: 19 files, 808 tests, all passed. Also in run 47309784533 on the final code.
+
+BROWSER (e2e/safety.py in .github/workflows/browser.yml: a throwaway database with this branch's migrations and
+four made-up people, a production build, Chromium at 375 px)
+  Run 47309784383: 93 checks, 0 failed (41 new). A job, an event, an admin and a member seen by nobody are reported;
+  "something else" without words and a second report are refused; the queue and the number on Home leave out the
+  report about the admin who looks; the job is closed with a reason, which its poster reads without the admin's name;
+  the report is closed with a note, which the person who sent it does not see. The suspension checks run after it.
+  First run (47308839140): stopped after one failed check, both faults of the script. It read a text while it was
+  still gliding open, and it had left the form that a later step needs open.
+  Screenshots looked at: the form with its error, the queue, closing a job, the closed job as its poster sees it,
+  the queue with a closed report.
+
+NOT TESTED
+  The hosted database and the live site. A real phone, or a person timed with the form (A7 says under a minute).
+  Wider screens. The emails. Reporting from an application. The wording for a deleted job in the queue, and for a
+  report that an admin sent. The daily deletion on its schedule (its function is tested).

@@ -1,0 +1,440 @@
+Output of the independent test of phase A (Tasks A12, D-068), 4 December 2026. Made-up people in a throwaway database.
+The script was written by a separate AI agent (qa) that did not build the code, and was run unchanged. Which FAIL lines
+are faults of the script, and why, is in 2026-12-04_phase_a_checks.txt. Lines are cut at 300 characters.
+
+=== GitHub run 47337024903: everything
+PASS criterion 8: the database refuses 'public' as a visibility, also for a superuser  [26-12-04 12:46:55.630643+00, qa member a made-up person     cse 998, null, null, '998':9C 'a':3B 'cse':8C 'made':5B 'made-up':4B 'member':2A 'per..., null, t).
+PASS criterion 8: nobody holds 'public'
+PASS criterion 8: a member cannot set 'public' through the API  [400 new row for relation "profiles" violates check constraint "profiles_not_public"]
+PASS criterion 8: a visitor with the public key reads no profile (profiles?select=*&limit=5)  [401 {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT SELECT ON publ]
+PASS criterion 8: a visitor with the public key reads no profile (profiles?select=id,full_name&visibility=eq.pu)  [401 {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT SELECT ON publ]
+PASS criterion 8: a visitor with the public key reads no profile (profiles?id=eq.e2ea4000-0000-4000-8000-000000)  [401 {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT SELECT ON publ]
+PASS criterion 8: a visitor with the public key reads no profile (profiles?select=full_name&or=(visibility.eq.i)  [401 {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: GRANT SELECT ON publ]
+PASS a visitor reads no row of any table in public
+INFO public functions the visitor key may execute  [none]
+PASS visitor key may not execute send_report (privilege)
+PASS visitor key may not execute close_report (privilege)
+PASS visitor key may not execute take_down_job (privilege)
+PASS visitor key may not execute suspend_member (privilege)
+PASS visitor key may not execute restore_member (privilege)
+PASS visitor key may not execute my_suspension (privilege)
+PASS visitor key may not execute try_my_password (privilege)
+PASS visitor key may not execute delete_my_account (privilege)
+PASS a visitor gets an error from every new RPC
+PASS a visitor reads no reports
+PASS a visitor reads no suspensions
+PASS a visitor reads no verification_events
+PASS a visitor reads no event_decisions
+PASS a visitor reads no notifications
+PASS a visitor reads no job_applications
+PASS a visitor reads no jobs
+PASS a visitor reads no events
+PASS private.deletion_attempts is not reachable through the API (schema private)  [406 Invalid schema: private]
+PASS nor as public.deletion_attempts  [404]
+PASS criterion 1: an unverified member cannot report a member  [403 not for you]
+PASS criterion 1: an unverified member cannot report a job  [403 not for you]
+PASS criterion 1: an unverified member cannot report a event  [403 not for you]
+PASS an unverified member reads no other profile
+PASS an unverified member reads no jobs  [200 []]
+PASS an unverified member reads no events  [200 []]
+PASS an unverified member reads no reports  [200 []]
+PASS an unverified member reads no suspensions  [200 []]
+PASS an unverified member reads no mentor_profiles  [200 []]
+PASS no report by an unverified member is stored
+PASS criterion 1: a verified member reports an admin  [204 None]
+PASS criterion 1: a verified member reports a job  [204 None]
+PASS criterion 1: a verified member reports an event  [204 None]
+PASS criterion 1: cannot report a private member  [403 not for you]
+PASS criterion 1: cannot report a job the poster closed  [403 not for you]
+PASS criterion 1: cannot report an event still waiting  [403 not for you]
+PASS criterion 1: cannot report a member that does not exist  [403 not for you]
+PASS criterion 1: cannot report a job that does not exist  [403 not for you]
+PASS criterion 1: cannot report an event that does not exist  [403 not for you]
+PASS something hidden and something that does not exist are refused alike  [{'a private member': (403, '42501', 'not for you'), 'a job the poster closed': (403, '42501', 'not for you'), 'an event still waiting': (403, '42501', 'not for you'), 'a member that does not exist': (403, '42501', 'not for y
+PASS one cannot report oneself  [your own]
+PASS 'something else' without words is refused  [say what is wrong]
+PASS a note of 1001 characters is refused  [too long]
+PASS an invented reason is refused  [400]
+PASS a note of exactly 1000 characters is accepted  [204 None]
+PASS criterion 3: a second open report on the same thing is refused in words  [already reported]
+PASS criterion 2: a member reads no report, not even the ones they sent  [(200, [])]
+PASS a member reads no suspension record
+PASS criterion 2: the reported poster reads no report
+PASS criterion 2: the reported poster has no notice that mentions a report
+PASS criterion 5: a member cannot call suspend_member on another member  [403 not for you]
+PASS criterion 5: a member cannot call restore_member on another member  [403 not for you]
+PASS criterion 5: a member cannot call close_report on a report  [403 not for you]
+PASS criterion 5: a member cannot call take_down_job on a job  [403 not for you]
+PASS criterion 5: a member cannot call suspend_member on oneself  [403 not for you]
+PASS criterion 5: a member cannot call suspend_member on an admin  [403 not for you]
+PASS a member cannot insert into reports directly  [403 permission denied for table reports]
+PASS a member cannot insert into suspensions directly  [403 permission denied for table suspensions]
+PASS a member cannot change their own status or make themselves admin (database says)
+PASS the taken_down columns read as empty on a job that is open  [(200, [{'id': 'e2ea4000-0000-4000-8000-00000000b001', 'taken_down_at': None, 'take_down_reason': None}])]
+PASS a member cannot close someone else's job  [200]
+PASS an organiser cannot read actor_id of event_decisions  [403 {'code': '42501', 'details': None, 'hint': 'Grant the required privileges to the current role with: ]
+PASS select=* on event_decisions is refused for the organiser  [403]
+PASS the organiser reads the decision itself  [200 [{'id': '661caac8-031a-4720-9756-6bc4f6d25d37', 'event_id': 'e2ea4000-0000-4000-8000-00000000c001', ]
+PASS a stranger cannot read actor_id of event_decisions  [403]
+PASS a member reads only their own verification_events  [(200, [{'id': '81381886-edb5-4a71-b9e3-8b7ffb5dfed9', 'user_id': 'e2ea4000-0000-4000-8000-000000000003', 'from_status': 'unverified', 'to_status': 'em]
+PASS criterion 2: an admin reads reports about others  [(200, [{'id': '1f1296fa-cbc0-492f-8995-e07bf0519628', 'reported_id': 'e2ea4000-0000-4000-8000-000000000002', 'kind': 'job', 'reporter_id': 'e2ea4000-0000-4000-8000-000000000003'}, {'id': '6895b12c-c5d]
+PASS criterion 2: an admin never reads the report about themselves  [(200, [{'id': '1f1296fa-cbc0-492f-8995-e07bf0519628', 'reported_id': 'e2ea4000-0000-4000-8000-000000000002', 'kind': 'job', 'reporter_id': 'e2ea4000-0000-4000-8000-000000000003'}, {'id': '6895b12c-c5d]
+PASS the report about the admin exists, so that check is not empty
+PASS criterion 2: an admin cannot close the report about themselves  [403 not for you]
+PASS and it is still open
+PASS a closing note under 5 characters is refused  [write a note]
+PASS an admin closes a job  [204 None]
+PASS closing it twice is refused  [already closed]
+PASS closing a job that does not exist is refused
+PASS the poster reads the reason  [(200, [{'id': 'e2ea4000-0000-4000-8000-00000000b002', 'status': 'closed', 'taken_down_at': '2026-12-04T12:46:56.508024+00:00', 'take_down_reason': 'It]
+PASS a stranger cannot read the taken down job at all
+PASS nobody but its poster finds taken down jobs by the column
+PASS the poster cannot reopen a job an admin closed  [403 an admin closed this job]
+PASS the poster cannot clear the mark (taken_down_at)  [403 permission denied for table jobs]
+PASS the poster cannot clear the mark (take_down_reason)  [403 permission denied for table jobs]
+PASS the poster cannot clear the mark (taken_down_at,take_down_reason,status)  [403 permission denied for table jobs]
+PASS the job is still closed and marked in the database
+PASS the poster is told
+PASS a reason under 5 characters is refused
+PASS an admin closes a report with a note  [204 None]
+PASS a closed report cannot be closed again  [already closed]
+PASS the reporter is told that it was looked at
+PASS the closing note is not in the reporter's notices
+PASS the reporter still reads no report
+PASS the earlier open report on a member exists
+PASS after a report is closed a new one on the same thing is allowed  [204 None]
+PASS an admin cannot edit reports through the API  [403]
+PASS an admin cannot delete reports through the API  [403]
+PASS an admin cannot edit suspensions through the API  [403]
+PASS an admin cannot delete suspensions through the API  [403]
+PASS reports are all still there
+PASS criterion 5: an admin cannot suspend themselves  [not yourself]
+PASS criterion 5: an admin cannot suspend another admin  [not an admin]
+PASS an admin cannot lift anything on themselves  [403 not for you]
+PASS a short reason is refused
+PASS suspending nobody is refused
+PASS lifting someone who is not suspended is refused
+PASS criterion 4: an admin suspends a member  [204 None]
+PASS a second suspension is refused  [already suspended]
+PASS criterion 4: their job is closed
+PASS criterion 4: their coming event is cancelled
+INFO the poster of a job still sees the suspended member's application  [[False, True]]
+PASS criterion 5: lifting returns the earlier status (verified_student -> suspended -> verified_student)  [None None]
+PASS criterion 5: both steps are on the list for qa-14  [suspended,lifted]
+PASS criterion 5: lifting returns the earlier status (affiliation_pending -> suspended -> email_verified)  [None None]
+PASS criterion 5: both steps are on the list for qa-15  [suspended,lifted]
+PASS criterion 5: lifting returns the earlier status (trusted_member -> suspended -> trusted_member)  [None None]
+PASS criterion 5: both steps are on the list for qa-16  [suspended,lifted]
+PASS an admin reads the list  [(200, [{'user_id': 'e2ea4000-0000-4000-8000-000000000005', 'action': 'suspended', 'reason': 'Spammin]
+PASS the list names the acting admin (only admins read it)
+PASS lifting needs a note of 5+ characters
+PASS a refused lifting keeps the suspension
+PASS criterion 4: gone from other members' view of profiles
+PASS criterion 4: gone from the job list
+PASS criterion 4: gone from mentor profiles
+PASS criterion 4: their cancelled event is not offered as coming to others
+PASS criterion 4: the suspended member reads the reason  [(200, [{'reason': 'Spamming made-up jobs.', 'since': '2026-12-04T12:46:56.703076+00:00'}])]
+PASS the answer holds a reason and a time, no admin  [(200, [{'reason': 'Spamming made-up jobs.', 'since': '2026-12-04T12:46:56.703076+00:00'}])]
+PASS another member's my_suspension is empty
+INFO tables the suspended member can read at all  [notifications:1, profile_private:1, profiles:1, verification_events:4]
+PASS criterion 4: the suspended member reads no row that belongs to someone else
+PASS criterion 4: not even their own rows of the shut tables are read
+PASS the suspended member reads only their own profile  [(200, [{'id': 'e2ea4000-0000-4000-8000-000000000005'}])]
+PASS criterion 4: no record they read names an admin (verification_events)  [(200, [{'id': 'bac54e65-064c-4e3f-98d3-58dbcc4172e1', 'user_id': 'e2ea4000-0000-4000-8000-000000000005', 'from_status': 'unverified', 'to_status': 'email_verified', 'actor_id': None, 'evidence_ref': ']
+PASS they read their notice about the suspension  [(200, [{'kind': 'account_suspended', 'link': '/verify'}])]
+PASS they read no suspension row (it holds the admin)
+PASS they read no report
+PASS criterion 4: a suspended member cannot edit their profile  [200]
+PASS a suspended member cannot lift their own suspension
+PASS criterion 4: cannot post a job  [403 new row violates row-level security policy for table "jobs"]
+PASS criterion 4: cannot reopen their closed job
+PASS criterion 4: cannot apply to a job  [403 new row violates row-level security policy for table "job_applications"]
+PASS criterion 4: cannot join an event  [403 not for you]
+PASS criterion 4: cannot send a mentoring request (for a slot that is open)  [403 new row violates row-level security policy for table "mentorship_requests"]
+PASS criterion 1: a suspended member cannot report a member  [403 not for you]
+PASS criterion 1: a suspended member cannot report a job  [403 not for you]
+PASS criterion 1: a suspended member cannot report a event  [403 not for you]
+PASS a suspended member cannot call suspend_member  [403 not for you]
+PASS a suspended member cannot call restore_member  [403 not for you]
+PASS a suspended member cannot call close_report  [403 not for you]
+PASS a suspended member cannot call take_down_job  [403 not for you]
+PASS criterion 7: a suspended member cannot delete the account (database)  [400 suspended]
+PASS criterion 7: not even after the right password  [400 suspended]
+PASS the suspended account is still there
+INFO control: an ordinary member uploads evidence to their own folder  [200 ]
+PASS criterion 4: a suspended member cannot upload evidence  [400 new row violates row-level security policy]
+PASS criterion 4: a suspended member cannot upload a CV  [400 new row violates row-level security policy]
+INFO control: an ordinary member uploads a CV  [200 ]
+PASS a suspended member cannot read someone's evidence file  [400]
+PASS another ordinary member cannot read someone's evidence file  [400]
+PASS a visitor cannot read someone's evidence file  [400]
+PASS a suspended member lists no evidence file  [200 []]
+PASS a visitor lists no evidence file  [200 []]
+PASS a visitor lists no CV  [200]
+PASS a suspended member lists no CV  [200]
+PASS B1: the account exists and has no tries before the test
+INFO B1 counting call, shape 'plain'  [http 204, counted 1, wrong total 1, body null]
+INFO B1 counting call, shape 'select cast to int'  [http 400, counted 0, wrong total 1, body {"code": "42703", "details": null, "hint": null, "message": "column try_my_password.try_my]
+INFO B1 counting call, shape 'select cast, second shape'  [http 204, counted 1, wrong total 2, body null]
+INFO B1 counting call, shape 'filter with object accept'  [http 400, counted 0, wrong total 2, body {"code": "42703", "details": null, "hint": null, "message": "column try_my_password.try_my]
+INFO B1 counting call, shape 'select cast plus object accept'  [http 400, counted 0, wrong total 2, body {"code": "42703", "details": null, "hint": null, "message": "column try_my_password.try_my]
+INFO B1 counting call, shape 'Prefer tx=rollback'  [http 204, counted 1, wrong total 3, body null]
+INFO B1 counting call, shape 'Prefer tx=rollback with select'  [http 400, counted 0, wrong total 3, body {"code": "42703", "details": null, "hint": null, "message": "column try_my_password.try_my]
+INFO B1 counting call, shape 'Prefer return=minimal,tx=rollback'  [http 204, counted 1, wrong total 4, body null]
+PASS B1 eight odd-shaped counting calls leave at most 5 wrong rows  [4]
+INFO B1 answering call, shape 'plain'  [http 200, answer wrong_password, body "wrong_password"]
+INFO B1 answering call, shape 'select cast to int'  [http 400, answer unknown, body {"code": "42703", "details": null, "hint": null, "message": "column delete_my_account.delete_my_account does not exist"}]
+INFO B1 answering call, shape 'select ::int'  [http 200, answer wrong_password, body "wrong_password"]
+INFO B1 answering call, shape 'select bare'  [http 400, answer unknown, body {"code": "42703", "details": null, "hint": null, "message": "column delete_my_account.delete_my_account does not exist"}]
+INFO B1 answering call, shape 'filter plus object accept'  [http 400, answer unknown, body {"code": "42703", "details": null, "hint": null, "message": "column delete_my_account.delete_my_account does not exist"}]
+INFO B1 answering call, shape 'Prefer tx=rollback'  [http 200, answer too_many, body "too_many"]
+PASS B1 the account is still there after the shaped calls
+INFO B2 what the answering call said after each of 8 wrong guesses  [wrong_password,wrong_password,wrong_password,wrong_password,too_many,too_many,too_many,too_many]
+FAIL B2 the first five wrong guesses are answered 'wrong_password' (the call really answers)  [wrong_password,wrong_password,wrong_password,wrong_password,too_many,too_many,too_many,too_many]
+PASS B2 from the sixth on the answer is 'too_many'  [wrong_password,wrong_password,wrong_password,wrong_password,too_many,too_many,too_many,too_many]
+PASS B2 the table holds 5 wrong rows, not 8  [5]
+PASS B3 the right password after 5 wrong ones is answered 'too_many', not 'deleted'  [too_many]
+PASS B3 and the account is still there, with no matched row  [0]
+PASS B8 one person's wrong guess is counted for them only  [1,5]
+PASS B7 the attacker cannot read the counting table through the API
+PASS B9 a wrong password is answered 'wrong_password', twice, and deletes nothing  [wrong_password,wrong_password]
+PASS B4: the account exists and has no tries before the test
+PASS B4 the right password with no wrong ones deletes the account  [deleted http 200 exists=False]
+PASS B4b tx=rollback: the account exists and has no tries before the test
+INFO B4b tx=rollback  [try http 204, matched rows before the answer 1, answer deleted]
+PASS B4b tx=rollback: the answer 'deleted' is given only if a matched try is stored  [deleted matched=1 exists=False]
+PASS B4b failing select: the account exists and has no tries before the test
+INFO B4b failing select  [try http 400, matched rows before the answer 0, answer wrong_password]
+PASS B4b failing select: the answer 'deleted' is given only if a matched try is stored  [wrong_password matched=0 exists=True]
+PASS B5: the account exists and has no tries before the test
+INFO B5 answers of 20 parallel tries  [wrong_password=0, too_many=20, other=[]]
+PASS B5 at most 5 of 20 parallel wrong guesses are answered 'wrong_password'  [['too_many', 'too_many', 'too_many', 'too_many', 'too_many', 'too_many', 'too_many', 'too_many', 'too_many', 'too_many', 'too_many', 'too_many', 'too_many', 'too_many', 'too_many', 'too_many', 'too_many', 'too_many', 'too
+PASS B5 the table holds at most 5 wrong rows after 20 parallel guesses  [5]
+PASS B5 the account is still there
+PASS B6 with the limit reached, 20 parallel tries (10 right) open nothing  [['too_many'] matched rows 0 exists True]
+PASS criterion 3: the first ten reports of a day are accepted  [[(True, 'None'), (True, 'None'), (True, 'None'), (True, 'None'), (True, 'None'), (True, 'None'), (True, 'None'), (True, 'None'), (True, 'None'), (True, 'None')]]
+PASS criterion 3: the eleventh is refused in plain words  [too many reports]
+PASS criterion 3: the database holds 10 for them
+PASS criterion 3: ten identical reports sent at once leave exactly one  [accepted 1, rows 1, other answers {'already reported'}]
+PASS criterion 3: 14 different reports sent at once (and the one already open) stay within 10 in all  [rows 10, accepted 9, answers {'too many reports'}]
+PASS reported members have no notice mentioning a report
+PASS an admin got at most one 'report waiting' notice in the hour (the mail rule)  [1]
+PASS criterion 8: / does not offer or mention 'Everyone, even visitors'
+PASS criterion 8: /privacy does not offer or mention 'Everyone, even visitors'
+PASS criterion 8: /about does not offer or mention 'Everyone, even visitors'
+PASS criterion 8: /help does not offer or mention 'Everyone, even visitors'
+PASS criterion 8: /rules does not offer or mention 'Everyone, even visitors'
+PASS criterion 8: /sign-up does not offer or mention 'Everyone, even visitors'
+PASS criterion 9: /rules opens for a visitor
+PASS criterion 9: sign-up links to the rules
+PASS criterion 9: the footer of the public pages links to the rules
+PASS criterion 9: also on /about
+PASS a visitor on /report/member/e2ea4000- is sent to sign in  [http://localhost:3000/sign-in?next=/report/member/e2ea4000-0000-4000-8000-000000000003]
+PASS a visitor on /profile/delete is sent to sign in  [http://localhost:3000/sign-in?next=%2Fprofile%2Fdelete]
+PASS a visitor on /admin/reports is sent to sign in  [http://localhost:3000/sign-in?next=%2Fadmin%2Freports]
+PASS a visitor on /admin/suspended is sent to sign in  [http://localhost:3000/sign-in?next=%2Fadmin%2Fsuspended]
+PASS criterion 1: an unverified member on /report/member/e2ea400 is sent to /verify  [http://localhost:3000/verify]
+PASS criterion 1: an unverified member on /report/job/e2ea4000-0 is sent to /verify  [http://localhost:3000/verify]
+PASS criterion 1: an unverified member on /report/event/e2ea4000 is sent to /verify  [http://localhost:3000/verify]
+INFO an unverified member on /profile/delete  [url /localhost:3000/profile/delete, form shown True]
+PASS an unverified member on /profile/delete gets a page, not a crash
+PASS unverified-delete at 375px: nothing wider than the screen  [overflow 0px]
+PASS unverified-delete at 375px: the page rendered (a heading, no crash text)  [status 200]
+PASS unverified-delete at 375px: no accessibility violations
+PASS an unverified member cannot open the admin queue  [http://localhost:3000/dashboard]
+PASS d1: the poster has a 'Report this person' link on an application  [1 links]
+PASS d1: no such link for the poster's own application or themselves
+PASS d1: the form names the applicant  [Report this member
+PASS d1: the form says the person is not told
+PASS d1: the poster's report about an applicant is sent
+PASS d1: stored about the applicant, by the poster
+FAIL d1: the applicant is told nothing
+PASS d1: the applicant's report on the job they applied to is sent
+PASS d2: reporting a job deleted meanwhile says so in words  [ntity
+PASS d2: and nothing was stored
+FAIL d2: opening the form for the deleted job is a not-found page  [status 200]
+FAIL d2: and so is the job  [status 200]
+PASS d2: a job that never existed looks the same
+PASS d2: a malformed id is a not-found page, not a crash
+PASS d2: an unknown kind is a not-found page
+FAIL a member seen by nobody cannot be reported by a stranger (no form, no name)
+FAIL a suspended member is not named on a report form
+PASS a member cannot open the form about themselves
+PASS d3: a double click on send stores one report  [rows 1]
+PASS d3: and the screen says it was sent, not that it failed  [Report this member
+PASS d3: the same report sent from two tabs stores one, and the other tab says so in words  [rows 1, ing else
+PASS d4: the keyboard reaches the reasons
+PASS d4: arrow keys choose a reason  [false_identity]
+PASS d4: then the keyboard reaches the send button  [<button type="submit" class="button button-primary">Send report</button>]
+PASS d4: Enter sends it, and the answer is shown
+PASS d4: the stored report has the typed words
+PASS d4: focus is on the answer, not lost  [DIV]
+PASS d4: 'Something else' with no words, sent by keyboard, shows the error  [ity
+PASS d4: the error is tied to the field for screen readers
+PASS the member has exactly 10 reports in the day before the eleventh  [had 9]
+PASS criterion 3: the eleventh report of a day says in words that the limit is reached  [ty
+PASS criterion 3: and the form keeps what was typed
+PASS report-limit at 375px: nothing wider than the screen  [overflow 0px]
+PASS report-limit at 375px: the page rendered (a heading, no crash text)  [status 200]
+PASS report-limit at 375px: no accessibility violations
+PASS criterion 8: the profile form offers 'Verified IIUC members' and 'Only me'
+PASS criterion 8: and not 'Everyone, even visitors'
+PASS criterion 8: exactly two choices  [2 radios, 0 options]
+PASS home at 1280px: nothing wider than the screen  [overflow 0px]
+PASS home at 1280px: the page rendered (a heading, no crash text)  [status 200]
+PASS home at 1280px: no accessibility violations
+PASS home at 375px: nothing wider than the screen  [overflow 0px]
+PASS home at 375px: the page rendered (a heading, no crash text)  [status 200]
+PASS home at 375px: no accessibility violations
+PASS admin-reports at 1280px: nothing wider than the screen  [overflow 0px]
+PASS admin-reports at 1280px: the page rendered (a heading, no crash text)  [status 200]
+PASS admin-reports at 1280px: no accessibility violations
+PASS admin-reports at 375px: nothing wider than the screen  [overflow 0px]
+PASS admin-reports at 375px: the page rendered (a heading, no crash text)  [status 200]
+PASS admin-reports at 375px: no accessibility violations
+PASS admin-suspended at 1280px: nothing wider than the screen  [overflow 0px]
+PASS admin-suspended at 1280px: the page rendered (a heading, no crash text)  [status 200]
+PASS admin-suspended at 1280px: no accessibility violations
+PASS admin-suspended at 375px: nothing wider than the screen  [overflow 0px]
+PASS admin-suspended at 375px: the page rendered (a heading, no crash text)  [status 200]
+PASS admin-suspended at 375px: no accessibility violations
+PASS admin-member-suspended at 1280px: nothing wider than the screen  [overflow 0px]
+PASS admin-member-suspended at 1280px: the page rendered (a heading, no crash text)  [status 200]
+PASS admin-member-suspended at 1280px: no accessibility violations
+PASS admin-member at 1280px: nothing wider than the screen  [overflow 0px]
+PASS admin-member at 1280px: the page rendered (a heading, no crash text)  [status 200]
+PASS admin-member at 1280px: no accessibility violations
+PASS rules at 1280px: nothing wider than the screen  [overflow 0px]
+PASS rules at 1280px: the page rendered (a heading, no crash text)  [status 200]
+PASS rules at 1280px: no accessibility violations
+PASS rules at 375px: nothing wider than the screen  [overflow 0px]
+PASS rules at 375px: the page rendered (a heading, no crash text)  [status 200]
+PASS rules at 375px: no accessibility violations
+PASS admin-report-form at 1280px: nothing wider than the screen  [overflow 0px]
+PASS admin-report-form at 1280px: the page rendered (a heading, no crash text)  [status 200]
+PASS admin-report-form at 1280px: no accessibility violations
+PASS admin-delete at 1280px: nothing wider than the screen  [overflow 0px]
+PASS admin-delete at 1280px: the page rendered (a heading, no crash text)  [status 200]
+PASS admin-delete at 1280px: no accessibility violations
+PASS the admin queue shows the senders and what they said  [Reports
+PASS member-delete at 1280px: nothing wider than the screen  [overflow 0px]
+PASS member-delete at 1280px: the page rendered (a heading, no crash text)  [status 200]
+PASS member-delete at 1280px: no accessibility violations
+PASS member-report at 1280px: nothing wider than the screen  [overflow 0px]
+PASS member-report at 1280px: the page rendered (a heading, no crash text)  [status 200]
+PASS member-report at 1280px: no accessibility violations
+PASS member-job at 1280px: nothing wider than the screen  [overflow 0px]
+PASS member-job at 1280px: the page rendered (a heading, no crash text)  [status 200]
+PASS member-job at 1280px: no accessibility violations
+PASS suspended at 1280px: nothing wider than the screen  [overflow 0px]
+PASS suspended at 1280px: the page rendered (a heading, no crash text)  [status 200]
+PASS suspended at 1280px: no accessibility violations
+PASS suspended at 375px: nothing wider than the screen  [overflow 0px]
+PASS suspended at 375px: the page rendered (a heading, no crash text)  [status 200]
+PASS suspended at 375px: no accessibility violations
+PASS criterion 4: the suspended screen says why, and not who  [Your account is suspended
+PASS criterion 4: the suspended screen links to nothing of other members
+PASS criterion 4: a suspended member on /dashboard ends at /verify  [http://localhost:3000/verify]
+PASS criterion 4: a suspended member on /directory ends at /verify  [http://localhost:3000/verify]
+PASS criterion 4: a suspended member on /jobs ends at /verify  [http://localhost:3000/verify]
+PASS criterion 4: a suspended member on /events ends at /verify  [http://localhost:3000/verify]
+PASS criterion 4: a suspended member on /sessions ends at /verify  [http://localhost:3000/verify]
+PASS criterion 4: a suspended member on /profile/delete ends at /verify  [http://localhost:3000/verify]
+PASS criterion 4: a suspended member on /report/member/e2ea4000-0000 ends at /verify  [http://localhost:3000/verify]
+PASS criterion 4: a suspended member on /members/e2ea4000-0000-4000- ends at /verify  [http://localhost:3000/verify]
+FAIL criterion 4: a suspended member on /jobs/e2ea4000-0000-4000-800 ends at /verify  [http://localhost:3000/jobs/e2ea4000-0000-4000-8000-00000000b001]
+FAIL criterion 4: a suspended member on /events/e2ea4000-0000-4000-8 ends at /verify  [http://localhost:3000/events/e2ea4000-0000-4000-8000-00000000c001]
+PASS a member cannot open the admin queue  [http://localhost:3000/dashboard]
+PASS a member cannot open the suspended list  [http://localhost:3000/dashboard]
+PASS d5: the keyboard reaches the password field of the delete form
+PASS d5: Enter with a wrong password shows the error and keeps the account
+PASS d5: the error is tied to the password field
+PASS d5: the field is empty again
+PASS d5: a double click on 'Delete my account' counts one try, not two  [tries counted 1]
+PASS d5: the right password by keyboard deletes the account and leads to sign-in  [http://localhost:3000/sign-in?notice=deleted]
+PASS d5: profile and notices of the account are gone
+INFO d6: after the back button  [url st:3000/sign-in?next=%2Fprofile%2Fdelete, delete form still shown True]
+FAIL D screens: crashed  [TimeoutError('Locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for get_by_label("Your password")\n    - locator resolved to <input required="" maxlength="72" type="password" name="password" id="_r_2_-password" class="field min-h-13" autocomplete="current-pass
+PASS e0: an attendee joins the graduate's event  [200 going]
+INFO e0: the graduate uploaded an evidence file  [200]
+PASS e0: the mentee has an accepted session
+PASS e0: the applicant has an application
+PASS e1: before, the mentee sees the session with the graduate  [Mentoring
+PASS e1: before, the applicant sees the job
+PASS e1: before, the attendee sees the event
+PASS e2: the graduate deletes the account with a coming session, an event and a job  [http://localhost:3000/sign-in?notice=deleted]
+PASS criterion 6: account, profile, mentor rows, slots, requests and jobs are gone  [0]
+PASS criterion 6: reports about them went; the report they sent stays without a name
+PASS what stays: the event stays, cancelled, without an organiser  [cancelled,null]
+PASS criterion 6: the mentee is told that the session is cancelled  [0 -> 1]
+PASS e3: the attendee is told that the event is cancelled  [0 -> 1]
+INFO e3: what the applicant is told about the job (not promised)  [none]
+PASS e4: the mentee's notices page says a session was cancelled, without naming the graduate  [Notifications
+PASS mentee-after at 375px: nothing wider than the screen  [overflow 0px]
+PASS mentee-after at 375px: the page rendered (a heading, no crash text)  [status 200]
+PASS mentee-after at 375px: no accessibility violations
+PASS e4: the mentee's sessions page has nothing to join and does not name the graduate  [Mentoring
+PASS e4: the deleted graduate's page does not show them
+PASS event-after at 375px: nothing wider than the screen  [overflow 0px]
+PASS event-after at 375px: the page rendered (a heading, no crash text)  [status 200]
+PASS event-after at 375px: no accessibility violations
+PASS e5: the attendee reads that the event is cancelled  [QA event with people going
+PASS e5: the event does not name the deleted organiser
+PASS e5: the attendee's notices page says an event was cancelled  [Notifications
+FAIL e6: the applicant's link to the deleted job is a not-found page, not a crash  [status 200]
+PASS applicant-jobs-after at 375px: nothing wider than the screen  [overflow 0px]
+PASS applicant-jobs-after at 375px: the page rendered (a heading, no crash text)  [status 200]
+PASS applicant-jobs-after at 375px: no accessibility violations
+PASS e6: the job is gone from the list
+PASS e6: the application is gone
+PASS e6: the applicant's notices page opens
+PASS admin-reports-after at 375px: nothing wider than the screen  [overflow 0px]
+PASS admin-reports-after at 375px: the page rendered (a heading, no crash text)  [status 200]
+PASS admin-reports-after at 375px: no accessibility violations
+PASS e7: the admin queue opens with a report whose sender was deleted, and names nobody deleted  [Reports
+PASS e7: that report is still readable  [Reports
+INFO e8: evidence files of the deleted account still in storage until the nightly job  [1]
+PASS criterion 6: the nightly job's list holds the deleted account's file  [1]
+INFO e8: the purge itself was not run (it needs the job secret); files were not shown to be deleted
+PASS criterion 7: two last admins deleting at the same moment leave exactly one (pair 60,61)  [admins left 1; {60: (400, 'last admin'), 61: (200, 'deleted')}]
+PASS exactly one of the pair went (pair 60,61)  [[61]]
+PASS criterion 7: the last admin is refused in the database  [400 last admin]
+PASS and is still an admin
+PASS no page errors in the browser
+INFO browser console errors (other than failed loads)  [0: ]
+
+=== GitHub run 47338809483: what the first one left open
+PASS setup: qa-5 suspended by the admin  [204 None]
+PASS d1: the poster has a 'Report this person' link on an application  [1 links]
+PASS d1: the poster's report about an applicant is sent
+PASS d1: the applicant gets no notice of any kind from it  [0 -> 0]
+PASS d1: the admin got a notice
+PASS d2: sending a report on a job deleted meanwhile says so in words
+PASS d2: the form for the deleted job shows the not-found page and no form  [Skip to content
+PASS d2: the deleted job shows the not-found page  [Skip to content
+PASS a report form for a hidden member does not name them  [Skip to content
+PASS a report form for a suspended member does not name them  [Skip to content
+PASS a report form for a missing member does not name them  [Skip to content
+INFO what sending a report about hidden, suspended and missing members says  [{'hidden': True, 'suspended': True, 'missing': True}]
+PASS the three cases answer alike (all refused in the same words, or all have no form)  [{'hidden': True, 'suspended': True, 'missing': True}]
+PASS and nothing was stored about them
+INFO suspended member on /jobs/e2ea4000-0  [url 00-0000-4000-8000-00000000b001; text starts: 'Skip to content\nIIUC Connect\nNotifications\n1\nProfile\nSign out\nIIUC Connect\nSign in\nThat page is not here\n\nThe ']
+PASS criterion 4: a suspended member on /jobs/e2ea4000-0 cannot read it (title absent, nothing of the job or event)  [Skip to content
+INFO suspended member on /events/e2ea4000  [url 00-0000-4000-8000-00000000c001; text starts: 'Skip to content\nIIUC Connect\nNotifications\n1\nProfile\nSign out\nIIUC Connect\nSign in\nThat page is not here\n\nThe ']
+PASS criterion 4: a suspended member on /events/e2ea4000 cannot read it (title absent, nothing of the job or event)  [Skip to content
+INFO suspended member on /jobs  [url http://localhost:3000/verify; text starts: 'Skip to content\nIIUC Connect\nNotifications\n1\nProfile\nSign out\nYour account is suspended\n\nSince 4 December 2026']
+PASS criterion 4: a suspended member on /jobs cannot read it (title absent, nothing of the job or event)  [Skip to content
+INFO suspended member on /events  [url http://localhost:3000/verify; text starts: 'Skip to content\nIIUC Connect\nNotifications\n1\nProfile\nSign out\nYour account is suspended\n\nSince 4 December 2026']
+PASS criterion 4: a suspended member on /events cannot read it (title absent, nothing of the job or event)  [Skip to content
+PASS d6: the account is deleted
+INFO d6: after the back button  [url calhost:3000/sign-in?next=%2Fprofile%2Fdelete, delete form shown False]
+PASS d6: the back button shows sign-in, not the delete form  [http://localhost:3000/sign-in?next=%2Fprofile%2Fdelete]
+PASS d6: reloading leads to sign-in  [http://localhost:3000/sign-in?next=%2Fprofile%2Fdelete]
+PASS d6: and every page asks to sign in  [http://localhost:3000/sign-in?next=%2Fdashboard]
+PASS d6: no Supabase cookie is left
+PASS d6: the old email and password open nothing  [400]
+PASS e6: before, the applicant reads the job  [Skip to content
+PASS e6: after, the job shows the not-found page, not a crash  [Skip to content
+PASS e6: and is gone from the list
+PASS no page errors in the browser
+INFO browser console errors (other than failed loads)  [0: ]

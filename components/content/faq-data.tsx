@@ -111,8 +111,8 @@ export const faqGroups: FaqGroup[] = [
         q: "Who can see my profile?",
         a: (
           <p>
-            You choose: verified IIUC members only, everyone (even visitors who are not signed in, who can then read
-            your name, headline and work details), or only you. Change it any time on your{" "}
+            You choose: verified IIUC members, or only you. Visitors who are not signed in see no profiles. Change it any
+            time on your{" "}
             <Link href="/profile">profile</Link>.
           </p>
         ),
@@ -135,6 +135,24 @@ export const faqGroups: FaqGroup[] = [
       {
         q: "How do I stop others finding me?",
         a: <p>Set your profile visibility to &quot;Only me&quot;. Other members will not find you.</p>,
+      },
+      {
+        q: "Someone is rude, or something looks like a scam.",
+        a: (
+          <p>
+            Use the report link on the member, the job or the event. Only admins read it, and the person is not told.
+            What counts is in <Link href="/rules">the rules</Link>.
+          </p>
+        ),
+      },
+      {
+        q: "How do I delete my account?",
+        a: (
+          <p>
+            At the bottom of your profile, choose <Link href="/profile/delete">Delete your account</Link>. The page says
+            what goes and what stays, and asks for your password. It cannot be undone.
+          </p>
+        ),
       },
     ],
   },

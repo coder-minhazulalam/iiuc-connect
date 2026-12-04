@@ -427,3 +427,23 @@ A review of the whole plan found that several flows stopped halfway, so this cam
 ## 2026-12-04 — Old files are really deleted (D-063)
 
 The deletion of ID documents had been written and unit-tested on 22 November and had never run, because two settings were missing on the host. Passing tests hid that. Moving it beside the email sender removed the settings. The first version of the new job could still fail silently, since the database only queues the call and records "succeeded"; the review caught it, so the function now reports back and admins are warned. The first real run was kept to three test files. Evidence: `docs/evidence/2026-12-04_purge_checks.txt`.
+
+## 2026-12-04 — One list of work, and the first three tasks of phase A (D-064)
+
+The plans of the day were cut to one list, `docs/plan/Tasks.md`, with small tasks that each name their proof. Built from it on a branch: no more public profiles (A1, A2) and suspending a member in the database (A3). The design said that a new status would be enough, because every rule asks for a verified one. Reading the rules showed that it was not: those that ask only "is it yours?" would have let a suspended graduate read applicants' CVs, open a job again, or change the name that had been checked. One more policy on each of those tables closes them. The browser check for the privacy texts first failed because it did not read closed answers, which had also let another check pass without looking.
+
+## 2026-12-04 — Suspension on the screens (A4, A5, D-065)
+
+An admin suspends and lifts on the member's page, and a suspended member is sent to one screen with the reason. Writing the privacy text found a fault: it promised that a member is not told which admin it was, while two records they could read through the database held the admin's id. Three checks were added and seen failing before the migration was changed. The screens needed the new migration, which must not reach the hosted database yet, so the browser script now runs on GitHub against a throwaway database.
+
+## 2026-12-04 — Reports, and closing a job (A6 to A8, D-066)
+
+The tests for the database were written first and the migration passed them on its first run. Two gaps in the design showed while writing the tests: a poster could have opened a closed job again, and could have changed or deleted it before an admin read the report. A closed job now stays closed, and a report keeps a copy of the text. The four admin forms (suspend, lift, close a job, close a report) are now one form and one server function. The browser run failed once, through two faults of the script.
+
+## 2026-12-04 — Deleting an account, and the rules (A9 to A11, D-067)
+
+The tests were written first; the migration and the new browser steps both passed on their first run. One detail decided the shape of the function: a wrong password has to be an answer and not an error, because an error undoes everything in the transaction, also the count of tries. Earlier work paid off, since events, seats and the logs already knew what to do when an account goes. Still open is whether the sign-in provider asks for the old password before it sets a new one; if it does not, an open session could get round the password check.
+
+## 2026-12-04 — Phase A checked as a whole (A12, D-068)
+
+A reviewer that had not built the code found one blocking fault: suspending someone with an open claim let them read which admin it was. It also asked whether a wrong password could be tried without being counted. That was not proven, but it was possible in principle, so the function was split in two. A second agent then attacked the running app with its own script and found no fault. Its first run was mostly empty, because its made-up jobs broke a rule on text length; a check that passes on missing data proves nothing. Running all the older browser scripts took longest. Five of them stopped, none because of a fault in the app: four had wording from before the forms changed, and one demo file had an error. Evidence: `docs/evidence/2026-12-04_phase_a_checks.txt`.

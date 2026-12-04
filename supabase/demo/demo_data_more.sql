@@ -109,7 +109,7 @@ update public.profiles set affiliation = case when verification_status = 'verifi
 
 -- Ten mentors, three with weekly availability (slots for the next 14 days).
 insert into public.mentor_profiles (id, expertise_areas, bio, max_sessions_per_week, accepting_requests)
-select ('d4000000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid, x.areas, x.bio, 2, true
+select ('d4000000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid, x.areas::text[], x.bio, 2, true
   from (values
    (1,'{"Bar exam","Starting a practice","Litigation"}','Practising advocate; I can talk about the first years at the bar.'),
    (3,'{"Banking law","Legal careers"}','Bank legal adviser, glad to help law students plan their first job.'),

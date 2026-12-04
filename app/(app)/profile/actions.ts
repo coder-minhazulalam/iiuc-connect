@@ -57,6 +57,9 @@ export async function saveProfile(
     };
   }
 
+  // The database would change nothing and say so to nobody.
+  if (current.verification_status === "suspended") redirect("/verify");
+
   // A verified member's name is fixed (the database enforces it too), so the
   // name field is only read for members who are not verified yet.
   const nameLocked = isVerified(current.verification_status);

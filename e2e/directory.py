@@ -173,7 +173,7 @@ with sync_playwright() as p:
     v.wait_for_timeout(1200)
     check("a verified member has no name field", v.locator('main input[name="fullName"]').count() == 0)
     check("it explains the locked details", "cannot be changed here" in v.inner_text("main"))
-    check("the public option says visitors who are not signed in can read it", "even visitors who are not signed in" in v.inner_text("main"))
+    check("there are two choices for who can find you", v.locator('input[name="visibility"]').count() == 2)
     f = v.locator("main form:visible").first
     f.get_by_label("Headline", exact=True).fill("Platform engineer")
     f.get_by_label("Job title", exact=True).fill("Engineer")

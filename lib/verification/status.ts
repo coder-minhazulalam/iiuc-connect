@@ -68,4 +68,11 @@ export const VERIFICATION_COPY: Record<VerificationStatus, StatusCopy> = {
     detail: "",
     stepsDone: 3,
   },
+  // Never drawn: every page sends a suspended member to /verify, which says why.
+  suspended: {
+    headline: "Your account is suspended",
+    detail: "",
+    stepsDone: 2,
+    action: { href: "/verify", label: "Read why" },
+  },
 };

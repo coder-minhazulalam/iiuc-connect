@@ -35,7 +35,7 @@ const steps = [
 const private_ = [
   ["Your student ID", "You and admins."],
   ["Verification documents", "You and admins."],
-  ["Your profile", "Whoever your visibility setting allows: verified IIUC members, everyone including visitors who are not signed in, or only you."],
+  ["Your profile", "Whoever your visibility setting allows: verified IIUC members, or only you. Visitors who are not signed in see no profiles. Admins can open any profile, to deal with a problem."],
   ["A CV you attach to a job", "You and the person who posted the job."],
   ["Session requests", "You, the other person in the request, and admins."],
   ["Notifications", "You only."],

@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: "Sign in" };
 const NOTICES: Record<string, string> = {
   "confirm-failed":
     "That link did not sign you in. It may have expired, or been opened in a different browser. If your email is already confirmed, sign in below.",
+  deleted: "Your account is deleted. Files you sent follow within two days.",
 };
 
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {

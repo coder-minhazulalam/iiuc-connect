@@ -17,16 +17,24 @@ import { bookableAfter, formatDhaka } from "@/lib/mentorship/time";
 import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
+import { ReportLink } from "../../report/report-link";
 import { MemberCard, type Member as DirectoryMember } from "../../directory/member-card";
 
+import { AdminPanel } from "./admin-panel";
 import { RequestForm } from "./request-form";
 
 export const metadata: Metadata = { title: "Member" };
 
-export default function MemberPage({ params }: PageProps<"/members/[id]">) {
+// Fixed messages looked up by code, so nothing from the URL is shown as text.
+const NOTICES: Record<string, string> = {
+  suspend: "Suspended. They can read your reason, and the people they were going to meet were told.",
+  lift: "The suspension is lifted, and they were told.",
+};
+
+export default function MemberPage({ params, searchParams }: PageProps<"/members/[id]">) {
   return (
     <Suspense fallback={<MemberSkeleton />}>
-      <Member params={params} />
+      <Member params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
@@ -44,8 +52,8 @@ function MemberSkeleton() {
   );
 }
 
-async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
-  const [{ id }, user] = await Promise.all([params, getCurrentUser()]);
+async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
+  const [{ id }, query, user] = await Promise.all([params, searchParams, getCurrentUser()]);
   if (!user) redirect(`/sign-in?next=/members/${encodeURIComponent(id)}`);
   if (!z.uuid().safeParse(id).success) notFound();
 
@@ -54,31 +62,32 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
     supabase
       .from("profiles")
       .select(
-        "id, full_name, headline, bio, job_title, company, location, industry, department, batch, graduation_year, affiliation, skills, linkedin_url, portfolio_url, github_url, visibility, verification_status",
+        "id, full_name, headline, bio, job_title, company, location, industry, department, batch, graduation_year, affiliation, skills, linkedin_url, portfolio_url, github_url, visibility, verification_status, role",
       )
       .eq("id", id)
       .maybeSingle(),
     supabase
       .from("profiles")
-      .select("verification_status")
+      .select("verification_status, role")
       .eq("id", user.id)
       .maybeSingle(),
   ]);
 
   const own = id === user.id;
 
-  // Only verified members browse other members, whatever a row's own
-  // visibility says. An admin can read private rows, so exclude them here.
-  if (!own && (!me || !isVerified(me.verification_status))) redirect("/verify");
-  if (!member) notFound();
-  if (
-    !own &&
-    (member.visibility === "private" || !isVerified(member.verification_status))
-  ) {
-    notFound();
-  }
+  const admin = me?.role === "admin";
 
+  // Only verified members browse other members, whatever a row's own
+  // visibility says. An admin also opens a hidden member, to suspend them or
+  // lift it, and is told that nobody else sees the page.
+  if (!own && !admin && (!me || !isVerified(me.verification_status))) redirect("/verify");
+  if (!member) notFound();
   const verified = isVerified(member.verification_status);
+  const suspended = member.verification_status === "suspended";
+  if (own && suspended) redirect("/verify");
+  const hidden = member.visibility === "private" || !verified;
+  if (!own && !admin && hidden) notFound();
+  const notice = admin && typeof query.done === "string" ? NOTICES[query.done] : undefined;
   // The database also constrains this, but a link is only shown if it still
   // passes the same check.
   const linkedin =
@@ -98,7 +107,7 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
   // A graduate's mentor settings and open times, for another verified member to
   // request. Row Level Security already hides a private mentor's slots.
   const { data: mentor } =
-    member.affiliation === "alumni" && verified && !own
+    member.affiliation === "alumni" && !hidden && !own
       ? await supabase
           .from("mentor_profiles")
           .select("accepting_requests, expertise_areas, max_sessions_per_week")
@@ -125,7 +134,7 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
   // Others from the same department, so a sparse profile still leads somewhere. The search is the
   // directory's own, so visibility rules apply; the member and the viewer are left out.
   const related: DirectoryMember[] =
-    !own && member.department
+    !own && !hidden && member.department
       ? ((
           await supabase.rpc("search_members", {
             p_query: member.department,
@@ -138,7 +147,7 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
       : [];
 
   const glance = [
-    ["Status", verified ? (alumni ? "IIUC graduate" : "IIUC student") : "Not verified yet"],
+    ["Status", verified ? (alumni ? "IIUC graduate" : "IIUC student") : suspended ? "Suspended" : "Not verified yet"],
     ["Department", member.department ? member.department.toUpperCase() : null],
     ["Batch", member.batch ? String(member.batch) : null],
     ["Graduated", member.graduation_year ? String(member.graduation_year) : null],
@@ -172,6 +181,18 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
           </Alert>
         ) : null}
 
+        {notice ? <Alert tone="success">{notice}</Alert> : null}
+        {!own && hidden ? (
+          <Alert tone="info">
+            Only admins see this page.{" "}
+            {suspended
+              ? "This member is suspended."
+              : verified
+                ? "This member chose to be seen by nobody else."
+                : "This member is not verified."}
+          </Alert>
+        ) : null}
+
         <header className="flex flex-col gap-3">
           <h1 className="text-4xl leading-[1.05] font-extrabold break-words text-ink sm:text-6xl">
             <span className="slide-title block">{name}</span>
@@ -188,7 +209,7 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
                 <p className="text-muted">{memberLine(member)}</p>
               </>
             ) : (
-              <p className="text-muted">Affiliation not verified yet</p>
+              <p className="text-muted">{suspended ? "Suspended" : "Affiliation not verified yet"}</p>
             )}
           </div>
           {work ? (
@@ -251,6 +272,7 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
           {own && member.affiliation === "alumni" ? <Link href="/sessions">Manage your mentoring</Link> : null}
           <Link href="/directory">Back to Network</Link>
         </div>
+        {!own && !hidden && me && isVerified(me.verification_status) ? <ReportLink kind="member" id={member.id} /> : null}
       </div>
 
       {mentor ? (
@@ -303,6 +325,10 @@ async function Member({ params }: Pick<PageProps<"/members/[id]">, "params">) {
             <p className="mt-2 text-muted">No open times right now. Check again soon.</p>
           )}
         </section>
+      ) : null}
+
+      {admin && !own && member.role !== "admin" && member.verification_status !== "unverified" ? (
+        <AdminPanel userId={member.id} name={name} suspended={suspended} />
       ) : null}
 
       {related.length > 0 ? (

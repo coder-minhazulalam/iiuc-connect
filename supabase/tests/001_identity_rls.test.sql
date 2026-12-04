@@ -24,7 +24,7 @@ create temp table _tap_out (seq serial primary key, line text not null);
 grant all on _tap_out to public;
 grant all on sequence _tap_out_seq_seq to public;
 
-insert into _tap_out (line) select extensions.plan(46);
+insert into _tap_out (line) select extensions.plan(49);
 
 -- -----------------------------------------------------------------------------
 -- Fixtures (fictional users)
@@ -115,11 +115,11 @@ select private.transition_verification('a0000000-0000-4000-8000-000000000005', '
 select private.transition_verification('a0000000-0000-4000-8000-000000000005', 'verified_alumni', 'a0000000-0000-4000-8000-000000000006', 'test:document', 'approved');
 select private.transition_verification('a0000000-0000-4000-8000-000000000007', 'verified_student', null, 'test:gone-marker', null);
 
-update public.profiles set visibility = 'public',         full_name = 'Test Student' where id = 'a0000000-0000-4000-8000-000000000003';
+update public.profiles set visibility = 'iiuc_community', full_name = 'Test Student' where id = 'a0000000-0000-4000-8000-000000000003';
 update public.profiles set visibility = 'iiuc_community', full_name = 'Test Alumni'  where id = 'a0000000-0000-4000-8000-000000000004';
 update public.profiles set visibility = 'private',        full_name = 'Test Hidden'  where id = 'a0000000-0000-4000-8000-000000000005';
 update public.profiles set role = 'admin',                full_name = 'Test Admin'   where id = 'a0000000-0000-4000-8000-000000000006';
-update public.profiles set visibility = 'public',         full_name = 'Test Public Unverified' where id = 'a0000000-0000-4000-8000-000000000008';
+update public.profiles set visibility = 'iiuc_community', full_name = 'Test Unverified' where id = 'a0000000-0000-4000-8000-000000000008';
 update public.profile_private set student_id = 'T000003' where user_id = 'a0000000-0000-4000-8000-000000000003';
 
 insert into _tap_out (line) select extensions.is(
@@ -172,11 +172,9 @@ insert into _tap_out (line) select extensions.is(
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 
-insert into _tap_out (line) select extensions.is(
-  (select array_agg(full_name order by full_name) from public.profiles
-    where id::text like 'a0000000-0000-4000-8000-%'),
-  array['Test Student'],
-  'anon sees only verified profiles that are public');
+insert into _tap_out (line) select extensions.throws_ok(
+  $$ select * from public.profiles $$, '42501', null,
+  'anon cannot read profiles');
 
 insert into _tap_out (line) select extensions.throws_ok(
   $$ select * from public.profile_private $$, '42501', null,
@@ -197,6 +195,16 @@ insert into _tap_out (line) select extensions.throws_ok(
 
 reset role;
 
+insert into _tap_out (line) select extensions.is(
+  (select count(*)::int from information_schema.role_table_grants
+    where grantee in ('anon', 'PUBLIC') and table_schema = 'public'),
+  0, 'visitors hold no right on any table in the public schema');
+
+insert into _tap_out (line) select extensions.is(
+  (select count(*)::int from pg_policies
+    where schemaname = 'public' and ('anon' = any (roles) or 'public' = any (roles))),
+  0, 'no row rule in the public schema is for visitors');
+
 -- -----------------------------------------------------------------------------
 -- 6. Signed-in but not yet verified (user 2)
 -- -----------------------------------------------------------------------------
@@ -207,8 +215,13 @@ select set_config('request.jwt.claims',
 insert into _tap_out (line) select extensions.is(
   (select array_agg(id::text order by id::text) from public.profiles
     where id::text like 'a0000000-0000-4000-8000-%'),
-  array['a0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000003'],
-  'unverified member sees own profile and public verified profiles only');
+  array['a0000000-0000-4000-8000-000000000002'],
+  'unverified member sees only their own profile');
+
+insert into _tap_out (line) select extensions.throws_ok(
+  $$ update public.profiles set visibility = 'public' where id = 'a0000000-0000-4000-8000-000000000002' $$,
+  '23514', null,
+  'nobody can open their profile to visitors (D-064)');
 
 insert into _tap_out (line) select extensions.is(
   (select array_agg(user_id::text) from public.profile_private),

@@ -118,7 +118,7 @@ with sync_playwright() as p:
 
     # Every word must match; filters
     check("every word must match", search(v, "zymurgy sailing") == [])
-    check("no match says so", "No members match" in status(v), status(v))
+    check("no match says so", status(v).startswith("0 members") and "Nobody found" in v.inner_text("main"), status(v))
     check("the graduates filter narrows a search", search(v, "zymurgy", who="alumni") == ["Zafar Quillfeather"])
     check("the students filter keeps the order", search(v, "zymurgy", who="student") == ["Zoran Zymurgy", "Zeba Marlowe"])
 

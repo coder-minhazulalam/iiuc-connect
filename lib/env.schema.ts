@@ -6,8 +6,14 @@ import { z } from "zod";
  * not key secrecy, is what protects the data.
  */
 export const publicEnvSchema = z.object({
-  NEXT_PUBLIC_SUPABASE_URL: z.url({ protocol: /^https$/ }),
+  // http only for a database on this computer or on a CI machine.
+  NEXT_PUBLIC_SUPABASE_URL: z.union([
+    z.url({ protocol: /^https$/ }),
+    z.url({ protocol: /^http$/, hostname: /^(localhost|127\.0\.0\.1)$/ }),
+  ]),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
+  /** Shown to a suspended member. Anyone can read it, so it is the project's address, not a person's. */
+  NEXT_PUBLIC_CONTACT_EMAIL: z.preprocess((v) => v || undefined, z.email().optional()),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;

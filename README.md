@@ -120,6 +120,7 @@ where id = (select id from auth.users where email = 'admin@example.com');
 
 ### Known gaps
 
+- **Deleting an account** is at `/profile/delete`. The database checks the password (5 wrong ones an hour, counted in a call of its own), cancels what is coming and refuses the last admin and suspended members (D-067).
 - **Files outlive a deleted account by up to two days.** The daily job removes them (see "Deleting old files").
 - **Institutional email method** is not open. It needs the IIUC email domain and a working mailer.
 - **One file per claim** in the form (the database allows three).
@@ -134,7 +135,7 @@ where id = (select id from auth.users where email = 'admin@example.com');
 | `/members/[id]` | Verified members | One member's profile |
 
 - **Search** matches every word you type against name, headline, job, company, city, industry, department, batch and skills (case-insensitive, any part of a word). Filter by students or graduates. It runs on one `search_text` column kept up to date by a database trigger and indexed with `pg_trgm`; at 20,000 profiles a two-word search uses the index and takes about a millisecond.
-- **Who can find you** (each member chooses): *Verified IIUC members* (the default), *Everyone* (public), or *Only me*. The *Everyone* setting means visitors who are not signed in can read the profile through the database API, so the form says so in plain words. There is no public profile page yet.
+- **Who can find you** (each member chooses): *Verified IIUC members* (the default) or *Only me*. Visitors who are not signed in, and members who are not verified, can read no one else's profile, also not through the API (D-064).
 - **What an admin approved cannot be edited**: department, batch and graduation year have no member write access, and a verified member's name is locked (the database enforces both). Contact details (`profile_private`) never appear in the directory.
 - The LinkedIn address must be on `linkedin.com` over https. The database refuses anything else, and the member page re-checks it before showing a link.
 - The optional GitHub address must be on `github.com` (or `www.github.com`) over https; the optional portfolio address may be on any host over https. Neither may carry credentials in the host (`https://github.com@evil.example/` is refused), and the member page re-checks both before showing a link (D-025).
@@ -207,6 +208,9 @@ Authorization is enforced in the database with Row Level Security. The app only 
 
 - `e2e/security_anon.py` needs no accounts: signed-out redirects, redirect-target abuse, security headers, anonymous database and storage access, narrow-screen overflow. Exits non-zero if a header is missing.
 - `e2e/security_member.py` signs up a throwaway member (`audit-user@example.com`), tries privilege escalation and script injection, and leaves the account behind; delete it afterwards in the dashboard or with `delete from auth.users where email = 'audit-user@example.com'`.
+- `e2e/safety.py` (suspending a member) changes what people are, so it runs on GitHub and not here: `.github/workflows/browser.yml` starts a throwaway Supabase with the branch's migrations, fills it with `e2e/ci_seed.sql` and keeps the screenshots for 7 days. It runs on every push to a `sprint-*` branch.
+- **All scripts at once:** `git push origin HEAD:check/all`. The same workflow then runs 14 scripts, each with its own throwaway database (`e2e/ci_run.sh` seeds and starts them, `e2e/ci_seed_all.sql` holds the people). It takes about 15 minutes and touches nothing hosted. Delete the remote branch afterwards. `directory`, `auth`, `signup`, `recovery`, `security_*` and `perf_signed_in` are not in it.
+- `e2e/privacy.py` checks the two choices for who can find you, with `tmp-forms-2`.
 - `e2e/search.py` checks the ranked, typo-tolerant directory search. It needs no empty database: its seed SQL (five accounts with made-up words) is in its docstring, and it leaves nothing behind once you run the clean-up line there. The search evaluation (20 queries, precision@10 and latency against the old search) is `supabase/eval/search_eval.sql`; it deletes every auth user and rolls back, so run it only on a database whose data you can lose.
 - `docs/uat/` is the user-test kit (dates not set): `UAT_Kit.md` (script, task cards, SUS, consent form), `results_template.csv`, and `sus_score.py` (`python docs/uat/sus_score.py --selftest`, then `python docs/uat/sus_score.py docs/uat/results.csv`).
 - `e2e/perf_signed_in.py [runs] [3g]` times five signed-in pages under Slow 4G (or Slow 3G) and 4x CPU against a production build (`npm run build`, `npm run start`); the seed and clean-up are in `docs/evidence/2026-11-25_signed_in_performance.txt`.

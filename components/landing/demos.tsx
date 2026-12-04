@@ -269,7 +269,6 @@ export function RequestDemo() {
 }
 
 const visibility = [
-  ["Everyone", "Even visitors who are not signed in can read your name, headline and work details."],
   ["IIUC members", "Only members whose affiliation is verified can find you."],
   ["Only me", "Other members will not find you."],
 ] as const;
@@ -278,7 +277,7 @@ const visibility = [
 export function PrivacyDemo() {
   const [ref, inView] = useInView<HTMLDivElement>({ threshold: 0.3 });
   const reduced = useReducedMotion();
-  const [index, setIndex] = useState(1);
+  const [index, setIndex] = useState(0);
   const [touched, setTouched] = useState(false);
 
   useEffect(() => {
@@ -290,11 +289,11 @@ export function PrivacyDemo() {
   return (
     <div ref={ref} className="flex flex-col gap-3">
       <p className="text-sm font-semibold text-muted">Who can see my profile</p>
-      <div role="radiogroup" aria-label="Who can see my profile" className="relative grid grid-cols-3 rounded-full border border-white/20 bg-background p-1">
+      <div role="radiogroup" aria-label="Who can see my profile" className="relative grid grid-cols-2 rounded-full border border-white/20 bg-background p-1">
         <span
           aria-hidden="true"
           style={{ transform: `translate3d(${index * 100}%, 0, 0)` }}
-          className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-accent transition-transform duration-500 [transition-timing-function:var(--ease-out)]"
+          className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/2)] rounded-full bg-accent transition-transform duration-500 [transition-timing-function:var(--ease-out)]"
         />
         {visibility.map(([label], i) => (
           <button

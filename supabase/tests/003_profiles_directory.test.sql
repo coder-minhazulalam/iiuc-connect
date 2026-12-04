@@ -106,7 +106,7 @@ insert into _tap_out (line) select extensions.lives_ok(
   $$ update public.profiles
         set headline = 'Platform engineer', bio = 'Hello', job_title = 'Engineer', company = 'Acme',
             location = 'Chattogram', industry = 'Software', skills = '{go,sql}',
-            linkedin_url = 'https://www.linkedin.com/in/vera', visibility = 'public'
+            linkedin_url = 'https://www.linkedin.com/in/vera', visibility = 'iiuc_community'
       where id = 'f0000000-0000-4000-8000-000000000001' $$,
   'a member can edit their own profile text and visibility');
 
