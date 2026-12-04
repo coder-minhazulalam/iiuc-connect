@@ -26,6 +26,8 @@ Old ID documents and CVs are now deleted daily from Supabase (D-063), with a war
 
 Phase A (safe basics) is live since 4 December (A13, merge `b749f42`, `docs/evidence/2026-12-04_phase_a_release.txt`). In it: profiles are for verified members only (A1, A2) and an admin can suspend a member and lift it, who then sees only the reason and whom to write to (A3 to A5). Members can report a member, a job or an event, and admins work through the reports at `/admin/reports` and can close a job for good (A6 to A8, D-066, `docs/evidence/2026-12-04_reports_checks.txt`). Members can delete their own account with their password, and the rules are at `/rules` (A9 to A11, D-067, `docs/evidence/2026-12-04_delete_account_checks.txt`). The whole phase was then reviewed and tested by two agents that did not build it, and what they found is fixed (A12, D-068, `docs/evidence/2026-12-04_phase_a_checks.txt`). 867 pgTAP assertions, 426 unit tests and 14 browser scripts (610 checks, and 26 pages at three widths) pass in CI. **Still missing: the contact address for suspended members (O7). Next: T1.1, rehearsing the testing kit.** Evidence: `docs/evidence/2026-12-04_privacy_checks.txt`, `docs/evidence/2026-12-04_suspension_checks.txt`, `docs/evidence/2026-12-04_suspension_screens_checks.txt`. **Next: A12, the check of the whole phase, then A13, the release, with the owner's yes.** The database types were extended by hand and are generated again at the release.
 
+The testing kit is ready (T1.1, T1.2, D-069): five cards, about 40 minutes, one account per person, two SQL files for the accounts. A script finished every card as a student and as a graduate; no person has. **Blocked on the owner and the supervisor:** consent wording and ethics (O2), then five people. While preparing it, old test accounts with public passwords were found on the live site's database and locked (D-070).
+
 **What is done and what is next is kept in `docs/plan/Tasks.md` (D-064).** This file records the state in words; "Next up" below is history.
 
 ## Key identifiers
@@ -123,7 +125,7 @@ Phase A (safe basics) is live since 4 December (A13, merge `b749f42`, `docs/evid
 
 ## 3 Dec: site-wide visual layer (D-050)
 
-All pages now carry the landing page's motion and motif. Open: try it on the owner's laptop and a phone before 5 Dec; run the signed-in flow scripts; delete or disable the other `e2e-*` accounts still on the development database (verified, not admins; the repository is public and holds test passwords). The leftover admin test account `e2e-ui-audit@example.com` was demoted to member and banned on 3 Dec; to reuse it, clear `auth.users.banned_until` and delete it afterwards.
+All pages now carry the landing page's motion and motif. Open: try it on the owner's laptop and a phone before 5 Dec; run the signed-in flow scripts; delete the other `e2e-*` accounts still on the development database (locked on 4 December, D-070). The leftover admin test account `e2e-ui-audit@example.com` was demoted to member and banned on 3 Dec; to reuse it, clear `auth.users.banned_until` and delete it afterwards.
 
 ## 3 Dec: per-page drawings (D-051) and a full review
 

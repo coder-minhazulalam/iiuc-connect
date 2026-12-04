@@ -106,7 +106,7 @@ Severity: 3 stops the task, 2 slows or confuses, 1 looks only. Between sessions 
 These are not fixed before the first test, so that it shows whether they matter to people. They go into the ranking in T1.4.
 
 - On a phone, a person's own requests and sessions, and a graduate's settings, are far down the Mentoring page, below the workshops and the four steps.
-- Most graduates marked "Open to mentor" may have no open times. This shows only after opening their page.
+- Half of the graduates marked "Open to mentor" have no open times (6 of 12 on 4 December, made-up data). This shows only after opening their page.
 - An accepted session is shown twice on the same page, under "Your requests" and "Your sessions".
 - Events are reached from Home and not from the bar at the bottom.
 - Two swapped letters together with a second word ("phyton developer") find nobody by spelling; "pyton" and "python software" do.

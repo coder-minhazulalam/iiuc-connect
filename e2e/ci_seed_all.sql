@@ -1,6 +1,7 @@
 -- Made-up people for the older browser scripts, in the throwaway database of .github/workflows/browser.yml.
 -- Never run it on a hosted project. e2e/ci_run.sh runs it; each script then gets its block of test_accounts.sql.
--- The passwords of the e2e- accounts are the ones written in the scripts and exist nowhere else.
+-- The passwords of the e2e- accounts are the ones written in the scripts, which are public. Accounts with the same
+-- addresses on the hosted database have passwords nobody knows (D-070). Keep it so.
 begin;
 create temp table who (id uuid, email text, password text, name text, kind public.affiliation, verified boolean);
 insert into who values

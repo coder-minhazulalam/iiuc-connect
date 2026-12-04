@@ -20,7 +20,7 @@ The one list of work. Agreed on 4 December 2026 (D-064). Where another plan disa
 |---|---|---|
 | Built before this list | 4 Dec | Live |
 | A. Safe basics | 11 Dec | Live since 4 December. Only the contact address (O7) is missing |
-| T1. First test with people | 11 Dec | Not started |
+| T1. First test with people | 11 Dec | Kit ready. Waits for the supervisor (O2) and five people |
 | B. Written help and the real site | 18 Dec | Not started |
 | C. Last features and second test | 25 Dec | Not started |
 | D. Evidence, report, defense | Pre-defense, about early January | Not started |
@@ -62,9 +62,9 @@ On the site as it is now, with the made-up members.
 
 | | # | Task | Finished when | Needs | Proof |
 |---|---|---|---|---|---|
-| [ ] | T1.1 | Rehearse the testing kit on the live site: every task card, dates of slots and events, accounts | Every card can be finished; faults fixed or listed | | |
-| [ ] | T1.2 | Shorten the kit to what five people can do in 40 minutes | The cards and the sheet agree | T1.1 | |
-| [!] | T1.3 | Run it with 5 people. **Maruf and Minhajul** | Five filled sheets and signed consent forms | T1.2, O2 | |
+| [x] | T1.1 | Rehearse the testing kit on the live site: every task card, dates of slots and events, accounts | Every card can be finished; faults fixed or listed | | `e2e/uat.py`, 28 of 28 in run 47359954087, in a throwaway database with the same code and made-up data; accounts, times and search checked on the hosted one; `docs/evidence/2026-12-04_testing_kit_checks.txt`. The faults are listed in the kit, section 4 |
+| [x] | T1.2 | Shorten the kit to what five people can do in 40 minutes | The cards and the sheet agree | T1.1 | `docs/uat/`, D-069, same file. 34 minutes by adding up; not timed with a person |
+| [!] | T1.3 | Run it with 5 people, after one practice session with a friend. Start with section 2 of the kit. **Maruf and Minhajul** | Five filled sheets and signed consent forms | T1.2, O2 | |
 | [ ] | T1.4 | Score it and rank the problems | Scores file and a list, worst first, added to B1 | T1.3 | |
 
 ## B. Written help and the real site (by 18 December)

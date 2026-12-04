@@ -807,3 +807,25 @@ Alternatives considered: (1) A count outside the transaction (needs an extension
 Trade-offs accepted: For one minute after the right password, the same open session can delete without it. An ordinary verification decision still shows its admin's id to the member through the database, as before. A poster keeps the message and CV that a suspended member had sent them, without the name. Two admins acting on one job and its poster at the same moment, or a suspension at the moment the poster sends "reopen" again, can stop each other; the database then undoes one of the two and trying again works (read in the code, not reproduced).
 Source: Findings of the `reviewer` and `qa` agents; built by Claude under D-064.
 Status: Accepted, live since 4 December 2026 (`b749f42`)
+
+Decision #: D-069
+Date: 2026-12-04
+Module: Evaluation (user tests)
+Decision: The user test has five cards and takes about 40 minutes: get verified, find someone, ask for a session or set up to mentor, join a meeting, and get or give the answer. Each participant uses one test account, which is verified during the first card. One SQL file makes the accounts for a round and lets the observer answer as the made-up graduates; another removes everything. The same cards are used in the second test, with other people. This replaces the accounts and tasks of D-030.
+Rationale: The old kit could not be done as written: nobody could answer a student's request, because no made-up graduate could sign in; the privacy card described something that no longer exists; nothing made the accounts; and it took about 50 minutes with a change of account in the middle. The five cards are the thesis question (verification, search, mentoring) and one event.
+Alternatives considered: Keeping all tasks and testing for an hour (people get tired, and five people are hard enough to find); different cards for different people (too few answers per card).
+Trade-offs accepted: Creating an event, the privacy choice and jobs are not tried by people, only by scripts. Verification always comes first, so the account does not start the other cards in a fresh state. During a round all test accounts share one password that the participants know; the clean-up on the last day ends that. Faults seen while rehearsing are listed and not fixed, so that the first test shows whether they matter. The consent form changed and the supervisor has not seen it.
+Source: Built by Claude after the owner's "Yes, start"; the owner can overrule these details.
+Status: Accepted. Walked by a script, not yet by a person. Evidence: `docs/evidence/2026-12-04_testing_kit_checks.txt`.
+
+---
+
+Decision #: D-070
+Date: 2026-12-04
+Module: Security, testing
+Decision: No account on the hosted database may have a password that is written in the repository. The eight old `e2e-` accounts there got random passwords that nobody knows, and their sessions were ended. The older browser scripts run only in the throwaway database.
+Rationale: Seven of the eight had passwords that anyone can read in the public repository, and six of those were verified members. Until 4 December anyone could have signed in to the live site as one of them and read members' profiles. No account was an admin.
+Alternatives considered: Deleting the accounts (the owner's decision, since it cannot be undone).
+Trade-offs accepted: The recorded sessions of these accounts all came from our own connections, but the database does not keep old sessions for ever, so this does not prove that nobody else signed in. The profiles there belong to made-up people and to the few real test accounts.
+Source: Found by Claude while preparing the testing kit.
+Status: Closed on 4 December 2026. All eight sign-ins were tried afterwards and refused.
