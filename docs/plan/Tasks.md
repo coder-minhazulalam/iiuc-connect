@@ -21,8 +21,8 @@ The one list of work. Agreed on 4 December 2026 (D-064). Where another plan disa
 | Built before this list | 4 Dec | Live |
 | A. Safe basics | 11 Dec | Live since 4 December. Only the contact address (O7) is missing |
 | T1. First test with people | 11 Dec | Kit ready. Waits for the supervisor (O2) and five people |
-| B. Written help | 18 Dec | Not started |
-| C. Last features and second test | 25 Dec | Not started |
+| B. Written help | 18 Dec | Design drafted, waits for the owner |
+| C. Last features and second test | 25 Dec | C1 to C3b built on `sprint-closing`; release (C4) waits for the owner |
 | D. Evidence, report, defense | Pre-defense, about early January | Not started |
 
 ## Already live
@@ -72,7 +72,7 @@ On the site as it is now, with the made-up members.
 | | # | Task | Finished when | Needs | Proof |
 |---|---|---|---|---|---|
 | [ ] | B1 | Fix what the first test and the ten talks showed (split into B1a, B1b and so on) | Every problem that stopped someone is fixed | T1.4, O3 | |
-| [ ] | B2 | Design written help on one page: kinds of request, the graduate's four answers, limits. Booking stays as it is | **Owner's yes**, including the database change | O3 | |
+| [!] | B2 | Design written help on one page: kinds of request, the graduate's four answers, limits. Booking stays as it is | **Owner's yes**, including the database change | O3 | Drafted on 5 December: `docs/superpowers/specs/2026-12-05-written-help-design.md`. Waits for the yes |
 | [ ] | B3 | Written help, database | Limits, expiry and who may read are proven; mentoring file 005 unchanged and passing | B2 | |
 | [ ] | B4 | Written help, the student's form on the member page | Clear request sent from a phone | B3 | |
 | [ ] | B5 | Written help, the graduate's screen: answer, offer a time, suggest someone, not now | Answered from a phone in two minutes | B3 | |
