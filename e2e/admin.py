@@ -107,12 +107,15 @@ with sync_playwright() as p:
     body = text(adm)
     check("the latest decisions are there", "Check Applicant: refused as a graduate" in body and "See the whole record" in body, body[:600])
     audit(adm, "overview")
-    for label, path in [("Members to verify", "/admin/verifications"), ("Events to check", "/admin/events"),
-                        ("Open reports", "/admin/reports"), ("Suspended members", "/admin/suspended"),
-                        ("Student directory", "/admin/directory"), ("See the whole record", "/admin/audit")]:
+    for label, path, title in [("Members to verify", "/admin/verifications", "Verification requests"),
+                               ("Events to check", "/admin/events", "Events to check"), ("Open reports", "/admin/reports", "Reports"),
+                               ("Suspended members", "/admin/suspended", "Suspended members"),
+                               ("Student directory", "/admin/directory", "Student directory"),
+                               ("See the whole record", "/admin/audit", "Admin record")]:
         goto(adm, "/admin")
         follow(adm, label, path)
-        check(f"{label} opens", "We could not load" not in text(adm) and "That page is not here" not in text(adm), text(adm)[:200])
+        heading = adm.get_by_role("heading", level=1).first.inner_text()
+        check(f"{label} opens", " ".join(heading.split()) == title and "We could not load" not in text(adm), f"{heading!r}")
 
     # 2 and 3. Each thing that happened, in its view.
     body = view(adm, "decisions")

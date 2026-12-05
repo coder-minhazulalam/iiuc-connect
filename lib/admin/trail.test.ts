@@ -55,6 +55,14 @@ describe("the place in a long list", () => {
     }
   });
 
+  it("ignores a place that does not fit the view or the calendar", () => {
+    expect(parsePosition(`${AT}~42`, "decisions")).toBeNull();
+    expect(parsePosition(`${AT}~${ID}`, "suspensions")).toBeNull();
+    expect(parsePosition(`${AT}~42`, "suspensions")).toEqual({ at: AT, id: "42" });
+    expect(parsePosition(`${AT}~${ID}`, "events")).toEqual({ at: AT, id: ID });
+    expect(parsePosition(`2026-02-31T10:00:00Z~${ID}`)).toBeNull();
+  });
+
   it("asks for older rows, and for the rest of those with the same time", () => {
     expect(olderThan("decided_at", { at: AT, id: ID })).toBe(
       `decided_at.lt."${AT}",and(decided_at.eq."${AT}",id.lt."${ID}")`,

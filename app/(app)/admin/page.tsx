@@ -42,8 +42,9 @@ async function Overview() {
     loadRecord(supabase, "decisions", LATEST),
   ]);
   // A number that could not be read is never shown as nothing waiting.
-  const number = ({ count, error }: { count: number | null; error: { code: string } | null }) => {
-    if (error) console.error("admin overview count failed:", error.code);
+  const number = ({ count, error, status }: { count: number | null; error: object | null; status: number }) => {
+    // A count asks for headers only, so a failure carries a status and no error code.
+    if (error) console.error("admin overview count failed with status", status);
     return error ? null : count;
   };
 

@@ -52,7 +52,7 @@ async function AdminRecord({ searchParams }: Pick<PageProps<"/admin/audit">, "se
   if (!admin) redirect("/dashboard");
 
   const view = parseView(query.view);
-  const before = parsePosition(query.before);
+  const before = parsePosition(query.before, view);
   const record = await loadRecord(await createClient(), view, PAGE_SIZE, before);
 
   return (

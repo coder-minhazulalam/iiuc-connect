@@ -22,15 +22,27 @@ export const STATUS_LOG_FILTER = 'evidence_ref.is.null,evidence_ref.not.in.("aut
 export type Position = { at: string; id: string };
 
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/;
-const ROW_ID = /^(\d{1,18}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+const NUMBER_ID = /^\d{1,18}$/;
+const UUID_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** "2026-02-31" reads as a date to Date.parse, and the database refuses it. */
+const onCalendar = (day: string) => {
+  const read = new Date(`${day}T00:00:00Z`);
+  return !Number.isNaN(read.getTime()) && read.toISOString().startsWith(day);
+};
 
 export const formatPosition = ({ at, id }: Position) => `${at}~${id}`;
 
-/** What the address carries goes into a database filter, so only an exact time and id pass. */
-export function parsePosition(value: unknown): Position | null {
+/**
+ * What the address carries goes into a database filter, so only an exact time and id pass.
+ * Suspensions are numbered and the other tables use uuids; with a view, the other kind is ignored.
+ */
+export function parsePosition(value: unknown, view?: View): Position | null {
   if (typeof value !== "string") return null;
   const [at = "", id = "", ...rest] = value.split("~");
-  return rest.length === 0 && TIME.test(at) && !Number.isNaN(Date.parse(at)) && ROW_ID.test(id)
+  const numbered = NUMBER_ID.test(id);
+  const fits = (numbered || UUID_ID.test(id)) && (view === undefined || numbered === (view === "suspensions"));
+  return rest.length === 0 && TIME.test(at) && onCalendar(at.slice(0, 10)) && !Number.isNaN(Date.parse(at)) && fits
     ? { at, id }
     : null;
 }
