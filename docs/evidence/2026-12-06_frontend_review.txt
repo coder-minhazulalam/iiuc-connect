@@ -45,3 +45,8 @@ NOT CHANGED, AND WHY
 NOT TESTED
 - Any signed-in screen in a browser. The other browser scripts (they need accounts; CI, after a push).
 - A real phone, a screen reader, large text after these changes (e2e/zoom.py needs an account).
+
+LATER, 6 DECEMBER
+Pushed. At bb8c8d6: CI run 47562041557 passed; browser run 47562053933 (check/polish) passed all 15 jobs,
+ui_audit 0 problems on 26 routes. This covers signed-in pages by script only. Still not done: a person
+looking at them, e2e/zoom.py after these changes, a real phone, a screen reader.
