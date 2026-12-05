@@ -135,10 +135,10 @@ values ('document', 'student', 'DEMO-SUSP6', 'CSE', '996', 'Z', 'M');
 reset role;
 insert into public.mentor_availability_rules (mentor_id, weekday, start_time, end_time) values (pg_temp.person(4), 2, '20:00', '21:00');
 set local session_replication_role = replica;
-update public.sessions set status='completed', outcome_at = now() - interval '1 hour', starts_at = now() - interval '2 hours', closed_by = pg_temp.person(4);
+update public.sessions set status='completed', outcome_at = now() - interval '1 hour', starts_at = now() - interval '2 hours', closed_by = pg_temp.person(4) where mentor_id = pg_temp.person(4);
 update public.mentor_slots set starts_at = now() - interval '2 hours' where id = pg_temp.slot(1);
-insert into public.session_feedback (session_id, reviewer_id, reviewee_id, rating, comment) select id, mentee_id, mentor_id, 4, 'Helpful' from public.sessions;
-insert into public.event_links (event_id, url) select id, 'https://meet.example.com/e' from public.events on conflict do nothing;
+insert into public.session_feedback (session_id, reviewer_id, reviewee_id, rating, comment) select id, mentee_id, mentor_id, 4, 'Helpful' from public.sessions where mentor_id = pg_temp.person(4);
+insert into public.event_links (event_id, url) select id, 'https://meet.example.com/e' from public.events where organiser_id::text like 'a9000000-%' on conflict do nothing;
 set local session_replication_role = origin;
 
 -- 1. A mentor's rows, and what members may write.
