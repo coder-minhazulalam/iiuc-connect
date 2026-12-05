@@ -1,0 +1,21 @@
+supabase/tests/023_rule_gaps.test.sql, 12 assertions, 5 December 2026.
+
+Local copy (PGlite with every migration): 12/12 on the correct rules; all files 898/898.
+
+Red check: one fault planted at a time in a fresh copy, then the file run.
+  fault                                                    fails
+  rules_select using (true)                                1
+  rules_delete using (true)                                2, 5
+  mentor_slots_update with check (true)                    3
+  grant update on mentor_profiles                          4, 7
+  weekly-rule unique constraint removed                    5
+  update_event executable by visitors                      6
+  grant update on verification_events                      7
+  mentor_profiles_not_suspended using (true)               8
+  mentor_availability_rules_not_suspended using (true)     9
+  session_feedback_not_suspended using (true)              10
+  job_applications_not_suspended using (true)              11
+  event_attendees_not_suspended using (true)               none
+
+Assertion 12 does not fail when its restrictive policy is opened: another rule on the table still
+hides seats from a suspended member. It checks the behaviour, not that one policy.

@@ -5,6 +5,7 @@ export type JobField =
   | "location"
   | "jobType"
   | "description"
+  | "closesOn"
   | "jobId"
   | "message"
   | "cv";

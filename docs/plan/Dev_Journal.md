@@ -473,3 +473,9 @@ Ten Perplexity answers were checked and 33 sources added. Three things the plan 
 ## 2026-12-05 — The last five answers checked
 
 23 more sources, the foreign alumni products and the rules of the free plans are in. The most useful find is a survey of 72 universities in Bangladesh: 67% had an alumni association in 2017, so "most networks are informal" cannot be written. Graduway's help pages show a limit on mentoring requests, which our plan treated as our own idea. What is left to claim is narrower: fixed times, expiry and double-blind feedback together, with tested rules. Perplexity quoted two help centres that cannot be opened (one is gone, one needs a login), so those quotes were not used. It also described one paper wrongly. Vercel's free plan is for non-commercial use only, and Supabase's has no backups; both belong in the limitations.
+
+## 2026-12-05 — Not waiting for the dates
+
+The owner asked to go on from one job to the next. The closing date on jobs went in with the database first. Its first red run was a fault in the test, not in the rule: the made-up graduates lacked the affiliation that posting asks for. The made-up open times turned out never to run out, because a nightly job makes them; only the events did, on 20 December.
+
+Large text was worse than the audit said. After nothing ran off the screen any more, a look at the screenshots showed "Notifications" and "Welcome" broken in the middle, which no check had asked about. The check does now. Twelve assertions written for unguarded rules went into the project; one of them does not fail when its policy is opened, because a second rule guards the same thing.

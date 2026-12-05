@@ -7,6 +7,7 @@ import { LinkButton } from "@/components/ui/button";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
+import { CLOSING_MAX_DAYS, addDays, dhakaToday } from "@/lib/jobs/closing";
 import { createClient } from "@/lib/supabase/server";
 
 import { JobForm } from "../job-form";
@@ -36,6 +37,8 @@ async function NewJob() {
     me?.affiliation === "alumni" &&
     (me.verification_status === "verified_alumni" || me.verification_status === "trusted_member");
 
+  const today = dhakaToday();
+
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <PageHeader motif="stairs"
@@ -47,7 +50,7 @@ async function NewJob() {
         }
       />
       {canPost ? (
-        <JobForm />
+        <JobForm today={today} latest={addDays(today, CLOSING_MAX_DAYS)} />
       ) : (
         <EmptyState
           icon="shield-check"

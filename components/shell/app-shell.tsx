@@ -29,10 +29,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
-        <div className="mx-auto flex h-16 w-full max-w-[63rem] items-center gap-2 rounded-full border border-white/20 bg-background/75 pr-2 pl-4 shadow-lift backdrop-blur-xl backdrop-saturate-150 lg:pl-5">
+        <div className="@container mx-auto flex h-16 w-full max-w-[63rem] items-center gap-2 rounded-full border border-white/20 bg-background/75 pr-2 pl-4 shadow-lift backdrop-blur-xl backdrop-saturate-150 lg:pl-5">
           <Link href="/dashboard" className="wordmark flex items-center gap-2.5">
             <Image src="/brand/iiuc-crest.webp" alt="" width={32} height={34} priority className="h-8 w-auto" />
-            <span className="md:max-lg:sr-only">IIUC Connect</span>
+            {/* With large text on a phone the name gives way to the buttons; the crest stays. */}
+            <span className="md:max-lg:sr-only @max-[15rem]:sr-only">IIUC Connect</span>
           </Link>
           {/* usePathname() is request-time data, so the active highlight streams in. */}
           <Suspense fallback={<div className="ml-2 hidden h-11 md:block lg:ml-6" />}>
@@ -47,7 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <UnreadCount />
               </Suspense>
             </Link>
-            <Link href="/profile" className={`${iconLink} hidden md:inline-flex`}>
+            <Link href="/profile" className={`${iconLink} max-md:hidden`}>
               <Icon name="user" className="size-6" />
               <span className="sr-only">Profile</span>
             </Link>

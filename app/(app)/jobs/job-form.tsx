@@ -16,7 +16,7 @@ const initialState: JobFormState = { status: "idle" };
 const DESCRIPTION_MAX = 3000;
 
 /** A graduate posts a job. */
-export function JobForm() {
+export function JobForm({ today, latest }: { today: string; latest: string }) {
   const [state, formAction, pending] = useActionState(postJob, initialState);
   const id = useId();
   const err = (f: JobField) => state.fieldErrors?.[f]?.[0];
@@ -37,6 +37,7 @@ export function JobForm() {
           ["location", `${id}-location`, "Location"],
           ["jobType", `${id}-type`, "Type"],
           ["description", `${id}-description`, "About the job"],
+          ["closesOn", `${id}-closes`, "Closing date"],
         ]}
       />
 
@@ -119,6 +120,27 @@ export function JobForm() {
             {...about}
             aria-describedby={`${about["aria-describedby"]} ${id}-count`}
             className="field py-3"
+          />
+        </Field>
+      </FormSection>
+
+      <FormSection title="Closing date" note="Leave it empty to close the job yourself.">
+        <Field
+          id={`${id}-closes`}
+          label="Last day to apply"
+          optional
+          hint="The job closes by itself after this day, Bangladesh time."
+          error={err("closesOn")}
+        >
+          <input
+            id={`${id}-closes`}
+            name="closesOn"
+            type="date"
+            min={today}
+            max={latest}
+            defaultValue={state.values?.closesOn}
+            {...aria(`${id}-closes`, err("closesOn"), true)}
+            className="field sm:max-w-xs"
           />
         </Field>
       </FormSection>

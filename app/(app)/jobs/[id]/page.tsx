@@ -12,9 +12,10 @@ import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
 import { Motif } from "@/components/ui/motif";
 import { getCurrentUser } from "@/lib/auth/session";
+import { dhakaToday, hasClosingPassed, notPastClosing, takesApplications } from "@/lib/jobs/closing";
 import { JOB_TYPE_LABEL } from "@/lib/jobs/schemas";
 import { createClient } from "@/lib/supabase/server";
-import { relativeTime } from "@/lib/ui/format";
+import { formatDay, relativeTime } from "@/lib/ui/format";
 import { isVerified } from "@/lib/verification/status";
 
 import { NoteForm } from "../../note-form";
@@ -70,11 +71,12 @@ async function Job({
   if (!z.uuid().safeParse(id).success) notFound();
 
   const supabase = await createClient();
+  const today = dhakaToday();
   const [jobResult, me, applications, moreJobs] = await Promise.all([
     supabase
       .from("jobs")
       .select(
-        "id, poster_id, title, company, location, job_type, description, status, created_at, taken_down_at, take_down_reason, poster:profiles!jobs_poster_id_fkey(full_name)",
+        "id, poster_id, title, company, location, job_type, description, status, closes_on, created_at, taken_down_at, take_down_reason, poster:profiles!jobs_poster_id_fkey(full_name)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -96,6 +98,7 @@ async function Job({
       .from("jobs")
       .select("id, title, company, job_type")
       .eq("status", "active")
+      .or(notPastClosing(today))
       .neq("id", id)
       .neq("poster_id", user.id)
       .order("created_at", { ascending: false })
@@ -109,6 +112,7 @@ async function Job({
 
   const verified = !!me.data && isVerified(me.data.verification_status);
   const isPoster = job.poster_id === user.id;
+  const open = takesApplications(job, today);
   const admin = me.data?.role === "admin";
   const list = applications.data ?? [];
   const mine = list.find((a) => a.applicant_id === user.id);
@@ -131,7 +135,7 @@ async function Job({
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
           <Badge tone="ink">{JOB_TYPE_LABEL[job.job_type]}</Badge>
-          {job.status === "closed" ? <Badge tone="warn">Closed</Badge> : null}
+          {open ? null : <Badge tone="warn">Closed</Badge>}
           {job.location ? (
             <span className="inline-flex items-center gap-1">
               <Icon name="map-pin" className="size-4" />
@@ -157,7 +161,8 @@ async function Job({
         <dl className="mt-2 grid gap-x-8 gap-y-3 border-t border-border pt-4 sm:grid-cols-2">
           {[
             ["Where", job.location || "Not stated"],
-            ["Status", job.status === "active" ? "Taking applications" : "Closed"],
+            ["Status", open ? "Taking applications" : "Closed"],
+            ...(job.closes_on ? [["Last day to apply", formatDay(job.closes_on)]] : []),
           ].map(([label, value]) => (
             <div key={label} className="flex flex-col gap-1">
               <dt className="text-sm text-muted">{label}</dt>
@@ -196,12 +201,15 @@ async function Job({
         <h2 id="manage-heading" className="text-lg font-bold">
           Manage this job
         </h2>
+        {hasClosingPassed(job.closes_on, today) && !job.taken_down_at ? (
+          <p className="text-sm text-muted">The closing date has passed. Reopening removes it.</p>
+        ) : null}
         {job.taken_down_at ? null : (
           <form action={setJobStatus}>
             <input type="hidden" name="jobId" value={job.id} />
-            <input type="hidden" name="status" value={job.status === "active" ? "closed" : "active"} />
+            <input type="hidden" name="status" value={open ? "closed" : "active"} />
             <button type="submit" className="button button-quiet w-full">
-              {job.status === "active" ? "Close this job" : "Reopen this job"}
+              {open ? "Close this job" : "Reopen this job"}
             </button>
           </form>
         )}
@@ -344,7 +352,7 @@ async function Job({
         <p className="text-muted">
           Only verified members can apply. <Link href="/verify">Verify your affiliation</Link>
         </p>
-      ) : job.status === "closed" ? (
+      ) : !open ? (
         <p className="text-muted">This job is closed.</p>
       ) : (
         <ApplyForm jobId={job.id} profilePrivate={me.data?.visibility === "private"} />
@@ -411,7 +419,7 @@ async function Job({
             </ul>
           </section>
         ) : null}
-        {verified && job.status === "active" ? <ReportLink kind="job" id={job.id} /> : null}
+        {verified && open ? <ReportLink kind="job" id={job.id} /> : null}
         {back}
       </SidePanelLayout>
     </>

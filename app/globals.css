@@ -29,6 +29,8 @@
 }
 
 @theme inline {
+  /* Page titles grow with the reader's text size only as far as a long word still fits a phone. */
+  --text-4xl: min(2.25rem, 11.25vw);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
@@ -311,6 +313,25 @@ html {
     /* A field brought into view by the keyboard must not end up behind them. */
     html:has(.form-pin) {
       scroll-padding-block: 6rem 11rem;
+    }
+  }
+
+  /* With large text a pinned footer and the two-row tab bar (nav-links.tsx) would leave little of
+     the form, so the buttons stay at its end, one above the other. In a media query an em is the
+     reader's own font size, so this turns at the same width as the bar. */
+  @media (max-width: 19em) {
+    .form-card .form-pin {
+      position: static;
+      flex-direction: column;
+    }
+
+    .form-pin > .button-quiet,
+    .form-pin > .button-primary {
+      flex: none;
+    }
+
+    html:has(.form-pin) {
+      scroll-padding-block: 6rem 8rem;
     }
   }
 

@@ -841,3 +841,23 @@ Alternatives considered: A real database by 18 December with 10 to 15 invited gr
 Trade-offs accepted: Evidence from people comes only from the user tests with made-up data, and the report must not claim real use. No real members are invited before the switch, because the present database holds made-up people and test accounts.
 Source: Owner in chat, 4 December 2026.
 Status: Accepted
+
+Decision #: D-072
+Date: 2026-12-05
+Module: Jobs, schedule
+Decision: (1) The tasks of phase C and the faults of the audit are built now, one after another, without waiting for their planned week or for written help (B1 to B8). Releases keep their order of approval. (2) A job may carry an optional closing date, the last day on which it takes applications, on Bangladesh's calendar and at most a year ahead. The database refuses a late application itself; a job in the database closes the post within an hour and five minutes after midnight, and the screens treat it as closed at once. Reopening a job whose date has passed removes the date. No notification tells the poster that a job closed by itself.
+Rationale: The owner asked not to wait for dates. An optional date leaves every existing job as it was. Leaving the date out of the reopen step would close the job again within the hour.
+Alternatives considered: A required date (old jobs would need an invented one); closing only in the screens (the database would still accept applications); asking for a new date on reopening (one more screen for a rare action).
+Trade-offs accepted: A poster finds out that the job closed only by looking. A new notification kind would be one more database change.
+Source: Owner in chat, 5 December 2026 (order of work); the date rules were chosen while building.
+Status: Accepted
+
+Decision #: D-073
+Date: 2026-12-05
+Module: Frontend, accessibility
+Decision: With large text on a narrow screen the signed-in header drops the site name and the profile icon, the bottom bar becomes two rows of words without icons, the pager wraps, the buttons of a long form are no longer pinned above the bar but stand one above the other at its end, and the two largest title sizes stop growing at 11.25% of the screen width. Pausing the moving parts (audit fault B5) is not changed.
+Rationale: At a 32 px browser font on a 375 px phone, Sign out, the Profile tab and Next page could not be reached, and long titles broke inside a word. These are layout faults; the motion is a choice the owner made in D-041 and D-043 and is theirs to change.
+Alternatives considered: Icons without words in the bar (loses the words for the people who enlarge text); a bar that scrolls sideways (hides a tab); hyphenated titles (depends on the browser having a dictionary).
+Trade-offs accepted: Large titles grow to about 1.25 times, not 2 times, on a phone, which falls short of the 200% of WCAG 1.4.4 for those words only; body text grows in full. The two-row bar takes about a quarter of the screen. With large text a long form has to be scrolled to its end to save it.
+Source: The audit of 3 December; chosen while building.
+Status: Accepted by Claude under the owner's delegation; not yet seen by the owner.
