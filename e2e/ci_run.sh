@@ -13,6 +13,11 @@ if [ "$step" = seed ]; then
     sql -v password="$FORMS_PASSWORD" -f e2e/ci_seed.sql
     exit
   fi
+  if [ "$script" = admin ]; then
+    sql -v password="$FORMS_PASSWORD" -f e2e/ci_seed.sql
+    sql -v password="$FORMS_PASSWORD" -f e2e/admin_seed.sql
+    exit
+  fi
   sql -v password="$FORMS_PASSWORD" -f e2e/ci_seed_all.sql
   case $script in
     groups | verify) block "-- BEFORE e2e/groups.py" ;;
