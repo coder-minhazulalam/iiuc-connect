@@ -861,3 +861,15 @@ Alternatives considered: Icons without words in the bar (loses the words for the
 Trade-offs accepted: Large titles grow to about 1.25 times, not 2 times, on a phone, which falls short of the 200% of WCAG 1.4.4 for those words only; body text grows in full. The two-row bar takes about a quarter of the screen. With large text a long form has to be scrolled to its end to save it.
 Source: The audit of 3 December; chosen while building.
 Status: Accepted by Claude under the owner's delegation; not yet seen by the owner.
+
+---
+
+Decision #: D-075
+Date: 2026-12-06
+Module: Admin, security
+Decision: Admins get an overview at `/admin` and a read-only record at `/admin/audit` with five views: decisions (`verification_requests`), status log (`verification_events`), suspensions, sections and events. No database change. Event decisions are shown without who decided. Home keeps its five admin links and gains one to the overview.
+Rationale: The Master File makes "Admin console: verification queue, audit trail" a Must. Verification needs two views because a refused graduate claim of a verified student changes no status, so the log has no row for it, while decisions are deleted with the member's account. The database gives `event_decisions.actor_id` to no signed-in role; showing it would need a new admin-only function on the hosted database. Keeping the Home links leaves the browser scripts and the testing kit as they are before the first test.
+Alternatives considered: One merged timeline (needs a database function, or merging in the app with paging across tables); a log row for the refused upgrade (the table requires a status change); replacing the Home links with one.
+Trade-offs accepted: Who approved an event cannot be seen in the site. A decision about a member who deleted their account is no longer listed under Decisions.
+Source: Design `docs/superpowers/specs/2026-12-05-admin-overview-design.md`; owner in chat, 6 December 2026.
+Status: Accepted

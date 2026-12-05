@@ -483,3 +483,8 @@ Large text was worse than the audit said. After nothing ran off the screen any m
 ## 2026-12-05 — Released
 
 The closing date, the later events and the large-text fixes went live on the owner's yes. The database change went first, because the new screens ask for the new column. Before the new tests ran on the shared database, one of them had to be narrowed: its setup rewrote every session and event there, harmless in a rolled-back run on an empty copy, not something to run beside other rows.
+
+## 2026-12-06 — The admin overview and record
+
+The Master File's "audit trail" had no screen. Reading the triggers first changed the design: a verified student whose graduate claim is refused leaves no row in the status log, so the log alone would have hidden refusals. The new database test passed at once, because the rules already existed; it only counts because eighteen planted faults each stopped it. The browser script is written and has never run.
+
