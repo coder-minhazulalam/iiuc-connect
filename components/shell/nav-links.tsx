@@ -92,9 +92,10 @@ export function TabBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-white/15 bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+      className="@container fixed inset-x-0 bottom-0 z-30 border-t border-white/15 bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-5">
+      {/* With large text the five labels cannot share a row: two rows, words without icons. */}
+      <ul className="mx-auto grid max-w-lg grid-cols-5 @max-[19rem]:grid-cols-3">
         {[...items.filter((item) => item.href !== "/events"), profile].map((item) => {
           const active = isActive(pathname, item);
           return (
@@ -103,14 +104,14 @@ export function TabBar() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold no-underline transition-colors duration-200 after:absolute after:top-0 after:left-1/2 after:h-0.5 after:w-9 after:-translate-x-1/2 after:rounded-full after:bg-brand after:transition-transform after:duration-300 after:[transition-timing-function:var(--ease-out)]",
+                  "relative flex min-h-16 @max-[19rem]:min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold no-underline transition-colors duration-200 after:absolute after:top-0 after:left-1/2 after:h-0.5 after:w-9 after:-translate-x-1/2 after:rounded-full after:bg-brand after:transition-transform after:duration-300 after:[transition-timing-function:var(--ease-out)]",
                   active ? "text-brand after:scale-x-100" : "text-muted after:scale-x-0",
                 )}
               >
                 <Icon
                   name={item.icon}
                   className={cn(
-                    "size-6 transition-transform duration-300 [transition-timing-function:var(--ease-out)]",
+                    "size-6 transition-transform duration-300 [transition-timing-function:var(--ease-out)] @max-[19rem]:hidden",
                     active && "-translate-y-0.5 scale-110 stroke-[2.25]",
                   )}
                 />

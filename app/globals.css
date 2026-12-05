@@ -29,6 +29,8 @@
 }
 
 @theme inline {
+  /* Page titles grow with the reader's text size only as far as a long word still fits a phone. */
+  --text-4xl: min(2.25rem, 11.25vw);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);

@@ -67,9 +67,9 @@ export function Pagination({
     );
   };
   return (
-    <nav aria-label="Pages" className="flex items-center justify-between gap-4">
+    <nav aria-label="Pages" className="@container flex flex-wrap items-center justify-center gap-3 @min-[24rem]:justify-between">
       {step(previousLabel, page - 1, page > 1, false)}
-      <p className="text-sm text-muted tabular-nums">
+      <p className="text-sm text-muted tabular-nums @max-[24rem]:order-last @max-[24rem]:basis-full @max-[24rem]:text-center">
         Page {page} of {pageCount}
       </p>
       {step(nextLabel, page + 1, page < pageCount, true)}

@@ -851,3 +851,13 @@ Alternatives considered: A required date (old jobs would need an invented one); 
 Trade-offs accepted: A poster finds out that the job closed only by looking. A new notification kind would be one more database change.
 Source: Owner in chat, 5 December 2026 (order of work); the date rules were chosen while building.
 Status: Accepted
+
+Decision #: D-073
+Date: 2026-12-05
+Module: Frontend, accessibility
+Decision: With large text on a narrow screen the signed-in header drops the site name and the profile icon, the bottom bar becomes two rows of words without icons, the pager wraps, and the two largest title sizes stop growing at 11.25% of the screen width. Pausing the moving parts (audit fault B5) is not changed.
+Rationale: At a 32 px browser font on a 375 px phone, Sign out, the Profile tab and Next page could not be reached, and long titles broke inside a word. These are layout faults; the motion is a choice the owner made in D-041 and D-043 and is theirs to change.
+Alternatives considered: Icons without words in the bar (loses the words for the people who enlarge text); a bar that scrolls sideways (hides a tab); hyphenated titles (depends on the browser having a dictionary).
+Trade-offs accepted: Large titles grow to about 1.25 times, not 2 times, on a phone, which falls short of the 200% of WCAG 1.4.4 for those words only; body text grows in full. The two-row bar takes about a quarter of the screen.
+Source: The audit of 3 December; chosen while building.
+Status: Accepted by Claude under the owner's delegation; not yet seen by the owner.

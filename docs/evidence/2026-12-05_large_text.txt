@@ -1,0 +1,17 @@
+Large text on a phone (audit faults B1, B2, B3 of 3 December), 5 December 2026.
+e2e/zoom.py against npm run dev and the hosted database, signed in as tmp-forms-2, read only.
+A 32 px browser font is stood in for by a 32 px root font. Routes: dashboard, directory, jobs,
+events, sessions, profile, notifications; at 375 px with 32 px text and at 320 px with 16 px text.
+
+Before: 15 checks failed. Sign out and the Profile tab off the screen at 375/32; "Next page" off the
+screen at 375/32 and at 320/16; the tab labels Network and Mentoring wider than their tabs.
+Then found by looking: "Welcome", "Mentoring" and "Notifications" broke in the middle at 375/32.
+After: all 70 checks pass. Screens looked at: 375/32, 320/16, and the pager at 375/16 and 1280.
+
+What changed: with large text the header keeps crest, bell and Sign out (the name and the profile
+icon give way; Profile stays in the tab bar); the tab bar becomes two rows of words without icons;
+the pager wraps; the two largest title sizes stop growing at 11.25% of the screen width.
+
+Not checked: a real phone with a large font setting; browsers other than Chromium; public pages.
+The jobs lists failed to load in this run because the hosted database lacks the closing date.
+At 375/32 the tab bar takes about a quarter of the screen.
