@@ -22,7 +22,7 @@ The one list of work. Agreed on 4 December 2026 (D-064). Where another plan disa
 | A. Safe basics | 11 Dec | Live since 4 December. Only the contact address (O7) is missing |
 | T1. First test with people | 11 Dec | Kit ready. Waits for the supervisor (O2) and five people |
 | B. Written help | 18 Dec | Design drafted, waits for the owner |
-| C. Last features and second test | 25 Dec | C1 to C3b built on `sprint-closing`; release (C4) waits for the owner |
+| C. Last features and second test | 25 Dec | C1 to C4 live since 5 December. The second test (C5) waits for people |
 | D. Evidence, report, defense | Pre-defense, about early January | Not started |
 
 ## Already live
@@ -84,13 +84,13 @@ On the site as it is now, with the made-up members.
 
 | | # | Task | Finished when | Needs | Proof |
 |---|---|---|---|---|---|
-| [x] | C1 | Closing date on jobs, database: closes by itself | Old jobs keep working | B8 | `022_job_closing`; 22 files, 898 tests in CI run 47519513432 (af6517e). Not released |
-| [x] | C2 | Closing date on jobs, screens | Shown on lists and pages, in Dhaka time | C1 | `e2e/jobs.py` 49/49 and all 15 browser scripts in run 47519523149 (af6517e). `docs/evidence/2026-12-05_job_closing.txt`. Not released |
+| [x] | C1 | Closing date on jobs, database: closes by itself | Old jobs keep working | B8 | `022_job_closing`; 22 files, 898 tests in CI run 47519513432 (af6517e). Live since 5 December |
+| [x] | C2 | Closing date on jobs, screens | Shown on lists and pages, in Dhaka time | C1 | `e2e/jobs.py` 49/49 and all 15 browser scripts in run 47519523149 (af6517e). `docs/evidence/2026-12-05_job_closing.txt`. Live since 5 December |
 | [x] | C3 | Extend the made-up data so slots, events and jobs last until the defense | Nothing on the site has run out | C2 | `supabase/demo/demo_later.sql`, run on the hosted database; events to 30 January. `docs/evidence/2026-12-05_demo_until_defense.txt` |
 | [x] | C3a | Database assertions for rules that no test noticed when they were broken | Each new assertion is seen to fail on a planted fault | | `023_rule_gaps`, 11 of 12 seen to fail; 22 files, 898 tests in CI run 47519513432. `docs/evidence/2026-12-05_rule_gap_tests.txt` |
-| [x] | C3b | Large text on a phone: audit faults B1, B2 and B3 (header, tab bar, pager, titles) | Nothing cut off at 32 px text on 375 px, or at 320 px | | `e2e/zoom.py` 72/72 locally, failing first; browser scripts run 47519523149. `docs/evidence/2026-12-05_large_text.txt`. Not released |
+| [x] | C3b | Large text on a phone: audit faults B1, B2 and B3 (header, tab bar, pager, titles) | Nothing cut off at 32 px text on 375 px, or at 320 px | | `e2e/zoom.py` 72/72 locally, failing first; browser scripts run 47519523149. `docs/evidence/2026-12-05_large_text.txt`. Live since 5 December |
 | [!] | C3c | Motion cannot be stopped (audit fault B5, WCAG 2.2.2). **Owner decides**: it reverses D-041 or D-043 | A way to stop the moving parts, or the finding stays in the limitations | | |
-| [ ] | C4 | Release C1 to C3 | **Owner's yes** | C3 | |
+| [x] | C4 | Release C1 to C3 | **Owner's yes** | C3 | Owner's yes on 5 December; merge `a7a1eb6`. `docs/evidence/2026-12-05_phase_c_release.txt` |
 | [!] | C5 | Second test with 5 other people. **Maruf and Minhajul** | Five filled sheets | C4 | |
 | [ ] | C6 | Score it, compare with the first test, fix what stops people | Both results in one table | C5 | |
 | [ ] | C7 | Stop adding features | From here only faults are fixed | C6 | |

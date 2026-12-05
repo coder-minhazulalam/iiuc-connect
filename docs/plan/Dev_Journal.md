@@ -479,3 +479,7 @@ Ten Perplexity answers were checked and 33 sources added. Three things the plan 
 The owner asked to go on from one job to the next. The closing date on jobs went in with the database first. Its first red run was a fault in the test, not in the rule: the made-up graduates lacked the affiliation that posting asks for. The made-up open times turned out never to run out, because a nightly job makes them; only the events did, on 20 December.
 
 Large text was worse than the audit said. After nothing ran off the screen any more, a look at the screenshots showed "Notifications" and "Welcome" broken in the middle, which no check had asked about. The check does now. Twelve assertions written for unguarded rules went into the project; one of them does not fail when its policy is opened, because a second rule guards the same thing.
+
+## 2026-12-05 — Released
+
+The closing date, the later events and the large-text fixes went live on the owner's yes. The database change went first, because the new screens ask for the new column. Before the new tests ran on the shared database, one of them had to be narrowed: its setup rewrote every session and event there, harmless in a rolled-back run on an empty copy, not something to run beside other rows.
