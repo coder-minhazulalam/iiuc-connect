@@ -1,0 +1,47 @@
+Frontend review and fixes, 6 December 2026. Branch sprint-polish, cut from main at 536ee60.
+Not pushed, not released. No database change.
+
+HOW IT WAS CHECKED
+- Public pages in a browser against the local dev server: /, /sign-in, /sign-up, /forgot-password,
+  /about, /help, /privacy, /rules and a missing address, at 320, 375, 768 and 1280 px: axe, overflow,
+  tap targets under 44 px, text under 14 px, images, headings, skip link, console.
+- Signed-in pages: read in the source only. Signing in would send a password to the hosted database,
+  which the live site uses. NOTHING SIGNED-IN WAS SEEN IN A BROWSER.
+
+BEFORE -> AFTER (public pages)
+- axe findings: 13 page-and-width cases ("region": content outside a landmark) -> 0.
+- Skip link: none -> on every public page. Tab, then Enter, on the landing page goes to #main.
+- Horizontal overflow: none before, none after.
+- Missing address: tab title "IIUC Connect" -> "Page not found".
+- Header and footer links: under 44 px (Jobs 31, About 42, Rules 37, wordmarks 36 and 32 tall) -> 44.
+- Left under 44 px: links inside a sentence (WCAG's inline exception). 12 px text: badge labels only.
+- Printing the landing page: sections not yet scrolled to were blank -> none stays hidden.
+
+RESULTS
+- scripts/contrast.py: every pair passes, including the new graduate badge (7.68, needs 4.5).
+- lint, typecheck, build: pass. Unit tests: 432 of 432.
+- e2e/landing.py against the dev server: 0 failed.
+
+CHANGED
+Layout:      landing hero inside <main>; scroll padding under the app's sticky header and tab bar.
+Visual:      graduate and category badges looked the same, now tinted green against white outline;
+             the header's bell and profile icons show which one is open (ring and aria-current).
+Components:  one back-link style, 44 px; the admin note survives a failed save; the verification queue
+             says how long ago each request was sent; a verified student on /jobs/new is told to send
+             a certificate after graduating; shorter search placeholder; help and reset-link wording.
+Responsive:  44 px targets above.
+Accessibility: shared skip link; header landmark on sign-in pages; 404 title; print styles.
+Performance: the campus photo on sign-in pages is no longer preloaded, and a phone (375 px) does not
+             request it.
+
+NOT CHANGED, AND WHY
+- Motion, reduced motion and the self-playing demos (audit B5, F42 to F44): the owner's decision (C3c).
+- Spacing, radius and type scales: already come from Tailwind's 4 px steps and the tokens of D-031 and
+  D-035; rewriting them across every file would risk the pages for no fault seen.
+- Files that the unmerged sprint-help branch changes (Home, Mentoring, a member's page, privacy, FAQ):
+  left alone to avoid conflicts. Review them after it merges.
+- Unused CSS: not measured, nothing removed.
+
+NOT TESTED
+- Any signed-in screen in a browser. The other browser scripts (they need accounts; CI, after a push).
+- A real phone, a screen reader, large text after these changes (e2e/zoom.py needs an account).
