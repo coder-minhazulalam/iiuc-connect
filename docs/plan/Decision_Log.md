@@ -861,3 +861,13 @@ Alternatives considered: Icons without words in the bar (loses the words for the
 Trade-offs accepted: Large titles grow to about 1.25 times, not 2 times, on a phone, which falls short of the 200% of WCAG 1.4.4 for those words only; body text grows in full. The two-row bar takes about a quarter of the screen. With large text a long form has to be scrolled to its end to save it.
 Source: The audit of 3 December; chosen while building.
 Status: Accepted by Claude under the owner's delegation; not yet seen by the owner.
+
+Decision #: D-076
+Date: 2026-12-06
+Module: Frontend
+Decision: The frontend review fixes faults only. Graduate badges are tinted green and category badges outlined white; the header's current icon gets a ring. The motion, the spacing and type scales, and the files the unmerged sprint-help branch changes are left as they are. D-074 and D-075 are used on the branches sprint-help and sprint-admin.
+Rationale: The two badge kinds looked identical. The public pages measured without overflow or contrast faults, so rewriting scales across every file would risk the pages for no fault seen. The motion is the owner's choice (D-041, D-043, task C3c).
+Alternatives considered: A new spacing and type scale in every file; reduced-motion rules; editing sprint-help's files and resolving the conflicts later.
+Trade-offs accepted: The signed-in pages were only read in source. Some pages were not reviewed until sprint-help merges.
+Source: Owner's request for an unsupervised review, 6 December 2026.
+Status: Accepted by Claude under that request; not yet seen by the owner.
