@@ -841,3 +841,13 @@ Alternatives considered: A real database by 18 December with 10 to 15 invited gr
 Trade-offs accepted: Evidence from people comes only from the user tests with made-up data, and the report must not claim real use. No real members are invited before the switch, because the present database holds made-up people and test accounts.
 Source: Owner in chat, 4 December 2026.
 Status: Accepted
+
+Decision #: D-072
+Date: 2026-12-05
+Module: Jobs, schedule
+Decision: (1) The tasks of phase C and the faults of the audit are built now, one after another, without waiting for their planned week or for written help (B1 to B8). Releases keep their order of approval. (2) A job may carry an optional closing date, the last day on which it takes applications, on Bangladesh's calendar and at most a year ahead. The database refuses a late application itself; a job in the database closes the post within an hour and five minutes after midnight, and the screens treat it as closed at once. Reopening a job whose date has passed removes the date. No notification tells the poster that a job closed by itself.
+Rationale: The owner asked not to wait for dates. An optional date leaves every existing job as it was. Leaving the date out of the reopen step would close the job again within the hour.
+Alternatives considered: A required date (old jobs would need an invented one); closing only in the screens (the database would still accept applications); asking for a new date on reopening (one more screen for a rare action).
+Trade-offs accepted: A poster finds out that the job closed only by looking. A new notification kind would be one more database change.
+Source: Owner in chat, 5 December 2026 (order of work); the date rules were chosen while building.
+Status: Accepted
