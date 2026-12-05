@@ -1,0 +1,13 @@
+Closing date on jobs (tasks C1, C2, D-072), 5 December 2026. On branch sprint-closing, not released.
+
+Red first: 022_job_closing failed on the missing column; the Vitest files failed on the missing module.
+Local: 022 19/19; every pgTAP file in the local copy 886/886; Vitest 432/432; lint, typecheck, build.
+GitHub CI run 47517152694: supabase test db, 21 files, 886 tests, PASS; lint, typecheck, tests, build.
+GitHub browser run 47517156484 (check/all, throwaway database, commit d334fc1): jobs 49/49,
+including: the date field starts at today in Bangladesh, the job page and the list show the last
+day to apply, the API refuses a past date. 14 of 15 scripts passed; forms failed one check that
+counts optional fields (2 now, the check wanted 1), corrected afterwards.
+Screens looked at, 375 px, from that run: posting form, list, the poster's job page.
+
+Not checked: the screens against the hosted database (it does not have the column yet); the hourly
+job on the real clock; a date error message in the browser (the date field stops a past date itself).

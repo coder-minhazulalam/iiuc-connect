@@ -84,8 +84,8 @@ On the site as it is now, with the made-up members.
 
 | | # | Task | Finished when | Needs | Proof |
 |---|---|---|---|---|---|
-| [~] | C1 | Closing date on jobs, database: closes by itself | Old jobs keep working | B8 | |
-| [~] | C2 | Closing date on jobs, screens | Shown on lists and pages, in Dhaka time | C1 | |
+| [x] | C1 | Closing date on jobs, database: closes by itself | Old jobs keep working | B8 | `022_job_closing`, 886 in CI run 47517152694. Not released |
+| [x] | C2 | Closing date on jobs, screens | Shown on lists and pages, in Dhaka time | C1 | `e2e/jobs.py` 49/49 in run 47517156484. `docs/evidence/2026-12-05_job_closing.txt`. Not released |
 | [x] | C3 | Extend the made-up data so slots, events and jobs last until the defense | Nothing on the site has run out | C2 | `supabase/demo/demo_later.sql`, run on the hosted database; events to 30 January. `docs/evidence/2026-12-05_demo_until_defense.txt` |
 | [x] | C3a | Database assertions for rules that no test noticed when they were broken | Each new assertion is seen to fail on a planted fault | | `023_rule_gaps`, 11 of 12 seen to fail. `docs/evidence/2026-12-05_rule_gap_tests.txt` |
 | [ ] | C4 | Release C1 to C3 | **Owner's yes** | C3 | |

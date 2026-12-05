@@ -127,7 +127,7 @@ export function JobForm({ today, latest }: { today: string; latest: string }) {
       <FormSection title="Closing date" note="Leave it empty to close the job yourself.">
         <Field
           id={`${id}-closes`}
-          label="Last day to apply (optional)"
+          label="Last day to apply"
           optional
           hint="The job closes by itself after this day, Bangladesh time."
           error={err("closesOn")}
