@@ -55,11 +55,19 @@ async function NewJob() {
         <EmptyState
           icon="shield-check"
           title="Only verified graduates can post jobs."
-          description="Check your verification to see what is left to do."
-          action={<LinkButton href="/verify">Check your verification</LinkButton>}
+          description={
+            me?.verification_status === "verified_student"
+              ? "You are verified as a student. Once you have graduated, send your certificate to be verified as a graduate."
+              : "Check your verification to see what is left to do."
+          }
+          action={
+            <LinkButton href="/verify">
+              {me?.verification_status === "verified_student" ? "I have graduated" : "Check your verification"}
+            </LinkButton>
+          }
         />
       )}
-      {canPost ? null : <Link href="/jobs">Back to jobs</Link>}
+      {canPost ? null : <Link href="/jobs" className="back-link">Back to jobs</Link>}
     </div>
   );
 }

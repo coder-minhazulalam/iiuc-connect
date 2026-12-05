@@ -16,7 +16,7 @@ export default function HelpPage() {
     <InfoPage
       motif="bubble"
       title="Help and questions"
-      intro="Short answers, in the order you are likely to need them. Pick a topic on the left, or read straight down."
+      intro="Short answers, in the order you are likely to need them. Pick a topic, or read straight down."
     >
       <div className="mt-16 grid gap-12 lg:grid-cols-[14rem_1fr] lg:gap-16">
         <nav aria-label="Topics" className="lg:sticky lg:top-28 lg:self-start">
