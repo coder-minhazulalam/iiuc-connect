@@ -152,7 +152,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/admin/reports">, "sear
           </ul>
         </section>
       ) : null}
-      <Link href="/dashboard" className="self-start">
+      <Link href="/dashboard" className="back-link">
         Back to Home
       </Link>
     </div>

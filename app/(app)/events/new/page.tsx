@@ -65,7 +65,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/events/new">, "search
           description="Check your verification to see what is left to do."
           action={<LinkButton href="/verify">Check your verification</LinkButton>}
         />
-        <Link href="/events">Back to events</Link>
+        <Link href="/events" className="back-link">Back to events</Link>
       </div>
     );
   }

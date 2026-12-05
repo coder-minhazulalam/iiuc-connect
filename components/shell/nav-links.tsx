@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 import { Icon, type IconName } from "@/components/ui/icons";
 import { cn } from "@/lib/ui/cn";
@@ -83,6 +83,20 @@ export function TopNav({ className }: { className?: string }) {
         })}
       </ul>
     </nav>
+  );
+}
+
+/** An icon in the header that shows when its own page is the one open: a ring, not colour alone. */
+export function IconLink({ href, className, children }: { href: string; className: string; children: ReactNode }) {
+  const current = usePathname() === href;
+  return (
+    <Link
+      href={href}
+      aria-current={current ? "page" : undefined}
+      className={cn(className, current && "bg-white/15 ring-2 ring-brand ring-inset")}
+    >
+      {children}
+    </Link>
   );
 }
 

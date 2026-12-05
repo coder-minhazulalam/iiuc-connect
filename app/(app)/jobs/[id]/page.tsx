@@ -174,7 +174,7 @@ async function Job({
     </section>
   );
 
-  const back = <Link href="/jobs">Back to jobs</Link>;
+  const back = <Link href="/jobs" className="back-link">Back to jobs</Link>;
 
   const notices = (
     <>

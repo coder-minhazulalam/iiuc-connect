@@ -47,7 +47,7 @@ export function SiteHeader() {
       >
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-white no-underline hover:no-underline"
+          className="flex min-h-11 items-center gap-2.5 text-lg font-extrabold tracking-tight text-white no-underline hover:no-underline"
         >
           <Image src="/brand/iiuc-crest.webp" alt="" width={36} height={38} priority className="h-9 w-auto" />
           IIUC Connect
@@ -57,7 +57,7 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="hidden min-h-11 items-center text-sm font-semibold text-white no-underline hover:underline md:inline-flex"
+              className="hidden min-h-11 min-w-11 items-center justify-center text-sm font-semibold text-white no-underline hover:underline md:inline-flex"
             >
               {item.label}
             </Link>
