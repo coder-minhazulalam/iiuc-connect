@@ -1,0 +1,20 @@
+Release of tasks C1 to C3b (C4), 5 December 2026, on the owner's yes.
+
+1. Migration 20261207100000_job_closing applied to the hosted database (zhogqnudiosaqihzvkiq),
+   before the merge. 22 jobs there; none had a date, so all behaved as before.
+2. On the hosted database, each in a rolled-back transaction: 022_job_closing 19/19,
+   023_rule_gaps 12/12. 023 was first changed to set up only its own made-up rows, and was seen
+   failing again on the same planted faults in the local copy.
+3. Security advisors: three kinds of notice, all known before (private tables with no policy,
+   functions for signed-in members, leaked-password protection off). Nothing from this change.
+4. Types generated from the hosted database: identical to types/database.types.ts.
+5. CI on sprint-closing 0fbb9d0 (run 47521548188): 22 files, 898 tests, PASS. Merge commit a7a1eb6
+   on main; CI run 47521705938 passed; Vercel reported the deployment successful.
+6. The job part of supabase/demo/demo_later.sql: five made-up internships now close on
+   31 January or 28 February 2027. The close-jobs schedule (5 * * * *) is in place.
+7. Live site, signed out: /jobs leads to sign-in. The released code run locally against the hosted
+   database, signed in with test accounts, read only, 375 px: jobs list (17 open, 5 with a date),
+   a job page with its last day, Home, the new events, the posting form. No page errors.
+
+Not checked: signed-in pages on the live address itself (no password is typed there); the first
+real run of close-jobs on a job whose date has passed (the earliest date is 31 January 2027).

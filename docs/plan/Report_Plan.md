@@ -17,8 +17,8 @@ Title Page · Declaration of Originality · Supervisor Approval Page · Abstract
 
 ### Chapter 2: Literature Review
 2.1 Graduate Unemployment in Bangladesh
-2.2 Alumni Engagement Platforms — Global Survey
-2.3 Existing Solutions in Bangladesh (IIUC's own alumni site, AANSU Global, DUNITE, DUDSAA, Facebook groups; see `Bibliography.md`, "Platforms seen")
+2.2 Alumni Engagement Platforms — Global Survey (Almabase, Graduway, Hivebrite, Vaave, LinkedIn: table in `Bibliography.md`. Graduway already limits mentoring requests)
+2.3 Existing Solutions in Bangladesh (IIUC's own alumni site and Job Placement Unit, AANSU Global, DUNITE, DUDSAA, Facebook groups; the survey of 72 universities [B9]; see `Bibliography.md`, "Platforms seen")
 2.4 Identity Verification and Trust in Online Communities *(added)*
 2.5 Mentorship Platforms *(added)*
 2.6 People Search and Database-Level Authorization *(added)*
@@ -73,7 +73,7 @@ Title Page · Declaration of Originality · Supervisor Approval Page · Abstract
 7.2 Comparison with IIUC's Alumni Site, AANSU Global, DUNITE and Other Systems
 7.3 User Feedback (SUS and open responses)
 7.4 Pilot Usage Metrics *(was "Platform Metrics at Launch")*
-7.5 Limitations and Future Work
+7.5 Limitations and Future Work (with the rules of the free plans: non-commercial only, no backups, pausing; and who looks after the site when we leave, H3 to H5)
 
 ### Chapter 8: Conclusion
 8.1 Summary of Contributions

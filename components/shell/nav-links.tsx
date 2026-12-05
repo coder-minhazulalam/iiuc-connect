@@ -10,11 +10,11 @@ import { cn } from "@/lib/ui/cn";
 
 type Item = { href: string; label: string; tab: string; icon: IconName; match: string[] };
 
-const items: Item[] = [
-  { href: "/dashboard", label: "Home", tab: "Home", icon: "home", match: ["/dashboard"] },
+const mobileItems: Item[] = [
   { href: "/Network", label: "Network", tab: "Network", icon: "users", match: ["/Network", "/directory", "/members"] },
   { href: "/Community", label: "Community", tab: "Community", icon: "calendar", match: ["/Community", "/sessions"] },
   { href: "/CareerHub", label: "CareerHub", tab: "CareerHub", icon: "briefcase", match: ["/CareerHub", "/jobs"] },
+  { href: "/campusLife", label: "CampusLife", tab: "CampusLife", icon: "shield-check", match: ["/campusLife", "/verify"] },
 ];
 
 const browseRoutes = [
@@ -48,44 +48,34 @@ const browseRoutes = [
   },
 ] as const;
 
-const profile: Item = { href: "/profile", label: "Profile", tab: "Profile", icon: "user", match: ["/profile"] };
-
 const isActive = (pathname: string, match: readonly string[]) =>
   match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
 
 type BrowserMenuContextValue = {
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  mobileOpen: boolean;
-  setMobileOpen: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 const BrowserMenuContext = createContext<BrowserMenuContextValue | null>(null);
 
-/** Wraps the header so TopNav, BrowserDrawer, and MobileMenu share state and outside-click handling. */
+/** Wraps the header so TopNav and BrowserDrawer share open state and outside-click handling. */
 export function BrowserMenuProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const headerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setOpen(false);
-    setMobileOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    if (!open && !mobileOpen) return;
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        setMobileOpen(false);
-      }
+      if (e.key === "Escape") setOpen(false);
     };
     const onClickOutside = (e: MouseEvent) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
         setOpen(false);
-        setMobileOpen(false);
       }
     };
     document.addEventListener("keydown", onKey);
@@ -94,10 +84,10 @@ export function BrowserMenuProvider({ children }: { children: ReactNode }) {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onClickOutside);
     };
-  }, [open, mobileOpen]);
+  }, [open]);
 
   return (
-    <BrowserMenuContext.Provider value={{ open, setOpen, mobileOpen, setMobileOpen }}>
+    <BrowserMenuContext.Provider value={{ open, setOpen }}>
       <div ref={headerRef} className="mx-auto flex w-full max-w-[63rem] flex-col">
         {children}
       </div>
@@ -105,30 +95,18 @@ export function BrowserMenuProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Top navigation from md up: Home, Browser (animated glassmorphism 4-route toggle), About. */
+/** Top navigation from md up: Explore (animated glassmorphism 4-route toggle) & About. Logo goes Home. */
 export function TopNav({ className }: { className?: string }) {
   const pathname = usePathname();
   const ctx = useContext(BrowserMenuContext);
   const open = ctx?.open ?? false;
   const setOpen = ctx?.setOpen;
 
-  const isHome = isActive(pathname, ["/dashboard"]);
   const isAbout = isActive(pathname, ["/about"]);
   const isBrowseActive = browseRoutes.some((r) => isActive(pathname, r.match));
 
   return (
     <nav aria-label="Main" className={cn("flex items-center gap-2", className)}>
-      <Link
-        href="/dashboard"
-        aria-current={isHome ? "page" : undefined}
-        className={cn(
-          "inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold no-underline transition-colors duration-150",
-          isHome ? "bg-accent text-on-brand" : "text-muted hover:text-foreground",
-        )}
-      >
-        Home
-      </Link>
-
       <RippleButton
         rippleColor="#ADD8E6"
         aria-expanded={open}
@@ -139,7 +117,7 @@ export function TopNav({ className }: { className?: string }) {
           (open || isBrowseActive) && "ring-2 ring-accent/60",
         )}
       >
-        <span>Browser</span>
+        <span>Explore</span>
         <Icon
           name="chevron-down"
           className={cn("size-4 transition-transform duration-300", open && "rotate-180")}
@@ -172,13 +150,13 @@ export function BrowserDrawer() {
       id="browser-routes-menu"
       aria-hidden={!open}
       className={cn(
-        "grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out",
-        open ? "mt-3 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-0 pointer-events-none",
+        "hidden md:grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out",
+        open ? "mt-3 grid-rows-[1fr] opacity-100" : "pointer-events-none mt-0 grid-rows-[0fr] opacity-0",
       )}
     >
       <div className="overflow-hidden">
         <div className="rounded-3xl border border-white/20 bg-forest-deep/80 p-3 shadow-lift backdrop-blur-2xl backdrop-saturate-150">
-          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
+          <div className="grid grid-cols-4 gap-3">
             {browseRoutes.map((route, idx) => {
               const active = isActive(pathname, route.match);
               return (
@@ -213,91 +191,16 @@ export function BrowserDrawer() {
   );
 }
 
-/** Animated hamburger/close toggle button for mobile (< md). */
-export function MobileMenuToggle() {
-  const ctx = useContext(BrowserMenuContext);
-  const mobileOpen = ctx?.mobileOpen ?? false;
-  const setMobileOpen = ctx?.setMobileOpen;
-
-  return (
-    <button
-      type="button"
-      aria-expanded={mobileOpen}
-      aria-controls="mobile-nav-drawer"
-      aria-label={mobileOpen ? "Close menu" : "Open menu"}
-      onClick={() => setMobileOpen?.((v) => !v)}
-      className="relative flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/5 text-white transition-colors duration-200 hover:bg-white/10 md:hidden"
-    >
-      <span className="flex w-5 flex-col items-center justify-center gap-1.5">
-        <span
-          className={cn(
-            "h-0.5 w-5 rounded-full bg-current transition-all duration-300",
-            mobileOpen && "translate-y-2 rotate-45",
-          )}
-        />
-        <span
-          className={cn(
-            "h-0.5 w-5 rounded-full bg-current transition-all duration-300",
-            mobileOpen && "scale-x-0 opacity-0",
-          )}
-        />
-        <span
-          className={cn(
-            "h-0.5 w-5 rounded-full bg-current transition-all duration-300",
-            mobileOpen && "-translate-y-2 -rotate-45",
-          )}
-        />
-      </span>
-    </button>
-  );
-}
-
-/** Animated push-down mobile drawer: Role Badge and Sign out. */
-export function MobileDrawer({
-  roleBadge,
-  signOutButton,
-}: {
-  roleBadge: ReactNode;
-  signOutButton: ReactNode;
-}) {
-  const ctx = useContext(BrowserMenuContext);
-  const mobileOpen = ctx?.mobileOpen ?? false;
-
-  return (
-    <div
-      id="mobile-nav-drawer"
-      aria-hidden={!mobileOpen}
-      className={cn(
-        "grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out md:hidden",
-        mobileOpen ? "mt-2.5 grid-rows-[1fr] opacity-100" : "pointer-events-none mt-0 grid-rows-[0fr] opacity-0",
-      )}
-    >
-      <div className="overflow-hidden">
-        <div className="flex flex-col gap-3 rounded-3xl border border-white/20 bg-forest-deep/90 p-4 shadow-lift backdrop-blur-2xl backdrop-saturate-150">
-          {/* Role Badge */}
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
-            <span className="text-xs font-medium text-muted">Account</span>
-            {roleBadge}
-          </div>
-
-          {/* Sign out */}
-          <div>{signOutButton}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Fixed bottom tab bar below md: five places, thumb height, labelled. */
+/** Fixed bottom tab bar below md: 4 main routes (Network, Community, CareerHub, CampusLife). */
 export function TabBar() {
   const pathname = usePathname();
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden"
+      className="@container fixed inset-x-0 bottom-0 z-30 border-t border-white/15 bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-5">
-        {[...items, profile].map((item) => {
+      <ul className="mx-auto grid max-w-lg grid-cols-4 @max-[19rem]:grid-cols-2">
+        {mobileItems.map((item) => {
           const active = isActive(pathname, item.match);
           return (
             <li key={item.href}>
@@ -305,11 +208,17 @@ export function TabBar() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold no-underline transition-colors duration-150",
-                  active ? "text-brand" : "text-muted",
+                  "relative flex min-h-16 @max-[19rem]:min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold no-underline transition-colors duration-200 after:absolute after:top-0 after:left-1/2 after:h-0.5 after:w-9 after:-translate-x-1/2 after:rounded-full after:bg-brand after:transition-transform after:duration-300 after:[transition-timing-function:var(--ease-out)]",
+                  active ? "text-brand after:scale-x-100" : "text-muted after:scale-x-0",
                 )}
               >
-                <Icon name={item.icon} className={cn("size-6", active && "stroke-[2.25]")} />
+                <Icon
+                  name={item.icon}
+                  className={cn(
+                    "size-6 transition-transform duration-300 [transition-timing-function:var(--ease-out)] @max-[19rem]:hidden",
+                    active && "-translate-y-0.5 scale-110 stroke-[2.25]",
+                  )}
+                />
                 {item.tab}
               </Link>
             </li>

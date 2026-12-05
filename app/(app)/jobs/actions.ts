@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { getCurrentUser } from "@/lib/auth/session";
+import { dhakaToday } from "@/lib/jobs/closing";
 import { checkCv, cvPath } from "@/lib/jobs/cv";
 import type { JobField, JobFormState } from "@/lib/jobs/form-state";
 import { applySchema, decisionSchema, jobSchema } from "@/lib/jobs/schemas";
@@ -50,18 +51,20 @@ function dbMessage(code: string | undefined, fallback: string): string {
       return "That is not possible. The job may be closed or your own, or you may not be verified.";
     case "23505":
       return "You have already applied to this job.";
+    case "22023":
+      return "Choose a closing date from today up to a year ahead.";
     default:
       return fallback;
   }
 }
 
 function log(action: string, code: string | undefined) {
-  if (!["54000", "42501", "23505"].includes(code ?? "")) {
+  if (!["54000", "42501", "23505", "22023"].includes(code ?? "")) {
     console.error(`${action} failed:`, code);
   }
 }
 
-const JOB_FIELDS = ["title", "company", "location", "jobType", "description"] as const;
+const JOB_FIELDS = ["title", "company", "location", "jobType", "description", "closesOn"] as const;
 
 /** A verified graduate posts a job. */
 export async function postJob(
@@ -171,7 +174,18 @@ export async function setJobStatus(formData: FormData) {
   const status = z.enum(["active", "closed"]).safeParse(formData.get("status"));
   if (!id.success || !status.success) redirect("/jobs?problem=1");
   const supabase = await createClient();
-  const { error } = await supabase.from("jobs").update({ status: status.data }).eq("id", id.data);
+  const setStatus = () => supabase.from("jobs").update({ status: status.data }).eq("id", id.data);
+  let error = null;
+  if (status.data === "active") {
+    // A date that has passed goes with the reopening, in one statement. The database does the
+    // same for a post it has closed, but not for one the hourly job has yet to reach.
+    ({ error } = await supabase
+      .from("jobs")
+      .update({ status: status.data, closes_on: null })
+      .eq("id", id.data)
+      .lt("closes_on", dhakaToday()));
+  }
+  if (!error) ({ error } = await setStatus());
   if (error) {
     log("set job status", error.code);
     redirect(`/jobs/${id.data}?problem=${error.code === "54000" ? "limit" : "1"}`);

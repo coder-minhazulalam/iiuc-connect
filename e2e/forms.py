@@ -318,7 +318,7 @@ def job(m):
     card(m, "job")
     sides(m, "job")
     cancel(m, "job", "/jobs")
-    tags(m, "job", 1)
+    tags(m, "job", 2)
     check("job: the location label reads as before", m.get_by_label("Location (optional)", exact=True).count() == 1)
     pinned(m, "job", "Post this job", "About the job")
     radios = m.locator("main form:visible input[type=radio][name=jobType]")

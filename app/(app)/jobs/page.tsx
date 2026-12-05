@@ -12,9 +12,10 @@ import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
+import { dhakaToday, notPastClosing, takesApplications } from "@/lib/jobs/closing";
 import { JOB_TYPE_LABEL } from "@/lib/jobs/schemas";
 import { createClient } from "@/lib/supabase/server";
-import { relativeTime } from "@/lib/ui/format";
+import { formatDay, relativeTime } from "@/lib/ui/format";
 import { isVerified } from "@/lib/verification/status";
 
 import { withdrawApplication } from "./actions";
@@ -68,6 +69,7 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
   if (!user) redirect("/sign-in?next=/jobs");
 
   const supabase = await createClient();
+  const today = dhakaToday();
   const [me, open, mine, applications] = await Promise.all([
     supabase
       .from("profiles")
@@ -76,14 +78,15 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
       .maybeSingle(),
     supabase
       .from("jobs")
-      .select("id, title, company, location, job_type, created_at")
+      .select("id, title, company, location, job_type, closes_on, created_at")
       .eq("status", "active")
+      .or(notPastClosing(today))
       .neq("poster_id", user.id)
       .order("created_at", { ascending: false })
       .limit(50),
     supabase
       .from("jobs")
-      .select("id, title, status")
+      .select("id, title, status, closes_on")
       .eq("poster_id", user.id)
       .order("created_at", { ascending: false }),
     supabase
@@ -209,8 +212,8 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
                 <Link href={`/jobs/${job.id}`} className="text-sm font-semibold break-words text-foreground">
                   {job.title}
                 </Link>
-                <Badge tone={job.status === "active" ? "brand" : "neutral"}>
-                  {job.status === "active" ? "Open" : "Closed"}
+                <Badge tone={takesApplications(job, today) ? "brand" : "neutral"}>
+                  {takesApplications(job, today) ? "Open" : "Closed"}
                 </Badge>
               </li>
             ))}
@@ -324,6 +327,12 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
                         <Icon name="clock" className="size-4" />
                         Posted {relativeTime(job.created_at)}
                       </span>
+                      {job.closes_on ? (
+                        <span className="inline-flex items-center gap-1">
+                          <Icon name="calendar" className="size-4" />
+                          Apply by {formatDay(job.closes_on)}
+                        </span>
+                      ) : null}
                     </div>
                   </div>
                 </div>

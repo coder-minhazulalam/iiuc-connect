@@ -256,6 +256,7 @@ export type Database = {
       }
       jobs: {
         Row: {
+          closes_on: string | null
           company: string
           created_at: string
           description: string
@@ -271,6 +272,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          closes_on?: string | null
           company: string
           created_at?: string
           description: string
@@ -285,6 +287,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          closes_on?: string | null
           company?: string
           created_at?: string
           description?: string

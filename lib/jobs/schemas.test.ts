@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { addDays, dhakaToday } from "@/lib/jobs/closing";
 import {
   JOB_TYPES,
   applySchema,
@@ -25,6 +26,7 @@ describe("jobSchema", () => {
       location: "Dhaka",
       job_type: "full_time",
       description: "Build and run our payment services.",
+      closes_on: null,
     });
   });
 
@@ -45,6 +47,23 @@ describe("jobSchema", () => {
     { description: "x".repeat(3001) },
   ])("rejects %j", (patch) => {
     expect(jobSchema.safeParse({ ...valid, ...patch }).success).toBe(false);
+  });
+
+  it("takes an optional closing date from today up to a year ahead, in Bangladesh", () => {
+    const today = dhakaToday();
+    for (const closesOn of [today, addDays(today, 30), addDays(today, 365)]) {
+      expect(jobSchema.parse({ ...valid, closesOn }).closes_on).toBe(closesOn);
+    }
+    expect(jobSchema.parse({ ...valid, closesOn: "" }).closes_on).toBeNull();
+    expect(jobSchema.parse({ ...valid, closesOn: null }).closes_on).toBeNull();
+  });
+
+  it("refuses a closing date that is past, too far off or not a date", () => {
+    const today = dhakaToday();
+    for (const closesOn of [addDays(today, -1), addDays(today, 366), "2027-02-30", "soon"]) {
+      const result = jobSchema.safeParse({ ...valid, closesOn });
+      expect(result.success, closesOn).toBe(false);
+    }
   });
 
   it("accepts every listed job type", () => {

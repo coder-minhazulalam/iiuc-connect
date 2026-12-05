@@ -1,0 +1,19 @@
+Made-up data that lasts until the pre-defense (task C3), 5 December 2026.
+
+Hosted database before (read only):
+  6 demo events, the last on 20 December.
+  Open mentoring times: 7 mentors with weekly rules, refilled nightly by generate-mentor-slots. They do not run out.
+  17 open jobs, none with a closing date (the column is not on the hosted database yet).
+
+supabase/demo/demo_later.sql in a local copy (PGlite with every migration and the other demo files):
+  before  events 6,  later 0, attendees 48, jobs with a closing date 0, notifications 24
+  once    events 14, later 8, attendees 94, jobs with a closing date 5, notifications 24
+  twice   the same as once (safe to run again)
+  after demo_cleanup.sql: everything 0
+
+Same file on the hosted database (its job part skips itself there):
+  8 events added, 23 December 2026 to 30 January 2027, 1 to 7 demo members going to each,
+  0 notifications created in the minute of the run.
+
+Not checked: the new events on screen. After C4, run the file once more so that the made-up
+internships get a closing date.

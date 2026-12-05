@@ -1,8 +1,10 @@
 # IIUC Connect — Build State
 
-Updated: 2026-12-04 · Features stop on 25 December (D-064) · Pre-defense: about early January 2027, exact date to be confirmed
+Updated: 2026-12-05 · Features stop on 25 December (D-064) · Pre-defense: about early January 2027, exact date to be confirmed
 
 ## Today's position
+
+On 5 December four pieces were built ahead of their week (D-072) and **released the same day** on the owner's yes (merge `a7a1eb6`): a closing date on jobs, made-up events up to 30 January, twelve database assertions for rules that no test noticed when broken, and fixes for large text on a phone (D-073). 898 database assertions pass in CI. The signed-in pages were checked with the released code against the hosted database, not on the live address. The motion that cannot be stopped (audit B5) waits for the owner. Written help has a one-page design that waits for a yes (B2). Evidence: `docs/evidence/2026-12-05_phase_c_release.txt`.
 
 Accounts, verification, directory, mentorship, jobs, in-app notifications, and a full frontend redesign are merged to `main`. The redesign (D-031, D-032) landed at `b95a687` on 26 Nov with logic fixes for profile view, sign-up link, landing redirect, bookable-slot timing, dashboard mentor filter, and student sessions. Work happens on `main`, which Vercel deploys to `iiuc-connect.vercel.app`. Email notifications are wired (D-033, 27 Nov): a cron at `/api/cron/send-notifications` runs once a day via Vercel Cron (D-037), reads un-emailed notification rows with the service-role key, and sends via Resend's REST API. It needs `RESEND_API_KEY` and `NOTIFICATIONS_FROM` on Vercel to activate (see `.env.example`). Reminders and the calendar file are not built. The Supabase auth email sender (Gmail SMTP) works. The landing page was rebuilt on 27 Nov as a scrolling globe with a glass navbar (D-034), and the same forest palette now covers every page (D-035). The globe spins for reduced-motion visitors too (D-036). Checked 1 Dec: lint, typecheck, 308 unit tests, build, contrast script, `e2e/landing.py` 31 of 31 in three runs. `e2e/ui_audit.py`: 0 problems (17 routes as admin, 6 unverified). Not re-run: the functional signed-in scripts. All of this was merged into `main` on 1 Dec. The 5-minute cron made Vercel reject every deployment from `eda46f7` on, so the live site stayed on `4ba3c77` until that merge. On 2 Dec a website-wide motion system (D-038) was built on the branch `redesign/motion`: lint, typecheck, 308 unit tests, build, `landing.py` 31 of 31 and `ui_audit.py` 0 problems on 17 routes all pass. It is not pushed or merged, and has not been tried on a real phone. On 2 Dec the "How it works" section was pinned and the landing page made interactive (D-039), and every page got fuller content with new `/about`, `/help`, `/privacy`, 404 and error pages (D-040), on the branch `redesign/content`. Lint, typecheck, 308 unit tests, build, `landing.py`, `ui_audit.py` (21 routes) and the new browser checks pass; not pushed, not merged, not tried on a real phone. `e2e/verify.py` was edited for the new dashboard headline but not run. On 2 Dec night the Pause motion button and the See the globe link were removed (D-041, an accessibility trade-off the Decision Log records), and the wording of every page was checked and fixed (D-042).
 
@@ -30,7 +32,7 @@ The testing kit is ready (T1.1, T1.2, D-069): five cards, about 40 minutes, one 
 
 The real site (separate database, switch, invitations; B9 to B15) waits until the thesis is defended and is not part of the report (D-071).
 
-The bibliography is checked (D7): use only `docs/plan/Bibliography.md`. **For the authors:** open every source before citing it. **IIUC already has an alumni site and NSU's alumni have a checked network, so the report's gap must be worded with care** ("Platforms seen" there). The Labour Force Survey 2024 has been read; its figures, with tables and pages, are in section 2 there.
+The bibliography is checked (D7): use only `docs/plan/Bibliography.md`. **For the authors:** open every source before citing it. **IIUC already has an alumni site and NSU's alumni have a checked network, so the report's gap must be worded with care** ("Platforms seen" there). Limits on mentoring requests are not new either: Graduway has them. The Labour Force Survey 2024 has been read; its figures, with tables and pages, are in section 2 there.
 
 **What is done and what is next is kept in `docs/plan/Tasks.md` (D-064).** This file records the state in words; "Next up" below is history.
 
@@ -123,7 +125,7 @@ The bibliography is checked (D7): use only `docs/plan/Bibliography.md`. **For th
 
 - Five days to the freeze. "Could" items drop first.
 - Finding 5 alumni for UAT at short notice.
-- Supabase free projects pause when idle; keep it active through the defense.
+- Supabase pauses a free project with too little activity in 7 days, after an email about a week before. Scheduled jobs inside the database may not count as activity, so open the site every day before a test or the defense. **The free plan has no automatic backups**, and no copy of the live site's database is made today.
 - Email deliverability on a free sender.
 - AI-use policy unknown; must be settled before the report is written.
 
