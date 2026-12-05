@@ -6,7 +6,7 @@ events, sessions, profile, notifications; at 375 px with 32 px text and at 320 p
 Before: 15 checks failed. Sign out and the Profile tab off the screen at 375/32; "Next page" off the
 screen at 375/32 and at 320/16; the tab labels Network and Mentoring wider than their tabs.
 Then found by looking: "Welcome", "Mentoring" and "Notifications" broke in the middle at 375/32.
-After: all 70 checks pass. Screens looked at: 375/32, 320/16, and the pager at 375/16 and 1280.
+After: all 70 checks of that run pass (72 with the two form-button checks added after the review). Screens looked at: 375/32, 320/16, and the pager at 375/16 and 1280.
 
 What changed: with large text the header keeps crest, bell and Sign out (the name and the profile
 icon give way; Profile stays in the tab bar); the tab bar becomes two rows of words without icons;

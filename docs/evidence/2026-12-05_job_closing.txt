@@ -16,3 +16,10 @@ Independent review (reviewer agent, reading only): pass, no hole in who may appl
 between a date passing and the hourly run, the poster saw "Closed" beside a "Close this job" button.
 The button now offers Reopen, and reopening removes the passed date in one statement. Not exercised
 in a browser: the database refuses a past date, so the state cannot be made without SQL.
+
+Final proof, commit af6517e (after the review fixes):
+  CI run 47519513432: lint, typecheck, tests, build; supabase test db 22 files, 898 tests, PASS
+  (022_job_closing and 023_rule_gaps included).
+  Browser run 47519523149 (check/all): all 15 scripts passed, jobs 49/49.
+  Browser run 47519513424 (safety): passed on the second try; the first could not start its database
+  on GitHub (port already in use).
