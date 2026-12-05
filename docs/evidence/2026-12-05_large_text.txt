@@ -15,3 +15,8 @@ the pager wraps; the two largest title sizes stop growing at 11.25% of the scree
 Not checked: a real phone with a large font setting; browsers other than Chromium; public pages.
 The jobs lists failed to load in this run because the hosted database lacks the closing date.
 At 375/32 the tab bar takes about a quarter of the screen.
+
+After an independent review the same day: with the two-row bar, the pinned buttons of a long form
+sat partly behind it, and "Save profile" was cut off beside Cancel. Checked with a real 32 px
+browser font setting (Chromium DevTools protocol), seen failing, then passing: with large text the
+buttons are no longer pinned and stand one above the other at the end of the form.

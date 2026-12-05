@@ -84,6 +84,39 @@ with sync_playwright() as p:
             check(f"the crest, the way home, keeps its width: {at}", m["crest"] >= 20, m["crest"])
             page.screenshot(path=str(OUT / f"{route.strip('/')}-{width}-{font}.png"))
         context.close()
+    # A real browser font setting, which media queries follow and a root font size does not.
+    context = browser.new_context(viewport={"width": 375, "height": 812}, is_mobile=True)
+    page = context.new_page()
+    context.new_cdp_session(page).send("Page.setFontSizes", {"fontSizes": {"standard": 32}})
+    page.goto(f"{BASE}/sign-in")
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(2500)
+    form = page.locator("main form:visible").first
+    form.locator('input[type="email"]').fill(EMAIL)
+    form.locator('input[name="password"]').fill(PASSWORD)
+    form.locator('button[type="submit"]').click()
+    page.wait_for_url("**/dashboard**", timeout=60000)
+    page.goto(f"{BASE}/profile?edit=1")
+    page.wait_for_load_state("networkidle")
+    page.locator(".form-pin").wait_for(timeout=60000)
+    # Half way down the form.
+    page.evaluate("""() => { const form = document.querySelector('.form-pin').closest('form'); const r = form.getBoundingClientRect();
+        window.scrollTo({ top: scrollY + r.top + r.height / 2, behavior: 'instant' }); }""")
+    page.wait_for_timeout(1500)
+    pin = page.evaluate("""() => ({ buttons: Math.max(...[...document.querySelectorAll('.form-pin .button')].map(b => b.getBoundingClientRect().bottom)),
+        bar: document.querySelector('nav.fixed').getBoundingClientRect().top,
+        font: getComputedStyle(document.documentElement).fontSize })""")
+    check("form buttons are not behind the tab bar, half way down a form", pin["buttons"] <= pin["bar"] + 0.5 or pin["buttons"] > 812, pin)
+    page.screenshot(path=str(OUT / "profile-middle-375-32.png"))
+    page.evaluate("window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })")
+    page.wait_for_timeout(1500)
+    end = page.evaluate("""() => [...document.querySelectorAll('.form-pin .button')].map(b => { const box = b.getBoundingClientRect();
+        const range = document.createRange(); range.selectNodeContents(b); const text = range.getBoundingClientRect();
+        return { name: b.innerText, fits: text.left >= box.left - 0.5 && text.right <= box.right + 0.5 && text.top >= box.top - 0.5 && text.bottom <= box.bottom + 0.5,
+                 clear: box.bottom <= document.querySelector('nav.fixed').getBoundingClientRect().top + 0.5 }; })""")
+    check("at the end of the form both buttons show their words, clear of the bar", len(end) == 2 and all(b["fits"] and b["clear"] for b in end), end)
+    page.screenshot(path=str(OUT / "profile-end-375-32.png"))
+    context.close()
     browser.close()
 
 print(f"\n{len(failed)} failed" if failed else "\nall passed")

@@ -201,15 +201,15 @@ async function Job({
         <h2 id="manage-heading" className="text-lg font-bold">
           Manage this job
         </h2>
-        {job.status === "closed" && hasClosingPassed(job.closes_on, today) && !job.taken_down_at ? (
+        {hasClosingPassed(job.closes_on, today) && !job.taken_down_at ? (
           <p className="text-sm text-muted">The closing date has passed. Reopening removes it.</p>
         ) : null}
         {job.taken_down_at ? null : (
           <form action={setJobStatus}>
             <input type="hidden" name="jobId" value={job.id} />
-            <input type="hidden" name="status" value={job.status === "active" ? "closed" : "active"} />
+            <input type="hidden" name="status" value={open ? "closed" : "active"} />
             <button type="submit" className="button button-quiet w-full">
-              {job.status === "active" ? "Close this job" : "Reopen this job"}
+              {open ? "Close this job" : "Reopen this job"}
             </button>
           </form>
         )}

@@ -316,6 +316,25 @@ html {
     }
   }
 
+  /* With large text a pinned footer and the two-row tab bar (nav-links.tsx) would leave little of
+     the form, so the buttons stay at its end, one above the other. In a media query an em is the
+     reader's own font size, so this turns at the same width as the bar. */
+  @media (max-width: 19em) {
+    .form-card .form-pin {
+      position: static;
+      flex-direction: column;
+    }
+
+    .form-pin > .button-quiet,
+    .form-pin > .button-primary {
+      flex: none;
+    }
+
+    html:has(.form-pin) {
+      scroll-padding-block: 6rem 8rem;
+    }
+  }
+
   /* One option of a radio group (or a switch), drawn as a box that fills when chosen. */
   .choice {
     @apply flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-(--field-border) px-4 py-3 text-sm font-semibold has-checked:border-brand has-checked:bg-surface-2;
