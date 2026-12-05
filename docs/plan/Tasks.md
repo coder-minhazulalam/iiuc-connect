@@ -91,6 +91,9 @@ On the site as it is now, with the made-up members.
 | [x] | C3b | Large text on a phone: audit faults B1, B2 and B3 (header, tab bar, pager, titles) | Nothing cut off at 32 px text on 375 px, or at 320 px | | `e2e/zoom.py` 72/72 locally, failing first; browser scripts run 47519523149. `docs/evidence/2026-12-05_large_text.txt`. Live since 5 December |
 | [!] | C3c | Motion cannot be stopped (audit fault B5, WCAG 2.2.2). **Owner decides**: it reverses D-041 or D-043 | A way to stop the moving parts, or the finding stays in the limitations | | |
 | [x] | C4 | Release C1 to C3 | **Owner's yes** | C3 | Owner's yes on 5 December; merge `a7a1eb6`. `docs/evidence/2026-12-05_phase_c_release.txt` |
+| [!] | C4a | Design the admin overview and audit trail on one page (the Master File Must "Admin console: verification queue, audit trail") | **Owner's yes** | | Drafted on 5 December: `docs/superpowers/specs/2026-12-05-admin-overview-design.md`. Waits for the yes |
+| [ ] | C4b | Admin overview at `/admin` and the audit trail screen | Criteria 1 to 7 of the design | C4a | |
+| [ ] | C4c | Check and release the admin pages | As A12 and A13, with the **owner's yes** | C4b | |
 | [!] | C5 | Second test with 5 other people. **Maruf and Minhajul** | Five filled sheets | C4 | |
 | [ ] | C6 | Score it, compare with the first test, fix what stops people | Both results in one table | C5 | |
 | [ ] | C7 | Stop adding features | From here only faults are fixed | C6 | |
