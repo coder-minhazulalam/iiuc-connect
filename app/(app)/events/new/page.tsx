@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Create an event" };
 
 export default function NewEventPage({ searchParams }: PageProps<"/events/new">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-4xl rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-7xl rounded-2xl" />}>
       <NewEvent searchParams={searchParams} />
     </Suspense>
   );
@@ -48,7 +48,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/events/new">, "search
   const title = <PageHeader motif="orbit" title="Create an event" />;
   if (me.error || groups.error || !me.data) {
     return (
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
         {title}
         <Alert tone="danger">We could not load this page. Refresh it to try again.</Alert>
       </div>
@@ -57,7 +57,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/events/new">, "search
   if (me.data.verification_status === "suspended") redirect("/verify");
   if (!isVerified(me.data.verification_status)) {
     return (
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
         {title}
         <EmptyState
           icon="shield-check"
@@ -96,7 +96,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/events/new">, "search
     : {};
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
       {title}
       {o ? <Alert tone="info">We filled in the details of your earlier event. Choose the time again.</Alert> : null}
       <EventForm audiences={audiences} initial={initial} admin={me.data.role === "admin"} />

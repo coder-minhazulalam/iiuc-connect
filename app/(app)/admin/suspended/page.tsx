@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Suspended members" };
 
 export default function SuspendedPage() {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-7xl rounded-2xl" />}>
       <SuspendedMembers />
     </Suspense>
   );
@@ -39,7 +39,7 @@ async function SuspendedMembers() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
       <PageHeader
         motif="check"
         title="Suspended members"

@@ -15,6 +15,12 @@ import { sectionCode } from "@/lib/groups/section";
 import { createClient } from "@/lib/supabase/server";
 import { DOCUMENT_KIND_LABELS } from "@/lib/verification/claim";
 
+import {
+  AdminDashboard,
+  type AdminGroupRequestItem,
+  type AdminJobItem,
+  type AdminMemberItem,
+} from "./admin-dashboard";
 import { DecisionForm } from "./decision-form";
 
 export const metadata: Metadata = { title: "Verification requests" };
@@ -32,7 +38,7 @@ export default function VerificationRequestsPage({
   searchParams,
 }: PageProps<"/admin/verifications">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-7xl rounded-2xl" />}>
       <Queue searchParams={searchParams} />
     </Suspense>
   );
@@ -82,11 +88,78 @@ async function Queue({
   const { data: purgeLate, error: purgeError } = await supabase.rpc("purge_is_late");
   if (purgeError) console.error("purge check failed:", purgeError.code);
 
+  // Load members, jobs, and pending batch group join requests for AdminDashboard tabs.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = supabase as any;
+  const [{ data: allProfiles }, { data: mentorRows }, { data: allJobs }, { data: pendingGroupRows }] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id, full_name, role, affiliation, department, batch, verification_status")
+        .order("full_name", { ascending: true })
+        .limit(150),
+      supabase.from("mentor_profiles").select("id"),
+      supabase
+        .from("jobs")
+        .select("id, title, company, location, job_type, status")
+        .order("created_at", { ascending: false })
+        .limit(100),
+      db
+        .from("batch_group_members")
+        .select(
+          "id, group_id, user_id, created_at, batch_groups(title, batch, gender, kind), profiles(full_name, batch, department)",
+        )
+        .eq("status", "pending")
+        .order("created_at", { ascending: true }),
+    ]);
+
+  const mentorSet = new Set((mentorRows ?? []).map((m) => m.id));
+  const members: AdminMemberItem[] = (allProfiles ?? []).map((p) => ({
+    id: p.id,
+    fullName: p.full_name ?? "Member",
+    role: p.role,
+    affiliation: p.affiliation,
+    department: p.department,
+    batch: p.batch,
+    verificationStatus: p.verification_status,
+    isMentor: mentorSet.has(p.id),
+    isRestricted: false,
+  }));
+
+  const jobs: AdminJobItem[] = (allJobs ?? []).map((j) => ({
+    id: j.id,
+    title: j.title,
+    company: j.company,
+    location: j.location,
+    jobType: j.job_type,
+    status: j.status,
+  }));
+
+  const groupRequests: AdminGroupRequestItem[] = Array.isArray(pendingGroupRows)
+    ? pendingGroupRows.map(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (row: any) => ({
+          id: String(row.id),
+          groupId: String(row.group_id),
+          groupTitle: String(row.batch_groups?.title ?? "Batch Group"),
+          batch: String(row.batch_groups?.batch ?? ""),
+          gender: String(row.batch_groups?.gender ?? ""),
+          kind: String(row.batch_groups?.kind ?? "student"),
+          userId: String(row.user_id),
+          userName: String(row.profiles?.full_name ?? "Member"),
+          userBatch: row.profiles?.batch ? String(row.profiles.batch) : null,
+          userDepartment: row.profiles?.department ? String(row.profiles.department) : null,
+          createdAt: String(row.created_at ?? ""),
+        }),
+      )
+    : [];
+
   const notice =
     typeof params.done === "string" ? NOTICES[params.done] : undefined;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <AdminDashboard members={members} jobs={jobs} groupRequests={groupRequests}>
+      <div className="flex flex-col gap-6">
       <PageHeader motif="check"
         title="Verification requests"
         description="Compare each document with the details the member gave. Approve only when they match."
@@ -209,7 +282,8 @@ async function Queue({
         <Icon name="arrow-right" className="rotate-180" />
         Back to Home
       </Link>
-    </div>
+      </div>
+    </AdminDashboard>
   );
 }
 

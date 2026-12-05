@@ -1,0 +1,152 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { getCurrentUser } from "@/lib/auth/session";
+import { recommendBatchGroups } from "@/lib/groups/chat";
+import { createClient } from "@/lib/supabase/server";
+import { isVerified } from "@/lib/verification/status";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function untypedDb(supabase: Awaited<ReturnType<typeof createClient>>): any {
+  return supabase;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function requestJoinBatchGroup(
+  groupId: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Please sign in first." };
+  if (!UUID_RE.test(groupId)) return { ok: false, error: "Invalid group." };
+
+  const supabase = await createClient();
+  const db = untypedDb(supabase);
+
+  const [{ data: profile }, { data: myGroups }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("batch, verification_status, role")
+      .eq("id", user.id)
+      .maybeSingle(),
+    supabase.rpc("my_groups").maybeSingle(),
+  ]);
+
+  if (!profile) return { ok: false, error: "Profile not found." };
+  if (profile.role !== "admin" && !isVerified(profile.verification_status)) {
+    return {
+      ok: false,
+      error: "Account verification is required before joining a batch group.",
+    };
+  }
+
+  const { data: group, error: groupErr } = await db
+    .from("batch_groups")
+    .select("id, batch, gender, kind, title")
+    .eq("id", groupId)
+    .maybeSingle();
+
+  if (groupErr || !group) {
+    return {
+      ok: false,
+      error: "Batch group not available yet. Please ask an admin to run the chat migration.",
+    };
+  }
+
+  const sectionGender = myGroups?.section_gender
+    ? String(myGroups.section_gender)
+    : null;
+
+  if (profile.role !== "admin") {
+    const allowed = recommendBatchGroups(profile.batch, sectionGender);
+    const matches = allowed.some(
+      (spec) => spec.batch === String(group.batch) && spec.gender === group.gender,
+    );
+    if (!matches) {
+      return {
+        ok: false,
+        error: "You can only request to join your own recommended batch group.",
+      };
+    }
+  }
+
+  const { data: existing } = await db
+    .from("batch_group_members")
+    .select("id, status")
+    .eq("group_id", groupId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (existing?.status === "approved" || existing?.status === "pending") {
+    return { ok: true };
+  }
+
+  if (existing?.id) {
+    const { error: updErr } = await db
+      .from("batch_group_members")
+      .update({ status: "pending", decided_at: null })
+      .eq("id", existing.id);
+    if (updErr) return { ok: false, error: "Could not submit join request." };
+  } else {
+    const { error: insErr } = await db
+      .from("batch_group_members")
+      .insert({ group_id: groupId, user_id: user.id, status: "pending" });
+    if (insErr) return { ok: false, error: "Could not submit join request." };
+  }
+
+  revalidatePath("/messages");
+  revalidatePath("/Community");
+  revalidatePath("/sessions");
+  revalidatePath("/admin/verifications");
+  return { ok: true };
+}
+
+export async function sendGroupMessage(
+  groupId: string,
+  body: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Please sign in first." };
+  if (!UUID_RE.test(groupId)) return { ok: false, error: "Invalid group." };
+
+  const trimmed = body.trim();
+  if (!trimmed) return { ok: false, error: "Message cannot be empty." };
+  if (trimmed.length > 2000) {
+    return { ok: false, error: "Message is too long (max 2000 characters)." };
+  }
+
+  const supabase = await createClient();
+  const db = untypedDb(supabase);
+
+  const [{ data: profile }, { data: membership }] = await Promise.all([
+    supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
+    db
+      .from("batch_group_members")
+      .select("status")
+      .eq("group_id", groupId)
+      .eq("user_id", user.id)
+      .maybeSingle(),
+  ]);
+
+  const isAdmin = profile?.role === "admin";
+  if (!isAdmin && membership?.status !== "approved") {
+    return {
+      ok: false,
+      error: "Admin approval is required before sending messages in this group.",
+    };
+  }
+
+  const { error } = await db.from("batch_group_messages").insert({
+    group_id: groupId,
+    sender_id: user.id,
+    body: trimmed,
+  });
+
+  if (error) {
+    return { ok: false, error: "Could not send message. Please try again." };
+  }
+
+  revalidatePath("/messages");
+  return { ok: true };
+}

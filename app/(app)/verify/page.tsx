@@ -25,7 +25,7 @@ export const metadata: Metadata = { title: "Verify your affiliation" };
 
 export default function VerifyPage({ searchParams }: PageProps<"/verify">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-2xl rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-7xl rounded-2xl" />}>
       <VerifyContent searchParams={searchParams} />
     </Suspense>
   );
@@ -198,7 +198,7 @@ async function VerifyContent({ searchParams }: Pick<PageProps<"/verify">, "searc
       const passId = latest?.claimed_student_id || `IIUC-${user.id.slice(0, 8).toUpperCase()}`;
 
       return (
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-10">
           {refused}
           <div className="flex flex-col gap-3">
             <div className="self-start">

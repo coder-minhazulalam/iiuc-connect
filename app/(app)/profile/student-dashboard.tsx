@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
+import { signOut } from "@/app/(auth)/actions";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { cn } from "@/lib/ui/cn";
 
@@ -98,12 +99,21 @@ const SECTIONS: SectionItem[] = [
   },
 ];
 
-export function StudentDashboard({ children }: { children: ReactNode }) {
+export function StudentDashboard({
+  children,
+  role,
+  affiliation,
+}: {
+  children: ReactNode;
+  role?: string | null;
+  affiliation?: string | null;
+}) {
   const [active, setActive] = useState<SectionId>("profile");
   const current = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0]!;
+  const roleLabel = role === "admin" ? "Admin" : affiliation === "alumni" ? "Alumni" : "Student";
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
       {/* Left Glassmorphism Sidebar */}
       <aside
         aria-label="Student Dashboard"
@@ -111,7 +121,7 @@ export function StudentDashboard({ children }: { children: ReactNode }) {
       >
         <div className="mb-3 flex items-center justify-between border-b border-white/10 px-2 pb-3">
           <div>
-            <p className="text-xs font-bold tracking-widest text-accent uppercase">Student</p>
+            <p className="text-xs font-bold tracking-widest text-accent uppercase">{roleLabel}</p>
             <h2 className="text-lg font-extrabold tracking-tight text-white">Dashboard</h2>
           </div>
           <span className="size-2.5 rounded-full bg-leaf animate-pulse" aria-hidden="true" />
@@ -148,6 +158,18 @@ export function StudentDashboard({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
+
+        <div className="mt-3 flex flex-col gap-2 border-t border-white/10 pt-3">
+          <form action={signOut}>
+            <button
+              type="submit"
+              className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-white/25 bg-linear-to-br from-white/15 via-white/5 to-transparent px-3 text-xs font-bold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.25)] backdrop-blur-md transition-all duration-200 hover:border-danger/50 hover:from-danger/25 hover:text-danger"
+            >
+              <Icon name="logout" className="size-4" />
+              <span>Sign out</span>
+            </button>
+          </form>
+        </div>
       </aside>
 
       {/* Right Main Panel */}

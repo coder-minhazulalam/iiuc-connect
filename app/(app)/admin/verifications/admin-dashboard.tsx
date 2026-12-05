@@ -1,0 +1,641 @@
+"use client";
+
+import Link from "next/link";
+import { useState, useTransition, type ReactNode } from "react";
+
+import { signOut } from "@/app/(auth)/actions";
+import { Icon, type IconName } from "@/components/ui/icons";
+import { cn } from "@/lib/ui/cn";
+
+import {
+  decideGroupMember,
+  toggleJobStatus,
+  toggleUserRestriction,
+} from "./actions";
+
+export type AdminMemberItem = {
+  id: string;
+  fullName: string;
+  role: string;
+  affiliation: string | null;
+  department: string | null;
+  batch: string | null;
+  verificationStatus: string;
+  isMentor: boolean;
+  isRestricted: boolean;
+};
+
+export type AdminJobItem = {
+  id: string;
+  title: string;
+  company: string;
+  location: string | null;
+  jobType: string;
+  status: string;
+};
+
+export type AdminGroupRequestItem = {
+  id: string;
+  groupId: string;
+  groupTitle: string;
+  batch: string;
+  gender: string;
+  kind: string;
+  userId: string;
+  userName: string;
+  userBatch: string | null;
+  userDepartment: string | null;
+  createdAt: string;
+};
+
+type AdminSectionId =
+  | "verification"
+  | "users"
+  | "moderation"
+  | "groups"
+  | "departments"
+  | "oversight"
+  | "stats"
+  | "audit";
+
+type AdminSection = {
+  id: AdminSectionId;
+  label: string;
+  subtitle: string;
+  icon: IconName;
+  href?: string;
+  cta?: string;
+  highlights?: string[];
+};
+
+const ADMIN_SECTIONS: AdminSection[] = [
+  {
+    id: "verification",
+    label: "User Verification",
+    subtitle: "Review · Approve / Reject",
+    icon: "shield-check",
+  },
+  {
+    id: "users",
+    label: "User Management",
+    subtitle: "Search · Edit · Disable",
+    icon: "users",
+    href: "/Network",
+    cta: "Open Member Directory",
+    highlights: [
+      "Search verified and pending IIUC members by name, department, or batch",
+      "Inspect member profiles and verification status",
+      "Manage account roles and access via database policies",
+    ],
+  },
+  {
+    id: "moderation",
+    label: "Content Moderation",
+    subtitle: "Reports · Remove / Restore",
+    icon: "alert",
+    href: "/admin/reports",
+    cta: "Open Reports Queue",
+    highlights: [
+      "Monitor job postings, mentorship listings, and member reports",
+      "Review flagged content and take remove or restore actions",
+      "Keep IIUC Connect safe and authentic for students and alumni",
+    ],
+  },
+  {
+    id: "groups",
+    label: "Message Groups",
+    subtitle: "Male / Female group handling",
+    icon: "message",
+    highlights: [
+      "Manage separate Male Campus and Female Zone community message groups",
+      "Assign group moderators, toggle posting permissions, and review group reports",
+      "Ensure safe, verified-only access matching IIUC campus guidelines",
+    ],
+  },
+  {
+    id: "departments",
+    label: "Department / Batch",
+    subtitle: "Manage academic units & batches",
+    icon: "home",
+    href: "/admin/directory",
+    cta: "Open Student Directory",
+    highlights: [
+      "Upload official student lists (CSV) for automatic batch and section matching",
+      "Departments covered: CSE, EEE, ETE, BBA, Law, Pharmacy, Economics, ELL",
+      "Batch numbers and graduation years are locked after admin approval",
+    ],
+  },
+  {
+    id: "oversight",
+    label: "Opportunity / Events",
+    subtitle: "Jobs & Campus Event Oversight",
+    icon: "calendar",
+    href: "/admin/events",
+    cta: "Approve / Reject Events",
+    highlights: [
+      "Approve or reject student and alumni-submitted campus events",
+      "Oversee alumni-posted jobs, internships, and participant capacity",
+      "Ensure all opportunities meet IIUC community standards",
+    ],
+  },
+  {
+    id: "stats",
+    label: "Platform Statistics",
+    subtitle: "Growth, Mentorship & Jobs",
+    icon: "briefcase",
+    href: "/dashboard",
+    cta: "View Home Overview",
+    highlights: [
+      "Track verified students, alumni, and active mentors",
+      "Monitor open job postings and mentorship session bookings",
+      "Review verification queue throughput and response times",
+    ],
+  },
+  {
+    id: "audit",
+    label: "Audit / Activity",
+    subtitle: "Append-only security & review log",
+    icon: "clock",
+    href: "/notifications",
+    cta: "View Activity",
+    highlights: [
+      "Every verification decision writes an immutable row to verification_events",
+      "Actor ID, timestamp, and review notes are preserved for thesis audit",
+      "Uploaded evidence documents are automatically purged after retention",
+    ],
+  },
+];
+
+export function AdminDashboard({
+  children,
+  members = [],
+  jobs = [],
+  groupRequests = [],
+}: {
+  children: ReactNode;
+  members?: AdminMemberItem[];
+  jobs?: AdminJobItem[];
+  groupRequests?: AdminGroupRequestItem[];
+}) {
+  const [active, setActive] = useState<AdminSectionId>("verification");
+  const [maleGroupActive, setMaleGroupActive] = useState(true);
+  const [femaleGroupActive, setFemaleGroupActive] = useState(true);
+  const [memberFilter, setMemberFilter] = useState<"all" | "mentors" | "alumni" | "students" | "restricted">("all");
+  const [memberSearch, setMemberSearch] = useState("");
+  const [restrictedMap, setRestrictedMap] = useState<Record<string, boolean>>({});
+  const [jobStatusMap, setJobStatusMap] = useState<Record<string, string>>({});
+  const [groupDecisionMap, setGroupDecisionMap] = useState<Record<string, "approved" | "rejected">>({});
+  const [isPending, startTransition] = useTransition();
+  const current = ADMIN_SECTIONS.find((s) => s.id === active) ?? ADMIN_SECTIONS[0]!;
+
+  const filteredMembers = members.filter((m) => {
+    const restricted = restrictedMap[m.id] ?? m.isRestricted;
+    if (memberFilter === "mentors" && !m.isMentor) return false;
+    if (memberFilter === "alumni" && m.affiliation !== "alumni") return false;
+    if (memberFilter === "students" && m.affiliation !== "student") return false;
+    if (memberFilter === "restricted" && !restricted) return false;
+    if (memberSearch.trim()) {
+      const q = memberSearch.toLowerCase();
+      return (
+        m.fullName.toLowerCase().includes(q) ||
+        (m.department ?? "").toLowerCase().includes(q) ||
+        (m.batch ?? "").toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
+  const handleToggleRestrict = (userId: string, currentRestricted: boolean) => {
+    const next = !currentRestricted;
+    setRestrictedMap((prev) => ({ ...prev, [userId]: next }));
+    startTransition(async () => {
+      await toggleUserRestriction(userId, next);
+    });
+  };
+
+  const handleToggleJob = (jobId: string, currentStatus: string) => {
+    const next = currentStatus === "active" ? "closed" : "active";
+    setJobStatusMap((prev) => ({ ...prev, [jobId]: next }));
+    startTransition(async () => {
+      await toggleJobStatus(jobId, next);
+    });
+  };
+
+  const handleGroupDecision = (memberId: string, decision: "approved" | "rejected") => {
+    setGroupDecisionMap((prev) => ({ ...prev, [memberId]: decision }));
+    startTransition(async () => {
+      await decideGroupMember(memberId, decision);
+    });
+  };
+
+  return (
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+      {/* Left Glassmorphism Admin Sidebar */}
+      <aside
+        aria-label="Admin Dashboard"
+        className="w-full shrink-0 rounded-3xl border border-white/20 bg-forest-deep/75 p-4 shadow-lift backdrop-blur-2xl backdrop-saturate-150 lg:sticky lg:top-24 lg:w-72"
+      >
+        <div className="mb-3 flex items-center justify-between border-b border-white/10 px-2 pb-3">
+          <div>
+            <p className="text-xs font-bold tracking-widest text-accent uppercase">Admin</p>
+            <h2 className="text-lg font-extrabold tracking-tight text-white">Dashboard</h2>
+          </div>
+          <span className="size-2.5 rounded-full bg-accent animate-pulse" aria-hidden="true" />
+        </div>
+
+        <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:flex-col lg:gap-1.5">
+          {ADMIN_SECTIONS.map((item) => {
+            const isSelected = item.id === active;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActive(item.id)}
+                className={cn(
+                  "group flex shrink-0 cursor-pointer items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition-all duration-200 lg:w-full",
+                  isSelected
+                    ? "border-accent/50 bg-accent/15 text-white shadow-[0_0_20px_rgba(34,197,94,0.15)]"
+                    : "border-transparent bg-transparent text-muted hover:border-white/10 hover:bg-white/5 hover:text-white",
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex size-8 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105",
+                    isSelected ? "bg-accent text-on-brand" : "bg-white/10 text-muted group-hover:text-white",
+                  )}
+                >
+                  <Icon name={item.icon} className="size-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-bold">{item.label}</span>
+                  <span className="hidden truncate text-[11px] text-muted lg:block">{item.subtitle}</span>
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="mt-3 border-t border-white/10 pt-3">
+          <form action={signOut}>
+            <button
+              type="submit"
+              className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-white/25 bg-linear-to-br from-white/15 via-white/5 to-transparent px-3 text-xs font-bold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.25)] backdrop-blur-md transition-all duration-200 hover:border-danger/50 hover:from-danger/25 hover:text-danger"
+            >
+              <Icon name="logout" className="size-4" />
+              <span>Sign out</span>
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      {/* Right Main Panel */}
+      <div className="min-w-0 flex-1">
+        {active === "verification" ? (
+          <div>{children}</div>
+        ) : (
+          <div
+            key={current.id}
+            className="flex flex-col gap-6 rounded-3xl border border-white/20 bg-forest-deep/70 p-6 shadow-lift backdrop-blur-2xl sm:p-8"
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-5">
+              <div className="flex items-center gap-4">
+                <span className="flex size-12 items-center justify-center rounded-2xl bg-accent/20 text-accent">
+                  <Icon name={current.icon} className="size-6" />
+                </span>
+                <div>
+                  <h2 className="text-2xl font-extrabold text-white">{current.label}</h2>
+                  <p className="mt-0.5 text-sm text-muted">{current.subtitle}</p>
+                </div>
+              </div>
+            </div>
+
+            {current.highlights ? (
+              <ul className="flex flex-col gap-3">
+                {current.highlights.map((point) => (
+                  <li
+                    key={point}
+                    className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-white/90"
+                  >
+                    <Icon name="check" className="mt-0.5 size-4 shrink-0 text-accent" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            {current.id === "users" ? (
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <input
+                    type="search"
+                    value={memberSearch}
+                    onChange={(e) => setMemberSearch(e.target.value)}
+                    placeholder="Search name, department, batch..."
+                    className="min-h-10 w-full rounded-full border border-white/20 bg-white/5 px-4 text-sm text-white placeholder:text-muted focus:border-accent focus:outline-none sm:max-w-xs"
+                  />
+                  <div className="flex flex-wrap gap-1.5">
+                    {(["all", "mentors", "alumni", "students", "restricted"] as const).map((tab) => (
+                      <button
+                        key={tab}
+                        type="button"
+                        onClick={() => setMemberFilter(tab)}
+                        className={cn(
+                          "cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold capitalize transition-colors",
+                          memberFilter === tab
+                            ? "border-accent bg-accent text-on-brand"
+                            : "border-white/15 bg-white/5 text-muted hover:text-white",
+                        )}
+                      >
+                        {tab}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex max-h-96 flex-col gap-2.5 overflow-y-auto pr-1">
+                  {filteredMembers.length === 0 ? (
+                    <p className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-muted">
+                      No members match this filter.
+                    </p>
+                  ) : (
+                    filteredMembers.map((m) => {
+                      const restricted = restrictedMap[m.id] ?? m.isRestricted;
+                      return (
+                        <div
+                          key={m.id}
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-4"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="truncate font-bold text-white">{m.fullName}</p>
+                              {m.isMentor ? (
+                                <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-semibold text-accent">
+                                  Mentor
+                                </span>
+                              ) : null}
+                              {restricted ? (
+                                <span className="rounded-full bg-danger/20 px-2 py-0.5 text-[11px] font-semibold text-danger">
+                                  Restricted
+                                </span>
+                              ) : null}
+                            </div>
+                            <p className="mt-0.5 text-xs text-muted">
+                              {[m.affiliation ?? m.role, m.department, m.batch ? `Batch ${m.batch}` : null]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Link
+                              href={`/members/${m.id}`}
+                              className="rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white no-underline hover:bg-white/10"
+                            >
+                              View Profile
+                            </Link>
+                            {m.role !== "admin" ? (
+                              <button
+                                type="button"
+                                disabled={isPending}
+                                onClick={() => handleToggleRestrict(m.id, restricted)}
+                                className={cn(
+                                  "cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                                  restricted
+                                    ? "border-accent/40 bg-accent/15 text-accent hover:bg-accent/25"
+                                    : "border-danger/40 bg-danger/15 text-danger hover:bg-danger/25",
+                                )}
+                              >
+                                {restricted ? "Unrestrict" : "Restrict"}
+                              </button>
+                            ) : null}
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            ) : null}
+
+            {current.id === "moderation" ? (
+              <div className="flex max-h-96 flex-col gap-2.5 overflow-y-auto pr-1">
+                {jobs.length === 0 ? (
+                  <p className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-muted">
+                    No job posts found.
+                  </p>
+                ) : (
+                  jobs.map((job) => {
+                    const status = jobStatusMap[job.id] ?? job.status;
+                    const isActive = status === "active";
+                    return (
+                      <div
+                        key={job.id}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-4"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="truncate font-bold text-white">{job.title}</p>
+                            <span
+                              className={cn(
+                                "rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize",
+                                isActive ? "bg-accent/20 text-accent" : "bg-white/10 text-muted",
+                              )}
+                            >
+                              {status}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-xs text-muted">
+                            {[job.company, job.location, job.jobType].filter(Boolean).join(" · ")}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Link
+                            href={`/jobs/${job.id}`}
+                            className="rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white no-underline hover:bg-white/10"
+                          >
+                            View Job
+                          </Link>
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => handleToggleJob(job.id, status)}
+                            className={cn(
+                              "cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                              isActive
+                                ? "border-danger/40 bg-danger/15 text-danger hover:bg-danger/25"
+                                : "border-accent/40 bg-accent/15 text-accent hover:bg-accent/25",
+                            )}
+                          >
+                            {isActive ? "Close Post" : "Reopen"}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            ) : null}
+
+            {current.id === "groups" ? (
+              <div className="flex flex-col gap-5">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/15 bg-white/5 p-5">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-base font-bold text-white">Male Campus Group</h3>
+                        <span
+                          className={cn(
+                            "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                            maleGroupActive ? "bg-accent/20 text-accent" : "bg-white/10 text-muted",
+                          )}
+                        >
+                          {maleGroupActive ? "Active" : "Paused"}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-xs text-muted">
+                        Verified male students (55–65) &amp; alumni (40–54)
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setMaleGroupActive((v) => !v)}
+                      className="button min-h-10 rounded-full border border-white/20 bg-white/10 px-4 text-xs font-semibold text-white hover:bg-white/15"
+                    >
+                      {maleGroupActive ? "Pause Group Posting" : "Activate Group"}
+                    </button>
+                  </div>
+
+                  <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/15 bg-white/5 p-5">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-base font-bold text-white">Female Zone Group</h3>
+                        <span
+                          className={cn(
+                            "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                            femaleGroupActive ? "bg-accent/20 text-accent" : "bg-white/10 text-muted",
+                          )}
+                        >
+                          {femaleGroupActive ? "Active" : "Paused"}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-xs text-muted">
+                        Verified female students (55–65) &amp; alumni (40–54)
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setFemaleGroupActive((v) => !v)}
+                      className="button min-h-10 rounded-full border border-white/20 bg-white/10 px-4 text-xs font-semibold text-white hover:bg-white/15"
+                    >
+                      {femaleGroupActive ? "Pause Group Posting" : "Activate Group"}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/5 p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-base font-bold text-white">
+                        Pending Batch Group Join Requests ({groupRequests.length})
+                      </h3>
+                      <p className="text-xs text-muted">
+                        Approve verified members to unlock Messenger chat in their batch group.
+                      </p>
+                    </div>
+                    <Link
+                      href="/messages"
+                      className="rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white no-underline hover:bg-white/10"
+                    >
+                      Open Messenger
+                    </Link>
+                  </div>
+
+                  {groupRequests.length === 0 ? (
+                    <p className="rounded-xl border border-white/10 bg-black/20 p-4 text-xs text-muted">
+                      No pending batch group join requests right now.
+                    </p>
+                  ) : (
+                    <div className="flex max-h-80 flex-col gap-2.5 overflow-y-auto pr-1">
+                      {groupRequests.map((req) => {
+                        const decided = groupDecisionMap[req.id];
+                        return (
+                          <div
+                            key={req.id}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/20 p-3.5"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <p className="truncate text-sm font-bold text-white">
+                                  {req.userName}
+                                </p>
+                                <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-semibold text-accent">
+                                  {req.groupTitle}
+                                </span>
+                                {decided ? (
+                                  <span
+                                    className={cn(
+                                      "rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize",
+                                      decided === "approved"
+                                        ? "bg-accent/20 text-accent"
+                                        : "bg-danger/20 text-danger",
+                                    )}
+                                  >
+                                    {decided}
+                                  </span>
+                                ) : null}
+                              </div>
+                              <p className="mt-0.5 text-xs text-muted">
+                                {[
+                                  req.kind === "alumni" ? "Alumni" : "Student",
+                                  req.userDepartment,
+                                  req.userBatch ? `Batch ${req.userBatch}` : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </p>
+                            </div>
+                            {!decided ? (
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  disabled={isPending}
+                                  onClick={() => handleGroupDecision(req.id, "approved")}
+                                  className="cursor-pointer rounded-full border border-accent/40 bg-accent/15 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/25 disabled:opacity-50"
+                                >
+                                  Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isPending}
+                                  onClick={() => handleGroupDecision(req.id, "rejected")}
+                                  className="cursor-pointer rounded-full border border-danger/40 bg-danger/15 px-3 py-1.5 text-xs font-semibold text-danger hover:bg-danger/25 disabled:opacity-50"
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : null}
+
+            {current.href ? (
+              <div className="pt-2">
+                <Link
+                  href={current.href}
+                  className="button inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 text-sm font-bold text-on-brand no-underline transition-transform duration-150 hover:scale-[1.02] hover:no-underline"
+                >
+                  <span>{current.cta}</span>
+                  <Icon name="arrow-right" className="size-4" />
+                </Link>
+              </div>
+            ) : null}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

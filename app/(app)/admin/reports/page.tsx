@@ -24,7 +24,7 @@ const COLUMNS =
 
 export default function ReportsPage({ searchParams }: PageProps<"/admin/reports">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-7xl rounded-2xl" />}>
       <Reports searchParams={searchParams} />
     </Suspense>
   );
@@ -57,7 +57,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/admin/reports">, "sear
     r.kind === "job" && !!jobs?.data && !jobs.data.some((j) => j.id === r.target_id);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
       <PageHeader
         motif="check"
         title="Reports"

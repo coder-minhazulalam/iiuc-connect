@@ -5,16 +5,15 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Icon, type IconName } from "@/components/ui/icons";
-import { RippleButton } from "@/components/ui/ripple-button";
 import { cn } from "@/lib/ui/cn";
 
 type Item = { href: string; label: string; tab: string; icon: IconName; match: string[] };
 
 const mobileItems: Item[] = [
   { href: "/Network", label: "Network", tab: "Network", icon: "users", match: ["/Network", "/directory", "/members"] },
-  { href: "/Community", label: "Community", tab: "Community", icon: "calendar", match: ["/Community", "/sessions"] },
+  { href: "/Community", label: "Community", tab: "Community", icon: "calendar", match: ["/Community"] },
   { href: "/CareerHub", label: "CareerHub", tab: "CareerHub", icon: "briefcase", match: ["/CareerHub", "/jobs"] },
-  { href: "/campusLife", label: "CampusLife", tab: "CampusLife", icon: "shield-check", match: ["/campusLife", "/verify"] },
+  { href: "/campusLife", label: "CampusLife", tab: "CampusLife", icon: "shield-check", match: ["/campusLife", "/events", "/verify"] },
 ];
 
 const browseRoutes = [
@@ -28,9 +27,9 @@ const browseRoutes = [
   {
     href: "/Community",
     label: "Community",
-    desc: "Mentorship & 1:1 sessions",
+    desc: "Batch groups & campus events",
     icon: "calendar" as IconName,
-    match: ["/Community", "/sessions"],
+    match: ["/Community"],
   },
   {
     href: "/CareerHub",
@@ -42,9 +41,9 @@ const browseRoutes = [
   {
     href: "/campusLife",
     label: "CampusLife",
-    desc: "IIUC verification & ID",
+    desc: "Events, seminars & verification",
     icon: "shield-check" as IconName,
-    match: ["/campusLife", "/verify"],
+    match: ["/campusLife", "/events", "/verify"],
   },
 ] as const;
 
@@ -88,14 +87,14 @@ export function BrowserMenuProvider({ children }: { children: ReactNode }) {
 
   return (
     <BrowserMenuContext.Provider value={{ open, setOpen }}>
-      <div ref={headerRef} className="mx-auto flex w-full max-w-[63rem] flex-col">
+      <div ref={headerRef} className="mx-auto flex w-full max-w-7xl flex-col">
         {children}
       </div>
     </BrowserMenuContext.Provider>
   );
 }
 
-/** Top navigation from md up: Explore (animated glassmorphism 4-route toggle) & About. Logo goes Home. */
+/** Top navigation from md up: Explore (clean 2x2 glassmorphism toggle) & About. Logo goes Home. */
 export function TopNav({ className }: { className?: string }) {
   const pathname = usePathname();
   const ctx = useContext(BrowserMenuContext);
@@ -107,14 +106,14 @@ export function TopNav({ className }: { className?: string }) {
 
   return (
     <nav aria-label="Main" className={cn("flex items-center gap-2", className)}>
-      <RippleButton
-        rippleColor="#ADD8E6"
+      <button
+        type="button"
         aria-expanded={open}
         aria-controls="browser-routes-menu"
         onClick={() => setOpen?.((v) => !v)}
         className={cn(
-          "h-10 border border-white/25 bg-linear-to-r from-emerald-500/25 via-cyan-500/25 to-violet-500/25 px-4 text-sm font-semibold text-white shadow-sm backdrop-blur-md hover:border-white/45 hover:from-emerald-400/35 hover:via-cyan-400/35 hover:to-violet-400/35",
-          (open || isBrowseActive) && "ring-2 ring-accent/60",
+          "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors duration-150",
+          open || isBrowseActive ? "bg-accent text-on-brand" : "text-muted hover:text-foreground",
         )}
       >
         <span>Explore</span>
@@ -122,7 +121,7 @@ export function TopNav({ className }: { className?: string }) {
           name="chevron-down"
           className={cn("size-4 transition-transform duration-300", open && "rotate-180")}
         />
-      </RippleButton>
+      </button>
 
       <Link
         href="/about"
@@ -155,8 +154,8 @@ export function BrowserDrawer() {
       )}
     >
       <div className="overflow-hidden">
-        <div className="rounded-3xl border border-white/20 bg-forest-deep/80 p-3 shadow-lift backdrop-blur-2xl backdrop-saturate-150">
-          <div className="grid grid-cols-4 gap-3">
+        <div className="mx-auto max-w-2xl rounded-3xl border border-white/20 bg-forest-deep/85 p-3 shadow-lift backdrop-blur-2xl backdrop-saturate-150">
+          <div className="grid grid-cols-2 gap-3">
             {browseRoutes.map((route, idx) => {
               const active = isActive(pathname, route.match);
               return (

@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getCurrentAdmin } from "@/lib/auth/admin";
@@ -65,4 +66,60 @@ export async function decideClaim(
   }
 
   redirect(`/admin/verifications?done=${decision}`);
+}
+
+export async function toggleUserRestriction(userId: string, nextRestricted: boolean) {
+  const admin = await getCurrentAdmin();
+  if (!admin) redirect("/dashboard");
+  if (!/^[0-9a-f-]{36}$/i.test(userId)) return;
+
+  const supabase = await createClient();
+  await supabase
+    .from("profiles")
+    .update({ is_restricted: nextRestricted } as never)
+    .eq("id", userId);
+
+  revalidatePath("/admin/verifications");
+}
+
+export async function toggleJobStatus(jobId: string, nextStatus: "active" | "closed") {
+  const admin = await getCurrentAdmin();
+  if (!admin) redirect("/dashboard");
+  if (!/^[0-9a-f-]{36}$/i.test(jobId)) return;
+
+  const supabase = await createClient();
+  await supabase
+    .from("jobs")
+    .update({ status: nextStatus })
+    .eq("id", jobId);
+
+  revalidatePath("/admin/verifications");
+}
+
+export async function decideGroupMember(
+  memberId: string,
+  decision: "approved" | "rejected",
+): Promise<{ ok: boolean; error?: string }> {
+  const admin = await getCurrentAdmin();
+  if (!admin) redirect("/dashboard");
+  if (!/^[0-9a-f-]{36}$/i.test(memberId)) {
+    return { ok: false, error: "Invalid request ID." };
+  }
+
+  const supabase = await createClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = supabase as any;
+  const { error } = await db
+    .from("batch_group_members")
+    .update({ status: decision, decided_at: new Date().toISOString() })
+    .eq("id", memberId);
+
+  if (error) {
+    return { ok: false, error: "Could not update group membership." };
+  }
+
+  revalidatePath("/admin/verifications");
+  revalidatePath("/profile");
+  revalidatePath("/messages");
+  return { ok: true };
 }

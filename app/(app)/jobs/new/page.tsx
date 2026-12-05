@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Post a job" };
 
 export default function NewJobPage() {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-2xl rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-7xl rounded-2xl" />}>
       <NewJob />
     </Suspense>
   );
@@ -40,7 +40,7 @@ async function NewJob() {
   const today = dhakaToday();
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
       <PageHeader motif="stairs"
         title="Post a job"
         description={

@@ -21,12 +21,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/Network", destination: "/directory" },
       { source: "/Network/:path*", destination: "/directory/:path*" },
-      { source: "/Community", destination: "/sessions" },
-      { source: "/Community/:path*", destination: "/sessions/:path*" },
       { source: "/CareerHub", destination: "/jobs" },
       { source: "/CareerHub/:path*", destination: "/jobs/:path*" },
-      { source: "/campusLife", destination: "/verify" },
-      { source: "/campusLife/:path*", destination: "/verify/:path*" },
     ];
   },
   turbopack: {

@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <UnreadCount />
                 </Suspense>
               </Link>
-              <Link href="/Community" className={iconLink}>
+              <Link href="/messages" title="Messages" className={iconLink}>
                 <Icon name="message" className="size-6" />
                 <span className="sr-only">Messages</span>
               </Link>
@@ -63,7 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main
         id="main"
-        className="mx-auto flex w-full max-w-[63rem] flex-1 flex-col gap-8 px-4 py-6 pb-28 sm:px-6 sm:py-10 md:pb-12 lg:px-0"
+        className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 py-6 pb-28 sm:px-6 sm:py-10 md:pb-12 lg:px-6"
       >
         {children}
       </main>

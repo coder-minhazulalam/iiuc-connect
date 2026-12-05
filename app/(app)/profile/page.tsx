@@ -19,13 +19,14 @@ import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
 import { ProfileForm } from "./profile-form";
+import { ProfileCover, ProfileHighlights } from "./profile-highlights";
 import { StudentDashboard } from "./student-dashboard";
 
 export const metadata: Metadata = { title: "Your profile" };
 
 export default function ProfilePage({ searchParams }: PageProps<"/profile">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-7xl rounded-2xl" />}>
       <Profile searchParams={searchParams} />
     </Suspense>
   );
@@ -41,7 +42,7 @@ async function Profile({
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "id, full_name, headline, bio, job_title, company, location, industry, skills, linkedin_url, portfolio_url, github_url, visibility, verification_status, affiliation, department, batch, graduation_year, updated_at",
+      "id, full_name, headline, bio, job_title, company, location, industry, skills, linkedin_url, portfolio_url, github_url, visibility, verification_status, role, affiliation, department, batch, graduation_year, updated_at",
     )
     .eq("id", user.id)
     .maybeSingle();
@@ -56,7 +57,7 @@ async function Profile({
   // The form is asked for; otherwise the page shows the profile as it is.
   if (params.edit === "1") {
     return (
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
         <PageHeader motif="ring"
           title="Edit your profile"
           description={
@@ -94,12 +95,37 @@ async function Profile({
   const ratio = filled.length / details.length;
   const graduate = profile.affiliation === "alumni";
   const visibility = VISIBILITY_LABELS[visibilityOf(profile.visibility)];
-  const { data: groups, error: groupsError } = verified
-    ? await supabase.rpc("my_groups").maybeSingle()
-    : { data: null, error: null };
+  const [{ data: groups, error: groupsError }, { data: mentorRow }, { data: colleagueRows }] = await Promise.all([
+    verified
+      ? supabase.rpc("my_groups").maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+    supabase.from("mentor_profiles").select("id").eq("id", user.id).maybeSingle(),
+    verified && profile.company
+      ? supabase
+          .from("profiles")
+          .select("id, full_name, job_title, department, batch")
+          .ilike("company", profile.company)
+          .in("verification_status", ["verified_alumni", "verified_student", "trusted_member"])
+          .limit(20)
+      : Promise.resolve({ data: [] }),
+  ]);
+
+  const colleagues = (colleagueRows ?? []).map((c) => ({
+    id: c.id,
+    fullName: c.full_name || "IIUC Member",
+    jobTitle: c.job_title,
+    department: c.department,
+    batch: c.batch,
+  }));
 
   return (
-    <StudentDashboard>
+    <StudentDashboard role={profile.role} affiliation={profile.affiliation}>
+      <ProfileCover
+        department={profile.department}
+        batch={profile.batch}
+        graduationYear={profile.graduation_year}
+        affiliation={profile.affiliation}
+      />
       <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <Portrait id={profile.id} name={profile.full_name} className="max-w-48 lg:max-w-none" />
 
@@ -186,6 +212,29 @@ async function Profile({
               </div>
             ))}
           </dl>
+        ) : null}
+
+        {verified ? (
+          <ProfileHighlights
+            profile={{
+              id: profile.id,
+              fullName: profile.full_name,
+              affiliation: profile.affiliation,
+              department: profile.department,
+              batch: profile.batch,
+              graduationYear: profile.graduation_year,
+              jobTitle: profile.job_title,
+              company: profile.company,
+              location: profile.location,
+              industry: profile.industry,
+              skills: profile.skills,
+              linkedinUrl: profile.linkedin_url,
+              githubUrl: profile.github_url,
+              portfolioUrl: profile.portfolio_url,
+              isMentor: Boolean(mentorRow),
+              colleagues,
+            }}
+          />
         ) : null}
 
         {verified ? (

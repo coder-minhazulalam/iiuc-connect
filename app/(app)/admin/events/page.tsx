@@ -26,7 +26,7 @@ const NOTICES: Record<string, string> = {
 
 export default function EventQueuePage({ searchParams }: PageProps<"/admin/events">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-7xl rounded-2xl" />}>
       <Queue searchParams={searchParams} />
     </Suspense>
   );
@@ -50,7 +50,7 @@ async function Queue({ searchParams }: Pick<PageProps<"/admin/events">, "searchP
   const notice = typeof params.done === "string" ? NOTICES[params.done] : undefined;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
       <PageHeader
         motif="check"
         title="Events to check"

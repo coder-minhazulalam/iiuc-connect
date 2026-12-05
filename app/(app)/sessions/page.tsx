@@ -98,7 +98,7 @@ function MeetingLink({ url }: { url: string }) {
 
 export default function SessionsPage({ searchParams }: PageProps<"/sessions">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-7xl rounded-2xl" />}>
       <Sessions searchParams={searchParams} />
     </Suspense>
   );
@@ -201,7 +201,7 @@ async function Sessions({
   const problem = params.problem !== undefined;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-8">
       <PageHeader motif="meet"
         title="Mentoring"
         description={
