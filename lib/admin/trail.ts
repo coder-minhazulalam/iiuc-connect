@@ -15,8 +15,10 @@ export const parseView = (value: unknown): View =>
 
 export const PAGE_SIZE = 25;
 
-/** The status log without email confirmations and the rows that set up the made-up members. */
-export const STATUS_LOG_FILTER = 'evidence_ref.is.null,evidence_ref.not.in.("auth:email_confirmed","demo")';
+/** Written by the system or by the scripts that set up made-up and test members: no admin decided these. */
+const NOT_DECISIONS = ["auth:email_confirmed", "demo", "e2e", "e2e reset", "uat"];
+
+export const STATUS_LOG_FILTER = `evidence_ref.is.null,evidence_ref.not.in.(${NOT_DECISIONS.map((ref) => `"${ref}"`).join(",")})`;
 
 /** The last row shown: its time, and its id to order rows made in the same moment. */
 export type Position = { at: string; id: string };

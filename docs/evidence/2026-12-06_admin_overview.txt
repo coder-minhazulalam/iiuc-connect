@@ -4,7 +4,7 @@ Branch sprint-admin, commits 91c61b0 and c7c58f9. Not pushed, not live.
 Unit tests (Vitest)
   lib/admin/trail.test.ts failed before lib/admin/trail.ts existed, then 29/29.
   formatMoment: its test failed first ("formatMoment is not defined").
-  After the review fixes: npm test 463/463 in 34 files. npm run lint, npm run typecheck and npm run build pass.
+  After the review fixes and the setup-script filter: npm test 464/464 in 34 files. npm run lint, npm run typecheck and npm run build pass.
 
 Database tests (local copy: PGlite with stand-ins for auth, storage, vault, cron and net; not the hosted database)
   025_admin_record_reads.test.sql 21/21; all files TOTAL 919/919.

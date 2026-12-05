@@ -6,6 +6,7 @@ import {
   formatPosition,
   olderThan,
   parsePosition,
+  STATUS_LOG_FILTER,
   parseView,
   recordHref,
   sectionLine,
@@ -82,6 +83,14 @@ describe("the place in a long list", () => {
     expect(recordHref("sections")).toBe("/admin/audit?view=sections");
     const href = recordHref("status", `${AT}~${ID}`);
     expect(new URL(href, "http://x").searchParams.get("before")).toBe(`${AT}~${ID}`);
+  });
+});
+
+describe("the status log", () => {
+  it("leaves out confirmations and every row that a setup script wrote", () => {
+    for (const ref of ["auth:email_confirmed", "demo", "e2e", "e2e reset", "uat"]) {
+      expect(STATUS_LOG_FILTER).toContain(`"${ref}"`);
+    }
   });
 });
 

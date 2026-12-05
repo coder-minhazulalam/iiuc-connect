@@ -92,7 +92,7 @@ On the site as it is now, with the made-up members.
 | [!] | C3c | Motion cannot be stopped (audit fault B5, WCAG 2.2.2). **Owner decides**: it reverses D-041 or D-043 | A way to stop the moving parts, or the finding stays in the limitations | | |
 | [x] | C4 | Release C1 to C3 | **Owner's yes** | C3 | Owner's yes on 5 December; merge `a7a1eb6`. `docs/evidence/2026-12-05_phase_c_release.txt` |
 | [x] | C4a | Design the admin overview and audit trail on one page (the Master File Must "Admin console: verification queue, audit trail") | **Owner's yes** | | Owner said "Yes, build it" on 6 December: `docs/superpowers/specs/2026-12-05-admin-overview-design.md` |
-| [~] | C4b | Admin overview at `/admin` and the audit trail screen | Criteria 1 to 7 of the design | C4a | Built on branch `sprint-admin` (`c7c58f9`): 463 unit tests, 919 database tests on a local copy, review passed. **`e2e/admin.py` not run**: the branch is not pushed. `docs/evidence/2026-12-06_admin_overview.txt` |
+| [~] | C4b | Admin overview at `/admin` and the audit trail screen | Criteria 1 to 7 of the design | C4a | Built on branch `sprint-admin` (`c7c58f9`): 464 unit tests, 919 database tests on a local copy, review passed. **`e2e/admin.py` not run**: the branch is not pushed. `docs/evidence/2026-12-06_admin_overview.txt` |
 | [ ] | C4c | Check and release the admin pages | As A12 and A13, with the **owner's yes** | C4b | |
 | [!] | C5 | Second test with 5 other people. **Maruf and Minhajul** | Five filled sheets | C4 | |
 | [ ] | C6 | Score it, compare with the first test, fix what stops people | Both results in one table | C5 | |
