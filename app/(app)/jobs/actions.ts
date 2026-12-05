@@ -50,18 +50,20 @@ function dbMessage(code: string | undefined, fallback: string): string {
       return "That is not possible. The job may be closed or your own, or you may not be verified.";
     case "23505":
       return "You have already applied to this job.";
+    case "22023":
+      return "Choose a closing date from today up to a year ahead.";
     default:
       return fallback;
   }
 }
 
 function log(action: string, code: string | undefined) {
-  if (!["54000", "42501", "23505"].includes(code ?? "")) {
+  if (!["54000", "42501", "23505", "22023"].includes(code ?? "")) {
     console.error(`${action} failed:`, code);
   }
 }
 
-const JOB_FIELDS = ["title", "company", "location", "jobType", "description"] as const;
+const JOB_FIELDS = ["title", "company", "location", "jobType", "description", "closesOn"] as const;
 
 /** A verified graduate posts a job. */
 export async function postJob(

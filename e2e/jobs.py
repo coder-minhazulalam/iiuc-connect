@@ -8,6 +8,7 @@ Also covers application CVs (D-025): file checks, who can open a CV, and access 
 on withdrawal. The run uploads one real test PDF to the application-cvs bucket; deleting
 the job orphans it, so remove it in the dashboard or let the daily purge do it.
 """
+import datetime
 import json
 import pathlib
 import re
@@ -22,6 +23,9 @@ POSTER = ("e2e-poster@example.com", "Poster-Throwaway-6103!")
 S1 = ("e2e-student1@example.com", "Student1-Throwaway-6103!")
 S2 = ("e2e-student2@example.com", "Student2-Throwaway-6103!")
 TITLE = "E2E Backend Engineer"
+TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=6))).date()
+CLOSES = TODAY + datetime.timedelta(days=30)
+CLOSES_TEXT = f"{CLOSES.day} {CLOSES:%B %Y}"
 ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT / "shots"
 OUT.mkdir(exist_ok=True)
@@ -153,16 +157,23 @@ with sync_playwright() as p:
     check("a title that is too short shows the field error", "at least 3" in err.inner_text(), err.inner_text())
     po.get_by_label("Job title").fill(TITLE)
     po.get_by_label("Location (optional)").fill("Dhaka")
+    closing = po.get_by_label("Last day to apply (optional)")
+    check("the date picker starts at today in Bangladesh", closing.get_attribute("min") == TODAY.isoformat(), closing.get_attribute("min"))
+    closing.fill(CLOSES.isoformat())
     po.get_by_role("button", name="Post this job").click()
     po.wait_for_url(re.compile(r"/jobs/[0-9a-f-]{36}\?posted=1"), timeout=30000)
     job_id = re.search(r"/jobs/([0-9a-f-]{36})", po.url).group(1)
     po.get_by_text("Job posted.").wait_for(timeout=15000)
     check("posting redirects to the job and confirms", "Job posted." in po.inner_text("main") and TITLE in po.inner_text("main"))
+    check("the job page says the last day to apply", "Last day to apply" in po.inner_text("main") and CLOSES_TEXT in po.inner_text("main"))
+    s, past = api("POST", "/rest/v1/jobs", token_for(POSTER), {"title": "Too late", "company": "X", "job_type": "contract", "description": "A description that is long enough.", "closes_on": (TODAY - datetime.timedelta(days=1)).isoformat()})
+    check("API: a closing date in the past is refused", s == 400 and past.get("code") == "22023", f"{s} {past}")
 
     # 3. A student finds it and applies
     open_jobs(a)
     open_section = a.locator('section[aria-labelledby="open-heading"]').inner_text()
     check("a verified student sees the job in the list", TITLE in open_section, open_section[:80].replace("\n", " "))
+    check("the list says when to apply by", f"Apply by {CLOSES_TEXT}" in open_section)
     a.screenshot(path=str(OUT / "jobs-list-mobile-light.png"), full_page=True)
     open_job(a, job_id)
     # CV checks happen on the server, by content: a text file named .pdf, then a file over 2 MB.

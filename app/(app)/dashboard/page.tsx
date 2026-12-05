@@ -12,11 +12,12 @@ import { Icon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { audienceFilter } from "@/lib/events/audience";
+import { dhakaToday, notPastClosing } from "@/lib/jobs/closing";
 import { bookableAfter, formatDhaka } from "@/lib/mentorship/time";
 import { notificationText } from "@/lib/notifications/text";
 import { profileStrength } from "@/lib/profile/strength";
 import { createClient } from "@/lib/supabase/server";
-import { relativeTime } from "@/lib/ui/format";
+import { formatDay, relativeTime } from "@/lib/ui/format";
 import {
   VERIFICATION_COPY,
   VERIFICATION_STEPS,
@@ -154,8 +155,9 @@ async function AccountStatus() {
     supabase.rpc("search_members", { p_query: "", p_limit: 4, p_offset: 0 }),
     supabase
       .from("jobs")
-      .select("id, title, company, created_at", { count: "exact" })
+      .select("id, title, company, closes_on, created_at", { count: "exact" })
       .eq("status", "active")
+      .or(notPastClosing(dhakaToday()))
       .neq("poster_id", user.id)
       .order("created_at", { ascending: false })
       .limit(4),
@@ -469,7 +471,9 @@ async function AccountStatus() {
                     </span>
                     <span className="block text-sm text-muted">{job.company}</span>
                   </span>
-                  <span className="text-sm text-muted">{relativeTime(job.created_at)}</span>
+                  <span className="text-sm text-muted">
+                    {job.closes_on ? `Apply by ${formatDay(job.closes_on)}` : relativeTime(job.created_at)}
+                  </span>
                 </Link>
               </Reveal>
             ))}

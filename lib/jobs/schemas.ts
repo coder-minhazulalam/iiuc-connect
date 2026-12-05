@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { CLOSING_MAX_DAYS, addDays, dhakaToday } from "@/lib/jobs/closing";
+
 export const JOB_TYPES = ["full_time", "part_time", "internship", "contract"] as const;
 
 export const JOB_TYPE_LABEL: Record<(typeof JOB_TYPES)[number], string> = {
@@ -37,6 +39,18 @@ export const jobSchema = z
       .trim()
       .min(20, { error: "Use at least 20 characters." })
       .max(3000, { error: "Use 3000 characters or fewer." }),
+    closesOn: z
+      .string()
+      .nullish()
+      .transform(blankToNull)
+      .pipe(
+        z.iso
+          .date({ error: "Choose a real date." })
+          .refine((day) => day >= dhakaToday() && day <= addDays(dhakaToday(), CLOSING_MAX_DAYS), {
+            error: "Choose a date from today up to a year ahead.",
+          })
+          .nullable(),
+      ),
   })
   .transform((job) => ({
     title: job.title,
@@ -44,6 +58,7 @@ export const jobSchema = z
     location: job.location,
     job_type: job.jobType,
     description: job.description,
+    closes_on: job.closesOn,
   }));
 
 /** A member's application, with an optional message. */
