@@ -86,7 +86,7 @@ On the site as it is now, with the made-up members.
 |---|---|---|---|---|---|
 | [~] | C1 | Closing date on jobs, database: closes by itself | Old jobs keep working | B8 | |
 | [~] | C2 | Closing date on jobs, screens | Shown on lists and pages, in Dhaka time | C1 | |
-| [ ] | C3 | Extend the made-up data so slots, events and jobs last until the defense | Nothing on the site has run out | C2 | |
+| [x] | C3 | Extend the made-up data so slots, events and jobs last until the defense | Nothing on the site has run out | C2 | `supabase/demo/demo_later.sql`, run on the hosted database; events to 30 January. `docs/evidence/2026-12-05_demo_until_defense.txt` |
 | [ ] | C4 | Release C1 to C3 | **Owner's yes** | C3 | |
 | [!] | C5 | Second test with 5 other people. **Maruf and Minhajul** | Five filled sheets | C4 | |
 | [ ] | C6 | Score it, compare with the first test, fix what stops people | Both results in one table | C5 | |
