@@ -29,3 +29,7 @@ Not tested
 Review
   The reviewer agent passed it with no blocking finding and three minor ones, all fixed in c7c58f9.
   The independent QA agent was not run: no signed-in page can be reached without the browser database.
+
+LATER, 6 DECEMBER
+Pushed on 6 December. At 52830a7: CI run 47562042095 passed (23 pgTAP files, 919 tests); browser run 47562054256 (check/admin) passed all 16 jobs, with e2e/admin.py 48 passes and 0 failed, and ui_audit 0 problems on 28 routes.
+This replaces what is said above about e2e/admin.py not having run. No person has looked at the screens.

@@ -4,7 +4,7 @@ Updated: 2026-12-05 · Features stop on 25 December (D-064) · Pre-defense: abou
 
 ## Today's position
 
-On 6 December the admin overview (`/admin`) and the admin record (`/admin/audit`) were built on branch `sprint-admin` (D-075). **Not pushed and not live; no signed-in screen of it has been seen in a browser**, because `e2e/admin.py` runs only in GitHub Actions. `sprint-admin` and `sprint-help` both start from `536ee60`; expect small conflicts in the records and in `.github/workflows/browser.yml`. Evidence: `docs/evidence/2026-12-06_admin_overview.txt`.
+On 6 December the admin overview (`/admin`) and the admin record (`/admin/audit`) were built on branch `sprint-admin` (D-075). **Pushed, not live.** CI and all browser scripts passed at `52830a7`, `e2e/admin.py` among them (run 47562054256); no person has looked at the screens. `sprint-admin` and `sprint-help` both start from `536ee60`; expect small conflicts in the records and in `.github/workflows/browser.yml`. Evidence: `docs/evidence/2026-12-06_admin_overview.txt`.
 
 On 5 December four pieces were built ahead of their week (D-072) and **released the same day** on the owner's yes (merge `a7a1eb6`): a closing date on jobs, made-up events up to 30 January, twelve database assertions for rules that no test noticed when broken, and fixes for large text on a phone (D-073). 898 database assertions pass in CI. The signed-in pages were checked with the released code against the hosted database, not on the live address. The motion that cannot be stopped (audit B5) waits for the owner. Written help has a one-page design that waits for a yes (B2). Evidence: `docs/evidence/2026-12-05_phase_c_release.txt`.
 
