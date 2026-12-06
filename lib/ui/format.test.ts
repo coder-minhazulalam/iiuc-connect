@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { relativeTime } from "@/lib/ui/format";
+import { formatMoment, relativeTime } from "@/lib/ui/format";
 
 const NOW = new Date("2026-11-25T12:00:00Z");
 const ago = (ms: number) => new Date(NOW.getTime() - ms).toISOString();
@@ -26,5 +26,11 @@ describe("relativeTime", () => {
 
   it("returns an empty string for an unreadable date", () => {
     expect(relativeTime("not a date", NOW)).toBe("");
+  });
+});
+
+describe("formatMoment", () => {
+  it("gives the day, the year and the time in Bangladesh", () => {
+    expect(formatMoment("2026-12-31T20:05:00+00:00")).toBe("1 January 2027 at 2:05 am");
   });
 });

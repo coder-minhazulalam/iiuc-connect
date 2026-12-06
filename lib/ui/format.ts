@@ -30,3 +30,13 @@ const longDate = new Intl.DateTimeFormat("en-GB", {
 
 /** "4 December 2026", in Bangladesh time. */
 export const formatDay = (iso: string) => longDate.format(new Date(iso));
+
+const clock = new Intl.DateTimeFormat("en-GB", {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+  timeZone: "Asia/Dhaka",
+});
+
+/** "4 December 2026 at 2:05 pm", in Bangladesh time. */
+export const formatMoment = (iso: string) => `${formatDay(iso)} at ${clock.format(new Date(iso))}`;

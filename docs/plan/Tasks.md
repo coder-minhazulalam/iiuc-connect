@@ -92,6 +92,9 @@ On the site as it is now, with the made-up members.
 | [!] | C3c | Motion cannot be stopped (audit fault B5, WCAG 2.2.2). **Owner decides**: it reverses D-041 or D-043 | A way to stop the moving parts, or the finding stays in the limitations | | |
 | [~] | C3d | Review of the whole frontend and the faults it found (asked for on 6 December). Branch `sprint-polish`, not released | Browser scripts pass in CI and the signed-in pages have been seen; **release needs the owner's yes** | | Public pages: axe 13 cases to 0, 432 unit tests, `e2e/landing.py` 0 failed. CI 47562041557 and all 15 browser jobs in 47562053933 passed at `bb8c8d6` (`ui_audit` 0 problems on 26 routes). No person has looked at the signed-in pages. `docs/evidence/2026-12-06_frontend_review.txt` |
 | [x] | C4 | Release C1 to C3 | **Owner's yes** | C3 | Owner's yes on 5 December; merge `a7a1eb6`. `docs/evidence/2026-12-05_phase_c_release.txt` |
+| [x] | C4a | Design the admin overview and audit trail on one page (the Master File Must "Admin console: verification queue, audit trail") | **Owner's yes** | | Owner said "Yes, build it" on 6 December: `docs/superpowers/specs/2026-12-05-admin-overview-design.md` |
+| [x] | C4b | Admin overview at `/admin` and the audit trail screen | Criteria 1 to 7 of the design | C4a | Built on branch `sprint-admin` (`c7c58f9`): 464 unit tests, 919 database tests on a local copy, review passed. CI 47562042095 and all 16 browser jobs in 47562054256 passed at `52830a7` (`e2e/admin.py` 0 failed). `docs/evidence/2026-12-06_admin_overview.txt` |
+| [ ] | C4c | Check and release the admin pages | As A12 and A13, with the **owner's yes** | C4b | |
 | [!] | C5 | Second test with 5 other people. **Maruf and Minhajul** | Five filled sheets | C4 | |
 | [ ] | C6 | Score it, compare with the first test, fix what stops people | Both results in one table | C5 | |
 | [ ] | C7 | Stop adding features | From here only faults are fixed | C6 | |

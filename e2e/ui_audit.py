@@ -57,7 +57,7 @@ args = sys.argv[1:]
 if "--email" in args:  # another seeded account, same password (for example one not yet verified)
     CREDS = (args[args.index("--email") + 1], CREDS[1])
 if "--admin" in args:  # the account has role = 'admin' for this run
-    SIGNED_IN += ["/admin/verifications", "/admin/events", "/admin/reports", "/admin/suspended"]
+    SIGNED_IN += ["/admin", "/admin/audit", "/admin/verifications", "/admin/events", "/admin/reports", "/admin/suspended"]
 only = None
 if "--routes" in args:
     only = args[args.index("--routes") + 1].split(",")
