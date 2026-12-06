@@ -44,7 +44,12 @@ export function ProfileCover({
   affiliation: string | null;
 }) {
   const deptLabel = department ? department.toUpperCase() : "IIUC";
-  const roleText = affiliation === "alumni" ? "Alumni Profile" : "Student Profile";
+  const roleText =
+    affiliation === "admin"
+      ? "Admin Profile"
+      : affiliation === "alumni"
+        ? "Alumni Profile"
+        : "Student Profile";
 
   return (
     <div className="dot-grid relative mb-6 flex h-28 items-end justify-between overflow-hidden rounded-2xl border border-white/15 bg-linear-to-r from-forest via-forest-deep to-surface-2 p-4 sm:h-36 sm:p-6">

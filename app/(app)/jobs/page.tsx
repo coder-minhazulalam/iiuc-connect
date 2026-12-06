@@ -19,6 +19,7 @@ import { formatDay, relativeTime } from "@/lib/ui/format";
 import { isVerified } from "@/lib/verification/status";
 
 import { withdrawApplication } from "./actions";
+import { AlumniJobsGrid } from "./alumni-jobs-grid";
 
 export const metadata: Metadata = { title: "Jobs" };
 
@@ -283,12 +284,14 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
               action={<LinkButton href="/verify">Verify your affiliation</LinkButton>}
             />
           ) : shown.length === 0 ? (
-            <EmptyState
-              icon="briefcase"
-              title={kind ? "No jobs of this type" : "No open jobs yet"}
-              description={kind ? "Try another type, or see all jobs." : "Graduates post jobs as they hear of them. Check again soon."}
-              action={kind ? <LinkButton href="/jobs" variant="quiet">See all jobs</LinkButton> : undefined}
-            />
+            kind ? (
+              <EmptyState
+                icon="briefcase"
+                title="No jobs of this type"
+                description="Try another type, or see all jobs."
+                action={<LinkButton href="/jobs" variant="quiet">See all jobs</LinkButton>}
+              />
+            ) : null
           ) : (
             <ul className="flex flex-col gap-3">
               {shown.map((job) => (
@@ -340,6 +343,8 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
               ))}
             </ul>
           )}
+
+          {verified ? <AlumniJobsGrid /> : null}
         </section>
       </SidePanelLayout>
     </>

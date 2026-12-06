@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { faqGroups } from "@/components/content/faq-data";
 import { FaqList } from "@/components/ui/faq";
@@ -87,26 +88,30 @@ export default function HomePage() {
                 Verified IIUC community
               </p>
               <h1 className="text-4xl leading-[1.04] font-extrabold text-white [text-shadow:0_2px_24px_rgb(6_26_16/0.9)] sm:text-6xl lg:text-7xl">
-                Connect with
+                <span className="slide-title block">Connect with</span>
+                <span className="animate-pulse bg-gradient-to-r from-leaf via-white to-leaf bg-[length:200%_auto] bg-clip-text text-transparent">
+                  IIUC alumni.
+                </span>
                 <br />
-                <span className="text-leaf">IIUC alumni.</span>
-                <br />
-                Build what&apos;s next.
+                <span className="slide-title block">Build what&apos;s next.</span>
               </h1>
               <p className="max-w-xl text-base text-white [text-shadow:0_1px_12px_rgb(6_26_16/0.95)] sm:text-lg">
                 A verified network for students and graduates of International Islamic University
                 Chittagong. Find people by skill, book a mentor and see jobs.
               </p>
-              <div className="flex flex-wrap justify-center gap-3">
-                <LinkButton
+              <div className="flex w-full max-w-md justify-center pt-2">
+                <Link
                   href="/sign-up"
-                  variant="quiet"
-                  size="lg"
-                  icon="arrow-right"
-                  className="rounded-full border-transparent bg-white text-forest hover:bg-white/90"
+                  className="group relative inline-flex min-h-14 w-full items-center justify-center gap-3 overflow-hidden rounded-full bg-white px-8 text-base font-extrabold text-forest no-underline shadow-[0_0_32px_rgba(34,197,94,0.45)] transition-all duration-300 hover:scale-[1.02] hover:bg-white/95 hover:no-underline"
                 >
-                  Create an account
-                </LinkButton>
+                  <span>Join the Community</span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-block transition-transform duration-300 group-hover:translate-x-1.5 animate-pulse"
+                  >
+                    →
+                  </span>
+                </Link>
               </div>
             </div>
           }

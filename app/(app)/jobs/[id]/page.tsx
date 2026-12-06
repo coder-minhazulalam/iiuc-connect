@@ -22,6 +22,7 @@ import { NoteForm } from "../../note-form";
 import { ReportLink } from "../../report/report-link";
 import { decideApplication, deleteJob, setJobStatus, takeDownJob, withdrawApplication } from "../actions";
 import { ApplyForm } from "../apply-form";
+import { JobDirectMessage, type DirectMessageItem } from "../job-direct-message";
 
 export const metadata: Metadata = { title: "Job" };
 
@@ -82,7 +83,7 @@ async function Job({
       .maybeSingle(),
     supabase
       .from("profiles")
-      .select("verification_status, visibility, role")
+      .select("verification_status, visibility, role, full_name")
       .eq("id", user.id)
       .maybeSingle(),
     // Row Level Security: the poster sees every application, anyone else only their own.
@@ -109,6 +110,30 @@ async function Job({
   if (jobResult.error) console.error("job page: job failed:", jobResult.error.code);
   const job = jobResult.data;
   if (!job) notFound();
+
+  // Load 1:1 direct messages for this job between this user and the posting alumni.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = supabase as any;
+  const { data: dmRows } = await db
+    .from("direct_messages")
+    .select("id, sender_id, body, created_at")
+    .eq("job_id", job.id)
+    .order("created_at", { ascending: true });
+
+  const initialDirectMessages: DirectMessageItem[] = Array.isArray(dmRows)
+    ? dmRows.map(
+        (m: { id: string; sender_id: string; body: string; created_at: string }) => ({
+          id: m.id,
+          senderId: m.sender_id,
+          senderName:
+            m.sender_id === user.id
+              ? me.data?.full_name || "You"
+              : job.poster?.full_name || "Alumni",
+          body: m.body,
+          createdAt: m.created_at,
+        }),
+      )
+    : [];
 
   const verified = !!me.data && isVerified(me.data.verification_status);
   const isPoster = job.poster_id === user.id;
@@ -360,8 +385,19 @@ async function Job({
     </section>
   );
   const panel = (
-    <>
+    <div className="flex flex-col gap-6">
       {apply}
+      {verified ? (
+        <JobDirectMessage
+          currentUserId={user.id}
+          currentUserName={me.data?.full_name || "You"}
+          recipientId={job.poster_id}
+          recipientName={job.poster?.full_name || "Alumni"}
+          jobId={job.id}
+          jobTitle={job.title}
+          initialMessages={initialDirectMessages}
+        />
+      ) : null}
       {admin && !job.taken_down_at ? (
         <section aria-labelledby="admin-heading" className="border-t border-border pt-6">
           <h2 id="admin-heading" className="text-lg font-bold">
@@ -386,7 +422,7 @@ async function Job({
           </details>
         </section>
       ) : null}
-    </>
+    </div>
   );
 
   return (

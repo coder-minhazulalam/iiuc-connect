@@ -1,8 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 /**
  * Top bar of the public landing page. Shapeless over the top of the hero; on scroll it gathers into
@@ -41,17 +42,23 @@ export function SiteHeader() {
       >
         <Link
           href="/"
-          className="flex min-h-11 items-center gap-2.5 text-lg font-extrabold tracking-tight text-white no-underline hover:no-underline"
+          aria-label="IIUC Connect"
+          className="flex min-h-11 items-center no-underline hover:no-underline"
         >
-          <Image src="/brand/iiuc-crest.webp" alt="" width={36} height={38} priority className="h-9 w-auto" />
-          IIUC Connect
+          <BrandLogo className="h-11 w-auto sm:h-12" />
         </Link>
-        <nav aria-label="Main" className="flex items-center">
+        <nav aria-label="Main" className="flex items-center gap-2.5 sm:gap-3">
           <Link
             href="/sign-in"
             className="inline-flex min-h-11 items-center rounded-full border border-white/60 px-5 font-semibold text-white no-underline hover:bg-white/15 hover:no-underline"
           >
             Sign in
+          </Link>
+          <Link
+            href="/sign-up"
+            className="inline-flex min-h-11 items-center rounded-full bg-white px-5 font-semibold text-forest no-underline transition-opacity hover:opacity-90 hover:no-underline"
+          >
+            Join the Community
           </Link>
         </nav>
       </div>

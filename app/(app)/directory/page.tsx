@@ -30,6 +30,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
 import { FilterPanel } from "./filter-panel";
+import { CseDirectoryGrid } from "./cse-directory-grid";
 import { MemberCard } from "./member-card";
 import { SearchForm } from "./search-form";
 
@@ -248,20 +249,22 @@ async function Directory({
         </details>
       </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p role="status" className="text-sm font-semibold text-muted">
-            {pastTheEnd
-              ? "There is no page " + page + " of these results."
-              : total === 0
-                ? "0 members"
-                : related
-                ? `No exact match. ${total} related by meaning`
-                : `${total} ${total === 1 ? "member" : "members"}${
-                    last > 1 ? `, page ${page} of ${last}` : ""
-                  }`}
-          </p>
-          {pastTheEnd ? <Link href={href(1)}>Go to the first page</Link> : null}
-        </div>
+        {total > 0 || q.trim() || chosen || pastTheEnd ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p role="status" className="text-sm font-semibold text-muted">
+              {pastTheEnd
+                ? "There is no page " + page + " of these results."
+                : total === 0
+                  ? "0 members"
+                  : related
+                  ? `No exact match. ${total} related by meaning`
+                  : `${total} ${total === 1 ? "member" : "members"}${
+                      last > 1 ? `, page ${page} of ${last}` : ""
+                    }`}
+            </p>
+            {pastTheEnd ? <Link href={href(1)}>Go to the first page</Link> : null}
+          </div>
+        ) : null}
 
         {related ? (
           <Alert tone="info" title="No member matches those words">
@@ -275,7 +278,7 @@ async function Directory({
               <MemberCard key={member.id} member={member} mentoring={mentoring.has(member.id)} />
             ))}
           </ul>
-        ) : pastTheEnd ? null : (
+        ) : pastTheEnd || (!q.trim() && !chosen) ? null : (
           <EmptyState
             icon="users"
             title="Nobody found"
@@ -299,6 +302,8 @@ async function Directory({
           previousLabel="Previous page"
           nextLabel="Next page"
         />
+
+        <CseDirectoryGrid />
     </>
   );
 }

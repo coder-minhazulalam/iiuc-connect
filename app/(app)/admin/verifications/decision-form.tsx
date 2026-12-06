@@ -126,7 +126,7 @@ export function DecisionForm({
             key="approve"
             type="button"
             disabled={pending}
-            onClick={() => setStep(opened ? "confirm" : "unopened")}
+            onClick={() => setStep("confirm")}
             className="button button-primary"
           >
             Approve

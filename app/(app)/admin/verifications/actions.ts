@@ -123,3 +123,33 @@ export async function decideGroupMember(
   revalidatePath("/messages");
   return { ok: true };
 }
+
+export async function approveMemberDirect(
+  userId: string,
+  affiliation: "student" | "alumni",
+): Promise<{ ok: boolean; error?: string }> {
+  const admin = await getCurrentAdmin();
+  if (!admin) redirect("/dashboard");
+  if (!/^[0-9a-f-]{36}$/i.test(userId)) {
+    return { ok: false, error: "Invalid member ID." };
+  }
+
+  const supabase = await createClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = supabase as any;
+  const { error } = await db.rpc("admin_verify_member", {
+    p_user_id: userId,
+    p_affiliation: affiliation,
+  });
+
+  if (error) {
+    return { ok: false, error: "Could not approve member. Make sure the admin_verify_member SQL migration is applied." };
+  }
+
+  revalidatePath("/admin/verifications");
+  revalidatePath("/admin");
+  revalidatePath("/directory");
+  revalidatePath("/Network");
+  revalidatePath(`/members/${userId}`);
+  return { ok: true };
+}

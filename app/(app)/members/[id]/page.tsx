@@ -21,6 +21,7 @@ import { ReportLink } from "../../report/report-link";
 import { MemberCard, type Member as DirectoryMember } from "../../directory/member-card";
 
 import { AdminPanel } from "./admin-panel";
+import { ConnectButton } from "./connect-button";
 import { RequestForm } from "./request-form";
 
 export const metadata: Metadata = { title: "Member" };
@@ -200,7 +201,11 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
           <Motif name="underline" />
           {member.headline ? <p className="text-xl break-words">{member.headline}</p> : null}
           <div className="flex flex-wrap items-center gap-2">
-            {verified ? (
+            {member.role === "admin" ? (
+              <Badge tone="accent" icon="shield-check">
+                Admin
+              </Badge>
+            ) : verified ? (
               <>
                 <Badge tone={alumni ? "accent" : "ink"}>{alumni ? "Graduate" : "Student"}</Badge>
                 <Badge tone="brand" icon="shield-check">
@@ -215,15 +220,18 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
               <p className="text-muted">{suspended ? "Suspended" : "Affiliation not verified yet"}</p>
             )}
           </div>
-          {mentor?.accepting_requests && !own ? (
-            <div className="pt-1">
-              <a
-                href="#request-heading"
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-brand no-underline transition-opacity hover:opacity-90"
-              >
-                <Icon name="calendar" className="size-4" />
-                Request Mentorship
-              </a>
+          {!own && member.role !== "admin" ? (
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <ConnectButton targetUserId={member.id} targetName={name} />
+              {mentor?.accepting_requests ? (
+                <a
+                  href="#request-heading"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-brand no-underline transition-opacity hover:opacity-90"
+                >
+                  <Icon name="calendar" className="size-4" />
+                  Request Mentorship
+                </a>
+              ) : null}
             </div>
           ) : null}
           {work ? (

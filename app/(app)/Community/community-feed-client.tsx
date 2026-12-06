@@ -46,11 +46,14 @@ type Props = {
 };
 
 const CATEGORIES = [
-  "General",
-  "Career & Tech",
-  "Research",
-  "Campus Story",
-  "Achievement",
+  "General Discussion",
+  "Research & Publications",
+  "Jobs & Internships",
+  "Scholarships & Higher Studies",
+  "Projects & Collaboration",
+  "Events & Workshops",
+  "Professional Achievements",
+  "Career Experience / Advice",
 ] as const;
 
 function getInitials(name: string): string {
@@ -110,12 +113,14 @@ export function CommunityFeedClient({
   initialPosts,
 }: Props) {
   const [posts, setPosts] = useState<CommunityPost[]>(initialPosts);
-  const [filter, setFilter] = useState<"all" | "alumni" | "student" | "photos">("all");
+  const [filter, setFilter] = useState<"all" | "alumni" | "student" | "photos" | "saved">("all");
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState<string>("General");
+  const [category, setCategory] = useState<string>("General Discussion");
   const [body, setBody] = useState("");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [openComments, setOpenComments] = useState<Record<string, boolean>>({});
+  const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
+  const [reportedIds, setReportedIds] = useState<Record<string, boolean>>({});
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -130,6 +135,7 @@ export function CommunityFeedClient({
       if (filter === "alumni" && post.authorRole !== "alumni") return false;
       if (filter === "student" && post.authorRole !== "student") return false;
       if (filter === "photos" && !post.imageUrl) return false;
+      if (filter === "saved" && !savedIds[post.id]) return false;
       if (q) {
         return (
           post.body.toLowerCase().includes(q) ||
@@ -140,7 +146,7 @@ export function CommunityFeedClient({
       }
       return true;
     });
-  }, [posts, filter, search]);
+  }, [posts, filter, search, savedIds]);
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -361,6 +367,7 @@ export function CommunityFeedClient({
               { id: "alumni", label: "Alumni" },
               { id: "student", label: "Students" },
               { id: "photos", label: "Photos" },
+              { id: "saved", label: "Saved" },
             ] as const
           ).map((item) => (
             <button
@@ -495,17 +502,17 @@ export function CommunityFeedClient({
                   </button>
                 </div>
 
-                {/* Facebook Action Bar */}
-                <div className="grid grid-cols-3 divide-x divide-line">
+                {/* Post Lifecycle Action Bar: Like · Comment · Share · Save · Report */}
+                <div className="grid grid-cols-5 divide-x divide-line">
                   <button
                     type="button"
                     onClick={() => handleToggleLike(post.id)}
-                    className={`flex items-center justify-center gap-2 py-2.5 text-xs font-semibold transition-colors hover:bg-bg/60 ${
+                    className={`flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold transition-colors hover:bg-bg/60 ${
                       post.likedByMe ? "text-accent" : "text-muted hover:text-ink"
                     }`}
                   >
-                    <Icon name="check" className="h-4 w-4" />
-                    {post.likedByMe ? "Liked" : "Like"}
+                    <Icon name="check" className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">{post.likedByMe ? "Liked" : "Like"}</span>
                   </button>
                   <button
                     type="button"
@@ -515,18 +522,48 @@ export function CommunityFeedClient({
                         [post.id]: !prev[post.id],
                       }))
                     }
-                    className="flex items-center justify-center gap-2 py-2.5 text-xs font-semibold text-muted transition-colors hover:bg-bg/60 hover:text-ink"
+                    className="flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold text-muted transition-colors hover:bg-bg/60 hover:text-ink"
                   >
-                    <Icon name="message" className="h-4 w-4" />
-                    Comment
+                    <Icon name="message" className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Comment</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleShare(post.id)}
-                    className="flex items-center justify-center gap-2 py-2.5 text-xs font-semibold text-muted transition-colors hover:bg-bg/60 hover:text-ink"
+                    className="flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold text-muted transition-colors hover:bg-bg/60 hover:text-ink"
                   >
-                    <Icon name="link" className="h-4 w-4" />
-                    {copiedId === post.id ? "Copied!" : "Share"}
+                    <Icon name="link" className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">{copiedId === post.id ? "Copied!" : "Share"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSavedIds((prev) => ({
+                        ...prev,
+                        [post.id]: !prev[post.id],
+                      }))
+                    }
+                    className={`flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold transition-colors hover:bg-bg/60 ${
+                      savedIds[post.id] ? "text-accent" : "text-muted hover:text-ink"
+                    }`}
+                  >
+                    <Icon name="plus" className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">{savedIds[post.id] ? "Saved" : "Save"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setReportedIds((prev) => ({
+                        ...prev,
+                        [post.id]: true,
+                      }))
+                    }
+                    className={`flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold transition-colors hover:bg-bg/60 ${
+                      reportedIds[post.id] ? "text-danger" : "text-muted hover:text-danger"
+                    }`}
+                  >
+                    <Icon name="alert" className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">{reportedIds[post.id] ? "Reported" : "Report"}</span>
                   </button>
                 </div>
 

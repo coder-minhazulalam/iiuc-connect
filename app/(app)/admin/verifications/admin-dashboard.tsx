@@ -6,8 +6,10 @@ import { useState, useTransition, type ReactNode } from "react";
 import { signOut } from "@/app/(auth)/actions";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { cn } from "@/lib/ui/cn";
+import { isVerified } from "@/lib/verification/status";
 
 import {
+  approveMemberDirect,
   decideGroupMember,
   toggleJobStatus,
   toggleUserRestriction,
@@ -183,6 +185,8 @@ export function AdminDashboard({
   const [memberFilter, setMemberFilter] = useState<"all" | "mentors" | "alumni" | "students" | "restricted">("all");
   const [memberSearch, setMemberSearch] = useState("");
   const [restrictedMap, setRestrictedMap] = useState<Record<string, boolean>>({});
+  const [verifiedMap, setVerifiedMap] = useState<Record<string, string>>({});
+  const [actionError, setActionError] = useState<string | null>(null);
   const [jobStatusMap, setJobStatusMap] = useState<Record<string, string>>({});
   const [groupDecisionMap, setGroupDecisionMap] = useState<Record<string, "approved" | "rejected">>({});
   const [isPending, startTransition] = useTransition();
@@ -225,6 +229,23 @@ export function AdminDashboard({
     setGroupDecisionMap((prev) => ({ ...prev, [memberId]: decision }));
     startTransition(async () => {
       await decideGroupMember(memberId, decision);
+    });
+  };
+
+  const handleApproveMember = (userId: string, affiliation: "student" | "alumni") => {
+    setActionError(null);
+    const nextStatus = affiliation === "alumni" ? "verified_alumni" : "verified_student";
+    setVerifiedMap((prev) => ({ ...prev, [userId]: nextStatus }));
+    startTransition(async () => {
+      const res = await approveMemberDirect(userId, affiliation);
+      if (!res.ok) {
+        setVerifiedMap((prev) => {
+          const copy = { ...prev };
+          delete copy[userId];
+          return copy;
+        });
+        setActionError(res.error ?? "Could not approve member.");
+      }
     });
   };
 
@@ -353,6 +374,11 @@ export function AdminDashboard({
                 </div>
 
                 <div className="flex max-h-96 flex-col gap-2.5 overflow-y-auto pr-1">
+                  {actionError ? (
+                    <p className="rounded-xl border border-danger/40 bg-danger/10 p-3 text-xs text-danger">
+                      {actionError}
+                    </p>
+                  ) : null}
                   {filteredMembers.length === 0 ? (
                     <p className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-muted">
                       No members match this filter.
@@ -360,6 +386,10 @@ export function AdminDashboard({
                   ) : (
                     filteredMembers.map((m) => {
                       const restricted = restrictedMap[m.id] ?? m.isRestricted;
+                      const effectiveStatus = verifiedMap[m.id] ?? m.verificationStatus;
+                      const memberVerified =
+                        m.role === "admin" ||
+                        isVerified(effectiveStatus as Parameters<typeof isVerified>[0]);
                       return (
                         <div
                           key={m.id}
@@ -368,7 +398,20 @@ export function AdminDashboard({
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                               <p className="truncate font-bold text-white">{m.fullName}</p>
-                              {m.isMentor ? (
+                              {m.role === "admin" ? (
+                                <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-semibold text-accent">
+                                  Admin
+                                </span>
+                              ) : memberVerified ? (
+                                <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-semibold text-accent">
+                                  Verified
+                                </span>
+                              ) : (
+                                <span className="rounded-full bg-warn/20 px-2 py-0.5 text-[11px] font-semibold text-warn">
+                                  Pending
+                                </span>
+                              )}
+                              {m.role !== "admin" && m.isMentor ? (
                                 <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-semibold text-accent">
                                   Mentor
                                 </span>
@@ -380,12 +423,32 @@ export function AdminDashboard({
                               ) : null}
                             </div>
                             <p className="mt-0.5 text-xs text-muted">
-                              {[m.affiliation ?? m.role, m.department, m.batch ? `Batch ${m.batch}` : null]
+                              {[m.role === "admin" ? "Admin" : m.affiliation ?? m.role, m.department, m.batch ? `Batch ${m.batch}` : null]
                                 .filter(Boolean)
                                 .join(" · ")}
                             </p>
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {!memberVerified ? (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={isPending}
+                                  onClick={() => handleApproveMember(m.id, "student")}
+                                  className="cursor-pointer rounded-full border border-accent/40 bg-accent/15 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/25 disabled:opacity-50"
+                                >
+                                  Approve Student
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isPending}
+                                  onClick={() => handleApproveMember(m.id, "alumni")}
+                                  className="cursor-pointer rounded-full border border-accent/40 bg-accent/15 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/25 disabled:opacity-50"
+                                >
+                                  Approve Alumni
+                                </button>
+                              </>
+                            ) : null}
                             <Link
                               href={`/members/${m.id}`}
                               className="rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white no-underline hover:bg-white/10"
