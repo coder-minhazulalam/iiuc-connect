@@ -59,14 +59,34 @@ export function MemberCard({
       </h2>
       <p className="text-sm break-words">{member.headline ?? work}</p>
       {member.headline && work ? <p className="text-sm break-words text-muted">{work}</p> : null}
+      {alumni && member.location ? (
+        <p className="text-xs text-muted">{member.location}</p>
+      ) : null}
       {batch ? <p className="text-sm text-muted">{batch}</p> : null}
       {member.skills.length > 0 ? (
-        <p className="text-sm break-words text-muted">{member.skills.slice(0, SHOWN_SKILLS).join(" · ")}</p>
+        <div className="mt-1 flex flex-wrap gap-1.5">
+          {member.skills.slice(0, SHOWN_SKILLS).map((skill) => (
+            <span
+              key={skill}
+              className="rounded-full border border-border bg-bg/60 px-2 py-0.5 text-[11px] font-medium text-muted"
+            >
+              {skill}
+            </span>
+          ))}
+        </div>
       ) : null}
-      <span className="mt-1 flex flex-wrap items-center gap-2">
+      <span className="mt-1.5 flex flex-wrap items-center gap-2">
         <Badge tone={alumni ? "accent" : "ink"}>{alumni ? "Graduate" : "Student"}</Badge>
         {row ? open : null}
       </span>
+      {mentoring ? (
+        <Link
+          href={`/members/${member.id}#request-heading`}
+          className="relative z-10 mt-2 inline-flex min-h-9 items-center justify-center rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-on-brand no-underline transition-opacity hover:opacity-90"
+        >
+          Request Mentorship
+        </Link>
+      ) : null}
     </>
   );
 

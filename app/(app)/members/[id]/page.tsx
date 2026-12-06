@@ -206,19 +206,60 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
                 <Badge tone="brand" icon="shield-check">
                   Verified
                 </Badge>
+                {mentor?.accepting_requests ? (
+                  <Badge tone="accent">Open to Mentor</Badge>
+                ) : null}
                 <p className="text-muted">{memberLine(member)}</p>
               </>
             ) : (
               <p className="text-muted">{suspended ? "Suspended" : "Affiliation not verified yet"}</p>
             )}
           </div>
+          {mentor?.accepting_requests && !own ? (
+            <div className="pt-1">
+              <a
+                href="#request-heading"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-brand no-underline transition-opacity hover:opacity-90"
+              >
+                <Icon name="calendar" className="size-4" />
+                Request Mentorship
+              </a>
+            </div>
+          ) : null}
           {work ? (
             <p className="flex items-center gap-2 text-muted">
               <Icon name="building" className="size-4" />
               <span className="break-words">{work}</span>
             </p>
           ) : null}
-          {member.industry ? <p className="text-sm text-muted">{member.industry}</p> : null}
+          {alumni && (member.company || member.job_title || member.industry || member.graduation_year) ? (
+            <div className="mt-2 grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
+              {member.job_title ? (
+                <div>
+                  <p className="text-xs text-muted">Current Role</p>
+                  <p className="mt-0.5 text-sm font-semibold text-ink">{member.job_title}</p>
+                </div>
+              ) : null}
+              {member.company ? (
+                <div>
+                  <p className="text-xs text-muted">Company / Organization</p>
+                  <p className="mt-0.5 text-sm font-semibold text-ink">{member.company}</p>
+                </div>
+              ) : null}
+              {member.industry ? (
+                <div>
+                  <p className="text-xs text-muted">Industry</p>
+                  <p className="mt-0.5 text-sm font-semibold text-ink">{member.industry}</p>
+                </div>
+              ) : null}
+              {member.graduation_year ? (
+                <div>
+                  <p className="text-xs text-muted">Graduation Year</p>
+                  <p className="mt-0.5 text-sm font-semibold text-ink">{member.graduation_year}</p>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </header>
 
         {member.bio ? (
@@ -309,11 +350,11 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
                       <Icon name="clock" className="size-4" />
                       {formatDhaka(slot.starts_at)}
                     </p>
-                    <details className="mt-1">
-                      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold underline underline-offset-4">
-                        Request this time
+                    <details className="mt-2">
+                      <summary className="inline-flex min-h-10 cursor-pointer list-none items-center justify-center rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-on-brand transition-opacity hover:opacity-90 marker:hidden [&::-webkit-details-marker]:hidden">
+                        Select &amp; Request Mentorship
                       </summary>
-                      <div className="mt-2 rounded-xl bg-surface p-4">
+                      <div className="mt-3 rounded-xl bg-surface p-4">
                         <RequestForm slotId={slot.id} />
                       </div>
                     </details>

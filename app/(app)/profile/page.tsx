@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { signOut } from "@/app/(auth)/actions";
 import { Portrait } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
@@ -18,6 +19,7 @@ import { profileStrength } from "@/lib/profile/strength";
 import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
+import { MentorshipToggle } from "./mentorship-toggle";
 import { ProfileForm } from "./profile-form";
 import { ProfileCover, ProfileHighlights } from "./profile-highlights";
 import { StudentDashboard } from "./student-dashboard";
@@ -48,11 +50,25 @@ async function Profile({
     .maybeSingle();
 
   if (!profile) {
-    return <Alert tone="danger">We could not load your profile. Refresh the page to try again.</Alert>;
+    return (
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
+        <Alert tone="danger">
+          We could not load your profile (your session may be from an old or deleted account). Sign out and sign in again.
+        </Alert>
+        <form action={signOut}>
+          <button
+            type="submit"
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-brand transition-opacity hover:opacity-90"
+          >
+            Sign out &amp; Sign in again
+          </button>
+        </form>
+      </div>
+    );
   }
 
   if (profile.verification_status === "suspended") redirect("/verify");
-  const verified = isVerified(profile.verification_status);
+  const verified = profile.role === "admin" || isVerified(profile.verification_status);
 
   // The form is asked for; otherwise the page shows the profile as it is.
   if (params.edit === "1") {
@@ -99,7 +115,7 @@ async function Profile({
     verified
       ? supabase.rpc("my_groups").maybeSingle()
       : Promise.resolve({ data: null, error: null }),
-    supabase.from("mentor_profiles").select("id").eq("id", user.id).maybeSingle(),
+    supabase.from("mentor_profiles").select("id, accepting_requests").eq("id", user.id).maybeSingle(),
     verified && profile.company
       ? supabase
           .from("profiles")
@@ -139,6 +155,9 @@ async function Profile({
               <Badge tone="brand" icon="shield-check">
                 Verified
               </Badge>
+              {graduate && mentorRow?.accepting_requests ? (
+                <Badge tone="accent">Open to Mentor</Badge>
+              ) : null}
               <p className="text-muted">{memberLine(profile)}</p>
             </div>
           ) : (
@@ -153,6 +172,9 @@ async function Profile({
               <Link href={`/members/${profile.id}`}>See your profile as other members see it</Link>
             ) : null}
           </div>
+          {graduate ? (
+            <MentorshipToggle initialOpen={Boolean(mentorRow?.accepting_requests)} />
+          ) : null}
         </div>
 
         {/* How complete the profile is, and the next thing worth adding, with the reason. */}

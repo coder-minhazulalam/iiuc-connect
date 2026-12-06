@@ -77,7 +77,7 @@ async function Directory({
   if (me?.verification_status === "suspended") redirect("/verify");
   if (!me || !isVerified(me.verification_status)) {
     return (
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
         <PageHeader motif="network" title="Network" />
         <Alert tone="info" title="Verification comes first">
           Only members whose IIUC affiliation is verified can use this page, so everyone on it can

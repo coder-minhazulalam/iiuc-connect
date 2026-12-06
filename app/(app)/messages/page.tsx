@@ -190,16 +190,16 @@ async function MessagesContent() {
     .join(" · ");
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-      <div className="flex items-center gap-3">
-        <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-accent/15 text-accent shadow-sm">
-          <span className="h-2.5 w-2.5 animate-ping rounded-full bg-accent" />
+    <div className="mx-auto w-full max-w-7xl px-3 py-3 sm:px-6 sm:py-6">
+      <div className="flex items-center gap-2.5 sm:gap-3">
+        <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-accent/15 text-accent shadow-sm sm:h-10 sm:w-10 sm:rounded-2xl">
+          <span className="h-2 w-2 animate-ping rounded-full bg-accent sm:h-2.5 sm:w-2.5" />
         </span>
-        <h1 className="bg-gradient-to-r from-ink via-accent to-ink bg-[length:200%_auto] bg-clip-text text-4xl leading-[1.05] font-extrabold text-transparent animate-pulse sm:text-[3.25rem]">
+        <h1 className="bg-gradient-to-r from-ink via-accent to-ink bg-[length:200%_auto] bg-clip-text text-2xl leading-[1.05] font-extrabold text-transparent animate-pulse sm:text-[3.25rem]">
           Messages
         </h1>
       </div>
-      <div className="mt-6">
+      <div className="mt-3 sm:mt-5">
         <MessengerClient
           currentUserId={user.id}
           currentUserName={profile?.full_name ?? "You"}
@@ -220,10 +220,9 @@ export default function MessagesPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+        <div className="mx-auto w-full max-w-7xl px-3 py-3 sm:px-6 sm:py-6">
           <Skeleton className="h-8 w-44" />
-          <Skeleton className="mt-2 h-4 w-80" />
-          <Skeleton className="mt-6 h-[540px] w-full rounded-2xl" />
+          <Skeleton className="mt-4 h-[calc(100dvh-13rem)] w-full rounded-2xl" />
         </div>
       }
     >

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { signOut } from "@/app/(auth)/actions";
 import { CountUp, Headline, Reveal } from "@/components/motion/primitives";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -68,7 +69,21 @@ async function AccountStatus() {
     .maybeSingle();
 
   if (error || !profile) {
-    return <Alert tone="danger">We could not load your account. Refresh the page to try again.</Alert>;
+    return (
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
+        <Alert tone="danger">
+          We could not load your account (your session may be from an old or deleted account). Sign out and sign up or sign in again.
+        </Alert>
+        <form action={signOut}>
+          <button
+            type="submit"
+            className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-brand transition-opacity hover:opacity-90"
+          >
+            Sign out &amp; Sign in again
+          </button>
+        </form>
+      </div>
+    );
   }
 
   if (profile.verification_status === "suspended") redirect("/verify");
@@ -100,7 +115,7 @@ async function AccountStatus() {
       </span>
     ) : null;
 
-  if (!isVerified(profile.verification_status)) {
+  if (!isVerified(profile.verification_status) && profile.role !== "admin") {
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
         <PageHeader motif="arc" title={copy.headline} description={signedIn} />

@@ -263,10 +263,10 @@ export function MessengerClient({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-      <div className="grid min-h-[540px] md:h-[calc(100vh-14rem)] md:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="grid h-[calc(100dvh-12.5rem)] min-h-[420px] md:h-[calc(100vh-13rem)] md:grid-cols-[320px_minmax(0,1fr)]">
         {/* Left Sidebar: Recommended & Joined Batch Groups */}
         <aside
-          className={`flex flex-col border-b border-line bg-bg/40 md:border-b-0 md:border-r ${
+          className={`min-h-0 flex-col border-b border-line bg-bg/40 md:border-b-0 md:border-r ${
             mobilePane === "chat" ? "hidden md:flex" : "flex"
           }`}
         >
@@ -381,7 +381,7 @@ export function MessengerClient({
 
         {/* Right Pane: Messenger Chat */}
         <section
-          className={`flex flex-col bg-surface ${
+          className={`min-h-0 flex-col bg-surface ${
             mobilePane === "list" ? "hidden md:flex" : "flex"
           }`}
         >
@@ -546,7 +546,7 @@ export function MessengerClient({
                   {/* Messenger Composer */}
                   <form
                     onSubmit={handleSend}
-                    className="flex items-center gap-2 border-t border-line bg-bg/40 p-3 sm:px-4"
+                    className="flex shrink-0 items-center gap-2 border-t border-line bg-bg/60 p-2.5 sm:px-4 sm:py-3"
                   >
                     <input
                       type="text"
@@ -554,12 +554,12 @@ export function MessengerClient({
                       onChange={(e) => setDraft(e.target.value)}
                       placeholder={`Message ${activeGroup.title}...`}
                       maxLength={2000}
-                      className="flex-1 rounded-full border border-line bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+                      className="min-h-11 flex-1 rounded-full border border-line bg-surface px-4 py-2 text-base text-ink placeholder:text-muted focus:border-accent focus:outline-none sm:min-h-10 sm:text-sm"
                     />
                     <button
                       type="submit"
                       disabled={isPending || !draft.trim()}
-                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-on-brand transition-opacity hover:opacity-90 disabled:opacity-40"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-on-brand transition-opacity hover:opacity-90 disabled:opacity-40 sm:h-10 sm:w-10"
                       aria-label="Send message"
                     >
                       <Icon name="arrow-right" className="h-4 w-4" />
