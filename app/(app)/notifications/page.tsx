@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { PushOptInBanner } from "@/components/shell/push-notifier";
 import { Icon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -84,6 +85,8 @@ async function Notifications({
       {params.problem !== undefined ? (
         <Alert tone="danger">That did not work. Reload the page and try again.</Alert>
       ) : null}
+
+      <PushOptInBanner />
 
       {error ? (
         <Alert tone="danger">We could not load this. Reload the page.</Alert>

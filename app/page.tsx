@@ -99,20 +99,6 @@ export default function HomePage() {
                 A verified network for students and graduates of International Islamic University
                 Chittagong. Find people by skill, book a mentor and see jobs.
               </p>
-              <div className="flex w-full max-w-md justify-center pt-2">
-                <Link
-                  href="/sign-up"
-                  className="group relative inline-flex min-h-14 w-full items-center justify-center gap-3 overflow-hidden rounded-full bg-white px-8 text-base font-extrabold text-forest no-underline shadow-[0_0_32px_rgba(34,197,94,0.45)] transition-all duration-300 hover:scale-[1.02] hover:bg-white/95 hover:no-underline"
-                >
-                  <span>Join the Community</span>
-                  <span
-                    aria-hidden="true"
-                    className="inline-block transition-transform duration-300 group-hover:translate-x-1.5 animate-pulse"
-                  >
-                    →
-                  </span>
-                </Link>
-              </div>
             </div>
           }
           about={

@@ -47,18 +47,18 @@ export function SiteHeader() {
         >
           <BrandLogo className="h-11 w-auto sm:h-12" />
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-2.5 sm:gap-3">
-          <Link
-            href="/sign-in"
-            className="inline-flex min-h-11 items-center rounded-full border border-white/60 px-5 font-semibold text-white no-underline hover:bg-white/15 hover:no-underline"
-          >
-            Sign in
-          </Link>
+        <nav aria-label="Main" className="flex items-center">
           <Link
             href="/sign-up"
-            className="inline-flex min-h-11 items-center rounded-full bg-white px-5 font-semibold text-forest no-underline transition-opacity hover:opacity-90 hover:no-underline"
+            className="group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/30 bg-white/10 px-6 text-sm font-semibold tracking-wide text-white no-underline shadow-[inset_0_1px_1px_rgba(255,255,255,0.28),0_8px_24px_rgba(0,0,0,0.25)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 hover:scale-[1.03] hover:border-leaf/60 hover:bg-white/20 hover:no-underline"
           >
-            Join the Community
+            <span>Member Portal</span>
+            <span
+              aria-hidden="true"
+              className="inline-block animate-pulse text-leaf-light transition-transform duration-300 group-hover:translate-x-1"
+            >
+              →
+            </span>
           </Link>
         </nav>
       </div>

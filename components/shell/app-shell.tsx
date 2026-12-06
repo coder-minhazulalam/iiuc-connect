@@ -7,6 +7,7 @@ import { BrandLogo } from "@/components/ui/brand-logo";
 import { Icon } from "@/components/ui/icons";
 
 import { BrowserDrawer, BrowserMenuProvider, TabBar, TopNav } from "./nav-links";
+import { PushNotifierLoader } from "./push-notifier-loader";
 
 const iconLink =
   "relative inline-flex size-11 items-center justify-center rounded-full text-foreground no-underline transition-colors duration-300 hover:bg-white/10";
@@ -70,6 +71,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <Suspense fallback={null}>
         <TabBar />
+      </Suspense>
+      <Suspense fallback={null}>
+        <PushNotifierLoader />
       </Suspense>
     </div>
   );
