@@ -7,7 +7,8 @@ import { UnreadCount } from "@/app/(app)/unread-count";
 import { Ambient } from "@/components/motion/ambient";
 import { Icon } from "@/components/ui/icons";
 
-import { TabBar, TopNav } from "./nav-links";
+import { IconLink, TabBar, TopNav } from "./nav-links";
+import { SkipLink } from "./skip-link";
 
 const iconLink =
   "relative inline-flex size-11 items-center justify-center rounded-full text-foreground no-underline transition-colors duration-300 hover:bg-white/10";
@@ -19,18 +20,13 @@ const iconLink =
  */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="page-glow relative isolate flex min-h-full flex-1 flex-col overflow-x-clip bg-background">
+    <div className="app-shell page-glow relative isolate flex min-h-full flex-1 flex-col overflow-x-clip bg-background">
       <Ambient />
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-surface-2 focus:px-5 focus:py-3 focus:font-semibold focus:text-foreground focus:shadow-lift"
-      >
-        Skip to content
-      </a>
+      <SkipLink />
 
       <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
         <div className="@container mx-auto flex h-16 w-full max-w-[63rem] items-center gap-2 rounded-full border border-white/20 bg-background/75 pr-2 pl-4 shadow-lift backdrop-blur-xl backdrop-saturate-150 lg:pl-5">
-          <Link href="/dashboard" className="wordmark flex items-center gap-2.5">
+          <Link href="/dashboard" className="wordmark flex min-h-11 items-center gap-2.5">
             <Image src="/brand/iiuc-crest.webp" alt="" width={32} height={34} priority className="h-8 w-auto" />
             {/* With large text on a phone the name gives way to the buttons; the crest stays. */}
             <span className="md:max-lg:sr-only @max-[15rem]:sr-only">IIUC Connect</span>
@@ -41,17 +37,37 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Suspense>
 
           <div className="ml-auto flex items-center gap-1">
-            <Link href="/notifications" className={`${iconLink} bell`}>
-              <Icon name="bell" className="size-6" />
-              <span className="sr-only">Notifications</span>
-              <Suspense fallback={null}>
-                <UnreadCount />
-              </Suspense>
-            </Link>
-            <Link href="/profile" className={`${iconLink} max-md:hidden`}>
-              <Icon name="user" className="size-6" />
-              <span className="sr-only">Profile</span>
-            </Link>
+            {/* Which page is open is request-time data, like the highlight in the top navigation. */}
+            {/* Until then the same links stand there unmarked, so the header never waits to be usable. */}
+            <Suspense
+              fallback={
+                <Link href="/notifications" className={`${iconLink} bell`}>
+                  <Icon name="bell" className="size-6" />
+                  <span className="sr-only">Notifications</span>
+                </Link>
+              }
+            >
+              <IconLink href="/notifications" className={`${iconLink} bell`}>
+                <Icon name="bell" className="size-6" />
+                <span className="sr-only">Notifications</span>
+                <Suspense fallback={null}>
+                  <UnreadCount />
+                </Suspense>
+              </IconLink>
+            </Suspense>
+            <Suspense
+              fallback={
+                <Link href="/profile" className={`${iconLink} max-md:hidden`}>
+                  <Icon name="user" className="size-6" />
+                  <span className="sr-only">Profile</span>
+                </Link>
+              }
+            >
+              <IconLink href="/profile" className={`${iconLink} max-md:hidden`}>
+                <Icon name="user" className="size-6" />
+                <span className="sr-only">Profile</span>
+              </IconLink>
+            </Suspense>
             <form action={signOut}>
               <button type="submit" className="button button-quiet min-h-11 px-3 text-sm md:px-4">
                 <Icon name="logout" />

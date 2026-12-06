@@ -5,6 +5,7 @@ import { Motif, type MotifName } from "@/components/ui/motif";
 
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
+import { SkipLink } from "./skip-link";
 
 /**
  * Frame for the public reading pages (about, help, privacy, not found). Same glass bar and footer
@@ -23,6 +24,7 @@ export function InfoPage({
 }) {
   return (
     <div className="relative isolate flex flex-1 flex-col bg-background">
+      <SkipLink />
       <Ambient />
       <SiteHeader />
       <main id="main" className="page-glow flex-1 overflow-x-clip">

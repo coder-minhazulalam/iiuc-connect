@@ -42,7 +42,7 @@ export function SearchForm({ q, who, filters }: { q: string; who: Who | null; fi
         onChange={(event) => setValue(event.target.value)}
         maxLength={200}
         autoComplete="off"
-        placeholder="Name, skill, company or batch"
+        placeholder="Search members"
         className="field min-w-0 flex-1 rounded-full bg-surface px-6"
       />
       <button type="submit" className="button button-primary" aria-busy={pending}>

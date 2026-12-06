@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Reset your password" };
 // Messages are looked up by code so nothing from the URL is ever shown as text.
 const NOTICES: Record<string, string> = {
   expired:
-    "That link has expired or was already used. Ask for a new one below.",
+    "That reset link is missing, has expired or was already used. Ask for a new one below.",
 };
 
 export default function ForgotPasswordPage({
