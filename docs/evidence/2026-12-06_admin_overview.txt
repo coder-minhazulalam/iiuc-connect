@@ -1,0 +1,35 @@
+Admin overview and admin record (tasks C4a, C4b) — 6 December 2026
+Branch sprint-admin, commits 91c61b0 and c7c58f9. Not pushed, not live.
+
+Unit tests (Vitest)
+  lib/admin/trail.test.ts failed before lib/admin/trail.ts existed, then 29/29.
+  formatMoment: its test failed first ("formatMoment is not defined").
+  After the review fixes and the setup-script filter: npm test 464/464 in 34 files. npm run lint, npm run typecheck and npm run build pass.
+
+Database tests (local copy: PGlite with stand-ins for auth, storage, vault, cron and net; not the hosted database)
+  025_admin_record_reads.test.sql 21/21; all files TOTAL 919/919.
+  The rules it checks existed already, so it passed on its first complete run. Eighteen faults
+  were then planted one at a time and 025 stopped on each:
+    members read all claims / the status log / suspensions / section changes / event decisions;
+    the admin loses each of the same five (for claims the file stops with an error in its setup
+    and no assertion is reached); the admin loses private names; who decided an event becomes
+    readable; a refused upgrade also writes the log; a visitor may read each of the five.
+
+Browser
+  Local dev server, signed out: /admin and /admin/audit?view=suspensions go to sign-in; no console errors.
+  e2e/admin_seed.sql loads after e2e/ci_seed.sql in the local copy (1 claim, 1 event, 1 report waiting,
+  1 member suspended, 30 section rows of one moment).
+
+Not tested
+  e2e/admin.py has not been run: it needs the throwaway database of GitHub Actions and the branch is
+  not pushed. So no signed-in screen of this change has been seen in a browser: not the pages, the
+  375 px layout, axe, "Older", or the filters against the real database interface.
+  The database tests on the hosted database; Supabase advisors (no schema change); a real phone.
+
+Review
+  The reviewer agent passed it with no blocking finding and three minor ones, all fixed in c7c58f9.
+  The independent QA agent was not run: no signed-in page can be reached without the browser database.
+
+LATER, 6 DECEMBER
+Pushed on 6 December. At 52830a7: CI run 47562042095 passed (23 pgTAP files, 919 tests); browser run 47562054256 (check/admin) passed all 16 jobs, with e2e/admin.py 48 passes and 0 failed, and ui_audit 0 problems on 28 routes.
+This replaces what is said above about e2e/admin.py not having run. No person has looked at the screens.

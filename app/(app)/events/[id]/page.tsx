@@ -279,7 +279,7 @@ async function Event({ params, searchParams }: Pick<PageProps<"/events/[id]">, "
           </Card>
         ) : null}
         {reportable ? <ReportLink kind="event" id={event.id} /> : null}
-        <Link href="/events">Back to events</Link>
+        <Link href="/events" className="back-link">Back to events</Link>
       </SidePanelLayout>
     </>
   );

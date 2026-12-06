@@ -30,6 +30,8 @@ export function DecisionForm({
     initialState,
   );
   const id = useId();
+  // Held here, because the form is reset after every save, also one that failed.
+  const [notes, setNotes] = useState("");
   const [opened, setOpened] = useState(false);
   const [step, setStep] = useState<"choose" | "unopened" | "confirm">("choose");
   const openable = documents.some((d) => d.href);
@@ -80,6 +82,8 @@ export function DecisionForm({
         <textarea
           id={`${id}-notes`}
           name="notes"
+          value={notes}
+          onChange={(event) => setNotes(event.target.value)}
           rows={2}
           maxLength={1000}
           aria-describedby={`${id}-notes-hint`}

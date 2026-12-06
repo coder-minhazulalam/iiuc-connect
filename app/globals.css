@@ -124,6 +124,34 @@ html {
       text-decoration-thickness 300ms var(--ease-out);
   }
 
+  /* Inside the app the sticky header and, on phones, the tab bar cover the edges: what the keyboard
+     brings into view stops short of them (WCAG 2.4.11). */
+  html:has(.app-shell) {
+    scroll-padding-block: 6rem 5.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    html:has(.app-shell) {
+      scroll-padding-block-end: 1rem;
+    }
+  }
+
+  /* Paper: keep the dark page behind the light text, and show what scrolling would have revealed. */
+  @media print {
+    html {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    [data-reveal="pending"],
+    [data-reveal="pending"] .w > span {
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+      transition: none !important;
+    }
+  }
+
   /* <details> opens and closes by gliding. Browsers without ::details-content open it at once. */
   :root {
     interpolate-size: allow-keywords;
@@ -152,6 +180,11 @@ html {
     font-weight: 800;
     letter-spacing: -0.02em;
     text-decoration-line: none;
+  }
+
+  /* A link that stands alone under a page, 44px tall to tap. */
+  .back-link {
+    @apply inline-flex min-h-11 items-center gap-2 self-start;
   }
 
   /* 3rem tall: comfortably above the 44px minimum touch target. */

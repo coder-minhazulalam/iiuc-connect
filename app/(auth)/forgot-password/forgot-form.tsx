@@ -80,7 +80,10 @@ export function ForgotPasswordForm({ notice }: { notice?: string }) {
       </button>
 
       <p className="border-t border-border pt-4 text-center text-sm text-muted">
-        Remembered it? <Link href="/sign-in">Sign in</Link>
+        Remembered it?{" "}
+        <Link href="/sign-in" className="inline-flex min-h-11 items-center">
+          Sign in
+        </Link>
       </p>
     </form>
   );

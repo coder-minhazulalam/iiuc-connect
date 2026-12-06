@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { InfoPage } from "@/components/shell/info-page";
 import { LinkButton } from "@/components/ui/button";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 /** Any address that does not exist. Offers the ways back rather than a dead end. */
 export default function NotFound() {

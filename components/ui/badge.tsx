@@ -6,12 +6,12 @@ import { Icon, type IconName } from "./icons";
 
 export type Tone = "neutral" | "brand" | "accent" | "ink" | "warn" | "danger";
 
-/** Solid for "verified" states, outlined for categories: every pair is checked by the audit. */
+/** Solid for "verified" states, tinted for graduates, white outline for categories. */
 const tones: Record<Tone, string> = {
   neutral: "border-transparent bg-surface-2 text-foreground",
   brand: "border-transparent bg-accent text-on-brand",
-  accent: "border-brand text-brand-strong",
-  ink: "border-brand text-brand-strong",
+  accent: "border-brand bg-brand/15 text-brand-strong",
+  ink: "border-white/35 text-foreground",
   warn: "border-warn text-warn",
   danger: "border-danger text-danger",
 };

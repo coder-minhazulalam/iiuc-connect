@@ -102,7 +102,7 @@ async function Queue({ searchParams }: Pick<PageProps<"/admin/events">, "searchP
           ))}
         </ul>
       )}
-      <Link href="/dashboard" className="self-start">
+      <Link href="/dashboard" className="back-link">
         Back to Home
       </Link>
     </div>

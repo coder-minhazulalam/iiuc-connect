@@ -107,6 +107,7 @@ async function AccountStatus() {
   const adminLink =
     profile.role === "admin" ? (
       <span className="flex flex-wrap gap-x-5 gap-y-2">
+        <Link href="/admin">Admin overview</Link>
         <Link href="/admin/verifications">Members to verify ({waitingClaims?.count ?? 0})</Link>
         <Link href="/admin/directory">Student directory</Link>
         <Link href="/admin/events">Events to check ({waitingEvents?.count ?? 0})</Link>

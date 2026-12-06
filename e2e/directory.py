@@ -107,7 +107,10 @@ with sync_playwright() as p:
     sign_in(v, VIEWER)
     body = v.inner_text("main")
     check("dashboard links to the directory and the profile editor", "Find people" in body and "Edit your profile" in body)
-    check("the shared nav has Network and Profile", v.get_by_role("navigation", name="Main").get_by_role("link", name="Network").is_visible())
+    nav = v.get_by_role("navigation", name="Main")
+    nav.get_by_role("button", name="Explore").click()
+    check("the Explore menu has Network and Profile", nav.get_by_role("link", name="Network").is_visible() and nav.get_by_role("link", name="Profile").is_visible())
+    v.keyboard.press("Escape")
 
     # Browsing and paging
     first = search(v)

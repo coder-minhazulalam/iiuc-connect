@@ -13,6 +13,7 @@ import { getCurrentAdmin } from "@/lib/auth/admin";
 import { type DirectoryMatch, compareWithDirectory } from "@/lib/groups/match";
 import { sectionCode } from "@/lib/groups/section";
 import { createClient } from "@/lib/supabase/server";
+import { relativeTime } from "@/lib/ui/format";
 import { DOCUMENT_KIND_LABELS } from "@/lib/verification/claim";
 
 import {
@@ -215,6 +216,7 @@ async function Queue({
                     {request.profiles?.full_name || "Name not given"}
                   </h2>
                 </div>
+                <p className="text-sm text-muted">Sent {relativeTime(request.created_at)}</p>
                 <p className="leading-7">
                   {request.claimed_affiliation === "alumni"
                     ? `Graduate, ${request.claimed_graduation_year}`
@@ -278,7 +280,7 @@ async function Queue({
         </ul>
       )}
 
-      <Link href="/dashboard" className="inline-flex items-center gap-2 self-start">
+      <Link href="/dashboard" className="back-link">
         <Icon name="arrow-right" className="rotate-180" />
         Back to Home
       </Link>

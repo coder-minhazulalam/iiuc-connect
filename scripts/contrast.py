@@ -7,7 +7,8 @@ import sys
 FOREST = dict(bg="#071812", fg="#ffffff", surface="#0d2b1e", surface2="#123d29", border="#25463a",
               field="#6f8f7f", muted="#b7cdc1", brand="#4ade80", brand_strong="#86efac",
               on_brand="#06180e", accent="#22c55e", ink="#ffffff", danger="#fca5a5", warn="#fcd34d",
-              forest="#0d2b1e", white="#ffffff")
+              forest="#0d2b1e", white="#ffffff",
+              graduate_tint="#16462d")  # brand at 15% over surface
 
 # (foreground, background, minimum ratio, what it is)
 PAIRS = [
@@ -23,6 +24,7 @@ PAIRS = [
     ("on_brand", "accent", 4.5, "label on solid green"), ("forest", "white", 4.5, "primary button"),
     ("fg", "surface2", 4.5, "text on inset"), ("brand", "surface2", 4.5, "brand on inset"),
     ("brand_strong", "surface", 4.5, "badge text"),
+    ("brand_strong", "graduate_tint", 4.5, "graduate badge"),
     ("field", "bg", 3.0, "field outline"), ("field", "surface", 3.0, "field outline on card"),
 ]
 
