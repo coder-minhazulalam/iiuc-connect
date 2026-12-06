@@ -3,7 +3,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Ambient } from "@/components/motion/ambient";
-import { Motif } from "@/components/ui/motif";
 import { RisingWords } from "@/components/ui/rising";
 
 import { SkipLink } from "./skip-link";
@@ -35,7 +34,6 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             <span className="text-xl font-extrabold tracking-tight">IIUC Connect</span>
           </Link>
           <div className="max-w-md">
-            <Motif name="orbit" className="mb-6" />
             <p className="text-3xl leading-tight font-extrabold">
               <RisingWords text="Students and graduates of IIUC," />{" "}
               <span className="text-accent">
@@ -70,7 +68,6 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           </Link>
         </header>
         <main id="main" className="m-auto my-8 flex w-full max-w-lg flex-col gap-6 rounded-2xl border border-border bg-surface/85 p-6 sm:p-10 lg:my-auto">
-          <Motif name="orbit" className="motif-orbit-small self-center lg:hidden" />
           {children}
         </main>
       </div>

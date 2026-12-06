@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { Icon, type IconName } from "@/components/ui/icons";
 import { cn } from "@/lib/ui/cn";
@@ -22,10 +22,38 @@ const profile: Item = { href: "/profile", label: "Profile", tab: "Profile", icon
 const isActive = (pathname: string, item: Item) =>
   item.match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
 
-/** Top navigation from md up. Only one of this and TabBar is ever visible. */
+/** Everything the site offers, shown by the Explore button. Phones have the tab bar instead. */
+const explore: { href: string; label: string; icon: IconName; text: string; match: string[] }[] = [
+  { href: "/directory", label: "Network", icon: "users", text: "Find verified students and graduates", match: ["/directory", "/members"] },
+  { href: "/sessions", label: "Mentoring", icon: "clock", text: "Book or offer short sessions", match: ["/sessions"] },
+  { href: "/events", label: "Events", icon: "calendar", text: "Workshops and meetings for your batch", match: ["/events"] },
+  { href: "/jobs", label: "Jobs", icon: "briefcase", text: "Jobs posted by graduates", match: ["/jobs"] },
+  { href: "/notifications", label: "Notifications", icon: "bell", text: "What happened to your requests", match: ["/notifications"] },
+  { href: "/profile", label: "Profile", icon: "user", text: "Your details, groups and privacy", match: ["/profile"] },
+  { href: "/verify", label: "Verification", icon: "check", text: "Send proof of your IIUC affiliation", match: ["/verify"] },
+];
+
+const linkClass = (active: boolean) =>
+  cn(
+    "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold no-underline transition-colors duration-200 lg:px-4",
+    active
+      ? "bg-accent text-on-brand group-data-[ready=true]/nav:bg-transparent"
+      : "text-foreground hover:bg-white/10",
+  );
+
+/**
+ * Top navigation from md up: Home, an Explore button that opens every feature, and the essentials
+ * (About, Help). Only one of this and TabBar is ever visible.
+ */
 export function TopNav({ className }: { className?: string }) {
   const pathname = usePathname();
   const nav = useRef<HTMLElement>(null);
+  const menu = useRef<HTMLLIElement>(null);
+  // Remembers the page the menu was opened on, so moving to another page closes it.
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === pathname;
+  const exploreActive = explore.some((item) => item.match.some((m) => pathname === m || pathname.startsWith(`${m}/`)));
+  const homeActive = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
 
   // The pill under the active link slides to the new link instead of the highlight jumping.
   // Position is written straight to CSS variables (no React state); the first placement skips the
@@ -35,7 +63,7 @@ export function TopNav({ className }: { className?: string }) {
     const el = nav.current;
     if (!el) return;
     const place = (first: boolean) => {
-      const link = el.querySelector<HTMLElement>('[aria-current="page"]');
+      const link = el.querySelector<HTMLElement>('[data-current="true"]');
       const pill = el.querySelector<HTMLElement>(".nav-pill");
       if (!link || !pill) {
         el.dataset.ready = "false";
@@ -58,29 +86,89 @@ export function TopNav({ className }: { className?: string }) {
     return () => window.removeEventListener("resize", onResize);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: PointerEvent) => {
+      if (!menu.current?.contains(event.target as Node)) setOpenAt(null);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpenAt(null);
+      menu.current?.querySelector<HTMLElement>("button")?.focus();
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
   return (
     <nav ref={nav} aria-label="Main" className={cn("group/nav relative", className)}>
       <span aria-hidden="true" className="nav-pill" />
       <ul className="relative flex items-center gap-1">
-        {items.map((item) => {
-          const active = isActive(pathname, item);
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold no-underline transition-colors duration-200 lg:px-4",
-                  active
-                    ? "bg-accent text-on-brand group-data-[ready=true]/nav:bg-transparent"
-                    : "text-foreground hover:bg-white/10",
-                )}
-              >
-                {item.label}
-              </Link>
-            </li>
-          );
-        })}
+        <li>
+          <Link
+            href="/dashboard"
+            aria-current={homeActive ? "page" : undefined}
+            data-current={homeActive ? "true" : undefined}
+            className={linkClass(homeActive)}
+          >
+            Home
+          </Link>
+        </li>
+        <li ref={menu} className="relative">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="explore-menu"
+            data-current={exploreActive ? "true" : undefined}
+            onClick={() => setOpenAt(open ? null : pathname)}
+            className={linkClass(exploreActive)}
+          >
+            Explore
+            <Icon name="chevron-down" className={cn("size-4 transition-transform duration-200", open && "rotate-180")} />
+          </button>
+          {open ? (
+            <ul
+              id="explore-menu"
+              className="absolute top-full left-0 z-40 mt-3 grid w-[min(24rem,calc(100vw-2rem))] gap-1 rounded-2xl border border-white/20 bg-surface p-2 shadow-lift"
+            >
+              {explore.map((item) => {
+                const active = item.match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-11 items-start gap-3 rounded-xl p-3 no-underline hover:bg-white/10",
+                        active && "bg-white/10 ring-1 ring-brand ring-inset",
+                      )}
+                    >
+                      <Icon name={item.icon} className="mt-0.5 size-5 shrink-0 text-brand" />
+                      <span className="flex flex-col">
+                        <span className="font-semibold text-foreground">{item.label}</span>
+                        <span className="text-sm text-muted">{item.text}</span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+        </li>
+        {[
+          { href: "/about", label: "About" },
+          { href: "/help", label: "Help" },
+        ].map((item) => (
+          <li key={item.href}>
+            <Link href={item.href} className={linkClass(false)}>
+              {item.label}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );
