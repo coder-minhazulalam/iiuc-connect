@@ -37,6 +37,9 @@ export type MessengerMessage = {
   senderName: string;
   senderMeta: string;
   body: string;
+  attachmentUrl?: string | null;
+  attachmentName?: string | null;
+  attachmentType?: string | null;
   createdAt: string;
 };
 
@@ -85,6 +88,43 @@ function getInitials(name: string): string {
   return `${parts[0]![0] ?? ""}${parts[parts.length - 1]![0] ?? ""}`.toUpperCase();
 }
 
+async function readAttachmentFile(file: File): Promise<{ url: string; name: string; type: string }> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ""));
+    reader.onerror = () => reject(new Error("Could not read file."));
+    reader.readAsDataURL(file);
+  });
+
+  if (!file.type.startsWith("image/") || file.size <= 350_000) {
+    return { url: dataUrl, name: file.name, type: file.type || "application/octet-stream" };
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxWidth = 1200;
+      const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve({ url: dataUrl, name: file.name, type: file.type });
+        return;
+      }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve({
+        url: canvas.toDataURL("image/jpeg", 0.82),
+        name: file.name,
+        type: "image/jpeg",
+      });
+    };
+    img.onerror = () => resolve({ url: dataUrl, name: file.name, type: file.type });
+    img.src = dataUrl;
+  });
+}
+
 export function MessengerClient({
   currentUserId,
   currentUserName,
@@ -111,10 +151,16 @@ export function MessengerClient({
   const [editingDraft, setEditingDraft] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [draft, setDraft] = useState("");
+  const [pendingAttachment, setPendingAttachment] = useState<{
+    url: string;
+    name: string;
+    type: string;
+  } | null>(null);
   const [showEmoji, setShowEmoji] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const activeGroup = useMemo(
     () => groups.find((g) => g.id === activeGroupId) ?? groups[0] ?? null,
@@ -213,9 +259,12 @@ export function MessengerClient({
             group_id?: string;
             sender_id?: string;
             body?: string;
+            attachment_url?: string | null;
+            attachment_name?: string | null;
+            attachment_type?: string | null;
             created_at?: string;
           };
-          if (!row.id || !row.group_id || !row.sender_id || !row.body) return;
+          if (!row.id || !row.group_id || !row.sender_id) return;
 
           // Fetch sender name if it came from another member.
           let senderName = currentUserName;
@@ -254,7 +303,10 @@ export function MessengerClient({
                 senderId: row.sender_id!,
                 senderName,
                 senderMeta,
-                body: row.body!,
+                body: row.body ?? "",
+                attachmentUrl: row.attachment_url ?? null,
+                attachmentName: row.attachment_name ?? null,
+                attachmentType: row.attachment_type ?? null,
                 createdAt: row.created_at ?? new Date().toISOString(),
               },
             ];
@@ -400,11 +452,24 @@ export function MessengerClient({
     });
   }
 
+  async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 1_800_000 && !file.type.startsWith("image/")) {
+      setFeedback("File is too large (max 1.8 MB).");
+      return;
+    }
+    setFeedback(null);
+    const att = await readAttachmentFile(file);
+    setPendingAttachment(att);
+  }
+
   function handleSend(e: React.FormEvent) {
     e.preventDefault();
     if (!activeGroup || !canChat) return;
     const text = draft.trim();
-    if (!text) return;
+    const att = pendingAttachment;
+    if (!text && !att) return;
 
     const tempId = `temp-${Date.now()}`;
     const optimistic: MessengerMessage = {
@@ -413,19 +478,25 @@ export function MessengerClient({
       senderId: currentUserId,
       senderName: currentUserName,
       senderMeta: currentUserMeta,
-      body: text,
+      body: text || (att ? `Sent ${att.name}` : ""),
+      attachmentUrl: att?.url ?? null,
+      attachmentName: att?.name ?? null,
+      attachmentType: att?.type ?? null,
       createdAt: new Date().toISOString(),
     };
 
     setDraft("");
+    setPendingAttachment(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
     setFeedback(null);
     setMessages((prev) => [...prev, optimistic]);
 
     startTransition(async () => {
-      const res = await sendGroupMessage(activeGroup.id, text);
+      const res = await sendGroupMessage(activeGroup.id, text, att);
       if (!res.ok) {
         setMessages((prev) => prev.filter((m) => m.id !== tempId));
         setDraft(text);
+        setPendingAttachment(att);
         setFeedback(res.error ?? "Failed to send message.");
       }
     });
@@ -831,9 +902,43 @@ export function MessengerClient({
                                       : "rounded-bl-sm border border-emerald-900/50 bg-[#122D20] text-emerald-50"
                                   }`}
                                 >
-                                  <p className="whitespace-pre-wrap break-words">
-                                    {msg.body}
-                                  </p>
+                                  {msg.attachmentUrl ? (
+                                    msg.attachmentType?.startsWith("image/") ? (
+                                      <a
+                                        href={msg.attachmentUrl}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="mb-1.5 block overflow-hidden rounded-xl"
+                                      >
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img
+                                          src={msg.attachmentUrl}
+                                          alt={msg.attachmentName ?? "Image attachment"}
+                                          className="max-h-60 w-full rounded-xl object-cover"
+                                        />
+                                      </a>
+                                    ) : (
+                                      <a
+                                        href={msg.attachmentUrl}
+                                        download={msg.attachmentName ?? "file"}
+                                        className={`mb-1.5 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold no-underline ${
+                                          mine
+                                            ? "border-black/15 bg-black/15 text-on-brand"
+                                            : "border-emerald-800 bg-[#061810] text-emerald-100"
+                                        }`}
+                                      >
+                                        <Icon name="link" className="h-3.5 w-3.5 shrink-0" />
+                                        <span className="truncate">
+                                          {msg.attachmentName ?? "Download file"}
+                                        </span>
+                                      </a>
+                                    )
+                                  ) : null}
+                                  {msg.body ? (
+                                    <p className="whitespace-pre-wrap break-words">
+                                      {msg.body}
+                                    </p>
+                                  ) : null}
                                 </div>
                               )}
                               <div
@@ -893,11 +998,60 @@ export function MessengerClient({
                     </div>
                   ) : null}
 
+                  {/* Pending Attachment Preview */}
+                  {pendingAttachment ? (
+                    <div className="flex shrink-0 items-center justify-between gap-3 border-t border-emerald-900/60 bg-[#0B2318] px-4 py-2">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        {pendingAttachment.type.startsWith("image/") ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={pendingAttachment.url}
+                            alt={pendingAttachment.name}
+                            className="h-10 w-10 rounded-lg object-cover"
+                          />
+                        ) : (
+                          <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#061810] text-accent">
+                            <Icon name="link" className="h-4 w-4" />
+                          </span>
+                        )}
+                        <span className="truncate text-xs font-semibold text-white">
+                          {pendingAttachment.name}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPendingAttachment(null);
+                          if (fileInputRef.current) fileInputRef.current.value = "";
+                        }}
+                        className="cursor-pointer rounded-full px-2.5 py-1 text-xs text-red-300 hover:bg-red-500/15"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ) : null}
+
                   {/* Messenger Composer */}
                   <form
                     onSubmit={handleSend}
                     className="flex shrink-0 items-center gap-2 border-t border-emerald-900/60 bg-[#0B2318] p-2.5 sm:px-4 sm:py-3"
                   >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*,.pdf,.doc,.docx,.txt,.zip"
+                      onChange={handleFileSelect}
+                      className="hidden"
+                      id="messenger-file-upload"
+                    />
+                    <label
+                      htmlFor="messenger-file-upload"
+                      className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-emerald-800/80 bg-[#061810] text-emerald-200 transition-colors hover:border-accent hover:text-white sm:h-10 sm:w-10"
+                      title="Attach picture or file"
+                      aria-label="Attach picture or file"
+                    >
+                      <Icon name="plus" className="h-4 w-4" />
+                    </label>
                     <button
                       type="button"
                       onClick={() => setShowEmoji((v) => !v)}
@@ -917,7 +1071,7 @@ export function MessengerClient({
                     />
                     <button
                       type="submit"
-                      disabled={isPending || !draft.trim()}
+                      disabled={isPending || (!draft.trim() && !pendingAttachment)}
                       className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-accent text-on-brand transition-opacity hover:opacity-90 disabled:opacity-40 sm:h-10 sm:w-10"
                       aria-label="Send message"
                     >

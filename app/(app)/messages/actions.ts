@@ -105,15 +105,22 @@ export async function requestJoinBatchGroup(
 export async function sendGroupMessage(
   groupId: string,
   body: string,
+  attachment?: { url: string; name: string; type: string } | null,
 ): Promise<{ ok: boolean; error?: string }> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, error: "Please sign in first." };
   if (!UUID_RE.test(groupId)) return { ok: false, error: "Invalid group." };
 
   const trimmed = body.trim();
-  if (!trimmed) return { ok: false, error: "Message cannot be empty." };
+  const hasAttachment = Boolean(attachment?.url);
+  if (!trimmed && !hasAttachment) {
+    return { ok: false, error: "Message or attachment cannot be empty." };
+  }
   if (trimmed.length > 2000) {
     return { ok: false, error: "Message is too long (max 2000 characters)." };
+  }
+  if (attachment?.url && attachment.url.length > 2_500_000) {
+    return { ok: false, error: "File is too large (max ~1.8 MB)." };
   }
 
   const supabase = await createClient();
@@ -137,14 +144,30 @@ export async function sendGroupMessage(
     };
   }
 
-  const { error } = await db.from("batch_group_messages").insert({
-    group_id: groupId,
-    sender_id: user.id,
-    body: trimmed,
-  });
+  const payload = hasAttachment
+    ? {
+        group_id: groupId,
+        sender_id: user.id,
+        body: trimmed || (attachment?.name ? `Sent ${attachment.name}` : "Attachment"),
+        attachment_url: attachment!.url,
+        attachment_name: attachment!.name.slice(0, 180),
+        attachment_type: attachment!.type.slice(0, 120),
+      }
+    : {
+        group_id: groupId,
+        sender_id: user.id,
+        body: trimmed,
+      };
+
+  const { error } = await db.from("batch_group_messages").insert(payload);
 
   if (error) {
-    return { ok: false, error: "Could not send message. Please try again." };
+    return {
+      ok: false,
+      error: hasAttachment
+        ? "Could not send attachment. Make sure the attachments SQL migration is run."
+        : "Could not send message. Please try again.",
+    };
   }
 
   revalidatePath("/messages");

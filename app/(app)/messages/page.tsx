@@ -43,6 +43,9 @@ type DbMessage = {
   group_id: string;
   sender_id: string;
   body: string;
+  attachment_url?: string | null;
+  attachment_name?: string | null;
+  attachment_type?: string | null;
   created_at: string;
 };
 
@@ -94,7 +97,7 @@ async function MessagesContent() {
 
     const visibleIds = visibleGroups.map((g) => g.id);
 
-    const [{ data: memberRows }, { data: messageRows }] =
+    const [{ data: memberRows }, msgQueryWithAttachments] =
       visibleIds.length > 0
         ? await Promise.all([
             db
@@ -103,12 +106,23 @@ async function MessagesContent() {
               .in("group_id", visibleIds),
             db
               .from("batch_group_messages")
-              .select("id, group_id, sender_id, body, created_at")
+              .select("id, group_id, sender_id, body, attachment_url, attachment_name, attachment_type, created_at")
               .in("group_id", visibleIds)
               .order("created_at", { ascending: true })
               .limit(200),
           ])
-        : [{ data: [] }, { data: [] }];
+        : [{ data: [] }, { data: [], error: null }];
+
+    const messageRows = msgQueryWithAttachments.error
+      ? (
+          await db
+            .from("batch_group_messages")
+            .select("id, group_id, sender_id, body, created_at")
+            .in("group_id", visibleIds)
+            .order("created_at", { ascending: true })
+            .limit(200)
+        ).data
+      : msgQueryWithAttachments.data;
 
     const members = Array.isArray(memberRows) ? (memberRows as DbMember[]) : [];
     const rawMessages = Array.isArray(messageRows)
@@ -190,6 +204,9 @@ async function MessagesContent() {
         senderName: s?.full_name ?? "Member",
         senderMeta: meta,
         body: m.body,
+        attachmentUrl: m.attachment_url ?? null,
+        attachmentName: m.attachment_name ?? null,
+        attachmentType: m.attachment_type ?? null,
         createdAt: m.created_at,
       };
     });
