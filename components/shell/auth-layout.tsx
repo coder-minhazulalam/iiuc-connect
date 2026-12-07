@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Ambient } from "@/components/motion/ambient";
+import { BrandLogo } from "@/components/ui/brand-logo";
 import { RisingWords } from "@/components/ui/rising";
 
 import { SkipLink } from "./skip-link";
@@ -29,9 +30,8 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <div aria-hidden="true" className="glow glow-main" />
         <div aria-hidden="true" className="glow glow-accent" />
         <div className="relative z-10 flex h-full flex-col justify-between p-12 text-white">
-          <Link href="/" className="flex items-center gap-3 text-white no-underline hover:no-underline">
-            <Image src="/brand/iiuc-crest.webp" alt="" width={44} height={46} className="h-11 w-auto" />
-            <span className="text-xl font-extrabold tracking-tight">IIUC Connect</span>
+          <Link href="/" aria-label="IIUC Connect" className="flex items-center no-underline hover:no-underline">
+            <BrandLogo className="h-11 w-auto sm:h-12" />
           </Link>
           <div className="max-w-md">
             <p className="text-3xl leading-tight font-extrabold">

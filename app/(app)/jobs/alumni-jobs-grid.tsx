@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { Reveal } from "@/components/motion/primitives";
 import { Portrait } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ALUMNI_JOBS } from "@/lib/jobs/alumni-sample";
@@ -100,22 +101,23 @@ export function AlumniJobsGrid() {
         ))}
       </div>
 
-      <ul className="grid gap-5 sm:grid-cols-2">
+      <ul className="grid gap-6 sm:grid-cols-2 lg:gap-8">
         {filtered.map((job) => (
-          <li key={job.id}>
+          <Reveal as="li" from="rise" key={job.id} className="h-full">
             <Link
               href={`/jobs/alumni/${job.slug}`}
-              className="group flex h-full gap-4 rounded-2xl border border-border bg-surface p-5 no-underline transition-all duration-200 hover:border-accent/60 hover:shadow-lift"
+              data-glow=""
+              className="glow-card group flex h-full gap-5 rounded-2xl border border-border bg-surface p-6 no-underline transition-all duration-300 hover:-translate-y-1.5 hover:border-accent/60 hover:shadow-lift"
             >
-              <div className="w-16 shrink-0 self-start sm:w-20">
+              <div className="w-16 shrink-0 self-start overflow-hidden rounded-tr-2xl sm:w-20">
                 <Portrait
                   id={job.company}
                   name={job.company}
-                  className="rounded-tr-2xl [&_span]:text-xl"
+                  className="rounded-tr-2xl transition-transform duration-300 group-hover:scale-105 [&_span]:text-xl"
                 />
               </div>
 
-              <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
+              <div className="flex min-w-0 flex-1 flex-col justify-between gap-4">
                 <div>
                   <h3 className="text-base leading-snug font-extrabold text-ink group-hover:underline sm:text-lg">
                     {job.title}
@@ -139,20 +141,20 @@ export function AlumniJobsGrid() {
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge tone="accent">{TYPE_LABELS[job.job_type] ?? job.job_type}</Badge>
                     <span className="text-[11px] text-muted">
                       Posted by {job.posted_by_name} (Batch {job.posted_by_batch})
                     </span>
                   </div>
-                  <span className="text-xs font-semibold text-accent">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent transition-transform duration-300 group-hover:translate-x-1">
                     View &amp; Apply →
                   </span>
                 </div>
               </div>
             </Link>
-          </li>
+          </Reveal>
         ))}
       </ul>
     </section>

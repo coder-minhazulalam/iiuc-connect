@@ -293,12 +293,12 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
               />
             ) : null
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-5">
               {shown.map((job) => (
                 <Reveal as="li" from="rise" key={job.id}>
                 <div
                   data-glow=""
-                  className="glow-card group relative flex gap-5 rounded-2xl border border-border bg-surface p-4 transition-[border-color,box-shadow] duration-300 hover:border-brand/50 hover:shadow-lift has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand sm:p-5"
+                  className="glow-card group relative flex gap-5 rounded-2xl border border-border bg-surface p-6 transition-all duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-lift has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand"
                 >
                   {/* Portrait fills its box, so the box sets the size. */}
                   <div className="w-20 shrink-0 self-start sm:w-24">

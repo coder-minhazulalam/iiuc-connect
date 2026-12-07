@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { Reveal } from "@/components/motion/primitives";
 import { Portrait } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { CSE_DIRECTORY_MEMBERS } from "@/lib/directory/cse-sample";
@@ -104,25 +105,28 @@ export function CseDirectoryGrid() {
         </button>
       </div>
 
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
         {filtered.map((m) => (
-          <li key={m.id}>
+          <Reveal as="li" from="rise" key={m.id} className="h-full">
             <Link
               href={`/directory/cse/${m.slug}`}
-              className="group flex h-full flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-6 no-underline transition-all duration-200 hover:border-accent/60 hover:shadow-lift"
+              data-glow=""
+              className="glow-card group flex h-full flex-col justify-between gap-5 rounded-2xl border border-border bg-surface p-6 no-underline transition-all duration-300 hover:-translate-y-1.5 hover:border-accent/60 hover:shadow-lift"
             >
-              <div className="flex flex-col gap-3.5">
-                <Portrait
-                  id={m.id}
-                  name={m.full_name}
-                  className="aspect-[16/10] w-full rounded-2xl rounded-tr-[2.75rem] transition-transform duration-300 group-hover:-translate-y-1"
-                >
-                  {m.open_to_mentor ? (
-                    <span className="inline-flex rounded-full bg-white px-3 py-1 text-xs font-bold text-forest">
-                      Open to mentor
-                    </span>
-                  ) : null}
-                </Portrait>
+              <div className="flex flex-col gap-4">
+                <div className="overflow-hidden rounded-2xl rounded-tr-[2.75rem]">
+                  <Portrait
+                    id={m.id}
+                    name={m.full_name}
+                    className="aspect-[16/10] w-full rounded-2xl rounded-tr-[2.75rem] transition-transform duration-300 group-hover:scale-[1.03]"
+                  >
+                    {m.open_to_mentor ? (
+                      <span className="inline-flex rounded-full bg-white px-3 py-1 text-xs font-bold text-forest">
+                        Open to mentor
+                      </span>
+                    ) : null}
+                  </Portrait>
+                </div>
 
                 <div>
                   <h3 className="truncate text-lg font-extrabold text-ink group-hover:underline">
@@ -165,12 +169,12 @@ export function CseDirectoryGrid() {
                     </span>
                   ) : null}
                 </div>
-                <span className="text-xs font-semibold text-accent">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent transition-transform duration-300 group-hover:translate-x-1">
                   View Details →
                 </span>
               </div>
             </Link>
-          </li>
+          </Reveal>
         ))}
       </ul>
     </section>
