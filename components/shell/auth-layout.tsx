@@ -61,10 +61,9 @@ export function AuthLayout({ children }: { children: ReactNode }) {
 
       <div className="page-glow relative isolate flex flex-col overflow-hidden bg-background px-4 py-8 sm:px-10">
         <Ambient contained />
-        <header className="self-start lg:hidden">
-          <Link href="/" className="wordmark flex min-h-11 items-center gap-2.5">
-            <Image src="/brand/iiuc-crest.webp" alt="" width={32} height={34} className="h-8 w-auto" />
-            IIUC Connect
+        <header className="flex w-full justify-center lg:hidden">
+          <Link href="/" aria-label="IIUC Connect" className="wordmark flex min-h-11 items-center justify-center no-underline hover:no-underline">
+            <BrandLogo className="h-11 w-auto sm:h-12" />
           </Link>
         </header>
         <main id="main" className="m-auto my-8 flex w-full max-w-lg flex-col gap-6 rounded-2xl border border-border bg-surface/85 p-6 sm:p-10 lg:my-auto">
