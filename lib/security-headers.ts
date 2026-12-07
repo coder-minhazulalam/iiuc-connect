@@ -8,7 +8,7 @@
  * Upgrade path: nonce-based script-src once the pages are fully dynamic.
  */
 const csp = [
-  "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'",
+  "default-src 'self' https: wss: data: blob: 'unsafe-inline' 'unsafe-eval'",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

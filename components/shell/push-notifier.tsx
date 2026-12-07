@@ -118,22 +118,27 @@ export function PushNotifier({ userId }: { userId: string }) {
 }
 
 export function PushOptInBanner() {
-  const [permission, setPermission] = useState<NotificationPermission | "unsupported">(() => {
-    if (typeof window === "undefined" || !("Notification" in window)) {
-      return "unsupported";
-    }
-    return Notification.permission;
-  });
+  const [permission, setPermission] = useState<
+    NotificationPermission | "unsupported" | "loading"
+  >("loading");
   const [tested, setTested] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && "Notification" in window) {
-      setPermission(Notification.permission);
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setPermission("unsupported");
+      return;
     }
+    if ("serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
+    setPermission(Notification.permission);
   }, []);
 
   async function handleEnable() {
     if (typeof window === "undefined" || !("Notification" in window)) return;
+    if ("serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
     const next = await Notification.requestPermission();
     setPermission(next);
     if (next === "granted") {
@@ -155,7 +160,7 @@ export function PushOptInBanner() {
     setTested(true);
   }
 
-  if (permission === "unsupported") return null;
+  if (permission === "loading" || permission === "unsupported") return null;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-4 sm:px-5">
