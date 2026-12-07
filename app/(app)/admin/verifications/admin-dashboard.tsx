@@ -11,6 +11,7 @@ import { isVerified } from "@/lib/verification/status";
 import {
   approveMemberDirect,
   decideGroupMember,
+  moderateGroupMember,
   toggleJobStatus,
   toggleUserRestriction,
 } from "./actions";
@@ -48,6 +49,25 @@ export type AdminGroupRequestItem = {
   userBatch: string | null;
   userDepartment: string | null;
   createdAt: string;
+};
+
+export type AdminGroupMemberItem = {
+  id: string;
+  groupId: string;
+  groupTitle: string;
+  userId: string;
+  userName: string;
+  userBatch: string | null;
+  userDepartment: string | null;
+  status: "approved" | "muted";
+};
+
+export type AdminGroupItem = {
+  id: string;
+  batch: string;
+  gender: string;
+  kind: string;
+  title: string;
 };
 
 type AdminSectionId =
@@ -173,15 +193,22 @@ export function AdminDashboard({
   members = [],
   jobs = [],
   groupRequests = [],
+  groupMembers = [],
+  batchGroups = [],
 }: {
   children: ReactNode;
   members?: AdminMemberItem[];
   jobs?: AdminJobItem[];
   groupRequests?: AdminGroupRequestItem[];
+  groupMembers?: AdminGroupMemberItem[];
+  batchGroups?: AdminGroupItem[];
 }) {
   const [active, setActive] = useState<AdminSectionId>("verification");
   const [maleGroupActive, setMaleGroupActive] = useState(true);
   const [femaleGroupActive, setFemaleGroupActive] = useState(true);
+  const [groupToggleMap, setGroupToggleMap] = useState<Record<string, boolean>>({});
+  const [groupFilterSearch, setGroupFilterSearch] = useState("");
+  const [groupMemberStatusMap, setGroupMemberStatusMap] = useState<Record<string, "approved" | "muted" | "removed">>({});
   const [memberFilter, setMemberFilter] = useState<"all" | "mentors" | "alumni" | "students" | "restricted">("all");
   const [memberSearch, setMemberSearch] = useState("");
   const [restrictedMap, setRestrictedMap] = useState<Record<string, boolean>>({});
@@ -230,6 +257,27 @@ export function AdminDashboard({
     startTransition(async () => {
       await decideGroupMember(memberId, decision);
     });
+  };
+
+  const handleGroupMemberModerate = (
+    memberId: string,
+    action: "mute" | "unmute" | "remove",
+  ) => {
+    setGroupMemberStatusMap((prev) => ({
+      ...prev,
+      [memberId]: action === "remove" ? "removed" : action === "mute" ? "muted" : "approved",
+    }));
+    startTransition(async () => {
+      await moderateGroupMember(memberId, action);
+    });
+  };
+
+  const handleToggleAllGroups = (activeNext: boolean) => {
+    setMaleGroupActive(activeNext);
+    setFemaleGroupActive(activeNext);
+    const nextMap: Record<string, boolean> = {};
+    for (const g of batchGroups) nextMap[g.id] = activeNext;
+    setGroupToggleMap(nextMap);
   };
 
   const handleApproveMember = (userId: string, affiliation: "student" | "alumni") => {
@@ -676,6 +724,167 @@ export function AdminDashboard({
                                 </button>
                               </div>
                             ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* All Batch Groups Toggle System */}
+                <div className="flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/5 p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-base font-bold text-white">
+                        All Batch Groups Toggle ({batchGroups.length})
+                      </h3>
+                      <p className="text-xs text-muted">
+                        Toggle individual batch groups or switch all 40–65 groups at once.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleAllGroups(true)}
+                        className="cursor-pointer rounded-full border border-accent/40 bg-accent/15 px-3 py-1 text-xs font-semibold text-accent hover:bg-accent/25"
+                      >
+                        Activate All
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleAllGroups(false)}
+                        className="cursor-pointer rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white hover:bg-white/15"
+                      >
+                        Pause All
+                      </button>
+                    </div>
+                  </div>
+
+                  <input
+                    type="text"
+                    value={groupFilterSearch}
+                    onChange={(e) => setGroupFilterSearch(e.target.value)}
+                    placeholder="Filter group (e.g. 55, Male, Female, Alumni)..."
+                    className="min-h-10 w-full rounded-full border border-white/20 bg-black/20 px-4 text-xs text-white placeholder:text-muted focus:border-accent focus:outline-none"
+                  />
+
+                  <div className="grid max-h-64 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                    {batchGroups
+                      .filter((g) => {
+                        const q = groupFilterSearch.trim().toLowerCase();
+                        return !q || g.title.toLowerCase().includes(q) || g.kind.toLowerCase().includes(q);
+                      })
+                      .map((g) => {
+                        const defaultOn = g.gender === "male" ? maleGroupActive : femaleGroupActive;
+                        const isOn = groupToggleMap[g.id] ?? defaultOn;
+                        return (
+                          <div
+                            key={g.id}
+                            className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/20 px-3 py-2"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-bold text-white">{g.title}</p>
+                              <p className="text-[10px] uppercase text-muted">{g.kind}</p>
+                            </div>
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={isOn}
+                              onClick={() =>
+                                setGroupToggleMap((prev) => ({ ...prev, [g.id]: !isOn }))
+                              }
+                              className={cn(
+                                "cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors",
+                                isOn
+                                  ? "bg-accent/20 text-accent"
+                                  : "bg-white/10 text-muted",
+                              )}
+                            >
+                              {isOn ? "ON" : "PAUSED"}
+                            </button>
+                          </div>
+                        );
+                      })}
+                  </div>
+                </div>
+
+                {/* Group Members Direct View + Mute / Restrict / Remove */}
+                <div className="flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/5 p-5">
+                  <div>
+                    <h3 className="text-base font-bold text-white">
+                      Group Members &amp; Moderation ({groupMembers.length})
+                    </h3>
+                    <p className="text-xs text-muted">
+                      Directly see added members in every batch group and Mute, Restrict, or Remove them.
+                    </p>
+                  </div>
+
+                  {groupMembers.length === 0 ? (
+                    <p className="rounded-xl border border-white/10 bg-black/20 p-4 text-xs text-muted">
+                      No approved members in batch groups yet.
+                    </p>
+                  ) : (
+                    <div className="flex max-h-80 flex-col gap-2.5 overflow-y-auto pr-1">
+                      {groupMembers.map((gm) => {
+                        const currentState = groupMemberStatusMap[gm.id] ?? gm.status;
+                        if (currentState === "removed") return null;
+                        const isMuted = currentState === "muted";
+                        const isRestricted = restrictedMap[gm.userId] ?? false;
+
+                        return (
+                          <div
+                            key={gm.id}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/20 p-3.5"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <p className="truncate text-sm font-bold text-white">
+                                  {gm.userName}
+                                </p>
+                                <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold text-accent">
+                                  {gm.groupTitle}
+                                </span>
+                                {isMuted ? (
+                                  <span className="rounded-full bg-warn/20 px-2 py-0.5 text-[11px] font-semibold text-warn">
+                                    Muted
+                                  </span>
+                                ) : null}
+                              </div>
+                              <p className="mt-0.5 text-xs text-muted">
+                                {[gm.userDepartment, gm.userBatch ? `Batch ${gm.userBatch}` : null]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </p>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={isPending}
+                                onClick={() =>
+                                  handleGroupMemberModerate(gm.id, isMuted ? "unmute" : "mute")
+                                }
+                                className="cursor-pointer rounded-full border border-warn/40 bg-warn/15 px-3 py-1 text-xs font-semibold text-warn hover:bg-warn/25 disabled:opacity-50"
+                              >
+                                {isMuted ? "Unmute" : "Mute"}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isPending}
+                                onClick={() => handleToggleRestrict(gm.userId, isRestricted)}
+                                className="cursor-pointer rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white hover:bg-white/20 disabled:opacity-50"
+                              >
+                                {isRestricted ? "Unrestrict" : "Restrict"}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isPending}
+                                onClick={() => handleGroupMemberModerate(gm.id, "remove")}
+                                className="cursor-pointer rounded-full border border-danger/40 bg-danger/15 px-3 py-1 text-xs font-semibold text-danger hover:bg-danger/25 disabled:opacity-50"
+                              >
+                                Remove
+                              </button>
+                            </div>
                           </div>
                         );
                       })}

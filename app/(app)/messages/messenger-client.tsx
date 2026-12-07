@@ -42,6 +42,11 @@ type Props = {
   initialMessages: MessengerMessage[];
 };
 
+const EMOJIS = [
+  "👍", "❤️", "😂", "🔥", "🎉", "👏", "🙏", "😊",
+  "🎓", "💻", "🚀", "✅", "💡", "✨", "🤝", "👋",
+];
+
 function formatTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
@@ -77,6 +82,7 @@ export function MessengerClient({
   const [mobilePane, setMobilePane] = useState<"list" | "chat">("list");
   const [searchQuery, setSearchQuery] = useState("");
   const [draft, setDraft] = useState("");
+  const [showEmoji, setShowEmoji] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -293,25 +299,25 @@ export function MessengerClient({
   }
 
   return (
-    <div className="w-full max-w-full overflow-hidden rounded-2xl border border-slate-700/70 bg-[#0B1220] text-slate-100 shadow-2xl">
+    <div className="w-full max-w-full overflow-hidden rounded-2xl border border-emerald-900/60 bg-[#061810] text-emerald-50 shadow-2xl">
       <div className="grid h-[calc(100dvh-13rem)] min-h-[420px] w-full md:h-[calc(100vh-12.5rem)] md:grid-cols-[310px_minmax(0,1fr)]">
         {/* Left Sidebar: Recommended & Joined Batch Groups */}
         <aside
-          className={`min-h-0 min-w-0 flex-col border-b border-slate-800 bg-[#0F172A] md:border-b-0 md:border-r ${
+          className={`min-h-0 min-w-0 flex-col border-b border-emerald-900/60 bg-[#0B2318] md:border-b-0 md:border-r ${
             mobilePane === "chat" ? "hidden md:flex" : "flex"
           }`}
         >
-          <div className="border-b border-slate-800 p-4">
+          <div className="border-b border-emerald-900/60 p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0084FF]/20 text-[#38BDF8]">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/20 text-accent">
                   <Icon name="message" className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
                   <h2 className="truncate text-sm font-bold text-white">
                     Chats
                   </h2>
-                  <p className="truncate text-xs text-slate-400">
+                  <p className="truncate text-xs text-emerald-200/70">
                     {isAdmin
                       ? "All batches (40–65)"
                       : userBatch
@@ -320,7 +326,7 @@ export function MessengerClient({
                   </p>
                 </div>
               </div>
-              <span className="shrink-0 rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-slate-300">
+              <span className="shrink-0 rounded-full bg-emerald-950/90 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
                 {groups.length}
               </span>
             </div>
@@ -329,22 +335,22 @@ export function MessengerClient({
               <div className="relative mt-3">
                 <Icon
                   name="search"
-                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-emerald-300/60"
                 />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search Messenger..."
-                  className="w-full rounded-full border border-slate-700 bg-slate-900/90 py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-slate-400 focus:border-[#0084FF] focus:outline-none"
+                  className="w-full rounded-full border border-emerald-800/70 bg-[#061810] py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-emerald-200/50 focus:border-accent focus:outline-none"
                 />
               </div>
             )}
           </div>
 
-          <div className="flex-1 divide-y divide-slate-800/80 overflow-y-auto">
+          <div className="flex-1 divide-y divide-emerald-900/40 overflow-y-auto">
             {filteredGroups.length === 0 ? (
-              <div className="p-6 text-center text-sm text-slate-400">
+              <div className="p-6 text-center text-sm text-emerald-200/70">
                 No batch groups matched your profile yet. Make sure your batch
                 number (40–65) is set on your profile.
               </div>
@@ -359,19 +365,19 @@ export function MessengerClient({
                     onClick={() => handleSelectGroup(group.id)}
                     className={`flex w-full cursor-pointer items-center gap-3 px-4 py-3.5 text-left transition-colors ${
                       isSelected
-                        ? "bg-[#0084FF]/15"
-                        : "hover:bg-slate-800/60"
+                        ? "bg-accent/20"
+                        : "hover:bg-emerald-900/30"
                     }`}
                   >
                     <div
                       className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                         group.gender === "male"
-                          ? "bg-[#0084FF]/20 text-[#38BDF8]"
-                          : "bg-pink-500/20 text-pink-300"
+                          ? "bg-accent/20 text-accent"
+                          : "bg-teal-500/20 text-teal-300"
                       }`}
                     >
                       B{group.batch}
-                      <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#0F172A] bg-emerald-400" />
+                      <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#0B2318] bg-emerald-400" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
@@ -380,10 +386,10 @@ export function MessengerClient({
                         </p>
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                        <span className="rounded-md bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-300">
+                        <span className="rounded-md bg-emerald-950/90 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-emerald-200/80">
                           {group.kind === "alumni" ? "Alumni" : "Student"}
                         </span>
-                        <span className="rounded-md bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium capitalize text-slate-300">
+                        <span className="rounded-md bg-emerald-950/90 px-1.5 py-0.5 text-[10px] font-medium capitalize text-emerald-200/80">
                           {group.gender}
                         </span>
                         {status === "approved" ? (
@@ -397,7 +403,7 @@ export function MessengerClient({
                             Pending
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-950/80 px-1.5 py-0.5 text-[10px] font-medium text-emerald-200/60">
                             <Icon name="shield-check" className="h-2.5 w-2.5" />
                             Approval needed
                           </span>
@@ -413,17 +419,17 @@ export function MessengerClient({
 
         {/* Right Pane: Messenger Chat */}
         <section
-          className={`min-h-0 min-w-0 flex-col bg-[#0B1220] ${
+          className={`min-h-0 min-w-0 flex-col bg-[#061810] ${
             mobilePane === "list" ? "hidden md:flex" : "flex"
           }`}
         >
           {!activeGroup ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-              <Icon name="users" className="h-10 w-10 text-slate-500" />
+              <Icon name="users" className="h-10 w-10 text-emerald-400/50" />
               <h3 className="mt-3 text-base font-semibold text-white">
                 No batch group selected
               </h3>
-              <p className="mt-1 max-w-sm text-sm text-slate-400">
+              <p className="mt-1 max-w-sm text-sm text-emerald-200/70">
                 Your recommended batch group (40–54 Alumni or 55–65 Student)
                 will appear here once your batch is set on your profile.
               </p>
@@ -431,25 +437,25 @@ export function MessengerClient({
           ) : (
             <>
               {/* Chat Header */}
-              <header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-800 bg-[#0F172A] px-3 py-3 sm:px-5">
+              <header className="flex shrink-0 items-center justify-between gap-2 border-b border-emerald-900/60 bg-[#0B2318] px-3 py-3 sm:px-5">
                 <div className="flex min-w-0 flex-1 items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => setMobilePane("list")}
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white md:hidden"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-800 text-emerald-200 hover:bg-emerald-900/50 hover:text-white md:hidden"
                     aria-label="Back to groups"
                   >
                     <Icon name="arrow-right" className="h-4 w-4 rotate-180" />
                   </button>
-                  <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0084FF]/20 text-xs font-bold text-[#38BDF8] sm:h-10 sm:w-10">
+                  <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-bold text-accent sm:h-10 sm:w-10">
                     B{activeGroup.batch}
-                    <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#0F172A] bg-emerald-400" />
+                    <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#0B2318] bg-emerald-400" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate text-sm font-bold text-white sm:text-base">
                       {activeGroup.title}
                     </h3>
-                    <p className="truncate text-[11px] text-slate-400 sm:text-xs">
+                    <p className="truncate text-[11px] text-emerald-200/70 sm:text-xs">
                       {activeGroup.kind === "alumni"
                         ? "Alumni Group"
                         : "Student Group"}{" "}
@@ -460,7 +466,7 @@ export function MessengerClient({
                 </div>
 
                 {isAdmin && (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0084FF]/15 px-2.5 py-1 text-[11px] font-semibold text-[#38BDF8]">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent/15 px-2.5 py-1 text-[11px] font-semibold text-accent">
                     <Icon name="shield-check" className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">Admin</span>
                   </span>
@@ -468,7 +474,7 @@ export function MessengerClient({
               </header>
 
               {feedback && (
-                <div className="shrink-0 border-b border-slate-800 bg-slate-900 px-4 py-2 text-xs text-slate-200">
+                <div className="shrink-0 border-b border-emerald-900/60 bg-[#0B2318] px-4 py-2 text-xs text-emerald-100">
                   {feedback}
                 </div>
               )}
@@ -476,8 +482,8 @@ export function MessengerClient({
               {/* Chat Body or Approval Gate */}
               {!canChat ? (
                 <div className="flex flex-1 flex-col items-center justify-center p-5 text-center sm:p-10">
-                  <div className="max-w-md rounded-2xl border border-slate-800 bg-[#0F172A] p-6">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#0084FF]/15 text-[#38BDF8]">
+                  <div className="max-w-md rounded-2xl border border-emerald-900/60 bg-[#0B2318] p-6">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent/15 text-accent">
                       {activeGroup.membershipStatus === "pending" ? (
                         <Icon name="clock" className="h-6 w-6 text-amber-400" />
                       ) : (
@@ -489,11 +495,11 @@ export function MessengerClient({
                         ? "Waiting for Admin Approval"
                         : `Join ${activeGroup.title}`}
                     </h4>
-                    <p className="mt-2 text-sm text-slate-400">
+                    <p className="mt-2 text-sm text-emerald-200/70">
                       {activeGroup.membershipStatus === "pending"
                         ? "Your join request has been sent to the Admin Dashboard. Once approved, you can read and send messages here."
                         : activeGroup.membershipStatus === "rejected"
-                          ? "Your previous request was declined by an admin. You can submit a new request if needed."
+                          ? "Your previous request was declined or muted by an admin. You can submit a new request if needed."
                           : "Only verified members of this exact batch and group can join after Admin approval."}
                     </p>
 
@@ -507,7 +513,7 @@ export function MessengerClient({
                         type="button"
                         disabled={isPending}
                         onClick={() => handleJoinRequest(activeGroup)}
-                        className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-[#0084FF] px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                        className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-on-brand transition-opacity hover:opacity-90 disabled:opacity-50"
                       >
                         {isPending ? "Sending Request..." : "Request to Join"}
                       </button>
@@ -517,16 +523,16 @@ export function MessengerClient({
               ) : (
                 <>
                   {/* Messages Feed */}
-                  <div className="flex-1 space-y-3 overflow-y-auto bg-[#0B1220] p-3.5 sm:p-5">
+                  <div className="dot-grid flex-1 space-y-3 overflow-y-auto bg-[#061810] p-3.5 sm:p-5">
                     {activeMessages.length === 0 ? (
                       <div className="flex h-full flex-col items-center justify-center py-8 text-center">
-                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-800/80 text-[#38BDF8]">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0B2318] text-accent">
                           <Icon name="message" className="h-6 w-6" />
                         </span>
                         <p className="mt-3 text-sm font-semibold text-white">
                           No messages yet in {activeGroup.title}
                         </p>
-                        <p className="mt-1 text-xs text-slate-400">
+                        <p className="mt-1 text-xs text-emerald-200/70">
                           Say hello to start the batch conversation.
                         </p>
                       </div>
@@ -541,7 +547,7 @@ export function MessengerClient({
                             }`}
                           >
                             {!mine && (
-                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-[11px] font-bold text-slate-200">
+                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#122D20] text-[11px] font-bold text-emerald-200">
                                 {getInitials(msg.senderName)}
                               </div>
                             )}
@@ -551,7 +557,7 @@ export function MessengerClient({
                               }`}
                             >
                               {!mine && (
-                                <p className="mb-1 px-1 text-[11px] font-medium text-slate-400">
+                                <p className="mb-1 px-1 text-[11px] font-medium text-emerald-200/70">
                                   {msg.senderName}
                                   {msg.senderMeta ? ` · ${msg.senderMeta}` : ""}
                                 </p>
@@ -559,15 +565,15 @@ export function MessengerClient({
                               <div
                                 className={`rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
                                   mine
-                                    ? "rounded-br-sm bg-[#0084FF] text-white"
-                                    : "rounded-bl-sm bg-[#1E293B] text-slate-100"
+                                    ? "rounded-br-sm bg-accent text-on-brand"
+                                    : "rounded-bl-sm border border-emerald-900/50 bg-[#122D20] text-emerald-50"
                                 }`}
                               >
                                 <p className="whitespace-pre-wrap break-words">
                                   {msg.body}
                                 </p>
                               </div>
-                              <p className="mt-1 px-1 text-[10px] text-slate-500">
+                              <p className="mt-1 px-1 text-[10px] text-emerald-200/50">
                                 {formatTime(msg.createdAt)}
                               </p>
                             </div>
@@ -578,23 +584,51 @@ export function MessengerClient({
                     <div ref={bottomRef} />
                   </div>
 
+                  {/* Emoji Picker Tray */}
+                  {showEmoji ? (
+                    <div className="flex shrink-0 flex-wrap gap-1.5 border-t border-emerald-900/60 bg-[#0B2318] px-3 py-2">
+                      {EMOJIS.map((emoji) => (
+                        <button
+                          key={emoji}
+                          type="button"
+                          onClick={() => {
+                            setDraft((prev) => `${prev}${emoji}`);
+                            setShowEmoji(false);
+                          }}
+                          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-lg transition-transform hover:scale-110 hover:bg-emerald-900/50"
+                        >
+                          {emoji}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+
                   {/* Messenger Composer */}
                   <form
                     onSubmit={handleSend}
-                    className="flex shrink-0 items-center gap-2 border-t border-slate-800 bg-[#0F172A] p-2.5 sm:px-4 sm:py-3"
+                    className="flex shrink-0 items-center gap-2 border-t border-emerald-900/60 bg-[#0B2318] p-2.5 sm:px-4 sm:py-3"
                   >
+                    <button
+                      type="button"
+                      onClick={() => setShowEmoji((v) => !v)}
+                      className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-emerald-800/80 bg-[#061810] text-lg transition-colors hover:border-accent sm:h-10 sm:w-10"
+                      aria-label="Add emoji"
+                      title="Emoji"
+                    >
+                      😊
+                    </button>
                     <input
                       type="text"
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
                       placeholder={`Message ${activeGroup.title}...`}
                       maxLength={2000}
-                      className="min-h-11 min-w-0 flex-1 rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-base text-white placeholder:text-slate-400 focus:border-[#0084FF] focus:outline-none sm:min-h-10 sm:text-sm"
+                      className="min-h-11 min-w-0 flex-1 rounded-full border border-emerald-800/80 bg-[#061810] px-4 py-2 text-base text-white placeholder:text-emerald-200/50 focus:border-accent focus:outline-none sm:min-h-10 sm:text-sm"
                     />
                     <button
                       type="submit"
                       disabled={isPending || !draft.trim()}
-                      className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#0084FF] text-white transition-opacity hover:opacity-90 disabled:opacity-40 sm:h-10 sm:w-10"
+                      className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-accent text-on-brand transition-opacity hover:opacity-90 disabled:opacity-40 sm:h-10 sm:w-10"
                       aria-label="Send message"
                     >
                       <Icon name="arrow-right" className="h-4 w-4" />

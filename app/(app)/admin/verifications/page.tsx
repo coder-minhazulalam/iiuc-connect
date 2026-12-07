@@ -18,6 +18,8 @@ import { DOCUMENT_KIND_LABELS } from "@/lib/verification/claim";
 
 import {
   AdminDashboard,
+  type AdminGroupItem,
+  type AdminGroupMemberItem,
   type AdminGroupRequestItem,
   type AdminJobItem,
   type AdminMemberItem,
@@ -92,7 +94,7 @@ async function Queue({
   // Load members, jobs, and pending batch group join requests for AdminDashboard tabs.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = supabase as any;
-  const [{ data: allProfiles }, { data: mentorRows }, { data: allJobs }, { data: pendingGroupRows }] =
+  const [{ data: allProfiles }, { data: mentorRows }, { data: allJobs }, { data: pendingGroupRows }, { data: activeGroupMemberRows }, { data: allBatchGroupRows }] =
     await Promise.all([
       supabase
         .from("profiles")
@@ -112,6 +114,19 @@ async function Queue({
         )
         .eq("status", "pending")
         .order("created_at", { ascending: true }),
+      db
+        .from("batch_group_members")
+        .select(
+          "id, group_id, user_id, status, batch_groups(title, batch, gender, kind), profiles(full_name, batch, department)",
+        )
+        .in("status", ["approved", "rejected"])
+        .order("created_at", { ascending: false })
+        .limit(150),
+      db
+        .from("batch_groups")
+        .select("id, batch, gender, kind, title")
+        .order("batch", { ascending: false })
+        .order("gender", { ascending: true }),
     ]);
 
   const mentorSet = new Set((mentorRows ?? []).map((m) => m.id));
@@ -142,7 +157,7 @@ async function Queue({
         (row: any) => ({
           id: String(row.id),
           groupId: String(row.group_id),
-          groupTitle: String(row.batch_groups?.title ?? "Batch Group"),
+          groupTitle: String(row.batch_groups?.title ?? "Batch Group").replace(/Â·/g, "·"),
           batch: String(row.batch_groups?.batch ?? ""),
           gender: String(row.batch_groups?.gender ?? ""),
           kind: String(row.batch_groups?.kind ?? "student"),
@@ -155,11 +170,46 @@ async function Queue({
       )
     : [];
 
+  const groupMembers: AdminGroupMemberItem[] = Array.isArray(activeGroupMemberRows)
+    ? activeGroupMemberRows.map(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (row: any) => ({
+          id: String(row.id),
+          groupId: String(row.group_id),
+          groupTitle: String(row.batch_groups?.title ?? "Batch Group").replace(/Â·/g, "·"),
+          userId: String(row.user_id),
+          userName: String(row.profiles?.full_name ?? "Member"),
+          userBatch: row.profiles?.batch ? String(row.profiles.batch) : null,
+          userDepartment: row.profiles?.department ? String(row.profiles.department) : null,
+          status: row.status === "rejected" ? "muted" : "approved",
+        }),
+      )
+    : [];
+
+  const batchGroups: AdminGroupItem[] = Array.isArray(allBatchGroupRows)
+    ? allBatchGroupRows.map(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (g: any) => ({
+          id: String(g.id),
+          batch: String(g.batch),
+          gender: String(g.gender),
+          kind: String(g.kind),
+          title: String(g.title).replace(/Â·/g, "·"),
+        }),
+      )
+    : [];
+
   const notice =
     typeof params.done === "string" ? NOTICES[params.done] : undefined;
 
   return (
-    <AdminDashboard members={members} jobs={jobs} groupRequests={groupRequests}>
+    <AdminDashboard
+      members={members}
+      jobs={jobs}
+      groupRequests={groupRequests}
+      groupMembers={groupMembers}
+      batchGroups={batchGroups}
+    >
       <div className="flex flex-col gap-6">
       <PageHeader motif="check"
         title="Verification requests"

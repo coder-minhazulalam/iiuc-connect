@@ -153,3 +153,38 @@ export async function approveMemberDirect(
   revalidatePath(`/members/${userId}`);
   return { ok: true };
 }
+
+export async function moderateGroupMember(
+  memberId: string,
+  action: "mute" | "unmute" | "remove",
+): Promise<{ ok: boolean; error?: string }> {
+  const admin = await getCurrentAdmin();
+  if (!admin) redirect("/dashboard");
+  if (!/^[0-9a-f-]{36}$/i.test(memberId)) {
+    return { ok: false, error: "Invalid member record ID." };
+  }
+
+  const supabase = await createClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = supabase as any;
+
+  if (action === "remove") {
+    const { error } = await db
+      .from("batch_group_members")
+      .delete()
+      .eq("id", memberId);
+    if (error) return { ok: false, error: "Could not remove member from group." };
+  } else {
+    const nextStatus = action === "mute" ? "rejected" : "approved";
+    const { error } = await db
+      .from("batch_group_members")
+      .update({ status: nextStatus, decided_at: new Date().toISOString() })
+      .eq("id", memberId);
+    if (error) return { ok: false, error: "Could not update member status." };
+  }
+
+  revalidatePath("/admin/verifications");
+  revalidatePath("/admin/profile");
+  revalidatePath("/messages");
+  return { ok: true };
+}
