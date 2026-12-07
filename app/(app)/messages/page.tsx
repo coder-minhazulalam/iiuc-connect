@@ -12,6 +12,7 @@ import {
   MessengerClient,
   type GroupMembershipStatus,
   type MessengerGroup,
+  type MessengerGroupMember,
   type MessengerMessage,
 } from "./messenger-client";
 
@@ -31,6 +32,7 @@ type DbGroup = {
 };
 
 type DbMember = {
+  id: string;
   group_id: string;
   user_id: string;
   status: "pending" | "approved" | "rejected";
@@ -78,6 +80,7 @@ async function MessagesContent() {
 
   let messengerGroups: MessengerGroup[] = [];
   let initialMessages: MessengerMessage[] = [];
+  let initialGroupMembers: MessengerGroupMember[] = [];
 
   if (migrationReady) {
     const allGroups = rawGroups as DbGroup[];
@@ -96,7 +99,7 @@ async function MessagesContent() {
         ? await Promise.all([
             db
               .from("batch_group_members")
-              .select("group_id, user_id, status")
+              .select("id, group_id, user_id, status")
               .in("group_id", visibleIds),
             db
               .from("batch_group_messages")
@@ -130,25 +133,47 @@ async function MessagesContent() {
       };
     });
 
-    const senderIds = Array.from(new Set(rawMessages.map((m) => m.sender_id)));
+    const profileIds = Array.from(
+      new Set([
+        ...rawMessages.map((m) => m.sender_id),
+        ...members.map((m) => m.user_id),
+      ]),
+    );
     const senderMap = new Map<
       string,
-      { full_name: string | null; batch: string | null; affiliation: string | null }
+      { full_name: string | null; batch: string | null; affiliation: string | null; role: string | null; is_restricted?: boolean | null }
     >();
 
-    if (senderIds.length > 0) {
+    if (profileIds.length > 0) {
       const { data: senders } = await supabase
         .from("profiles")
-        .select("id, full_name, batch, affiliation")
-        .in("id", senderIds);
+        .select("id, full_name, batch, affiliation, role")
+        .in("id", profileIds);
       for (const s of senders ?? []) {
         senderMap.set(s.id, {
           full_name: s.full_name,
           batch: s.batch,
           affiliation: s.affiliation,
+          role: s.role,
         });
       }
     }
+
+    initialGroupMembers = members
+      .filter((m) => m.status === "approved" || (isAdmin && m.status === "rejected"))
+      .map((m) => {
+        const p = senderMap.get(m.user_id);
+        return {
+          id: m.id,
+          groupId: m.group_id,
+          userId: m.user_id,
+          userName: p?.full_name || "IIUC Member",
+          userBatch: p?.batch ?? null,
+          userAffiliation: p?.affiliation ?? null,
+          userRole: p?.role ?? "member",
+          status: m.status === "rejected" ? "muted" : "approved",
+        };
+      });
 
     initialMessages = rawMessages.map((m) => {
       const s = senderMap.get(m.sender_id);
@@ -209,6 +234,7 @@ async function MessagesContent() {
           migrationReady={migrationReady}
           initialGroups={messengerGroups}
           initialMessages={initialMessages}
+          initialGroupMembers={initialGroupMembers}
         />
     </div>
   );

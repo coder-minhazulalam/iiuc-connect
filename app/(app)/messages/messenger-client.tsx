@@ -1,11 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
+import {
+  moderateGroupMember,
+  toggleUserRestriction,
+} from "@/app/(app)/admin/verifications/actions";
 import { Icon } from "@/components/ui/icons";
 import { createClient } from "@/lib/supabase/client";
 
-import { requestJoinBatchGroup, sendGroupMessage } from "./actions";
+import {
+  deleteGroupMessage,
+  editGroupMessage,
+  requestJoinBatchGroup,
+  sendGroupMessage,
+} from "./actions";
 
 export type GroupMembershipStatus = "pending" | "approved" | "rejected" | null;
 
@@ -30,6 +40,17 @@ export type MessengerMessage = {
   createdAt: string;
 };
 
+export type MessengerGroupMember = {
+  id: string;
+  groupId: string;
+  userId: string;
+  userName: string;
+  userBatch: string | null;
+  userAffiliation: string | null;
+  userRole: string;
+  status: "approved" | "muted";
+};
+
 type Props = {
   currentUserId: string;
   currentUserName: string;
@@ -40,6 +61,7 @@ type Props = {
   migrationReady: boolean;
   initialGroups: MessengerGroup[];
   initialMessages: MessengerMessage[];
+  initialGroupMembers?: MessengerGroupMember[];
 };
 
 const EMOJIS = [
@@ -73,13 +95,20 @@ export function MessengerClient({
   migrationReady,
   initialGroups,
   initialMessages,
+  initialGroupMembers = [],
 }: Props) {
   const [groups, setGroups] = useState<MessengerGroup[]>(initialGroups);
   const [messages, setMessages] = useState<MessengerMessage[]>(initialMessages);
+  const [groupMembers, setGroupMembers] =
+    useState<MessengerGroupMember[]>(initialGroupMembers);
   const [activeGroupId, setActiveGroupId] = useState<string>(
     initialGroups[0]?.id ?? "",
   );
   const [mobilePane, setMobilePane] = useState<"list" | "chat">("list");
+  const [showMembers, setShowMembers] = useState(false);
+  const [restrictedMap, setRestrictedMap] = useState<Record<string, boolean>>({});
+  const [editingMsgId, setEditingMsgId] = useState<string | null>(null);
+  const [editingDraft, setEditingDraft] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [draft, setDraft] = useState("");
   const [showEmoji, setShowEmoji] = useState(false);
@@ -90,6 +119,14 @@ export function MessengerClient({
   const activeGroup = useMemo(
     () => groups.find((g) => g.id === activeGroupId) ?? groups[0] ?? null,
     [groups, activeGroupId],
+  );
+
+  const activeMembers = useMemo(
+    () =>
+      activeGroup
+        ? groupMembers.filter((m) => m.groupId === activeGroup.id)
+        : [],
+    [groupMembers, activeGroup],
   );
 
   const filteredGroups = useMemo(() => {
@@ -224,6 +261,36 @@ export function MessengerClient({
           });
         },
       )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "batch_group_messages",
+          filter: `group_id=eq.${activeGroup.id}`,
+        },
+        (payload) => {
+          const row = payload.new as { id?: string; body?: string };
+          if (!row.id || !row.body) return;
+          setMessages((prev) =>
+            prev.map((m) => (m.id === row.id ? { ...m, body: row.body! } : m)),
+          );
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "DELETE",
+          schema: "public",
+          table: "batch_group_messages",
+          filter: `group_id=eq.${activeGroup.id}`,
+        },
+        (payload) => {
+          const row = payload.old as { id?: string };
+          if (!row.id) return;
+          setMessages((prev) => prev.filter((m) => m.id !== row.id));
+        },
+      )
       .subscribe();
 
     return () => {
@@ -241,7 +308,73 @@ export function MessengerClient({
   function handleSelectGroup(groupId: string) {
     setActiveGroupId(groupId);
     setMobilePane("chat");
+    setShowMembers(false);
+    setEditingMsgId(null);
     setFeedback(null);
+  }
+
+  function handleSaveEdit(messageId: string) {
+    const trimmed = editingDraft.trim();
+    if (!trimmed) return;
+    const previous = messages.find((m) => m.id === messageId)?.body ?? "";
+    setMessages((prev) =>
+      prev.map((m) => (m.id === messageId ? { ...m, body: trimmed } : m)),
+    );
+    setEditingMsgId(null);
+    startTransition(async () => {
+      const res = await editGroupMessage(messageId, trimmed);
+      if (!res.ok) {
+        setMessages((prev) =>
+          prev.map((m) => (m.id === messageId ? { ...m, body: previous } : m)),
+        );
+        setFeedback(res.error ?? "Could not edit message.");
+      }
+    });
+  }
+
+  function handleDeleteMessage(messageId: string) {
+    const snapshot = messages;
+    setMessages((prev) => prev.filter((m) => m.id !== messageId));
+    startTransition(async () => {
+      const res = await deleteGroupMessage(messageId);
+      if (!res.ok) {
+        setMessages(snapshot);
+        setFeedback(res.error ?? "Could not delete message.");
+      }
+    });
+  }
+
+  function handleModerateMember(
+    memberId: string,
+    action: "mute" | "unmute" | "remove",
+  ) {
+    const snapshot = groupMembers;
+    if (action === "remove") {
+      setGroupMembers((prev) => prev.filter((m) => m.id !== memberId));
+    } else {
+      setGroupMembers((prev) =>
+        prev.map((m) =>
+          m.id === memberId
+            ? { ...m, status: action === "mute" ? "muted" : "approved" }
+            : m,
+        ),
+      );
+    }
+    startTransition(async () => {
+      const res = await moderateGroupMember(memberId, action);
+      if (!res.ok) {
+        setGroupMembers(snapshot);
+        setFeedback(res.error ?? "Could not update member.");
+      }
+    });
+  }
+
+  function handleRestrictUser(userId: string) {
+    const next = !(restrictedMap[userId] ?? false);
+    setRestrictedMap((prev) => ({ ...prev, [userId]: next }));
+    startTransition(async () => {
+      await toggleUserRestriction(userId, next);
+    });
   }
 
   function handleJoinRequest(group: MessengerGroup) {
@@ -465,13 +598,113 @@ export function MessengerClient({
                   </div>
                 </div>
 
-                {isAdmin && (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent/15 px-2.5 py-1 text-[11px] font-semibold text-accent">
-                    <Icon name="shield-check" className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Admin</span>
-                  </span>
-                )}
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowMembers((v) => !v)}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      showMembers
+                        ? "border-accent bg-accent/20 text-accent"
+                        : "border-emerald-800 bg-[#061810] text-emerald-100 hover:border-accent/60"
+                    }`}
+                  >
+                    <Icon name="users" className="h-3.5 w-3.5" />
+                    <span>Members ({activeMembers.length})</span>
+                  </button>
+                  {isAdmin && (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent/15 px-2.5 py-1 text-[11px] font-semibold text-accent">
+                      <Icon name="shield-check" className="h-3.5 w-3.5" />
+                      <span className="hidden sm:inline">Admin</span>
+                    </span>
+                  )}
+                </div>
               </header>
+
+              {showMembers ? (
+                <div className="shrink-0 border-b border-emerald-900/60 bg-[#0B2318]/95 p-4">
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-accent">
+                      Group Members ({activeMembers.length})
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={() => setShowMembers(false)}
+                      className="cursor-pointer text-xs text-emerald-200/70 hover:text-white"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  {activeMembers.length === 0 ? (
+                    <p className="text-xs text-emerald-200/70">
+                      No approved members in this group yet.
+                    </p>
+                  ) : (
+                    <div className="flex max-h-52 flex-col gap-2 overflow-y-auto pr-1">
+                      {activeMembers.map((gm) => {
+                        const isMuted = gm.status === "muted";
+                        const isRestricted = restrictedMap[gm.userId] ?? false;
+                        return (
+                          <div
+                            key={gm.id}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-900/60 bg-[#061810] px-3 py-2"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Link
+                                  href={`/members/${gm.userId}`}
+                                  className="truncate text-xs font-bold text-white no-underline hover:underline"
+                                >
+                                  {gm.userName}
+                                </Link>
+                                {isMuted ? (
+                                  <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                                    Muted
+                                  </span>
+                                ) : null}
+                              </div>
+                              <p className="text-[11px] text-emerald-200/60">
+                                {[gm.userAffiliation, gm.userBatch ? `Batch ${gm.userBatch}` : null]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </p>
+                            </div>
+                            {isAdmin && gm.userId !== currentUserId ? (
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={isPending}
+                                  onClick={() =>
+                                    handleModerateMember(gm.id, isMuted ? "unmute" : "mute")
+                                  }
+                                  className="cursor-pointer rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/25"
+                                >
+                                  {isMuted ? "Unmute" : "Mute"}
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isPending}
+                                  onClick={() => handleRestrictUser(gm.userId)}
+                                  className="cursor-pointer rounded-full border border-emerald-700 bg-emerald-950 px-2.5 py-1 text-[11px] font-semibold text-emerald-100 hover:bg-emerald-900"
+                                >
+                                  {isRestricted ? "Unrestrict" : "Restrict"}
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isPending}
+                                  onClick={() => handleModerateMember(gm.id, "remove")}
+                                  className="cursor-pointer rounded-full border border-red-500/40 bg-red-500/15 px-2.5 py-1 text-[11px] font-semibold text-red-300 hover:bg-red-500/25"
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ) : null}
 
               {feedback && (
                 <div className="shrink-0 border-b border-emerald-900/60 bg-[#0B2318] px-4 py-2 text-xs text-emerald-100">
@@ -539,10 +772,12 @@ export function MessengerClient({
                     ) : (
                       activeMessages.map((msg) => {
                         const mine = msg.senderId === currentUserId;
+                        const canModify = mine || isAdmin;
+                        const isEditing = editingMsgId === msg.id;
                         return (
                           <div
                             key={msg.id}
-                            className={`flex items-end gap-2 ${
+                            className={`group flex items-end gap-2 ${
                               mine ? "justify-end" : "justify-start"
                             }`}
                           >
@@ -562,20 +797,75 @@ export function MessengerClient({
                                   {msg.senderMeta ? ` · ${msg.senderMeta}` : ""}
                                 </p>
                               )}
+                              {isEditing ? (
+                                <div className="flex flex-col gap-1.5 rounded-2xl border border-accent/50 bg-[#0B2318] p-2.5">
+                                  <input
+                                    type="text"
+                                    value={editingDraft}
+                                    onChange={(e) => setEditingDraft(e.target.value)}
+                                    maxLength={2000}
+                                    className="rounded-lg border border-emerald-800 bg-[#061810] px-3 py-1.5 text-sm text-white focus:border-accent focus:outline-none"
+                                  />
+                                  <div className="flex justify-end gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditingMsgId(null)}
+                                      className="cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] text-emerald-200/70 hover:text-white"
+                                    >
+                                      Cancel
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleSaveEdit(msg.id)}
+                                      className="cursor-pointer rounded-full bg-accent px-3 py-0.5 text-[11px] font-semibold text-on-brand"
+                                    >
+                                      Save
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <div
+                                  className={`rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
+                                    mine
+                                      ? "rounded-br-sm bg-accent text-on-brand"
+                                      : "rounded-bl-sm border border-emerald-900/50 bg-[#122D20] text-emerald-50"
+                                  }`}
+                                >
+                                  <p className="whitespace-pre-wrap break-words">
+                                    {msg.body}
+                                  </p>
+                                </div>
+                              )}
                               <div
-                                className={`rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
-                                  mine
-                                    ? "rounded-br-sm bg-accent text-on-brand"
-                                    : "rounded-bl-sm border border-emerald-900/50 bg-[#122D20] text-emerald-50"
+                                className={`mt-1 flex items-center gap-2 px-1 text-[10px] text-emerald-200/50 ${
+                                  mine ? "justify-end" : "justify-start"
                                 }`}
                               >
-                                <p className="whitespace-pre-wrap break-words">
-                                  {msg.body}
-                                </p>
+                                <span>{formatTime(msg.createdAt)}</span>
+                                {canModify && !isEditing && !msg.id.startsWith("temp-") ? (
+                                  <span className="inline-flex items-center gap-2 opacity-80 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
+                                    {mine ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setEditingMsgId(msg.id);
+                                          setEditingDraft(msg.body);
+                                        }}
+                                        className="cursor-pointer text-emerald-300 hover:underline"
+                                      >
+                                        Edit
+                                      </button>
+                                    ) : null}
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteMessage(msg.id)}
+                                      className="cursor-pointer text-red-300 hover:underline"
+                                    >
+                                      Delete
+                                    </button>
+                                  </span>
+                                ) : null}
                               </div>
-                              <p className="mt-1 px-1 text-[10px] text-emerald-200/50">
-                                {formatTime(msg.createdAt)}
-                              </p>
                             </div>
                           </div>
                         );

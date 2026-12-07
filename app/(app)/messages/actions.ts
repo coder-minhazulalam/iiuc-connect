@@ -150,3 +150,82 @@ export async function sendGroupMessage(
   revalidatePath("/messages");
   return { ok: true };
 }
+
+export async function editGroupMessage(
+  messageId: string,
+  newBody: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Please sign in first." };
+  if (!UUID_RE.test(messageId)) return { ok: false, error: "Invalid message." };
+
+  const trimmed = newBody.trim();
+  if (!trimmed) return { ok: false, error: "Message cannot be empty." };
+  if (trimmed.length > 2000) {
+    return { ok: false, error: "Message is too long (max 2000 characters)." };
+  }
+
+  const supabase = await createClient();
+  const db = untypedDb(supabase);
+
+  const [{ data: profile }, { data: msg }] = await Promise.all([
+    supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
+    db
+      .from("batch_group_messages")
+      .select("id, sender_id")
+      .eq("id", messageId)
+      .maybeSingle(),
+  ]);
+
+  if (!msg) return { ok: false, error: "Message not found." };
+  const isAdmin = profile?.role === "admin";
+  if (!isAdmin && msg.sender_id !== user.id) {
+    return { ok: false, error: "You can only edit your own messages." };
+  }
+
+  const { error } = await db
+    .from("batch_group_messages")
+    .update({ body: trimmed })
+    .eq("id", messageId);
+
+  if (error) return { ok: false, error: "Could not edit message." };
+
+  revalidatePath("/messages");
+  return { ok: true };
+}
+
+export async function deleteGroupMessage(
+  messageId: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Please sign in first." };
+  if (!UUID_RE.test(messageId)) return { ok: false, error: "Invalid message." };
+
+  const supabase = await createClient();
+  const db = untypedDb(supabase);
+
+  const [{ data: profile }, { data: msg }] = await Promise.all([
+    supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
+    db
+      .from("batch_group_messages")
+      .select("id, sender_id")
+      .eq("id", messageId)
+      .maybeSingle(),
+  ]);
+
+  if (!msg) return { ok: false, error: "Message not found." };
+  const isAdmin = profile?.role === "admin";
+  if (!isAdmin && msg.sender_id !== user.id) {
+    return { ok: false, error: "You can only delete your own messages." };
+  }
+
+  const { error } = await db
+    .from("batch_group_messages")
+    .delete()
+    .eq("id", messageId);
+
+  if (error) return { ok: false, error: "Could not delete message." };
+
+  revalidatePath("/messages");
+  return { ok: true };
+}
