@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Icon } from "@/components/ui/icons";
@@ -32,6 +33,8 @@ async function showNativeAlert(title: string, body: string, url = "/notification
 }
 
 export function PushNotifier({ userId }: { userId: string }) {
+  const router = useRouter();
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     if ("serviceWorker" in navigator) {
@@ -39,6 +42,39 @@ export function PushNotifier({ userId }: { userId: string }) {
     }
 
     const supabase = createClient();
+
+    // Check unread notifications on load & whenever the user returns to the tab/app.
+    const checkUnread = async () => {
+      if (typeof window === "undefined" || !("Notification" in window)) return;
+      if (Notification.permission !== "granted") return;
+      const { data } = await supabase
+        .from("notifications")
+        .select("id, kind, link")
+        .eq("user_id", userId)
+        .is("read_at", null)
+        .order("created_at", { ascending: false })
+        .limit(3);
+      if (!data || data.length === 0) return;
+
+      const key = `iiuc_seen_alerts_${userId}`;
+      const seenRaw = window.localStorage.getItem(key);
+      const seen = new Set<string>(seenRaw ? (JSON.parse(seenRaw) as string[]) : []);
+      for (const row of data) {
+        if (!seen.has(row.id)) {
+          seen.add(row.id);
+          const body = notificationText(row.kind);
+          void showNativeAlert("IIUC Connect Alert", body, row.link || "/notifications");
+        }
+      }
+      window.localStorage.setItem(key, JSON.stringify(Array.from(seen).slice(-50)));
+    };
+
+    void checkUnread();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void checkUnread();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
     const channel = supabase
       .channel(`user-alerts-${userId}`)
       .on(
@@ -55,14 +91,28 @@ export function PushNotifier({ userId }: { userId: string }) {
             (row.kind ?? "") as Parameters<typeof notificationText>[0],
           );
           void showNativeAlert("IIUC Connect Alert", body, row.link || "/notifications");
+          router.refresh();
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "notifications",
+          filter: `user_id=eq.${userId}`,
+        },
+        () => {
+          router.refresh();
         },
       )
       .subscribe();
 
     return () => {
+      document.removeEventListener("visibilitychange", onVisible);
       void supabase.removeChannel(channel);
     };
-  }, [userId]);
+  }, [userId, router]);
 
   return null;
 }

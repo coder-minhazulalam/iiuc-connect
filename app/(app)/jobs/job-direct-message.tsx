@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { Icon } from "@/components/ui/icons";
+import { createClient } from "@/lib/supabase/client";
 
 import { sendJobDirectMessage } from "./dm-actions";
 
@@ -51,6 +52,57 @@ export function JobDirectMessage({
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length]);
+
+  useEffect(() => {
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`job-dm-${jobId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "direct_messages",
+          filter: `job_id=eq.${jobId}`,
+        },
+        (payload) => {
+          const row = payload.new as {
+            id?: string;
+            sender_id?: string;
+            body?: string;
+            created_at?: string;
+          };
+          if (!row.id || !row.sender_id || !row.body) return;
+          setMessages((prev) => {
+            if (prev.some((m) => m.id === row.id)) return prev;
+            const filtered = prev.filter(
+              (m) =>
+                !(
+                  m.id.startsWith("temp-dm-") &&
+                  m.senderId === row.sender_id &&
+                  m.body === row.body
+                ),
+            );
+            return [
+              ...filtered,
+              {
+                id: row.id!,
+                senderId: row.sender_id!,
+                senderName:
+                  row.sender_id === currentUserId ? currentUserName : recipientName,
+                body: row.body!,
+                createdAt: row.created_at ?? new Date().toISOString(),
+              },
+            ];
+          });
+        },
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [jobId, currentUserId, currentUserName, recipientName]);
 
   function handleSend(e: React.FormEvent) {
     e.preventDefault();

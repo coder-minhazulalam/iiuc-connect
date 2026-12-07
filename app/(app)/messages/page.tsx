@@ -124,7 +124,7 @@ async function MessagesContent() {
         batch: String(g.batch),
         gender: g.gender,
         kind: g.kind,
-        title: g.title,
+        title: g.title.replace(/Â·/g, "·"),
         membershipStatus: (myRow?.status ?? null) as GroupMembershipStatus,
         memberCount: approvedCount,
       };
@@ -190,17 +190,16 @@ async function MessagesContent() {
     .join(" · ");
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-3 py-3 sm:px-6 sm:py-6">
-      <div className="flex items-center gap-2.5 sm:gap-3">
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-accent/15 text-accent shadow-sm sm:h-10 sm:w-10 sm:rounded-2xl">
-          <span className="h-2 w-2 animate-ping rounded-full bg-accent sm:h-2.5 sm:w-2.5" />
+    <div className="mx-auto w-full max-w-7xl min-w-0">
+      <div className="mb-3 hidden items-center gap-2.5 sm:flex">
+        <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 shadow-sm">
+          <span className="h-2 w-2 animate-ping rounded-full bg-sky-400" />
         </span>
-        <h1 className="bg-gradient-to-r from-ink via-accent to-ink bg-[length:200%_auto] bg-clip-text text-2xl leading-[1.05] font-extrabold text-transparent animate-pulse sm:text-[3.25rem]">
-          Messages
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+          Messenger
         </h1>
       </div>
-      <div className="mt-3 sm:mt-5">
-        <MessengerClient
+      <MessengerClient
           currentUserId={user.id}
           currentUserName={profile?.full_name ?? "You"}
           currentUserMeta={currentUserMeta}
@@ -211,7 +210,6 @@ async function MessagesContent() {
           initialGroups={messengerGroups}
           initialMessages={initialMessages}
         />
-      </div>
     </div>
   );
 }
@@ -220,9 +218,8 @@ export default function MessagesPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto w-full max-w-7xl px-3 py-3 sm:px-6 sm:py-6">
-          <Skeleton className="h-8 w-44" />
-          <Skeleton className="mt-4 h-[calc(100dvh-13rem)] w-full rounded-2xl" />
+        <div className="mx-auto w-full max-w-7xl">
+          <Skeleton className="h-[calc(100dvh-13.5rem)] w-full rounded-2xl" />
         </div>
       }
     >
