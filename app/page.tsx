@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { faqGroups } from "@/components/content/faq-data";
 import { FaqList } from "@/components/ui/faq";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { Icon } from "@/components/ui/icons";
 import { notificationText } from "@/lib/notifications/text";
@@ -117,21 +117,28 @@ export function PushNotifier({ userId }: { userId: string }) {
   return null;
 }
 
+const emptySubscribe = () => () => {};
+
 export function PushOptInBanner() {
-  const [permission, setPermission] = useState<
+  const detectedPermission = useSyncExternalStore<
     NotificationPermission | "unsupported" | "loading"
-  >("loading");
+  >(
+    emptySubscribe,
+    () =>
+      typeof window !== "undefined" && "Notification" in window
+        ? Notification.permission
+        : "unsupported",
+    () => "loading",
+  );
+  const [overridePermission, setOverridePermission] =
+    useState<NotificationPermission | null>(null);
+  const permission = overridePermission ?? detectedPermission;
   const [tested, setTested] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !("Notification" in window)) {
-      setPermission("unsupported");
-      return;
-    }
-    if ("serviceWorker" in navigator) {
+    if (typeof window !== "undefined" && "serviceWorker" in navigator) {
       void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
-    setPermission(Notification.permission);
   }, []);
 
   async function handleEnable() {
@@ -140,7 +147,7 @@ export function PushOptInBanner() {
       void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
     const next = await Notification.requestPermission();
-    setPermission(next);
+    setOverridePermission(next);
     if (next === "granted") {
       await showNativeAlert(
         "IIUC Connect Alerts Enabled",

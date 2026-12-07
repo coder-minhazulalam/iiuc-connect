@@ -131,10 +131,6 @@ export function CommunityFeedClient({
   const router = useRouter();
 
   useEffect(() => {
-    setPosts(initialPosts);
-  }, [initialPosts]);
-
-  useEffect(() => {
     const supabase = createClient();
     const channel = supabase
       .channel("community-feed-live")

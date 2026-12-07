@@ -240,6 +240,7 @@ async function CommunityContent() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <CommunityFeedClient
+          key={posts.map((p) => p.id).join(",")}
           currentUserId={user.id}
           currentUserName={me?.full_name ?? "IIUC Member"}
           currentUserRole={currentUserRole}

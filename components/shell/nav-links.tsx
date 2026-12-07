@@ -60,12 +60,15 @@ const BrowserMenuContext = createContext<BrowserMenuContextValue | null>(null);
 /** Wraps the header so TopNav and BrowserDrawer share open state and outside-click handling. */
 export function BrowserMenuProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
+  const setOpen: React.Dispatch<React.SetStateAction<boolean>> = (value) => {
+    setOpenPath((prev) => {
+      const next = typeof value === "function" ? value(prev === pathname) : value;
+      return next ? pathname : null;
+    });
+  };
   const headerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
