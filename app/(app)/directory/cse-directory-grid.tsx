@@ -8,18 +8,31 @@ import { Portrait } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { CSE_DIRECTORY_MEMBERS } from "@/lib/directory/cse-sample";
 
-export function CseDirectoryGrid() {
-  const [whoFilter, setWhoFilter] = useState<"all" | "alumni" | "student">("all");
+export function CseDirectoryGrid({
+  initialQuery = "",
+  initialBatch = "",
+  initialLocation = "",
+  initialMentorOnly = false,
+}: {
+  initialQuery?: string;
+  initialBatch?: string;
+  initialLocation?: string;
+  initialMentorOnly?: boolean;
+}) {
   const [genderFilter, setGenderFilter] = useState<"all" | "male" | "female">("all");
-  const [mentorOnly, setMentorOnly] = useState(false);
-  const [query, setQuery] = useState("");
+  const [mentorOnly, setMentorOnly] = useState(initialMentorOnly);
+  const [query, setQuery] = useState(initialQuery);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const loc = initialLocation.trim().toLowerCase();
+    const batch = initialBatch.trim().toLowerCase();
     return CSE_DIRECTORY_MEMBERS.filter((m) => {
-      if (whoFilter !== "all" && m.affiliation !== whoFilter) return false;
+      if (m.affiliation !== "alumni") return false;
       if (genderFilter !== "all" && m.gender !== genderFilter) return false;
       if (mentorOnly && !m.open_to_mentor) return false;
+      if (batch && m.batch.toLowerCase() !== batch) return false;
+      if (loc && !m.location.toLowerCase().includes(loc)) return false;
       if (q) {
         return (
           m.full_name.toLowerCase().includes(q) ||
@@ -27,26 +40,27 @@ export function CseDirectoryGrid() {
           m.industry.toLowerCase().includes(q) ||
           m.job_title.toLowerCase().includes(q) ||
           m.location.toLowerCase().includes(q) ||
+          m.batch.toLowerCase().includes(q) ||
           m.skills.some((s) => s.toLowerCase().includes(q)) ||
           m.research_interests.some((r) => r.toLowerCase().includes(q))
         );
       }
       return true;
     });
-  }, [whoFilter, genderFilter, mentorOnly, query]);
+  }, [genderFilter, mentorOnly, query, initialBatch, initialLocation]);
 
   return (
     <section aria-labelledby="cse-tech-directory-heading" className="flex flex-col gap-5 border-t border-border pt-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-            IIUC CSE · Tech Industry Network
+            IIUC CSE · Alumni Industry Network
           </p>
           <h2 id="cse-tech-directory-heading" className="mt-1 text-2xl font-extrabold text-ink">
-            CSE Tech Professionals &amp; Students ({filtered.length})
+            CSE Tech Alumni ({filtered.length})
           </h2>
           <p className="mt-1 text-sm text-muted">
-            Click any card to view full career details, research interests, mentorship availability, and connect.
+            Click any alumni card to view full career details, district/location, mentorship availability, and connect.
           </p>
         </div>
 
@@ -60,23 +74,6 @@ export function CseDirectoryGrid() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {(["all", "alumni", "student"] as const).map((w) => (
-          <button
-            key={w}
-            type="button"
-            onClick={() => setWhoFilter(w)}
-            className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold capitalize transition-colors ${
-              whoFilter === w
-                ? "border-transparent bg-accent text-on-brand"
-                : "border-border bg-surface text-muted hover:text-ink"
-            }`}
-          >
-            {w === "all" ? "All CSE" : w === "alumni" ? "Alumni" : "Students"}
-          </button>
-        ))}
-
-        <span className="mx-1 h-4 w-px bg-border" aria-hidden="true" />
-
         {(["all", "male", "female"] as const).map((g) => (
           <button
             key={g}

@@ -6,10 +6,10 @@ import { Suspense } from "react";
 
 import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
-import { Icon } from "@/components/ui/icons";
 import { Pagination } from "@/components/ui/nav";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
+import { ALUMNI_BATCHES, BD_DISTRICTS, mergeChoices } from "@/lib/directory/districts";
 import {
   dbFilters,
   directoryHref,
@@ -29,14 +29,13 @@ import { healStaleEmbeddings } from "@/lib/search/heal";
 import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
-import { FilterPanel } from "./filter-panel";
 import { CseDirectoryGrid } from "./cse-directory-grid";
 import { MemberCard } from "./member-card";
 import { SearchForm } from "./search-form";
 
 export const metadata: Metadata = { title: "Network" };
 
-const DESCRIPTION = "Verified IIUC students and graduates who have chosen to be listed.";
+const DESCRIPTION = "Verified IIUC alumni and graduates who have chosen to be listed.";
 
 export default function DirectoryPage({
   searchParams,
@@ -94,7 +93,7 @@ async function Directory({
   }
 
   const q = typeof params.q === "string" ? params.q.slice(0, 200) : "";
-  const who = parseWho(params.who);
+  const who = parseWho(params.who) ?? "alumni";
   const filters = parseFilters(params);
   const chosen = dbFilters(filters);
   const page = parsePage(params.page);
@@ -141,6 +140,8 @@ async function Directory({
       (options.data ?? []).filter((o) => o.field === field).map((o) => o.value),
     ]),
   ) as Record<FilterField, string[]>;
+  const batchChoices = mergeChoices(choices.batch, ALUMNI_BATCHES);
+  const locationChoices = mergeChoices(choices.location, BD_DISTRICTS);
   const chips = [
     ...FILTER_FIELDS.filter((field) => filters[field]).map((field) => ({
       label: `${FILTER_LABELS[field]}: ${filters[field]}`,
@@ -164,39 +165,19 @@ async function Directory({
     : { data: null };
   const mentoring = new Set((mentors ?? []).map((m) => m.id));
 
-  const pills = [
-    { label: "Students and graduates", filter: null },
-    { label: "Graduates", filter: "alumni" as const },
-    { label: "Students", filter: "student" as const },
-  ];
-
   return (
     <>
       <PageHeader motif="network" title="Network" description={DESCRIPTION} />
 
       <div className="flex flex-col gap-4">
-        <SearchForm key={`search ${href(1)}`} q={q} who={who} filters={filters} />
-        <nav aria-label="Show" className="flex flex-wrap gap-2">
-          {pills.map((p) => (
-            <Link
-              key={p.label}
-              href={href(1, p.filter)}
-              aria-current={who === p.filter ? "true" : undefined}
-              className={`pill inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold no-underline ${
-                who === p.filter
-                  ? "border-transparent bg-accent text-on-brand"
-                  : "border-white/30 text-foreground hover:bg-white/10"
-              }`}
-            >
-              {p.label}
-            </Link>
-          ))}
-        </nav>
-        {options.error ? (
-          <p className="text-sm text-muted">Filters are unavailable right now. Search still works.</p>
-        ) : (
-          <FilterPanel key={`filters ${href(1)}`} q={q} who={who} filters={filters} choices={choices} />
-        )}
+        <SearchForm
+          key={`search ${href(1)}`}
+          q={q}
+          who={who}
+          filters={filters}
+          batchChoices={batchChoices}
+          locationChoices={locationChoices}
+        />
         {chips.length > 0 ? (
           <ul aria-label="Chosen filters" className="flex flex-wrap items-center gap-2">
             {chips.map((chip) => (
@@ -204,7 +185,7 @@ async function Directory({
                 <Link
                   href={directoryHref({ q, who, filters: chip.without })}
                   aria-label={`Remove filter ${chip.label}`}
-                  className="pill inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-brand/60 bg-surface px-4 text-sm font-semibold break-all text-foreground no-underline hover:bg-white/10"
+                  className="pill inline-flex min-h-10 max-w-full items-center gap-2 rounded-full border border-brand/60 bg-surface px-4 text-xs font-semibold break-all text-foreground no-underline hover:bg-white/10"
                 >
                   {chip.label}
                   <span aria-hidden="true">×</span>
@@ -212,41 +193,13 @@ async function Directory({
               </li>
             ))}
             <li>
-              <Link href={unfiltered} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold">
+              <Link href={unfiltered} className="inline-flex min-h-10 items-center px-2 text-xs font-semibold">
                 Clear filters
               </Link>
             </li>
           </ul>
         ) : null}
         {degraded ? <Alert tone="info">Showing word matches only for now.</Alert> : null}
-        {!q.trim() ? (
-          <div className="cascade flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold text-muted">Try</span>
-            {["software engineer", "python", "product", "cse", "Dhaka"].map((example) => (
-              <Link
-                key={example}
-                href={directoryHref({ q: example, who, filters })}
-                className="pill inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 text-sm font-semibold text-foreground no-underline hover:bg-white/10"
-              >
-                {example}
-              </Link>
-            ))}
-          </div>
-        ) : null}
-        <details className="group max-w-prose rounded-xl border border-border bg-surface">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 text-sm font-semibold marker:hidden [&::-webkit-details-marker]:hidden">
-            How search works
-            <Icon name="chevron-down" className="size-4 text-muted transition-transform duration-300 group-open:rotate-180" />
-          </summary>
-          <p className="faq-answer px-4 pb-4 text-sm leading-6 text-muted">
-            Type a name, skill, company, department or batch, in any mix. Results are ranked best match first: a
-            name counts for most, then skills and job title, then company and department. A small typo still finds
-            people, and so does a different word with the same meaning: &quot;lawyer&quot; can find someone who
-            studies law. Those matches come after the exact ones. Filters narrow the results to members whose
-            profile has exactly that value, whatever the capitals. Members who chose &quot;Only me&quot; do not
-            appear.
-          </p>
-        </details>
       </div>
 
         {total > 0 || q.trim() || chosen || pastTheEnd ? (
@@ -303,7 +256,12 @@ async function Directory({
           nextLabel="Next page"
         />
 
-        <CseDirectoryGrid />
+        <CseDirectoryGrid
+          initialQuery={q}
+          initialBatch={filters.batch}
+          initialLocation={filters.location}
+          initialMentorOnly={filters.mentoring}
+        />
     </>
   );
 }
