@@ -9,8 +9,11 @@ import { cn } from "@/lib/ui/cn";
 import { isVerified } from "@/lib/verification/status";
 
 import {
+  adminDecideEvent,
+  adminDeleteEvent,
   approveMemberDirect,
   decideGroupMember,
+  deleteMemberByAdmin,
   moderateGroupMember,
   toggleJobStatus,
   toggleUserRestriction,
@@ -26,6 +29,9 @@ export type AdminMemberItem = {
   verificationStatus: string;
   isMentor: boolean;
   isRestricted: boolean;
+  restrictedUntil?: string | null;
+  profileHref?: string;
+  isDirectorySample?: boolean;
 };
 
 export type AdminJobItem = {
@@ -35,6 +41,17 @@ export type AdminJobItem = {
   location: string | null;
   jobType: string;
   status: string;
+};
+
+export type AdminEventItem = {
+  id: string;
+  title: string;
+  type: string;
+  status: string;
+  startsAt: string;
+  venue: string | null;
+  hostName: string;
+  isCurated?: boolean;
 };
 
 export type AdminGroupRequestItem = {
@@ -192,6 +209,7 @@ export function AdminDashboard({
   children,
   members = [],
   jobs = [],
+  events = [],
   groupRequests = [],
   groupMembers = [],
   batchGroups = [],
@@ -199,6 +217,7 @@ export function AdminDashboard({
   children: ReactNode;
   members?: AdminMemberItem[];
   jobs?: AdminJobItem[];
+  events?: AdminEventItem[];
   groupRequests?: AdminGroupRequestItem[];
   groupMembers?: AdminGroupMemberItem[];
   batchGroups?: AdminGroupItem[];
@@ -209,18 +228,44 @@ export function AdminDashboard({
   const [groupToggleMap, setGroupToggleMap] = useState<Record<string, boolean>>({});
   const [groupFilterSearch, setGroupFilterSearch] = useState("");
   const [groupMemberStatusMap, setGroupMemberStatusMap] = useState<Record<string, "approved" | "muted" | "removed">>({});
-  const [memberFilter, setMemberFilter] = useState<"all" | "mentors" | "alumni" | "students" | "restricted">("all");
+  const [memberFilter, setMemberFilter] = useState<
+    "all" | "verified" | "mentors" | "alumni" | "students" | "restricted"
+  >("all");
   const [memberSearch, setMemberSearch] = useState("");
   const [restrictedMap, setRestrictedMap] = useState<Record<string, boolean>>({});
+  const [restrictedUntilMap, setRestrictedUntilMap] = useState<Record<string, string | null>>({});
+  const [deletedMemberIds, setDeletedMemberIds] = useState<Record<string, boolean>>({});
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [verifiedMap, setVerifiedMap] = useState<Record<string, string>>({});
   const [actionError, setActionError] = useState<string | null>(null);
   const [jobStatusMap, setJobStatusMap] = useState<Record<string, string>>({});
+  const [eventStatusMap, setEventStatusMap] = useState<Record<string, string>>({});
+  const [deletedEventIds, setDeletedEventIds] = useState<Record<string, boolean>>({});
+  const [eventFilter, setEventFilter] = useState<"all" | "waiting" | "approved" | "rejected">("all");
   const [groupDecisionMap, setGroupDecisionMap] = useState<Record<string, "approved" | "rejected">>({});
   const [isPending, startTransition] = useTransition();
   const current = ADMIN_SECTIONS.find((s) => s.id === active) ?? ADMIN_SECTIONS[0]!;
 
-  const filteredMembers = members.filter((m) => {
+  const activeMembersList = members.filter((m) => !deletedMemberIds[m.id]);
+
+  const memberCounts = {
+    all: activeMembersList.length,
+    verified: activeMembersList.filter((m) => {
+      const status = verifiedMap[m.id] ?? m.verificationStatus;
+      return m.role === "admin" || isVerified(status as Parameters<typeof isVerified>[0]);
+    }).length,
+    mentors: activeMembersList.filter((m) => m.isMentor).length,
+    alumni: activeMembersList.filter((m) => m.affiliation === "alumni").length,
+    students: activeMembersList.filter((m) => m.affiliation === "student").length,
+    restricted: activeMembersList.filter((m) => restrictedMap[m.id] ?? m.isRestricted).length,
+  };
+
+  const filteredMembers = activeMembersList.filter((m) => {
     const restricted = restrictedMap[m.id] ?? m.isRestricted;
+    const effectiveStatus = verifiedMap[m.id] ?? m.verificationStatus;
+    const memberVerified =
+      m.role === "admin" || isVerified(effectiveStatus as Parameters<typeof isVerified>[0]);
+    if (memberFilter === "verified" && !memberVerified) return false;
     if (memberFilter === "mentors" && !m.isMentor) return false;
     if (memberFilter === "alumni" && m.affiliation !== "alumni") return false;
     if (memberFilter === "students" && m.affiliation !== "student") return false;
@@ -230,17 +275,56 @@ export function AdminDashboard({
       return (
         m.fullName.toLowerCase().includes(q) ||
         (m.department ?? "").toLowerCase().includes(q) ||
-        (m.batch ?? "").toLowerCase().includes(q)
+        (m.batch ?? "").toLowerCase().includes(q) ||
+        (m.affiliation ?? "").toLowerCase().includes(q)
       );
     }
     return true;
   });
 
-  const handleToggleRestrict = (userId: string, currentRestricted: boolean) => {
+  const handleToggleRestrict = (
+    userId: string,
+    currentRestricted: boolean,
+    isSample?: boolean,
+  ) => {
+    setActionError(null);
     const next = !currentRestricted;
     setRestrictedMap((prev) => ({ ...prev, [userId]: next }));
+    if (isSample) {
+      setRestrictedUntilMap((prev) => ({
+        ...prev,
+        [userId]: next ? new Date(Date.now() + 3 * 86_400_000).toISOString() : null,
+      }));
+      return;
+    }
     startTransition(async () => {
-      await toggleUserRestriction(userId, next);
+      const res = await toggleUserRestriction(userId, next);
+      if (!res.ok) {
+        setRestrictedMap((prev) => ({ ...prev, [userId]: currentRestricted }));
+        setActionError(res.error ?? "Could not update restriction.");
+      } else {
+        setRestrictedUntilMap((prev) => ({
+          ...prev,
+          [userId]: res.restrictedUntil ?? null,
+        }));
+      }
+    });
+  };
+
+  const handleDeleteMember = (userId: string, isSample?: boolean) => {
+    setActionError(null);
+    setConfirmDeleteId(null);
+    if (isSample) {
+      setDeletedMemberIds((prev) => ({ ...prev, [userId]: true }));
+      return;
+    }
+    startTransition(async () => {
+      const res = await deleteMemberByAdmin(userId);
+      if (!res.ok) {
+        setActionError(res.error ?? "Could not delete member.");
+      } else {
+        setDeletedMemberIds((prev) => ({ ...prev, [userId]: true }));
+      }
     });
   };
 
@@ -249,6 +333,38 @@ export function AdminDashboard({
     setJobStatusMap((prev) => ({ ...prev, [jobId]: next }));
     startTransition(async () => {
       await toggleJobStatus(jobId, next);
+    });
+  };
+
+  const handleEventDecision = (
+    eventId: string,
+    decision: "approved" | "rejected",
+    isCurated?: boolean,
+  ) => {
+    setActionError(null);
+    setEventStatusMap((prev) => ({ ...prev, [eventId]: decision }));
+    if (isCurated) return;
+    startTransition(async () => {
+      const res = await adminDecideEvent(eventId, decision);
+      if (!res.ok) {
+        setActionError(res.error ?? "Could not update event.");
+      }
+    });
+  };
+
+  const handleEventDelete = (eventId: string, isCurated?: boolean) => {
+    setActionError(null);
+    if (isCurated) {
+      setDeletedEventIds((prev) => ({ ...prev, [eventId]: true }));
+      return;
+    }
+    startTransition(async () => {
+      const res = await adminDeleteEvent(eventId);
+      if (!res.ok) {
+        setActionError(res.error ?? "Could not delete event.");
+      } else {
+        setDeletedEventIds((prev) => ({ ...prev, [eventId]: true }));
+      }
     });
   };
 
@@ -378,20 +494,6 @@ export function AdminDashboard({
               </div>
             </div>
 
-            {current.highlights ? (
-              <ul className="flex flex-col gap-3">
-                {current.highlights.map((point) => (
-                  <li
-                    key={point}
-                    className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-white/90"
-                  >
-                    <Icon name="check" className="mt-0.5 size-4 shrink-0 text-accent" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-
             {current.id === "users" ? (
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -403,25 +505,34 @@ export function AdminDashboard({
                     className="min-h-10 w-full rounded-full border border-white/20 bg-white/5 px-4 text-sm text-white placeholder:text-muted focus:border-accent focus:outline-none sm:max-w-xs"
                   />
                   <div className="flex flex-wrap gap-1.5">
-                    {(["all", "mentors", "alumni", "students", "restricted"] as const).map((tab) => (
+                    {(
+                      [
+                        { id: "all", label: `All (${memberCounts.all})` },
+                        { id: "verified", label: `Verified (${memberCounts.verified})` },
+                        { id: "mentors", label: `Mentors (${memberCounts.mentors})` },
+                        { id: "alumni", label: `Alumni (${memberCounts.alumni})` },
+                        { id: "students", label: `Students (${memberCounts.students})` },
+                        { id: "restricted", label: `Restricted (${memberCounts.restricted})` },
+                      ] as const
+                    ).map((tab) => (
                       <button
-                        key={tab}
+                        key={tab.id}
                         type="button"
-                        onClick={() => setMemberFilter(tab)}
+                        onClick={() => setMemberFilter(tab.id)}
                         className={cn(
-                          "cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold capitalize transition-colors",
-                          memberFilter === tab
+                          "cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
+                          memberFilter === tab.id
                             ? "border-accent bg-accent text-on-brand"
                             : "border-white/15 bg-white/5 text-muted hover:text-white",
                         )}
                       >
-                        {tab}
+                        {tab.label}
                       </button>
                     ))}
                   </div>
                 </div>
 
-                <div className="flex max-h-96 flex-col gap-2.5 overflow-y-auto pr-1">
+                <div className="flex max-h-[28rem] flex-col gap-2.5 overflow-y-auto pr-1">
                   {actionError ? (
                     <p className="rounded-xl border border-danger/40 bg-danger/10 p-3 text-xs text-danger">
                       {actionError}
@@ -434,10 +545,15 @@ export function AdminDashboard({
                   ) : (
                     filteredMembers.map((m) => {
                       const restricted = restrictedMap[m.id] ?? m.isRestricted;
+                      const until =
+                        restrictedUntilMap[m.id] !== undefined
+                          ? restrictedUntilMap[m.id]
+                          : m.restrictedUntil ?? null;
                       const effectiveStatus = verifiedMap[m.id] ?? m.verificationStatus;
                       const memberVerified =
                         m.role === "admin" ||
                         isVerified(effectiveStatus as Parameters<typeof isVerified>[0]);
+                      const confirmingDelete = confirmDeleteId === m.id;
                       return (
                         <div
                           key={m.id}
@@ -450,13 +566,22 @@ export function AdminDashboard({
                                 <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-semibold text-accent">
                                   Admin
                                 </span>
-                              ) : memberVerified ? (
+                              ) : m.affiliation ? (
+                                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold capitalize text-white/90">
+                                  {m.affiliation}
+                                </span>
+                              ) : null}
+                              {m.role === "admin" ? null : memberVerified ? (
                                 <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-semibold text-accent">
                                   Verified
                                 </span>
-                              ) : (
+                              ) : effectiveStatus === "pending_review" ? (
                                 <span className="rounded-full bg-warn/20 px-2 py-0.5 text-[11px] font-semibold text-warn">
                                   Pending
+                                </span>
+                              ) : (
+                                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-muted">
+                                  Registered
                                 </span>
                               )}
                               {m.role !== "admin" && m.isMentor ? (
@@ -466,7 +591,9 @@ export function AdminDashboard({
                               ) : null}
                               {restricted ? (
                                 <span className="rounded-full bg-danger/20 px-2 py-0.5 text-[11px] font-semibold text-danger">
-                                  Restricted
+                                  {until
+                                    ? `Restricted until ${new Date(until).toLocaleDateString()}`
+                                    : "Restricted (3d)"}
                                 </span>
                               ) : null}
                             </div>
@@ -498,31 +625,203 @@ export function AdminDashboard({
                               </>
                             ) : null}
                             <Link
-                              href={`/members/${m.id}`}
+                              href={m.profileHref ?? `/members/${m.id}`}
                               className="rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white no-underline hover:bg-white/10"
                             >
                               View Profile
                             </Link>
                             {m.role !== "admin" ? (
-                              <button
-                                type="button"
-                                disabled={isPending}
-                                onClick={() => handleToggleRestrict(m.id, restricted)}
-                                className={cn(
-                                  "cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
-                                  restricted
-                                    ? "border-accent/40 bg-accent/15 text-accent hover:bg-accent/25"
-                                    : "border-danger/40 bg-danger/15 text-danger hover:bg-danger/25",
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={isPending}
+                                  onClick={() =>
+                                    handleToggleRestrict(m.id, restricted, m.isDirectorySample)
+                                  }
+                                  className={cn(
+                                    "cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                                    restricted
+                                      ? "border-accent/40 bg-accent/15 text-accent hover:bg-accent/25"
+                                      : "border-warn/40 bg-warn/15 text-warn hover:bg-warn/25",
+                                  )}
+                                >
+                                  {restricted ? "Unrestrict" : "Restrict (3d)"}
+                                </button>
+                                {confirmingDelete ? (
+                                  <div className="flex items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      disabled={isPending}
+                                      onClick={() =>
+                                        handleDeleteMember(m.id, m.isDirectorySample)
+                                      }
+                                      className="cursor-pointer rounded-full border border-danger/60 bg-danger/25 px-3 py-1.5 text-xs font-bold text-danger hover:bg-danger/35 disabled:opacity-50"
+                                    >
+                                      Confirm Delete
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={isPending}
+                                      onClick={() => setConfirmDeleteId(null)}
+                                      className="cursor-pointer rounded-full border border-white/20 px-2.5 py-1.5 text-xs font-semibold text-muted hover:text-white"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    disabled={isPending}
+                                    onClick={() => setConfirmDeleteId(m.id)}
+                                    className="cursor-pointer rounded-full border border-danger/40 bg-danger/15 px-3 py-1.5 text-xs font-semibold text-danger hover:bg-danger/25 disabled:opacity-50"
+                                  >
+                                    Delete
+                                  </button>
                                 )}
-                              >
-                                {restricted ? "Unrestrict" : "Restrict"}
-                              </button>
+                              </>
                             ) : null}
                           </div>
                         </div>
                       );
                     })
                   )}
+                </div>
+              </div>
+            ) : null}
+
+            {current.id === "oversight" ? (
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(
+                    [
+                      { id: "all", label: `All (${events.filter((e) => !deletedEventIds[e.id]).length})` },
+                      {
+                        id: "waiting",
+                        label: `Waiting (${events.filter((e) => !deletedEventIds[e.id] && (eventStatusMap[e.id] ?? e.status) === "waiting").length})`,
+                      },
+                      {
+                        id: "approved",
+                        label: `Approved (${events.filter((e) => !deletedEventIds[e.id] && (eventStatusMap[e.id] ?? e.status) === "approved").length})`,
+                      },
+                      {
+                        id: "rejected",
+                        label: `Rejected (${events.filter((e) => !deletedEventIds[e.id] && (eventStatusMap[e.id] ?? e.status) === "rejected").length})`,
+                      },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setEventFilter(tab.id)}
+                      className={cn(
+                        "cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
+                        eventFilter === tab.id
+                          ? "border-accent bg-accent text-on-brand"
+                          : "border-white/15 bg-white/5 text-muted hover:text-white",
+                      )}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex max-h-[28rem] flex-col gap-2.5 overflow-y-auto pr-1">
+                  {(() => {
+                    const visibleEvents = events.filter((ev) => {
+                      if (deletedEventIds[ev.id]) return false;
+                      const st = eventStatusMap[ev.id] ?? ev.status;
+                      if (eventFilter !== "all" && st !== eventFilter) return false;
+                      return true;
+                    });
+                    if (visibleEvents.length === 0) {
+                      return (
+                        <p className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-muted">
+                          No events match this filter.
+                        </p>
+                      );
+                    }
+                    return visibleEvents.map((ev) => {
+                      const st = eventStatusMap[ev.id] ?? ev.status;
+                      return (
+                        <div
+                          key={ev.id}
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-4"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="truncate font-bold text-white">{ev.title}</p>
+                              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold capitalize text-white/90">
+                                {ev.type}
+                              </span>
+                              <span
+                                className={cn(
+                                  "rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize",
+                                  st === "approved"
+                                    ? "bg-accent/20 text-accent"
+                                    : st === "waiting"
+                                      ? "bg-warn/20 text-warn"
+                                      : "bg-danger/20 text-danger",
+                                )}
+                              >
+                                {st}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-xs text-muted">
+                              {[
+                                ev.hostName ? `Host: ${ev.hostName}` : null,
+                                ev.venue ?? null,
+                                ev.isCurated
+                                  ? ev.startsAt
+                                  : new Date(ev.startsAt).toLocaleDateString(),
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Link
+                              href={ev.isCurated ? "/campusLife" : `/events/${ev.id}`}
+                              className="rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white no-underline hover:bg-white/10"
+                            >
+                              View
+                            </Link>
+                            {st !== "approved" ? (
+                              <button
+                                type="button"
+                                disabled={isPending}
+                                onClick={() =>
+                                  handleEventDecision(ev.id, "approved", ev.isCurated)
+                                }
+                                className="cursor-pointer rounded-full border border-accent/40 bg-accent/15 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/25 disabled:opacity-50"
+                              >
+                                Approve
+                              </button>
+                            ) : null}
+                            {st !== "rejected" ? (
+                              <button
+                                type="button"
+                                disabled={isPending}
+                                onClick={() =>
+                                  handleEventDecision(ev.id, "rejected", ev.isCurated)
+                                }
+                                className="cursor-pointer rounded-full border border-warn/40 bg-warn/15 px-3 py-1.5 text-xs font-semibold text-warn hover:bg-warn/25 disabled:opacity-50"
+                              >
+                                Reject
+                              </button>
+                            ) : null}
+                            <button
+                              type="button"
+                              disabled={isPending}
+                              onClick={() => handleEventDelete(ev.id, ev.isCurated)}
+                              className="cursor-pointer rounded-full border border-danger/40 bg-danger/15 px-3 py-1.5 text-xs font-semibold text-danger hover:bg-danger/25 disabled:opacity-50"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    });
+                  })()}
                 </div>
               </div>
             ) : null}

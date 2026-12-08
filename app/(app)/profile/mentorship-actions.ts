@@ -38,6 +38,8 @@ export async function toggleMentorshipOpen(
   revalidatePath("/profile");
   revalidatePath("/directory");
   revalidatePath("/Network");
+  revalidatePath("/mentors");
+  revalidatePath("/admin/verifications");
   revalidatePath(`/members/${user.id}`);
   revalidatePath("/sessions");
   return { ok: true };

@@ -10,6 +10,8 @@ import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentAdmin } from "@/lib/auth/admin";
+import { CSE_DIRECTORY_MEMBERS } from "@/lib/directory/cse-sample";
+import { CAMPUS_CURATED_EVENTS } from "@/lib/events/curated";
 import { type DirectoryMatch, compareWithDirectory } from "@/lib/groups/match";
 import { sectionCode } from "@/lib/groups/section";
 import { createClient } from "@/lib/supabase/server";
@@ -18,6 +20,7 @@ import { DOCUMENT_KIND_LABELS } from "@/lib/verification/claim";
 
 import {
   AdminDashboard,
+  type AdminEventItem,
   type AdminGroupItem,
   type AdminGroupMemberItem,
   type AdminGroupRequestItem,
@@ -91,56 +94,130 @@ async function Queue({
   const { data: purgeLate, error: purgeError } = await supabase.rpc("purge_is_late");
   if (purgeError) console.error("purge check failed:", purgeError.code);
 
-  // Load members, jobs, and pending batch group join requests for AdminDashboard tabs.
+  // Load members, mentors, claims, jobs, and batch group requests for AdminDashboard tabs.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = supabase as any;
-  const [{ data: allProfiles }, { data: mentorRows }, { data: allJobs }, { data: pendingGroupRows }, { data: activeGroupMemberRows }, { data: allBatchGroupRows }] =
-    await Promise.all([
-      supabase
-        .from("profiles")
-        .select("id, full_name, role, affiliation, department, batch, verification_status")
-        .order("full_name", { ascending: true })
-        .limit(150),
-      supabase.from("mentor_profiles").select("id"),
-      supabase
-        .from("jobs")
-        .select("id, title, company, location, job_type, status")
-        .order("created_at", { ascending: false })
-        .limit(100),
-      db
-        .from("batch_group_members")
-        .select(
-          "id, group_id, user_id, created_at, batch_groups(title, batch, gender, kind), profiles(full_name, batch, department)",
-        )
-        .eq("status", "pending")
-        .order("created_at", { ascending: true }),
-      db
-        .from("batch_group_members")
-        .select(
-          "id, group_id, user_id, status, batch_groups(title, batch, gender, kind), profiles(full_name, batch, department)",
-        )
-        .in("status", ["approved", "rejected"])
-        .order("created_at", { ascending: false })
-        .limit(150),
-      db
-        .from("batch_groups")
-        .select("id, batch, gender, kind, title")
-        .order("batch", { ascending: false })
-        .order("gender", { ascending: true }),
-    ]);
+  const [
+    { data: allProfiles },
+    { data: mentorRows },
+    { data: allClaims },
+    { data: restrictionRows },
+    { data: allJobs },
+    { data: allEvents },
+    { data: pendingGroupRows },
+    { data: activeGroupMemberRows },
+    { data: allBatchGroupRows },
+  ] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("id, full_name, role, affiliation, department, batch, verification_status")
+      .order("full_name", { ascending: true })
+      .limit(500),
+    supabase.from("mentor_profiles").select("id, accepting_requests").eq("accepting_requests", true),
+    supabase
+      .from("verification_requests")
+      .select("user_id, claimed_affiliation, claimed_department, claimed_batch")
+      .order("created_at", { ascending: false })
+      .limit(500),
+    db
+      .from("profiles")
+      .select("id, restricted_until")
+      .not("restricted_until", "is", null)
+      .then((res: { data: { id: string; restricted_until: string }[] | null }) => res)
+      .catch(() => ({ data: null })),
+    supabase
+      .from("jobs")
+      .select("id, title, company, location, job_type, status")
+      .order("created_at", { ascending: false })
+      .limit(100),
+    supabase
+      .from("events")
+      .select("id, title, type, status, starts_at, place, organiser:profiles!events_organiser_id_fkey(full_name)")
+      .order("starts_at", { ascending: false })
+      .limit(100),
+    db
+      .from("batch_group_members")
+      .select(
+        "id, group_id, user_id, created_at, batch_groups(title, batch, gender, kind), profiles(full_name, batch, department)",
+      )
+      .eq("status", "pending")
+      .order("created_at", { ascending: true }),
+    db
+      .from("batch_group_members")
+      .select(
+        "id, group_id, user_id, status, batch_groups(title, batch, gender, kind), profiles(full_name, batch, department)",
+      )
+      .in("status", ["approved", "rejected"])
+      .order("created_at", { ascending: false })
+      .limit(150),
+    db
+      .from("batch_groups")
+      .select("id, batch, gender, kind, title")
+      .order("batch", { ascending: false })
+      .order("gender", { ascending: true }),
+  ]);
+
+  const claimByUser = new Map<
+    string,
+    { affiliation: string | null; department: string | null; batch: string | null }
+  >();
+  for (const c of allClaims ?? []) {
+    if (!claimByUser.has(c.user_id)) {
+      claimByUser.set(c.user_id, {
+        affiliation: c.claimed_affiliation,
+        department: c.claimed_department,
+        batch: c.claimed_batch,
+      });
+    }
+  }
+
+  const restrictedUntilByUser = new Map<string, string>();
+  for (const r of restrictionRows ?? []) {
+    if (r?.id && r?.restricted_until) {
+      restrictedUntilByUser.set(String(r.id), String(r.restricted_until));
+    }
+  }
 
   const mentorSet = new Set((mentorRows ?? []).map((m) => m.id));
-  const members: AdminMemberItem[] = (allProfiles ?? []).map((p) => ({
-    id: p.id,
-    fullName: p.full_name ?? "Member",
-    role: p.role,
-    affiliation: p.affiliation,
-    department: p.department,
-    batch: p.batch,
-    verificationStatus: p.verification_status,
-    isMentor: mentorSet.has(p.id),
+  const dbMembers: AdminMemberItem[] = (allProfiles ?? []).map((p) => {
+    const claim = claimByUser.get(p.id);
+    const until = restrictedUntilByUser.get(p.id) ?? null;
+    const activeRestriction = p.verification_status === "suspended";
+    return {
+      id: p.id,
+      fullName: p.full_name ?? "Member",
+      role: p.role,
+      affiliation: p.affiliation ?? claim?.affiliation ?? null,
+      department: p.department ?? claim?.department ?? null,
+      batch: p.batch ?? claim?.batch ?? null,
+      verificationStatus: p.verification_status,
+      isMentor: mentorSet.has(p.id),
+      isRestricted: activeRestriction,
+      restrictedUntil: until,
+      profileHref: `/members/${p.id}`,
+      isDirectorySample: false,
+    };
+  });
+
+  const existingNames = new Set(dbMembers.map((m) => m.fullName.trim().toLowerCase()));
+  const directoryMembers: AdminMemberItem[] = CSE_DIRECTORY_MEMBERS.filter(
+    (m) => m.affiliation === "alumni" && !existingNames.has(m.full_name.trim().toLowerCase()),
+  ).map((m) => ({
+    id: m.id,
+    fullName: m.full_name,
+    role: "member",
+    affiliation: m.affiliation,
+    department: m.department,
+    batch: m.batch,
+    verificationStatus: "verified_alumni",
+    isMentor: m.open_to_mentor,
     isRestricted: false,
+    restrictedUntil: null,
+    profileHref: `/directory/cse/${m.slug}`,
+    isDirectorySample: true,
   }));
+
+  const members: AdminMemberItem[] = [...dbMembers, ...directoryMembers];
 
   const jobs: AdminJobItem[] = (allJobs ?? []).map((j) => ({
     id: j.id,
@@ -150,6 +227,33 @@ async function Queue({
     jobType: j.job_type,
     status: j.status,
   }));
+
+  const dbEvents: AdminEventItem[] = (allEvents ?? []).map((e) => ({
+    id: e.id,
+    title: e.title,
+    type: e.type,
+    status: e.status,
+    startsAt: e.starts_at,
+    venue: e.place,
+    hostName: e.organiser?.full_name ?? "Member",
+    isCurated: false,
+  }));
+
+  const existingEventTitles = new Set(dbEvents.map((e) => e.title.trim().toLowerCase()));
+  const curatedEvents: AdminEventItem[] = CAMPUS_CURATED_EVENTS.filter(
+    (ev) => !existingEventTitles.has(ev.title.trim().toLowerCase()),
+  ).map((ev) => ({
+    id: ev.id,
+    title: ev.title,
+    type: ev.category,
+    status: "approved",
+    startsAt: ev.date,
+    venue: ev.location,
+    hostName: ev.organizer,
+    isCurated: true,
+  }));
+
+  const events: AdminEventItem[] = [...dbEvents, ...curatedEvents];
 
   const groupRequests: AdminGroupRequestItem[] = Array.isArray(pendingGroupRows)
     ? pendingGroupRows.map(
@@ -206,6 +310,7 @@ async function Queue({
     <AdminDashboard
       members={members}
       jobs={jobs}
+      events={events}
       groupRequests={groupRequests}
       groupMembers={groupMembers}
       batchGroups={batchGroups}

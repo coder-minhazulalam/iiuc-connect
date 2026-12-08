@@ -68,18 +68,141 @@ export async function decideClaim(
   redirect(`/admin/verifications?done=${decision}`);
 }
 
-export async function toggleUserRestriction(userId: string, nextRestricted: boolean) {
+export async function toggleUserRestriction(
+  userId: string,
+  nextRestricted: boolean,
+): Promise<{ ok: boolean; restrictedUntil?: string | null; error?: string }> {
   const admin = await getCurrentAdmin();
   if (!admin) redirect("/dashboard");
-  if (!/^[0-9a-f-]{36}$/i.test(userId)) return;
+  if (!/^[0-9a-f-]{36}$/i.test(userId)) {
+    return { ok: false, error: "Invalid member ID." };
+  }
 
   const supabase = await createClient();
-  await supabase
-    .from("profiles")
-    .update({ is_restricted: nextRestricted } as never)
-    .eq("id", userId);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = supabase as any;
+  const { data: rpcUntil, error: rpcErr } = await db.rpc("admin_restrict_member", {
+    p_user_id: userId,
+    p_restrict: nextRestricted,
+    p_days: 3,
+  });
+
+  if (rpcErr) {
+    // Fallback if migration has not been applied yet: toggle verification_status directly.
+    const { data: target } = await supabase
+      .from("profiles")
+      .select("affiliation, role")
+      .eq("id", userId)
+      .maybeSingle();
+    if (!target || target.role === "admin") {
+      return { ok: false, error: "Could not update restriction for this member." };
+    }
+    const fallbackStatus = nextRestricted
+      ? "suspended"
+      : target.affiliation === "alumni"
+        ? "verified_alumni"
+        : target.affiliation === "student"
+          ? "verified_student"
+          : "unverified";
+    const { error: updErr } = await supabase
+      .from("profiles")
+      .update({ verification_status: fallbackStatus })
+      .eq("id", userId);
+    if (updErr) {
+      return { ok: false, error: "Could not update restriction. Please try again." };
+    }
+  }
 
   revalidatePath("/admin/verifications");
+  revalidatePath("/admin");
+  revalidatePath("/admin/suspended");
+  revalidatePath("/directory");
+  return {
+    ok: true,
+    restrictedUntil:
+      typeof rpcUntil === "string"
+        ? rpcUntil
+        : nextRestricted
+          ? new Date(Date.now() + 3 * 86_400_000).toISOString()
+          : null,
+  };
+}
+
+export async function deleteMemberByAdmin(
+  userId: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const admin = await getCurrentAdmin();
+  if (!admin) redirect("/dashboard");
+  if (!/^[0-9a-f-]{36}$/i.test(userId)) {
+    return { ok: false, error: "Invalid member ID." };
+  }
+
+  const supabase = await createClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = supabase as any;
+  const { error } = await db.rpc("admin_delete_member", { p_user_id: userId });
+  if (error) {
+    return {
+      ok: false,
+      error:
+        "Could not delete member. Apply the latest SQL migration (admin_delete_member) and try again.",
+    };
+  }
+
+  revalidatePath("/admin/verifications");
+  revalidatePath("/admin");
+  revalidatePath("/directory");
+  revalidatePath("/messages");
+  return { ok: true };
+}
+
+export async function adminDecideEvent(
+  eventId: string,
+  decision: "approved" | "rejected",
+): Promise<{ ok: boolean; error?: string }> {
+  const admin = await getCurrentAdmin();
+  if (!admin) redirect("/dashboard");
+  if (!/^[0-9a-f-]{36}$/i.test(eventId)) {
+    return { ok: false, error: "Invalid event ID." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("decide_event", {
+    p_event: eventId,
+    p_approve: decision === "approved",
+    p_note: "",
+  });
+  if (error) {
+    return { ok: false, error: "Could not update event status." };
+  }
+
+  revalidatePath("/admin/verifications");
+  revalidatePath("/admin/events");
+  revalidatePath("/events");
+  revalidatePath("/campusLife");
+  return { ok: true };
+}
+
+export async function adminDeleteEvent(
+  eventId: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const admin = await getCurrentAdmin();
+  if (!admin) redirect("/dashboard");
+  if (!/^[0-9a-f-]{36}$/i.test(eventId)) {
+    return { ok: false, error: "Invalid event ID." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("events").delete().eq("id", eventId);
+  if (error) {
+    return { ok: false, error: "Could not delete event." };
+  }
+
+  revalidatePath("/admin/verifications");
+  revalidatePath("/admin/events");
+  revalidatePath("/events");
+  revalidatePath("/campusLife");
+  return { ok: true };
 }
 
 export async function toggleJobStatus(jobId: string, nextStatus: "active" | "closed") {

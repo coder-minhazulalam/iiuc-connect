@@ -409,20 +409,6 @@ export function StudentDashboard({
               </div>
             ) : null}
 
-            {current.highlights ? (
-              <ul className="flex flex-col gap-3">
-                {current.highlights.map((point) => (
-                  <li
-                    key={point}
-                    className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-white/90"
-                  >
-                    <Icon name="check" className="mt-0.5 size-4 shrink-0 text-accent" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-
             {current.href ? (
               <div className="pt-2">
                 <Link

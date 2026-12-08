@@ -18,7 +18,6 @@ import { formatDay } from "@/lib/ui/format";
 import { DOCUMENT_KIND_LABELS, EVIDENCE_MAX_BYTES } from "@/lib/verification/claim";
 
 import { withdrawClaim } from "./actions";
-import { CampusEvents } from "./campus-events";
 import { ClaimForm } from "./claim-form";
 
 export const metadata: Metadata = { title: "Verify your affiliation" };
@@ -56,7 +55,14 @@ async function VerifyContent({ searchParams }: Pick<PageProps<"/verify">, "searc
   if (!profile) {
     return <Alert tone="danger">We could not load your account. Refresh the page to try again.</Alert>;
   }
-  if (profile.verification_status === "suspended") return <Suspended />;
+  if (profile.verification_status === "suspended") {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data: wasReset } = await (supabase as any).rpc("auto_reset_my_restriction");
+    if (wasReset === true) {
+      redirect("/dashboard");
+    }
+    return <Suspended />;
+  }
 
   const latest = requests?.[0];
   const sent = latest ? (
@@ -203,12 +209,12 @@ async function VerifyContent({ searchParams }: Pick<PageProps<"/verify">, "searc
           <div className="flex flex-col gap-3">
             <div className="self-start">
               <Badge tone="brand" icon="shield-check">
-                IIUC Identity &amp; Events
+                IIUC Identity &amp; Verification
               </Badge>
             </div>
             <PageHeader
-              title="Campus Life & Verification"
-              description="Your verified IIUC identity, digital campus pass, and upcoming university events."
+              title="IIUC Verification"
+              description="Your verified IIUC identity and digital campus pass."
             />
           </div>
 
@@ -316,8 +322,6 @@ async function VerifyContent({ searchParams }: Pick<PageProps<"/verify">, "searc
               </div>
             </Card>
           </div>
-
-          <CampusEvents />
         </div>
       );
     }
