@@ -525,30 +525,30 @@ export function MessengerClient({
 
   return (
     <div className="w-full max-w-full overflow-hidden rounded-2xl border border-emerald-900/60 bg-[#061810] text-emerald-50 shadow-2xl">
-      <div className="grid h-[calc(100dvh-13rem)] min-h-[420px] w-full md:h-[calc(100vh-12.5rem)] md:grid-cols-[310px_minmax(0,1fr)]">
+      <div className="grid h-[calc(100dvh-9.5rem)] min-h-[520px] w-full md:h-[calc(100vh-8.5rem)] md:min-h-[640px] md:grid-cols-[350px_minmax(0,1fr)] lg:grid-cols-[380px_minmax(0,1fr)]">
         {/* Left Sidebar: Recommended & Joined Batch Groups */}
         <aside
           className={`min-h-0 min-w-0 flex-col border-b border-emerald-900/60 bg-[#0B2318] md:border-b-0 md:border-r ${
             mobilePane === "chat" ? "hidden md:flex" : "flex"
           }`}
         >
-          <div className="border-b border-emerald-900/60 p-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2">
-                <h2 className="truncate text-lg font-extrabold text-white">
+          <div className="border-b border-emerald-900/60 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2.5">
+                <h2 className="animate-messenger-title whitespace-nowrap text-xl font-extrabold tracking-tight">
                   Messenger
                 </h2>
-                <span className="shrink-0 rounded-full bg-emerald-950/90 px-2 py-0.5 text-[11px] font-bold text-emerald-200 tabular-nums">
+                <span className="shrink-0 rounded-full border border-emerald-500/30 bg-emerald-950/90 px-2.5 py-0.5 text-[11px] font-bold text-emerald-200 tabular-nums">
                   {groups.length}
                 </span>
               </div>
               {isAdmin ? (
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-300">
                   <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
                   Admin Mode · Full Access
                 </span>
               ) : userBatch ? (
-                <span className="shrink-0 rounded-full bg-emerald-950/90 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                <span className="shrink-0 rounded-full bg-emerald-950/90 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
                   Batch {userBatch}
                 </span>
               ) : null}
@@ -556,21 +556,21 @@ export function MessengerClient({
 
             {groups.length > 3 && (
               <>
-                <div className="relative mt-3">
+                <div className="relative mt-4">
                   <Icon
                     name="search"
-                    className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-emerald-300/60"
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-300/60"
                   />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search by batch (e.g. 65, 55)..."
-                    className="w-full rounded-full border border-emerald-800/70 bg-[#061810] py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-emerald-200/50 focus:border-accent focus:outline-none"
+                    className="w-full rounded-full border border-emerald-800/70 bg-[#061810] py-2 pl-10 pr-4 text-xs text-white placeholder:text-emerald-200/50 focus:border-accent focus:outline-none"
                   />
                 </div>
 
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                <div className="mt-3.5 flex flex-wrap gap-2">
                   {(
                     [
                       { id: "all", label: `All (${groups.length})` },
@@ -584,10 +584,10 @@ export function MessengerClient({
                       key={pill.id}
                       type="button"
                       onClick={() => setBatchFilterPill(pill.id)}
-                      className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all duration-150 ${
+                      className={`cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all duration-150 ${
                         batchFilterPill === pill.id
                           ? "bg-accent text-on-brand shadow-sm"
-                          : "bg-emerald-950/80 text-emerald-200/70 hover:text-white"
+                          : "bg-emerald-950/80 text-emerald-200/75 hover:text-white"
                       }`}
                     >
                       {pill.label}
@@ -595,17 +595,17 @@ export function MessengerClient({
                   ))}
                 </div>
 
-                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px]">
-                  <span className="font-semibold text-emerald-200/50">Jump:</span>
+                <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[11px]">
+                  <span className="font-semibold text-emerald-200/55">Jump:</span>
                   {(["all", "60-65", "55-59", "40-54"] as const).map((r) => (
                     <button
                       key={r}
                       type="button"
                       onClick={() => setBatchRange(r)}
-                      className={`cursor-pointer rounded-md px-2 py-0.5 font-semibold transition-colors ${
+                      className={`cursor-pointer rounded-md px-2.5 py-1 font-semibold transition-colors ${
                         batchRange === r
                           ? "bg-emerald-500/25 text-emerald-200"
-                          : "bg-emerald-950/60 text-emerald-200/60 hover:text-white"
+                          : "bg-emerald-950/60 text-emerald-200/65 hover:text-white"
                       }`}
                     >
                       {r === "all" ? "All" : r}
@@ -615,7 +615,7 @@ export function MessengerClient({
               </>
             )}
 
-            <p className="mt-3 text-[10px] font-bold tracking-wider text-emerald-200/50 uppercase">
+            <p className="mt-4 border-t border-emerald-900/40 pt-3 text-[10px] font-bold tracking-wider text-emerald-200/55 uppercase">
               {isAdmin ? "ALL BATCHES (40–65)" : "YOUR RECOMMENDED GROUP"}
             </p>
           </div>

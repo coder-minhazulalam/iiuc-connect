@@ -242,14 +242,6 @@ async function MessagesContent() {
 
   return (
     <div className="mx-auto w-full max-w-7xl min-w-0">
-      <div className="mb-3 hidden items-center gap-2.5 sm:flex">
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 shadow-sm">
-          <span className="h-2 w-2 animate-ping rounded-full bg-sky-400" />
-        </span>
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-          Messenger
-        </h1>
-      </div>
       <MessengerClient
           currentUserId={user.id}
           currentUserName={profile?.full_name ?? "You"}
@@ -271,7 +263,7 @@ export default function MessagesPage() {
     <Suspense
       fallback={
         <div className="mx-auto w-full max-w-7xl">
-          <Skeleton className="h-[calc(100dvh-13.5rem)] w-full rounded-2xl" />
+          <Skeleton className="h-[calc(100dvh-9.5rem)] min-h-[540px] w-full rounded-2xl" />
         </div>
       }
     >

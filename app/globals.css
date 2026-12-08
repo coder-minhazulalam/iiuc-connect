@@ -1237,4 +1237,19 @@ html {
   82%, 100% { opacity: 0; transform: translate3d(0, -6px, 0); }
 }
 
+@keyframes messenger-gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-messenger-title {
+  background: linear-gradient(90deg, #ffffff 0%, #86efac 30%, #4ade80 55%, #22c55e 75%, #ffffff 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: messenger-gradient 4.5s ease-in-out infinite;
+}
+
 /* No reduced-motion overrides: the site's motion runs for everyone (D-043). */
