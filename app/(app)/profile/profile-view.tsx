@@ -20,7 +20,12 @@ import { isVerified } from "@/lib/verification/status";
 import { MentorshipToggle } from "./mentorship-toggle";
 import { ProfileForm } from "./profile-form";
 import { ProfileCover, ProfileHighlights } from "./profile-highlights";
-import { StudentDashboard } from "./student-dashboard";
+import {
+  StudentDashboard,
+  type DashboardConnectionItem,
+  type DashboardEventItem,
+  type DashboardMentorshipItem,
+} from "./student-dashboard";
 
 export async function ProfileView({
   edit = false,
@@ -102,7 +107,16 @@ export async function ProfileView({
   const ratio = filled.length / details.length;
   const graduate = profile.affiliation === "alumni";
   const visibility = VISIBILITY_LABELS[visibilityOf(profile.visibility)];
-  const [{ data: groups, error: groupsError }, { data: mentorRow }, { data: colleagueRows }] = await Promise.all([
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = supabase as any;
+  const [
+    { data: groups, error: groupsError },
+    { data: mentorRow },
+    { data: colleagueRows },
+    { data: reqRows },
+    { data: connRows },
+    { data: rsvpRows },
+  ] = await Promise.all([
     verified
       ? supabase.rpc("my_groups").maybeSingle()
       : Promise.resolve({ data: null, error: null }),
@@ -115,7 +129,88 @@ export async function ProfileView({
           .in("verification_status", ["verified_alumni", "verified_student", "trusted_member"])
           .limit(20)
       : Promise.resolve({ data: [] }),
+    supabase
+      .from("mentorship_requests")
+      .select(
+        "id, status, mentee_id, mentor_id, goal, slot:mentor_slots(starts_at), mentee:profiles!mentorship_requests_mentee_id_fkey(full_name), mentor:profiles!mentorship_requests_mentor_id_fkey(full_name)",
+      )
+      .or(`mentor_id.eq.${user.id},mentee_id.eq.${user.id}`)
+      .order("created_at", { ascending: false })
+      .limit(20),
+    db
+      .from("connections")
+      .select("id, requester_id, recipient_id, status")
+      .or(`requester_id.eq.${user.id},recipient_id.eq.${user.id}`)
+      .in("status", ["pending", "accepted"])
+      .order("created_at", { ascending: false })
+      .limit(30),
+    supabase
+      .from("event_attendees")
+      .select("state, event:events(id, title, type, starts_at, place)")
+      .eq("user_id", user.id)
+      .limit(20),
   ]);
+
+  const mentorshipItems: DashboardMentorshipItem[] = (reqRows ?? []).map((r) => {
+    const sent = r.mentee_id === user.id;
+    return {
+      id: r.id,
+      direction: sent ? "sent" : "received",
+      otherUserId: sent ? r.mentor_id : r.mentee_id,
+      otherName: sent
+        ? r.mentor?.full_name || "Alumni Mentor"
+        : r.mentee?.full_name || "Student",
+      status: r.status,
+      goal: r.goal,
+      startsAt: r.slot?.starts_at ?? null,
+    };
+  });
+
+  const connList = Array.isArray(connRows)
+    ? (connRows as { id: string; requester_id: string; recipient_id: string; status: "pending" | "accepted" | "rejected" }[])
+    : [];
+  const connOtherIds = Array.from(
+    new Set(connList.map((c) => (c.requester_id === user.id ? c.recipient_id : c.requester_id))),
+  );
+  const { data: connProfiles } =
+    connOtherIds.length > 0
+      ? await supabase
+          .from("profiles")
+          .select("id, full_name, affiliation, department, batch, job_title, company")
+          .in("id", connOtherIds)
+      : { data: [] };
+  const connProfileMap = new Map((connProfiles ?? []).map((p) => [p.id, p]));
+
+  const connections: DashboardConnectionItem[] = connList.map((c) => {
+    const otherId = c.requester_id === user.id ? c.recipient_id : c.requester_id;
+    const p = connProfileMap.get(otherId);
+    const meta = [
+      p?.affiliation === "alumni" ? "Alumni" : "Student",
+      p?.batch ? `Batch ${p.batch}` : null,
+      p?.job_title && p?.company ? `${p.job_title} @ ${p.company}` : p?.company ?? null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    return {
+      id: c.id,
+      otherUserId: otherId,
+      otherName: p?.full_name || "IIUC Member",
+      otherMeta: meta,
+      status: c.status,
+      direction: c.requester_id === user.id ? "outgoing" : "incoming",
+    };
+  });
+
+  const registeredEvents: DashboardEventItem[] = (rsvpRows ?? [])
+    .filter((r) => Boolean(r.event))
+    .map((r) => ({
+      id: r.event!.id,
+      title: r.event!.title,
+      type: r.event!.type,
+      startsAt: r.event!.starts_at,
+      place: r.event!.place,
+      state: r.state,
+    }));
 
   const colleagues = (colleagueRows ?? []).map((c) => ({
     id: c.id,
@@ -126,7 +221,13 @@ export async function ProfileView({
   }));
 
   return (
-    <StudentDashboard role={profile.role} affiliation={profile.affiliation}>
+    <StudentDashboard
+      role={profile.role}
+      affiliation={profile.affiliation}
+      mentorshipItems={mentorshipItems}
+      connections={connections}
+      registeredEvents={registeredEvents}
+    >
       <ProfileCover
         department={profile.department}
         batch={profile.batch}

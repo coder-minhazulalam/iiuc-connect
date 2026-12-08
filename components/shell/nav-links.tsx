@@ -13,7 +13,7 @@ const mobileItems: Item[] = [
   { href: "/Network", label: "Network", tab: "Network", icon: "users", match: ["/Network", "/directory", "/members"] },
   { href: "/Community", label: "Community", tab: "Community", icon: "calendar", match: ["/Community"] },
   { href: "/CareerHub", label: "CareerHub", tab: "CareerHub", icon: "briefcase", match: ["/CareerHub", "/jobs"] },
-  { href: "/campusLife", label: "CampusLife", tab: "CampusLife", icon: "shield-check", match: ["/campusLife", "/events", "/verify"] },
+  { href: "/campusLife", label: "CampusLife", tab: "CampusLife", icon: "shield-check", match: ["/campusLife", "/events"] },
 ];
 
 const browseRoutes = [
@@ -43,7 +43,7 @@ const browseRoutes = [
     label: "CampusLife",
     desc: "Events, seminars & verification",
     icon: "shield-check" as IconName,
-    match: ["/campusLife", "/events", "/verify"],
+    match: ["/campusLife", "/events"],
   },
 ] as const;
 

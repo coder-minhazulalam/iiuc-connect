@@ -1,11 +1,40 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 
+import { respondConnectionRequest } from "@/app/(app)/members/[id]/connect-actions";
 import { signOut } from "@/app/(auth)/actions";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { cn } from "@/lib/ui/cn";
+
+export type DashboardMentorshipItem = {
+  id: string;
+  direction: "sent" | "received";
+  otherUserId: string;
+  otherName: string;
+  status: string;
+  goal: string;
+  startsAt: string | null;
+};
+
+export type DashboardConnectionItem = {
+  id: string;
+  otherUserId: string;
+  otherName: string;
+  otherMeta: string;
+  status: "pending" | "accepted" | "rejected";
+  direction: "incoming" | "outgoing";
+};
+
+export type DashboardEventItem = {
+  id: string;
+  title: string;
+  type: string;
+  startsAt: string;
+  place: string | null;
+  state: "going" | "waiting";
+};
 
 type SectionId =
   | "profile"
@@ -103,14 +132,29 @@ export function StudentDashboard({
   children,
   role,
   affiliation,
+  mentorshipItems = [],
+  connections = [],
+  registeredEvents = [],
 }: {
   children: ReactNode;
   role?: string | null;
   affiliation?: string | null;
+  mentorshipItems?: DashboardMentorshipItem[];
+  connections?: DashboardConnectionItem[];
+  registeredEvents?: DashboardEventItem[];
 }) {
   const [active, setActive] = useState<SectionId>("profile");
+  const [connStatusMap, setConnStatusMap] = useState<Record<string, "accepted" | "rejected">>({});
+  const [isPending, startTransition] = useTransition();
   const current = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0]!;
   const roleLabel = role === "admin" ? "Admin" : affiliation === "alumni" ? "Alumni" : "Student";
+
+  function handleConnectionRespond(connId: string, decision: "accepted" | "rejected") {
+    setConnStatusMap((prev) => ({ ...prev, [connId]: decision }));
+    startTransition(async () => {
+      await respondConnectionRequest(connId, decision);
+    });
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
@@ -192,6 +236,178 @@ export function StudentDashboard({
                 </div>
               </div>
             </div>
+
+            {current.id === "mentorship" ? (
+              <div className="flex flex-col gap-5">
+                <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-base font-bold text-white">
+                      Mentorship Requests ({mentorshipItems.length})
+                    </h3>
+                    <Link href="/sessions" className="text-xs font-semibold text-accent">
+                      Open Sessions
+                    </Link>
+                  </div>
+                  {mentorshipItems.length === 0 ? (
+                    <p className="text-xs text-muted">
+                      No mentorship requests sent or received yet.
+                    </p>
+                  ) : (
+                    <ul className="flex flex-col gap-2.5">
+                      {mentorshipItems.map((m) => (
+                        <li
+                          key={m.id}
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/20 p-3"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-white">
+                              {m.direction === "sent" ? "To: " : "From: "}
+                              <Link href={`/members/${m.otherUserId}`} className="text-white hover:underline">
+                                {m.otherName}
+                              </Link>
+                            </p>
+                            <p className="mt-0.5 truncate text-xs text-muted">
+                              {m.goal}
+                            </p>
+                          </div>
+                          <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-accent">
+                            {m.status}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-base font-bold text-white">
+                      Connected Members &amp; Mentors ({connections.length})
+                    </h3>
+                    <Link href="/Network" className="text-xs font-semibold text-accent">
+                      Find More People
+                    </Link>
+                  </div>
+                  {connections.length === 0 ? (
+                    <p className="text-xs text-muted">
+                      No connections yet. Connect with alumni or students in Network to request a mentorship session.
+                    </p>
+                  ) : (
+                    <ul className="flex flex-col gap-2.5">
+                      {connections.map((c) => {
+                        const effectiveStatus = connStatusMap[c.id] ?? c.status;
+                        if (effectiveStatus === "rejected") return null;
+                        return (
+                          <li
+                            key={c.id}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/20 p-3"
+                          >
+                            <div className="min-w-0">
+                              <Link
+                                href={`/members/${c.otherUserId}`}
+                                className="text-sm font-bold text-white no-underline hover:underline"
+                              >
+                                {c.otherName}
+                              </Link>
+                              {c.otherMeta ? (
+                                <p className="mt-0.5 text-xs text-muted">{c.otherMeta}</p>
+                              ) : null}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              {effectiveStatus === "pending" && c.direction === "incoming" ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={isPending}
+                                    onClick={() => handleConnectionRespond(c.id, "accepted")}
+                                    className="cursor-pointer rounded-full bg-accent px-3 py-1 text-xs font-semibold text-on-brand"
+                                  >
+                                    Accept
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={isPending}
+                                    onClick={() => handleConnectionRespond(c.id, "rejected")}
+                                    className="cursor-pointer rounded-full border border-danger/40 bg-danger/15 px-3 py-1 text-xs font-semibold text-danger"
+                                  >
+                                    Decline
+                                  </button>
+                                </>
+                              ) : effectiveStatus === "pending" ? (
+                                <span className="rounded-full bg-warn/20 px-2.5 py-0.5 text-[11px] font-semibold text-warn">
+                                  Pending
+                                </span>
+                              ) : (
+                                <Link
+                                  href={`/members/${c.otherUserId}#request-heading`}
+                                  className="rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-on-brand no-underline hover:opacity-90"
+                                >
+                                  Request Mentorship Session
+                                </Link>
+                              )}
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            ) : null}
+
+            {current.id === "events" ? (
+              <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-base font-bold text-white">
+                    Registered Events &amp; Seminars ({registeredEvents.length})
+                  </h3>
+                  <Link href="/campusLife" className="text-xs font-semibold text-accent">
+                    Browse CampusLife
+                  </Link>
+                </div>
+                {registeredEvents.length === 0 ? (
+                  <p className="text-xs text-muted">
+                    You have not registered for any events or seminars yet.
+                  </p>
+                ) : (
+                  <ul className="flex flex-col gap-2.5">
+                    {registeredEvents.map((ev) => (
+                      <li
+                        key={ev.id}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/20 p-3"
+                      >
+                        <div className="min-w-0">
+                          <Link
+                            href={`/events/${ev.id}`}
+                            className="text-sm font-bold text-white no-underline hover:underline"
+                          >
+                            {ev.title}
+                          </Link>
+                          <p className="mt-0.5 text-xs text-muted">
+                            {ev.type}
+                            {ev.place ? ` · ${ev.place}` : ""} ·{" "}
+                            {new Date(ev.startsAt).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                            })}
+                          </p>
+                        </div>
+                        <span
+                          className={cn(
+                            "rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize",
+                            ev.state === "going"
+                              ? "bg-accent/20 text-accent"
+                              : "bg-warn/20 text-warn",
+                          )}
+                        >
+                          {ev.state === "going" ? "Registered" : "Waitlist"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : null}
 
             {current.highlights ? (
               <ul className="flex flex-col gap-3">

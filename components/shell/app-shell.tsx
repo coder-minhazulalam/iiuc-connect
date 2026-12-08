@@ -4,13 +4,10 @@ import { Suspense, type ReactNode } from "react";
 import { UnreadCount } from "@/app/(app)/unread-count";
 import { Ambient } from "@/components/motion/ambient";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { Icon } from "@/components/ui/icons";
 
 import { BrowserDrawer, BrowserMenuProvider, TabBar, TopNav } from "./nav-links";
 import { PushNotifierLoader } from "./push-notifier-loader";
-
-const iconLink =
-  "relative inline-flex size-11 items-center justify-center rounded-full text-foreground no-underline transition-colors duration-300 hover:bg-white/10";
+import { TopRightIcons } from "./top-right-icons";
 
 /**
  * The frame of every signed-in page: sticky top bar, bottom tab bar on phones, one wide
@@ -38,23 +35,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               <TopNav className="mx-auto hidden md:flex" />
             </Suspense>
 
-            <div className="ml-auto flex items-center gap-1 md:ml-0">
-              <Link href="/notifications" className={`${iconLink} bell`}>
-                <Icon name="bell" className="size-6" />
-                <span className="sr-only">Notifications</span>
+            <TopRightIcons
+              unreadSlot={
                 <Suspense fallback={null}>
                   <UnreadCount />
                 </Suspense>
-              </Link>
-              <Link href="/messages" title="Messages" className={iconLink}>
-                <Icon name="message" className="size-6" />
-                <span className="sr-only">Messages</span>
-              </Link>
-              <Link href="/profile" title="My Profile" className={iconLink}>
-                <Icon name="user" className="size-6" />
-                <span className="sr-only">My Profile</span>
-              </Link>
-            </div>
+              }
+            />
           </div>
           <Suspense fallback={null}>
             <BrowserDrawer />
