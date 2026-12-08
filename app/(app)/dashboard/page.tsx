@@ -268,41 +268,140 @@ async function AccountStatus() {
 
   return (
     <>
-      <section className="grid items-stretch overflow-hidden rounded-2xl border border-border bg-surface lg:grid-cols-[1.25fr_1fr]">
-        <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
-          {/* A verified member does not need to be told again that they are verified; the headline greets them. */}
-          <PageHeader title={`Welcome back${firstName ? `, ${firstName}` : ""}`} />
-          <p className="max-w-prose text-lg">
-            {graduate
-              ? "Students are looking for someone who has been where they are going. Set your times and they can ask for a session."
-              : "Ask a graduate who has been where you are going. A short session is enough to start."}
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <LinkButton href="/directory">
-              Find people
-            </LinkButton>
-            <LinkButton href="/jobs" variant="quiet">
-              See open jobs
-            </LinkButton>
-          </div>
-          <p className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/sessions">Your mentoring</Link>
-            <Link href="/profile">Edit your profile</Link>
-            {adminLink}
-          </p>
-        </div>
-        <div className="relative min-h-52 overflow-hidden lg:min-h-80">
+      {profile.role === "admin" ? (
+        <section className="relative overflow-hidden rounded-2xl border border-emerald-900/60 bg-[#071D12] p-6 shadow-lift sm:p-10">
           <Image
             src="/brand/campus-aerial.webp"
             alt=""
             fill
-            sizes="(min-width: 1024px) 34rem, 100vw"
-            className="ken-burns object-cover"
+            sizes="100vw"
+            className="ken-burns object-cover object-right opacity-35"
           />
-          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-surface/80 via-transparent to-transparent lg:bg-linear-to-r lg:from-surface lg:via-surface/10" />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-linear-to-r from-[#071D12] via-[#071D12]/90 to-[#071D12]/35"
+          />
           <div aria-hidden="true" className="glow glow-accent" />
-        </div>
-      </section>
+
+          <div className="relative z-10 flex flex-col gap-6">
+            <div className="flex flex-col items-start gap-3">
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-1 text-xs font-semibold text-emerald-300">
+                <Icon name="shield-check" className="size-3.5" />
+                Platform Admin
+              </span>
+              <h1 className="text-3xl leading-[1.08] font-extrabold tracking-tight text-white sm:text-5xl">
+                Welcome back{firstName ? `, ${firstName}` : ""}
+              </h1>
+              <p className="max-w-xl text-sm leading-relaxed text-emerald-100/80 sm:text-base">
+                Students and alumni rely on verified trust. Review pending requests, oversee campus events, and manage the IIUC CSE community.
+              </p>
+            </div>
+
+            <div className="border-t border-white/10 pt-5">
+              <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#05140C]/85 p-4 backdrop-blur-xl sm:flex-row sm:items-center sm:gap-6 sm:px-5 sm:py-4">
+                <div className="flex shrink-0 items-center gap-2.5 pr-2">
+                  <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+                    <Icon name="shield-check" className="size-4" />
+                  </span>
+                  <div className="leading-tight">
+                    <p className="text-xs font-bold text-white">Admin Tools</p>
+                    <p className="text-[11px] text-emerald-200/60">Control Panel</p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Link
+                    href="/admin"
+                    className="inline-flex min-h-9 items-center rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-white/90 no-underline transition-colors hover:border-emerald-500/40 hover:bg-white/10"
+                  >
+                    Admin overview
+                  </Link>
+                  <Link
+                    href="/admin/verifications"
+                    className="inline-flex min-h-9 items-center gap-2 rounded-full border border-emerald-500/50 bg-emerald-500/20 px-4 text-xs font-semibold text-white no-underline shadow-[0_0_20px_rgba(16,185,129,0.2)] transition-all hover:bg-emerald-500/30"
+                  >
+                    <span className="size-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                    <span>Members to verify</span>
+                    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-emerald-400 px-1.5 text-[11px] font-bold text-[#05140C] tabular-nums">
+                      {waitingClaims?.count ?? 0}
+                    </span>
+                    <span aria-hidden="true" className="text-emerald-300">›</span>
+                  </Link>
+                  <Link
+                    href="/admin/directory"
+                    className="inline-flex min-h-9 items-center rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-white/90 no-underline transition-colors hover:border-emerald-500/40 hover:bg-white/10"
+                  >
+                    Student directory
+                  </Link>
+                  <Link
+                    href="/admin/events"
+                    className="inline-flex min-h-9 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-white/90 no-underline transition-colors hover:border-emerald-500/40 hover:bg-white/10"
+                  >
+                    <span>Events to check</span>
+                    <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[11px] font-bold tabular-nums">
+                      {waitingEvents?.count ?? 0}
+                    </span>
+                  </Link>
+                  <Link
+                    href="/admin/reports"
+                    className="inline-flex min-h-9 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-white/90 no-underline transition-colors hover:border-emerald-500/40 hover:bg-white/10"
+                  >
+                    <span>Reports</span>
+                    <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[11px] font-bold tabular-nums">
+                      {reports?.count ?? 0}
+                    </span>
+                  </Link>
+                  <Link
+                    href="/admin/suspended"
+                    className="inline-flex min-h-9 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-white/90 no-underline transition-colors hover:border-emerald-500/40 hover:bg-white/10"
+                  >
+                    <span>Suspended members</span>
+                    <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[11px] font-bold tabular-nums">
+                      {suspended?.count ?? 0}
+                    </span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section className="grid items-stretch overflow-hidden rounded-2xl border border-border bg-surface lg:grid-cols-[1.25fr_1fr]">
+          <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
+            {/* A verified member does not need to be told again that they are verified; the headline greets them. */}
+            <PageHeader title={`Welcome back${firstName ? `, ${firstName}` : ""}`} />
+            <p className="max-w-prose text-lg">
+              {graduate
+                ? "Students are looking for someone who has been where they are going. Set your times and they can ask for a session."
+                : "Ask a graduate who has been where you are going. A short session is enough to start."}
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <LinkButton href="/directory">
+                Find people
+              </LinkButton>
+              <LinkButton href="/jobs" variant="quiet">
+                See open jobs
+              </LinkButton>
+            </div>
+            <p className="flex flex-wrap gap-x-5 gap-y-2">
+              <Link href="/sessions">Your mentoring</Link>
+              <Link href="/profile">Edit your profile</Link>
+              {adminLink}
+            </p>
+          </div>
+          <div className="relative min-h-52 overflow-hidden lg:min-h-80">
+            <Image
+              src="/brand/campus-aerial.webp"
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 34rem, 100vw"
+              className="ken-burns object-cover"
+            />
+            <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-surface/80 via-transparent to-transparent lg:bg-linear-to-r lg:from-surface lg:via-surface/10" />
+            <div aria-hidden="true" className="glow glow-accent" />
+          </div>
+        </section>
+      )}
 
       <ul className="grid gap-4 sm:grid-cols-3">
         {counts.map((c) => (

@@ -24,13 +24,20 @@ export async function requestJoinBatchGroup(
   const supabase = await createClient();
   const db = untypedDb(supabase);
 
-  const [{ data: profile }, { data: myGroups }] = await Promise.all([
+  const [{ data: profile }, { data: myGroups }, { data: claimRow }] = await Promise.all([
     supabase
       .from("profiles")
       .select("batch, verification_status, role")
       .eq("id", user.id)
       .maybeSingle(),
     supabase.rpc("my_groups").maybeSingle(),
+    supabase
+      .from("verification_requests")
+      .select("claimed_section_gender")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   if (!profile) return { ok: false, error: "Profile not found." };
@@ -56,7 +63,9 @@ export async function requestJoinBatchGroup(
 
   const sectionGender = myGroups?.section_gender
     ? String(myGroups.section_gender)
-    : null;
+    : claimRow?.claimed_section_gender
+      ? String(claimRow.claimed_section_gender)
+      : null;
 
   if (profile.role !== "admin") {
     const allowed = recommendBatchGroups(profile.batch, sectionGender);

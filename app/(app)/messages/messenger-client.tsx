@@ -146,6 +146,13 @@ export function MessengerClient({
   );
   const [mobilePane, setMobilePane] = useState<"list" | "chat">("list");
   const [showMembers, setShowMembers] = useState(false);
+  const [showAdminControls, setShowAdminControls] = useState(false);
+  const [showPinnedOnly, setShowPinnedOnly] = useState(false);
+  const [pinnedIds, setPinnedIds] = useState<Record<string, boolean>>({});
+  const [pausedGroups, setPausedGroups] = useState<Record<string, boolean>>({});
+  const [isAnnouncement, setIsAnnouncement] = useState(false);
+  const [batchFilterPill, setBatchFilterPill] = useState<"all" | "male" | "female" | "student" | "alumni">("all");
+  const [batchRange, setBatchRange] = useState<"all" | "60-65" | "55-59" | "40-54">("all");
   const [restrictedMap, setRestrictedMap] = useState<Record<string, boolean>>({});
   const [editingMsgId, setEditingMsgId] = useState<string | null>(null);
   const [editingDraft, setEditingDraft] = useState("");
@@ -177,23 +184,32 @@ export function MessengerClient({
 
   const filteredGroups = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return groups;
-    return groups.filter(
-      (g) =>
+    return groups.filter((g) => {
+      if (batchFilterPill === "male" && g.gender !== "male") return false;
+      if (batchFilterPill === "female" && g.gender !== "female") return false;
+      if (batchFilterPill === "student" && g.kind !== "student") return false;
+      if (batchFilterPill === "alumni" && g.kind !== "alumni") return false;
+      if (batchRange !== "all") {
+        const num = Number.parseInt(g.batch, 10);
+        if (batchRange === "60-65" && (num < 60 || num > 65)) return false;
+        if (batchRange === "55-59" && (num < 55 || num > 59)) return false;
+        if (batchRange === "40-54" && (num < 40 || num > 54)) return false;
+      }
+      if (!q) return true;
+      return (
         g.title.toLowerCase().includes(q) ||
         g.batch.toLowerCase().includes(q) ||
         g.kind.toLowerCase().includes(q) ||
-        g.gender.toLowerCase().includes(q),
-    );
-  }, [groups, searchQuery]);
+        g.gender.toLowerCase().includes(q)
+      );
+    });
+  }, [groups, searchQuery, batchFilterPill, batchRange]);
 
-  const activeMessages = useMemo(
-    () =>
-      activeGroup
-        ? messages.filter((m) => m.groupId === activeGroup.id)
-        : [],
-    [messages, activeGroup],
-  );
+  const activeMessages = useMemo(() => {
+    if (!activeGroup) return [];
+    const list = messages.filter((m) => m.groupId === activeGroup.id);
+    return showPinnedOnly ? list.filter((m) => pinnedIds[m.id]) : list;
+  }, [messages, activeGroup, showPinnedOnly, pinnedIds]);
 
   const canChat = Boolean(
     activeGroup &&
@@ -467,10 +483,14 @@ export function MessengerClient({
   function handleSend(e: React.FormEvent) {
     e.preventDefault();
     if (!activeGroup || !canChat) return;
-    const text = draft.trim();
+    const text =
+      isAdmin && isAnnouncement && draft.trim()
+        ? `[Announcement] ${draft.trim()}`
+        : draft.trim();
     const att = pendingAttachment;
     if (!text && !att) return;
 
+    const rawDraft = draft;
     const tempId = `temp-${Date.now()}`;
     const optimistic: MessengerMessage = {
       id: tempId,
@@ -486,6 +506,7 @@ export function MessengerClient({
     };
 
     setDraft("");
+    setIsAnnouncement(false);
     setPendingAttachment(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
     setFeedback(null);
@@ -495,7 +516,7 @@ export function MessengerClient({
       const res = await sendGroupMessage(activeGroup.id, text, att);
       if (!res.ok) {
         setMessages((prev) => prev.filter((m) => m.id !== tempId));
-        setDraft(text);
+        setDraft(rawDraft);
         setPendingAttachment(att);
         setFeedback(res.error ?? "Failed to send message.");
       }
@@ -513,43 +534,90 @@ export function MessengerClient({
         >
           <div className="border-b border-emerald-900/60 p-4">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/20 text-accent">
-                  <Icon name="message" className="h-4 w-4" />
+              <div className="flex min-w-0 items-center gap-2">
+                <h2 className="truncate text-lg font-extrabold text-white">
+                  Messenger
+                </h2>
+                <span className="shrink-0 rounded-full bg-emerald-950/90 px-2 py-0.5 text-[11px] font-bold text-emerald-200 tabular-nums">
+                  {groups.length}
                 </span>
-                <div className="min-w-0">
-                  <h2 className="truncate text-sm font-bold text-white">
-                    Chats
-                  </h2>
-                  <p className="truncate text-xs text-emerald-200/70">
-                    {isAdmin
-                      ? "All batches (40–65)"
-                      : userBatch
-                        ? `Batch ${userBatch} Groups`
-                        : "Batch-verified groups"}
-                  </p>
-                </div>
               </div>
-              <span className="shrink-0 rounded-full bg-emerald-950/90 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
-                {groups.length}
-              </span>
+              {isAdmin ? (
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                  <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
+                  Admin Mode · Full Access
+                </span>
+              ) : userBatch ? (
+                <span className="shrink-0 rounded-full bg-emerald-950/90 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                  Batch {userBatch}
+                </span>
+              ) : null}
             </div>
 
             {groups.length > 3 && (
-              <div className="relative mt-3">
-                <Icon
-                  name="search"
-                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-emerald-300/60"
-                />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search Messenger..."
-                  className="w-full rounded-full border border-emerald-800/70 bg-[#061810] py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-emerald-200/50 focus:border-accent focus:outline-none"
-                />
-              </div>
+              <>
+                <div className="relative mt-3">
+                  <Icon
+                    name="search"
+                    className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-emerald-300/60"
+                  />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search by batch (e.g. 65, 55)..."
+                    className="w-full rounded-full border border-emerald-800/70 bg-[#061810] py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-emerald-200/50 focus:border-accent focus:outline-none"
+                  />
+                </div>
+
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { id: "all", label: `All (${groups.length})` },
+                      { id: "male", label: "Male" },
+                      { id: "female", label: "Female" },
+                      { id: "student", label: "Student" },
+                      { id: "alumni", label: "Alumni" },
+                    ] as const
+                  ).map((pill) => (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      onClick={() => setBatchFilterPill(pill.id)}
+                      className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all duration-150 ${
+                        batchFilterPill === pill.id
+                          ? "bg-accent text-on-brand shadow-sm"
+                          : "bg-emerald-950/80 text-emerald-200/70 hover:text-white"
+                      }`}
+                    >
+                      {pill.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px]">
+                  <span className="font-semibold text-emerald-200/50">Jump:</span>
+                  {(["all", "60-65", "55-59", "40-54"] as const).map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setBatchRange(r)}
+                      className={`cursor-pointer rounded-md px-2 py-0.5 font-semibold transition-colors ${
+                        batchRange === r
+                          ? "bg-emerald-500/25 text-emerald-200"
+                          : "bg-emerald-950/60 text-emerald-200/60 hover:text-white"
+                      }`}
+                    >
+                      {r === "all" ? "All" : r}
+                    </button>
+                  ))}
+                </div>
+              </>
             )}
+
+            <p className="mt-3 text-[10px] font-bold tracking-wider text-emerald-200/50 uppercase">
+              {isAdmin ? "ALL BATCHES (40–65)" : "YOUR RECOMMENDED GROUP"}
+            </p>
           </div>
 
           <div className="flex-1 divide-y divide-emerald-900/40 overflow-y-auto">
@@ -641,39 +709,45 @@ export function MessengerClient({
           ) : (
             <>
               {/* Chat Header */}
-              <header className="flex shrink-0 items-center justify-between gap-2 border-b border-emerald-900/60 bg-[#0B2318] px-3 py-3 sm:px-5">
-                <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setMobilePane("list")}
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-800 text-emerald-200 hover:bg-emerald-900/50 hover:text-white md:hidden"
-                    aria-label="Back to groups"
-                  >
-                    <Icon name="arrow-right" className="h-4 w-4 rotate-180" />
-                  </button>
-                  <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-bold text-accent sm:h-10 sm:w-10">
-                    B{activeGroup.batch}
-                    <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#0B2318] bg-emerald-400" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-sm font-bold text-white sm:text-base">
-                      {activeGroup.title}
-                    </h3>
-                    <p className="truncate text-[11px] text-emerald-200/70 sm:text-xs">
-                      {activeGroup.kind === "alumni"
-                        ? "Alumni Group"
-                        : "Student Group"}{" "}
-                      · {activeGroup.memberCount}{" "}
-                      {activeGroup.memberCount === 1 ? "member" : "members"}
-                    </p>
+              <header className="flex shrink-0 flex-col gap-2.5 border-b border-emerald-900/60 bg-[#0B2318] px-3 py-3 sm:px-5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setMobilePane("list")}
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-800 text-emerald-200 hover:bg-emerald-900/50 hover:text-white md:hidden"
+                      aria-label="Back to groups"
+                    >
+                      <Icon name="arrow-right" className="h-4 w-4 rotate-180" />
+                    </button>
+                    <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/20 text-xs font-bold text-accent sm:h-10 sm:w-10">
+                      B{activeGroup.batch}
+                      <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#0B2318] bg-emerald-400" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate text-sm font-bold text-white sm:text-base">
+                        {activeGroup.title}
+                      </h3>
+                      <p className="truncate text-[11px] text-emerald-200/70 sm:text-xs">
+                        {activeGroup.kind === "alumni"
+                          ? "Alumni Group"
+                          : "Student Group"}{" "}
+                        · {activeGroup.memberCount}{" "}
+                        {activeGroup.memberCount === 1 ? "member" : "members"}
+                        {isAdmin ? " · Admin Access" : ""}
+                      </p>
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setShowMembers((v) => !v)}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    onClick={() => {
+                      setShowMembers((v) => !v);
+                      setShowAdminControls(false);
+                    }}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all duration-200 ${
                       showMembers
                         ? "border-accent bg-accent/20 text-accent"
                         : "border-emerald-800 bg-[#061810] text-emerald-100 hover:border-accent/60"
@@ -682,14 +756,77 @@ export function MessengerClient({
                     <Icon name="users" className="h-3.5 w-3.5" />
                     <span>Members ({activeMembers.length})</span>
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowPinnedOnly((v) => !v)}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all duration-200 ${
+                      showPinnedOnly
+                        ? "border-amber-400/60 bg-amber-500/20 text-amber-200"
+                        : "border-emerald-800 bg-[#061810] text-emerald-100 hover:border-accent/60"
+                    }`}
+                  >
+                    <span>📌 Pinned</span>
+                  </button>
+
                   {isAdmin && (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent/15 px-2.5 py-1 text-[11px] font-semibold text-accent">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAdminControls((v) => !v);
+                        setShowMembers(false);
+                      }}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all duration-200 ${
+                        showAdminControls
+                          ? "border-emerald-400 bg-emerald-500/25 text-emerald-200"
+                          : "border-emerald-600/60 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
+                      }`}
+                    >
                       <Icon name="shield-check" className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Admin</span>
-                    </span>
+                      <span>Admin Controls</span>
+                    </button>
                   )}
                 </div>
               </header>
+
+              {isAdmin && showAdminControls ? (
+                <div className="shrink-0 animate-[fadeIn_200ms_ease-out] border-b border-emerald-900/60 bg-[#0B2318]/95 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                        Admin Group Controls · {activeGroup.title}
+                      </p>
+                      <p className="mt-0.5 text-xs text-emerald-200/70">
+                        {pausedGroups[activeGroup.id]
+                          ? "Posting is currently paused for regular members."
+                          : "Group is active. Verified batch members can chat after approval."}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPausedGroups((prev) => ({
+                            ...prev,
+                            [activeGroup.id]: !prev[activeGroup.id],
+                          }))
+                        }
+                        className="cursor-pointer rounded-full border border-emerald-700 bg-[#061810] px-3 py-1.5 text-xs font-semibold text-white hover:border-accent"
+                      >
+                        {pausedGroups[activeGroup.id]
+                          ? "Resume Posting"
+                          : "Pause Group Posting"}
+                      </button>
+                      <Link
+                        href="/admin/verifications"
+                        className="rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-on-brand no-underline hover:opacity-90"
+                      >
+                        Open Approval Queue
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
 
               {showMembers ? (
                 <div className="shrink-0 border-b border-emerald-900/60 bg-[#0B2318]/95 p-4">
@@ -845,10 +982,15 @@ export function MessengerClient({
                         const mine = msg.senderId === currentUserId;
                         const canModify = mine || isAdmin;
                         const isEditing = editingMsgId === msg.id;
+                        const isAnn = msg.body.startsWith("[Announcement]");
+                        const displayBody = isAnn
+                          ? msg.body.replace(/^\[Announcement\]\s*/, "")
+                          : msg.body;
+                        const isPinned = Boolean(pinnedIds[msg.id]);
                         return (
                           <div
                             key={msg.id}
-                            className={`group flex items-end gap-2 ${
+                            className={`group flex animate-[fadeIn_200ms_ease-out] items-end gap-2 ${
                               mine ? "justify-end" : "justify-start"
                             }`}
                           >
@@ -862,11 +1004,29 @@ export function MessengerClient({
                                 mine ? "items-end text-right" : "items-start"
                               }`}
                             >
-                              {!mine && (
-                                <p className="mb-1 px-1 text-[11px] font-medium text-emerald-200/70">
-                                  {msg.senderName}
-                                  {msg.senderMeta ? ` · ${msg.senderMeta}` : ""}
-                                </p>
+                              {(!mine || isAnn || isPinned) && (
+                                <div
+                                  className={`mb-1 flex flex-wrap items-center gap-1.5 px-1 text-[11px] font-medium text-emerald-200/70 ${
+                                    mine ? "justify-end" : "justify-start"
+                                  }`}
+                                >
+                                  {!mine ? (
+                                    <span>
+                                      {msg.senderName}
+                                      {msg.senderMeta ? ` · ${msg.senderMeta}` : ""}
+                                    </span>
+                                  ) : null}
+                                  {isAnn ? (
+                                    <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                                      Announcement
+                                    </span>
+                                  ) : null}
+                                  {isPinned ? (
+                                    <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                                      📌 Pinned
+                                    </span>
+                                  ) : null}
+                                </div>
                               )}
                               {isEditing ? (
                                 <div className="flex flex-col gap-1.5 rounded-2xl border border-accent/50 bg-[#0B2318] p-2.5">
@@ -897,9 +1057,11 @@ export function MessengerClient({
                               ) : (
                                 <div
                                   className={`rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
-                                    mine
-                                      ? "rounded-br-sm bg-accent text-on-brand"
-                                      : "rounded-bl-sm border border-emerald-900/50 bg-[#122D20] text-emerald-50"
+                                    isAnn
+                                      ? "border border-emerald-500/50 bg-emerald-950/90 text-emerald-50 shadow-[0_0_20px_rgba(16,185,129,0.12)]"
+                                      : mine
+                                        ? "rounded-br-sm bg-accent text-on-brand"
+                                        : "rounded-bl-sm border border-emerald-900/50 bg-[#122D20] text-emerald-50"
                                   }`}
                                 >
                                   {msg.attachmentUrl ? (
@@ -922,7 +1084,7 @@ export function MessengerClient({
                                         href={msg.attachmentUrl}
                                         download={msg.attachmentName ?? "file"}
                                         className={`mb-1.5 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold no-underline ${
-                                          mine
+                                          mine && !isAnn
                                             ? "border-black/15 bg-black/15 text-on-brand"
                                             : "border-emerald-800 bg-[#061810] text-emerald-100"
                                         }`}
@@ -934,9 +1096,9 @@ export function MessengerClient({
                                       </a>
                                     )
                                   ) : null}
-                                  {msg.body ? (
+                                  {displayBody ? (
                                     <p className="whitespace-pre-wrap break-words">
-                                      {msg.body}
+                                      {displayBody}
                                     </p>
                                   ) : null}
                                 </div>
@@ -949,12 +1111,24 @@ export function MessengerClient({
                                 <span>{formatTime(msg.createdAt)}</span>
                                 {canModify && !isEditing && !msg.id.startsWith("temp-") ? (
                                   <span className="inline-flex items-center gap-2 opacity-80 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setPinnedIds((prev) => ({
+                                          ...prev,
+                                          [msg.id]: !prev[msg.id],
+                                        }))
+                                      }
+                                      className="cursor-pointer text-amber-300 hover:underline"
+                                    >
+                                      {isPinned ? "Unpin" : "Pin"}
+                                    </button>
                                     {mine ? (
                                       <button
                                         type="button"
                                         onClick={() => {
                                           setEditingMsgId(msg.id);
-                                          setEditingDraft(msg.body);
+                                          setEditingDraft(displayBody);
                                         }}
                                         className="cursor-pointer text-emerald-300 hover:underline"
                                       >
@@ -1061,11 +1235,28 @@ export function MessengerClient({
                     >
                       😊
                     </button>
+                    {isAdmin ? (
+                      <button
+                        type="button"
+                        onClick={() => setIsAnnouncement((v) => !v)}
+                        className={`hidden shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition-all sm:inline-flex ${
+                          isAnnouncement
+                            ? "border-emerald-400 bg-emerald-500/25 text-emerald-200"
+                            : "border-emerald-800/80 bg-[#061810] text-emerald-200/80 hover:border-accent"
+                        }`}
+                      >
+                        <span>📢 Admin Announcement</span>
+                      </button>
+                    ) : null}
                     <input
                       type="text"
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
-                      placeholder={`Message ${activeGroup.title}...`}
+                      placeholder={
+                        isAdmin
+                          ? `Message ${activeGroup.title} as Admin...`
+                          : `Message ${activeGroup.title}...`
+                      }
                       maxLength={2000}
                       className="min-h-11 min-w-0 flex-1 rounded-full border border-emerald-800/80 bg-[#061810] px-4 py-2 text-base text-white placeholder:text-emerald-200/50 focus:border-accent focus:outline-none sm:min-h-10 sm:text-sm"
                     />

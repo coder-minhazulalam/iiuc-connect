@@ -56,20 +56,29 @@ async function MessagesContent() {
   const supabase = await createClient();
   const db = untypedDb(supabase);
 
-  const [{ data: profile }, { data: myGroups }] = await Promise.all([
+  const [{ data: profile }, { data: myGroups }, { data: claimRow }] = await Promise.all([
     supabase
       .from("profiles")
       .select("full_name, batch, affiliation, role, verification_status")
       .eq("id", user.id)
       .maybeSingle(),
     supabase.rpc("my_groups").maybeSingle(),
+    supabase
+      .from("verification_requests")
+      .select("claimed_section_gender")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   const isAdmin = profile?.role === "admin";
   const verified = Boolean(profile && isVerified(profile.verification_status));
   const sectionGender = myGroups?.section_gender
     ? String(myGroups.section_gender)
-    : null;
+    : claimRow?.claimed_section_gender
+      ? String(claimRow.claimed_section_gender)
+      : null;
 
   const recommendedSpecs = recommendBatchGroups(profile?.batch, sectionGender);
 
