@@ -1,6 +1,6 @@
 import "server-only";
 
-import webpush from "web-push";
+import { sendNotification, setVapidDetails } from "web-push";
 
 import type { createClient } from "@/lib/supabase/server";
 
@@ -39,7 +39,7 @@ export async function sendWebPushToUsers(
   if (!vapid) return;
 
   try {
-    webpush.setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
+    setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
   } catch (err) {
     console.error("web-push VAPID config error:", err);
     return;
@@ -66,7 +66,7 @@ export async function sendWebPushToUsers(
     subs.map(
       async (sub: { id: string; endpoint: string; p256dh: string; auth: string }) => {
         try {
-          await webpush.sendNotification(
+          await sendNotification(
             {
               endpoint: sub.endpoint,
               keys: {
