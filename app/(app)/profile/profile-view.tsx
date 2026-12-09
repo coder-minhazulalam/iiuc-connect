@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { signOut } from "@/app/(auth)/actions";
+import { PushOptInBanner } from "@/components/shell/push-notifier";
 import { Portrait } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
@@ -273,6 +274,7 @@ export async function ProfileView({
             {graduate && profile.role !== "admin" ? (
               <MentorshipToggle initialOpen={Boolean(mentorRow?.accepting_requests)} />
             ) : null}
+            {profile.role !== "admin" ? <PushOptInBanner /> : null}
           </div>
 
           <Card className="flex flex-col gap-5">

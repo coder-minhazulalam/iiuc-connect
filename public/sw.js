@@ -8,9 +8,10 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("push", (event) => {
   let payload = {
-    title: "IIUC Connect Alert",
-    body: "You have a new notification.",
+    title: "IIUC Connect",
+    body: "You have a new official update.",
     url: "/notifications",
+    tag: "iiuc-connect-alert",
   };
   try {
     if (event.data) {
@@ -28,6 +29,8 @@ self.addEventListener("push", (event) => {
       body: payload.body,
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
+      tag: payload.tag || "iiuc-connect-alert",
+      renotify: false,
       data: { url: payload.url || "/notifications" },
     }),
   );

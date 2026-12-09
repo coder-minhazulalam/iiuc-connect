@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getCurrentAdmin } from "@/lib/auth/admin";
+import { sendWebPushToUsers } from "@/lib/notifications/push";
 import { createClient } from "@/lib/supabase/server";
 import { decisionSchema } from "@/lib/verification/decision";
 import type { DecisionFormState } from "@/lib/verification/form-state";
@@ -41,7 +42,7 @@ export async function decideClaim(
       review_notes: notes || null,
     })
     .eq("id", requestId)
-    .select("id");
+    .select("id, user_id");
 
   if (error) {
     if (error.code === "23505") {
@@ -63,6 +64,19 @@ export async function decideClaim(
       status: "error",
       message: "This request was already decided, or it no longer exists.",
     };
+  }
+
+  const targetUserId = data[0]?.user_id;
+  if (targetUserId) {
+    await sendWebPushToUsers(supabase, [targetUserId], {
+      title: "IIUC Connect",
+      body:
+        decision === "approve"
+          ? "Your IIUC verification has been approved by Admin!"
+          : "Your verification request was reviewed by Admin. Check Notifications for details.",
+      url: "/notifications",
+      tag: `iiuc-verify-${requestId}`,
+    });
   }
 
   redirect(`/admin/verifications?done=${decision}`);
@@ -167,6 +181,12 @@ export async function adminDecideEvent(
   }
 
   const supabase = await createClient();
+  const { data: evRow } = await supabase
+    .from("events")
+    .select("organiser_id, title")
+    .eq("id", eventId)
+    .maybeSingle();
+
   const { error } = await supabase.rpc("decide_event", {
     p_event: eventId,
     p_approve: decision === "approved",
@@ -174,6 +194,18 @@ export async function adminDecideEvent(
   });
   if (error) {
     return { ok: false, error: "Could not update event status." };
+  }
+
+  if (evRow?.organiser_id) {
+    await sendWebPushToUsers(supabase, [evRow.organiser_id], {
+      title: "IIUC Connect",
+      body:
+        decision === "approved"
+          ? `Your event "${evRow.title}" has been approved by Admin!`
+          : `Your event "${evRow.title}" was not approved by Admin.`,
+      url: `/events/${eventId}`,
+      tag: `iiuc-event-${eventId}`,
+    });
   }
 
   revalidatePath("/admin/verifications");
@@ -232,13 +264,27 @@ export async function decideGroupMember(
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = supabase as any;
-  const { error } = await db
+  const { data: updatedMember, error } = await db
     .from("batch_group_members")
     .update({ status: decision, decided_at: new Date().toISOString() })
-    .eq("id", memberId);
+    .eq("id", memberId)
+    .select("user_id")
+    .maybeSingle();
 
   if (error) {
     return { ok: false, error: "Could not update group membership." };
+  }
+
+  if (updatedMember?.user_id) {
+    await sendWebPushToUsers(supabase, [String(updatedMember.user_id)], {
+      title: "IIUC Connect",
+      body:
+        decision === "approved"
+          ? "Your Batch Group join request was approved by Admin!"
+          : "Your Batch Group join request was not approved.",
+      url: "/messages",
+      tag: `iiuc-group-${memberId}`,
+    });
   }
 
   revalidatePath("/admin/verifications");
@@ -268,6 +314,13 @@ export async function approveMemberDirect(
   if (error) {
     return { ok: false, error: "Could not approve member. Make sure the admin_verify_member SQL migration is applied." };
   }
+
+  await sendWebPushToUsers(supabase, [userId], {
+    title: "IIUC Connect",
+    body: `Your IIUC Connect ${affiliation === "alumni" ? "Alumni" : "Student"} account is now verified by Admin!`,
+    url: "/notifications",
+    tag: `iiuc-direct-verify-${userId}`,
+  });
 
   revalidatePath("/admin/verifications");
   revalidatePath("/admin");
