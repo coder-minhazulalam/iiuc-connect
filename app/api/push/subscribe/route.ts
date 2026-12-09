@@ -69,8 +69,9 @@ export async function DELETE(request: Request) {
   const supabase = await createClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = supabase as any;
-  const query = db.from("push_subscriptions").delete().eq("user_id", user.id);
-  const { error } = endpoint ? await query.eq("endpoint", endpoint) : await query;
+  const { error } = await db.rpc("delete_my_push_subscription", {
+    p_endpoint: endpoint || null,
+  });
 
   if (error) {
     return NextResponse.json({ error: "Could not remove subscription" }, { status: 500 });
