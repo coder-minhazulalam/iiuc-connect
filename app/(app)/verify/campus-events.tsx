@@ -66,7 +66,7 @@ export function CampusEvents() {
         {filtered.map((ev) => {
           const isJoined = Boolean(joined[ev.id]);
           return (
-            <Card key={ev.id} className="flex flex-col justify-between gap-5">
+            <Card key={ev.id} id={ev.id} className="flex flex-col justify-between gap-5 scroll-mt-24">
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-2">
                   <Badge tone="neutral">{ev.category}</Badge>

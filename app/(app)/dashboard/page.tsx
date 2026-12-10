@@ -10,11 +10,21 @@ import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
+import {
+  EventsAndJobsSection,
+  type EventItem,
+  type JobItem,
+} from "@/components/landing/events-and-jobs-section";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
+import { CSE_DIRECTORY_MEMBERS } from "@/lib/directory/cse-sample";
 import { audienceFilter } from "@/lib/events/audience";
+import { CAMPUS_CURATED_EVENTS } from "@/lib/events/curated";
+import { EVENT_TYPE_LABEL, eventWhen } from "@/lib/events/format";
+import { ALUMNI_JOBS } from "@/lib/jobs/alumni-sample";
 import { dhakaToday, notPastClosing } from "@/lib/jobs/closing";
-import { bookableAfter, formatDhaka } from "@/lib/mentorship/time";
+import { JOB_TYPE_LABEL } from "@/lib/jobs/schemas";
+import { formatDhaka } from "@/lib/mentorship/time";
 import { notificationText } from "@/lib/notifications/text";
 import { profileStrength } from "@/lib/profile/strength";
 import { createClient } from "@/lib/supabase/server";
@@ -25,10 +35,30 @@ import {
   isVerified,
 } from "@/lib/verification/status";
 
-import { MemberCard, type Member } from "../directory/member-card";
-import { EVENT_COLUMNS, EventCard } from "../events/event-card";
+import { EVENT_COLUMNS } from "../events/event-card";
 
 export const metadata: Metadata = { title: "Home" };
+
+type DashboardSampleEvent = {
+  id: string;
+  title: string;
+  topic: string;
+  startsAt: string;
+  place: string;
+};
+
+function dashboardSampleEvents(now: Date): DashboardSampleEvent[] {
+  const samples = [
+    { id: "sample-career-chat", days: 5, title: "Career chat with IIUC alumni", topic: "Software, product and career paths", place: "Online · sample event" },
+    { id: "sample-project-showcase", days: 12, title: "CSE project showcase", topic: "Student projects and alumni feedback", place: "Kumira campus · sample event" },
+    { id: "sample-interview-workshop", days: 19, title: "First technical interview workshop", topic: "Practice questions and interview tips", place: "Online · sample event" },
+  ];
+
+  return samples.map((sample) => ({
+    ...sample,
+    startsAt: new Date(now.getTime() + sample.days * 24 * 60 * 60 * 1000).toISOString(),
+  }));
+}
 
 export default function DashboardPage() {
   return (
@@ -165,31 +195,19 @@ async function AccountStatus() {
     );
   }
 
-  // A verified member's home: who can be asked for time, and what is new. Every query runs as
-  // the member, so Row Level Security decides what comes back.
-  const [people, jobs, mentors, slots, mine, upcoming, recent, groups, places] = await Promise.all([
-    supabase.rpc("search_members", { p_query: "", p_limit: 4, p_offset: 0 }),
+  // A verified member's home: upcoming sessions and what is new. Every query runs as the member,
+  // so Row Level Security decides what comes back.
+  const [registeredMembers, registeredAlumni, mentorsCount, jobs, mine, upcoming, recent, groups] = await Promise.all([
+    supabase.from("profiles").select("id", { count: "exact", head: true }).neq("verification_status", "suspended"),
+    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("affiliation", "alumni").neq("verification_status", "suspended"),
+    supabase.from("mentor_profiles").select("id", { count: "exact", head: true }).eq("accepting_requests", true),
     supabase
       .from("jobs")
-      .select("id, title, company, closes_on, created_at", { count: "exact" })
+      .select("id, title, company, location, job_type, closes_on, created_at", { count: "exact" })
       .eq("status", "active")
       .or(notPastClosing(dhakaToday()))
-      .neq("poster_id", user.id)
       .order("created_at", { ascending: false })
       .limit(4),
-    supabase
-      .from("mentor_profiles")
-      .select("id", { count: "exact" })
-      .eq("accepting_requests", true)
-      .neq("id", user.id),
-    supabase
-      .from("mentor_slots")
-      .select("mentor_id")
-      .eq("status", "open")
-      .neq("mentor_id", user.id)
-      .gt("starts_at", bookableAfter())
-      .order("starts_at")
-      .limit(200),
     supabase
       .from("profiles")
       .select(
@@ -212,19 +230,95 @@ async function AccountStatus() {
       .order("created_at", { ascending: false })
       .limit(3),
     supabase.rpc("my_groups").maybeSingle(),
-    supabase.from("event_attendees").select("event_id, state").eq("user_id", user.id),
   ]);
-  const events = await supabase
-    .from("events")
-    .select(EVENT_COLUMNS)
-    .or(audienceFilter(groups.data))
-    .eq("status", "approved")
-    .gt("ends_at", new Date().toISOString())
-    .order("starts_at")
-    .limit(3);
-  if (events.error) console.error("home events failed:", events.error.code);
-  const going = new Map((places.data ?? []).map((p) => [p.event_id, p.state] as const));
+  const eventNow = new Date().toISOString();
+  const [communityEvents, myUpcomingEvents] = await Promise.all([
+    supabase
+      .from("events")
+      .select(EVENT_COLUMNS)
+      .or(audienceFilter(groups.data))
+      .eq("status", "approved")
+      .gt("ends_at", eventNow)
+      .order("starts_at")
+      .limit(3),
+    // Organisers can see their own upcoming events, including ones awaiting review.
+    // Keep this separate so admins do not see events for other groups in the member feed.
+    supabase
+      .from("events")
+      .select(EVENT_COLUMNS)
+      .eq("organiser_id", user.id)
+      .in("status", ["waiting", "approved"])
+      .gt("ends_at", eventNow)
+      .order("starts_at")
+      .limit(3),
+  ]);
+  const events = {
+    error: communityEvents.error ?? myUpcomingEvents.error,
+    data: [
+      ...new Map(
+        [...(communityEvents.data ?? []), ...(myUpcomingEvents.data ?? [])].map(
+          (event) => [event.id, event] as const,
+        ),
+      ).values(),
+    ]
+      .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+      .slice(0, 3),
+  };
+  const sampleJobs =
+    !jobs.error && (jobs.data?.length ?? 0) === 0
+      ? ALUMNI_JOBS.slice(0, 3)
+      : [];
+  const eventItems: EventItem[] =
+    events.data.length > 0
+      ? events.data.map((event) => ({
+          id: event.id,
+          badge: EVENT_TYPE_LABEL[event.type],
+          title: event.title,
+          subtitle: event.topic || "IIUC community event",
+          meta: `${eventWhen(event.starts_at, event.ends_at)} · ${event.place || "Online"}`,
+          href: `/events/${event.id}`,
+        }))
+      : CAMPUS_CURATED_EVENTS.slice(0, 6).map((event) => ({
+          id: event.id,
+          badge: event.category,
+          title: event.title,
+          subtitle: event.organizer,
+          meta: `${event.date} · ${event.location}`,
+          href: `/campusLife#${event.id}`,
+        }));
 
+  const initials = (company: string) =>
+    company
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() ?? "")
+      .join("") || "II";
+
+  const jobItems: JobItem[] = jobs.data?.length
+    ? jobs.data.map((job) => ({
+        id: job.id,
+        initials: initials(job.company),
+        company: job.company,
+        location: job.location || "IIUC alumni opportunity",
+        type: JOB_TYPE_LABEL[job.job_type],
+        title: job.title,
+        postedBy: job.closes_on ? `Apply by ${formatDay(job.closes_on)}` : `Posted ${relativeTime(job.created_at)}`,
+        href: `/jobs/${job.id}`,
+        badgeRight: "Alumni Referral",
+      }))
+    : sampleJobs.map((job) => ({
+        id: job.id,
+        initials: initials(job.company),
+        company: job.company,
+        location: `${job.work_mode} · ${job.location}`,
+        type: JOB_TYPE_LABEL[job.job_type],
+        title: job.title,
+        postedBy: `Posted by ${job.posted_by_name} · Batch ${job.posted_by_batch}`,
+        href: `/jobs/alumni/${job.slug}`,
+        badgeRight: "Alumni Referral",
+      }));
+  if (events.error) console.error("home events failed:", events.error.code);
   const otherIds = [
     ...new Set((upcoming.data ?? []).map((s) => (s.mentor_id === user.id ? s.mentee_id : s.mentor_id))),
   ];
@@ -239,32 +333,15 @@ async function AccountStatus() {
   const todo = strength.filter((item) => !item.value);
   const filledCount = strength.length - todo.length;
 
-  // A slot can outlive its mentor's "accepting requests" switch, and the database refuses a
-  // request then, so only mentors who are accepting are offered.
-  const accepting = new Set((mentors.data ?? []).map((m) => m.id));
-  const soonest = [...new Set((slots.data ?? []).map((s) => s.mentor_id))]
-    .filter((id) => accepting.has(id))
-    .slice(0, 4);
-  const { data: free } = soonest.length
-    ? await supabase
-        .from("profiles")
-        .select(
-          "id, full_name, headline, job_title, company, location, department, batch, affiliation, skills, visibility, verification_status",
-        )
-        .in("id", soonest)
-    : { data: null };
-  // An admin can read private rows, so they are excluded here as on the member page.
-  const available = (free ?? []).filter(
-    (m) => m.visibility !== "private" && isVerified(m.verification_status),
-  );
-  const shown: Member[] = available.length > 0 ? (available as Member[]) : (people.data ?? []);
+  const cseAlumni = CSE_DIRECTORY_MEMBERS.filter((m) => m.affiliation === "alumni");
+  const cseMentorCount = cseAlumni.filter((m) => m.open_to_mentor).length;
 
   const counts = [
-    // The search leaves out the viewer, hence "other".
-    { value: people.data?.[0]?.total, label: "other members" },
-    { value: mentors.count, label: "mentors taking requests" },
-    { value: jobs.count, label: "open jobs" },
-  ].filter((c) => c.value !== undefined && c.value !== null);
+    { value: (registeredMembers.count ?? 0) + CSE_DIRECTORY_MEMBERS.length, label: "registered members" },
+    { value: (registeredAlumni.count ?? 0) + cseAlumni.length, label: "alumni in network" },
+    { value: (mentorsCount.count ?? 0) + cseMentorCount, label: "open to mentor" },
+    { value: (jobs.count ?? 0) + ALUMNI_JOBS.length, label: "open jobs" },
+  ];
 
   return (
     <>
@@ -403,7 +480,7 @@ async function AccountStatus() {
         </section>
       )}
 
-      <ul className="grid gap-4 sm:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {counts.map((c) => (
           <Reveal as="li" from="rise" key={c.label} data-glow="" className="glow-card flex items-baseline gap-2 rounded-2xl border border-border bg-surface px-6 py-5">
             <span className="text-4xl font-extrabold text-accent tabular-nums">
@@ -523,78 +600,12 @@ async function AccountStatus() {
         </section>
       ) : null}
 
-      <section aria-labelledby="events-heading" className="flex flex-col gap-5">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="events-heading" className="text-2xl font-extrabold">
-            Events
-          </h2>
-          <Link href="/events">All events</Link>
-        </div>
-        {events.error ? (
-          <p className="text-muted">We could not load the events.</p>
-        ) : events.data.length === 0 ? (
-          <p className="text-muted">
-            No events yet. <Link href="/events/new">Create the first one</Link>
-          </p>
-        ) : (
-          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {events.data.map((event) => (
-              <EventCard key={event.id} event={event} mine={going.get(event.id)} />
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section aria-labelledby="people-heading" className="flex flex-col gap-5">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="people-heading" className="text-2xl font-extrabold">
-            {available.length > 0 ? "Mentors with open times" : "People you could meet"}
-          </h2>
-          <Link href="/directory">See everyone</Link>
-        </div>
-        {shown.length === 0 ? (
-          <p className="text-muted">No members to show yet.</p>
-        ) : (
-          <ul className="grid gap-4 md:grid-cols-2">
-            {shown.map((member) => (
-              <MemberCard key={member.id} member={member} mentoring={accepting.has(member.id)} row />
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section aria-labelledby="latest-jobs-heading" className="flex flex-col gap-2">
-        <div className="flex items-baseline justify-between gap-3">
-          <Headline id="latest-jobs-heading" className="text-2xl font-extrabold">
-            Latest jobs
-          </Headline>
-          <Link href="/jobs">All jobs</Link>
-        </div>
-        {jobs.error || !jobs.data || jobs.data.length === 0 ? (
-          <p className="text-muted">No open jobs yet.</p>
-        ) : (
-          <ul className="flex flex-col">
-            {jobs.data.map((job) => (
-              <Reveal as="li" from="rise" key={job.id} className="border-t border-border">
-                <Link
-                  href={`/jobs/${job.id}`}
-                  className="row-link group flex min-h-20 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 text-foreground no-underline"
-                >
-                  <span className="min-w-0">
-                    <span className="block text-lg font-bold break-words group-hover:underline">
-                      {job.title}
-                    </span>
-                    <span className="block text-sm text-muted">{job.company}</span>
-                  </span>
-                  <span className="text-sm text-muted">
-                    {job.closes_on ? `Apply by ${formatDay(job.closes_on)}` : relativeTime(job.created_at)}
-                  </span>
-                </Link>
-              </Reveal>
-            ))}
-          </ul>
-        )}
-      </section>
+      <EventsAndJobsSection
+        events={eventItems}
+        jobs={jobItems}
+        eventsError={Boolean(events.error)}
+        jobsError={Boolean(jobs.error)}
+      />
     </>
   );
 }
