@@ -196,12 +196,32 @@ export function BrowserDrawer() {
 /** Fixed bottom tab bar below md: 4 main routes (Network, Community, CareerHub, CampusLife). */
 export function TabBar() {
   const pathname = usePathname();
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    let showTimer = 0;
+    const onScroll = () => {
+      setVisible(false);
+      window.clearTimeout(showTimer);
+      showTimer = window.setTimeout(() => setVisible(true), 120);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(showTimer);
+    };
+  }, []);
+
   return (
     <nav
       aria-label="Main"
-      className="@container fixed inset-x-0 bottom-0 z-30 border-t border-white/15 bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+      className={cn(
+        "mobile-glass-tabbar fixed left-1/2 bottom-[max(.65rem,env(safe-area-inset-bottom))] z-30 w-[calc(100%-2rem)] max-w-[26rem] rounded-full p-1 md:hidden",
+        !visible && "nav-hidden",
+      )}
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-4 @max-[19rem]:grid-cols-2">
+      <ul className="mx-auto grid max-w-lg grid-cols-4 gap-1 @max-[19rem]:grid-cols-2">
         {mobileItems.map((item) => {
           const active = isActive(pathname, item.match);
           return (
@@ -210,18 +230,15 @@ export function TabBar() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex min-h-16 @max-[19rem]:min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold no-underline transition-colors duration-200 after:absolute after:top-0 after:left-1/2 after:h-0.5 after:w-9 after:-translate-x-1/2 after:rounded-full after:bg-brand after:transition-transform after:duration-300 after:[transition-timing-function:var(--ease-out)]",
-                  active ? "text-brand after:scale-x-100" : "text-muted after:scale-x-0",
+                  "mobile-glass-tabbar__link relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl text-[.6rem] font-semibold no-underline transition-all duration-300",
+                  active && "is-active",
                 )}
               >
                 <Icon
                   name={item.icon}
-                  className={cn(
-                    "size-6 transition-transform duration-300 [transition-timing-function:var(--ease-out)] @max-[19rem]:hidden",
-                    active && "-translate-y-0.5 scale-110 stroke-[2.25]",
-                  )}
+                  className="mobile-glass-tabbar__icon size-4 transition-transform duration-300"
                 />
-                {item.tab}
+                <span className="whitespace-nowrap">{item.tab}</span>
               </Link>
             </li>
           );

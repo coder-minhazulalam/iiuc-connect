@@ -1483,6 +1483,7 @@ html {
 
 .mobile-glass-tabbar {
   isolation: isolate;
+  left: 50% !important;
   transform: translate3d(-50%, 0, 0);
   border: 1px solid rgb(220 252 231 / .22);
   border-radius: 9999px;

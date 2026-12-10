@@ -30,7 +30,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
 import { CseDirectoryGrid } from "./cse-directory-grid";
-import { MemberCard } from "./member-card";
+import { MemberCard, type Member } from "./member-card";
 import { SearchForm } from "./search-form";
 
 export const metadata: Metadata = { title: "Network" };
@@ -70,7 +70,9 @@ async function Directory({
   const supabase = await createClient();
   const { data: me } = await supabase
     .from("profiles")
-    .select("verification_status")
+    .select(
+      "verification_status, affiliation, department, batch, full_name, headline, job_title, company, location, skills, visibility",
+    )
     .eq("id", user.id)
     .maybeSingle();
 
@@ -103,12 +105,22 @@ async function Directory({
   // it falls back to words only if the meaning step is unavailable. It runs as the viewer,
   // so Row Level Security applies, and it hides private and unverified
   // profiles and the viewer themselves (an admin can read private ones).
-  const [{ rows: members, error, degraded }, options] = await Promise.all([
+  const [{ rows: members, error, degraded }, options, cseAlumniResult] = await Promise.all([
     searchDirectory(supabase, { q, who, filters: chosen, limit: PAGE_SIZE, offset: from }),
     // The values the filters offer. A failure only hides the panel; the search still works.
     supabase.rpc("directory_filter_options"),
+    // The CSE showcase has its own six-person pages and includes listed alumni beyond the
+    // current search page. The search RPC applies the same verified/visibility rules as Network.
+    supabase.rpc("search_members", {
+      p_query: "",
+      p_who: "alumni",
+      p_limit: 50,
+      p_offset: 0,
+      p_filters: { department: "CSE" },
+    }),
   ]);
   if (options.error) console.error("directory filter options failed:", options.error.code);
+  if (cseAlumniResult.error) console.error("CSE alumni list failed:", cseAlumniResult.error.code);
 
   // Embed a few profiles that changed or were just verified, after the page is sent. The token
   // is read now because request cookies cannot be read inside after().
@@ -153,15 +165,43 @@ async function Directory({
 
   // Who on this page takes mentoring requests, for the marker on their tile. Row Level
   // Security hides settings the viewer may not read; a failure only drops the marker.
-  const { data: mentors } = members.length
+  const currentAlumni: Member | null =
+    me?.affiliation === "alumni" &&
+    me.department === "CSE" &&
+    me.visibility !== "private" &&
+    isVerified(me.verification_status)
+      ? {
+          id: user.id,
+          full_name: me.full_name,
+          headline: me.headline ?? "",
+          job_title: me.job_title ?? "",
+          company: me.company ?? "",
+          location: me.location ?? "",
+          department: me.department,
+          batch: me.batch ?? "",
+          affiliation: me.affiliation,
+          skills: me.skills ?? [],
+        }
+      : null;
+  const databaseAlumni: Member[] = [
+    ...(cseAlumniResult.data ?? []),
+    ...(currentAlumni ? [currentAlumni] : []),
+  ];
+  const cseAlumniIds = new Set(databaseAlumni.map((member) => member.id));
+  // On the default alumni view, the CSE showcase is the home for these profiles. Avoid
+  // rendering the same sole CSE alumnus again as a standalone result above that showcase.
+  const hideShowcaseResult =
+    !q.trim() &&
+    !chosen &&
+    members.length > 0 &&
+    members.every((member) => cseAlumniIds.has(member.id));
+  const mentorMemberIds = [...new Set([...members.map((member) => member.id), ...databaseAlumni.map((member) => member.id)])];
+  const { data: mentors } = mentorMemberIds.length
     ? await supabase
         .from("mentor_profiles")
         .select("id")
         .eq("accepting_requests", true)
-        .in(
-          "id",
-          members.map((m) => m.id),
-        )
+        .in("id", mentorMemberIds)
     : { data: null };
   const mentoring = new Set((mentors ?? []).map((m) => m.id));
 
@@ -202,7 +242,7 @@ async function Directory({
         {degraded ? <Alert tone="info">Showing word matches only for now.</Alert> : null}
       </div>
 
-        {total > 0 || q.trim() || chosen || pastTheEnd ? (
+        {!hideShowcaseResult && (total > 0 || q.trim() || chosen || pastTheEnd) ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p role="status" className="text-sm font-semibold text-muted">
               {pastTheEnd
@@ -225,7 +265,7 @@ async function Directory({
           </Alert>
         ) : null}
 
-        {members && members.length > 0 ? (
+        {!hideShowcaseResult && members && members.length > 0 ? (
           <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
             {members.map((member) => (
               <MemberCard key={member.id} member={member} mentoring={mentoring.has(member.id)} />
@@ -248,19 +288,23 @@ async function Directory({
           />
         )}
 
-        <Pagination
-          page={page}
-          pageCount={last}
-          hrefFor={href}
-          previousLabel="Previous page"
-          nextLabel="Next page"
-        />
+        {!hideShowcaseResult ? (
+          <Pagination
+            page={page}
+            pageCount={last}
+            hrefFor={href}
+            previousLabel="Previous page"
+            nextLabel="Next page"
+          />
+        ) : null}
 
         <CseDirectoryGrid
           initialQuery={q}
           initialBatch={filters.batch}
           initialLocation={filters.location}
           initialMentorOnly={filters.mentoring}
+          databaseAlumni={databaseAlumni}
+          mentorIds={[...mentoring]}
         />
     </>
   );
