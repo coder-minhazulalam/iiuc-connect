@@ -30,15 +30,15 @@ function getCardPositionClass(index: number, activeIndex: number, total: number)
   const rightIndex = (activeIndex + 1) % total;
 
   if (index === activeIndex) {
-    return "translate-x-0 scale-100 opacity-100 z-30 pointer-events-auto";
+    return "translate-x-0 scale-100 opacity-100 z-20 pointer-events-auto";
   }
   if (index === leftIndex) {
-    return "-translate-x-[18%] md:-translate-x-[58%] scale-90 md:scale-[0.88] opacity-35 md:opacity-65 z-20 cursor-pointer";
+    return "-translate-x-[18%] md:-translate-x-[58%] scale-90 md:scale-[0.88] opacity-35 md:opacity-65 z-10 cursor-pointer";
   }
   if (index === rightIndex) {
-    return "translate-x-[18%] md:translate-x-[58%] scale-90 md:scale-[0.88] opacity-35 md:opacity-65 z-20 cursor-pointer";
+    return "translate-x-[18%] md:translate-x-[58%] scale-90 md:scale-[0.88] opacity-35 md:opacity-65 z-10 cursor-pointer";
   }
-  return "translate-x-0 scale-75 opacity-0 z-10 pointer-events-none";
+  return "translate-x-0 scale-75 opacity-0 z-0 pointer-events-none";
 }
 
 export function EventsAndJobsSection({
@@ -81,7 +81,7 @@ export function EventsAndJobsSection({
   }, [jobPaused, jobs.length, nextJob]);
 
   return (
-    <div className="space-y-20 overflow-x-clip py-6 text-white antialiased selection:bg-emerald-500/30 selection:text-emerald-200 sm:py-8">
+    <div className="relative z-0 space-y-20 overflow-x-clip py-6 text-white antialiased selection:bg-emerald-500/30 selection:text-emerald-200 sm:py-8">
       {/* ==================== EVENTS SECTION ==================== */}
       <section aria-labelledby="events-heading">
         <div className="mb-10 flex items-center justify-between">
