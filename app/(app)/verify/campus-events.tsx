@@ -66,43 +66,45 @@ export function CampusEvents() {
         {filtered.map((ev) => {
           const isJoined = Boolean(joined[ev.id]);
           return (
-            <Card key={ev.id} id={ev.id} className="flex flex-col justify-between gap-5 scroll-mt-24">
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-2">
-                  <Badge tone="neutral">{ev.category}</Badge>
-                  {ev.tag ? <Badge tone="brand">{ev.tag}</Badge> : null}
+            <div key={ev.id} id={ev.id} className="flex scroll-mt-24">
+              <Card className="flex w-full flex-col justify-between gap-5">
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge tone="neutral">{ev.category}</Badge>
+                    {ev.tag ? <Badge tone="brand">{ev.tag}</Badge> : null}
+                  </div>
+                  <h3 className="text-lg leading-snug font-bold">{ev.title}</h3>
+                  <ul className="flex flex-col gap-2 text-sm text-muted">
+                    <li className="flex items-center gap-2">
+                      <Icon name="calendar" className="size-4 shrink-0 text-accent" />
+                      <span>{ev.date}</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Icon name="map-pin" className="size-4 shrink-0 text-accent" />
+                      <span>{ev.location}</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Icon name="users" className="size-4 shrink-0 text-accent" />
+                      <span>{ev.participants + (isJoined ? 1 : 0)} Participants</span>
+                    </li>
+                  </ul>
+                  <p className="text-xs text-muted">Organized by: {ev.organizer}</p>
                 </div>
-                <h3 className="text-lg leading-snug font-bold">{ev.title}</h3>
-                <ul className="flex flex-col gap-2 text-sm text-muted">
-                  <li className="flex items-center gap-2">
-                    <Icon name="calendar" className="size-4 shrink-0 text-accent" />
-                    <span>{ev.date}</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Icon name="map-pin" className="size-4 shrink-0 text-accent" />
-                    <span>{ev.location}</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Icon name="users" className="size-4 shrink-0 text-accent" />
-                    <span>{ev.participants + (isJoined ? 1 : 0)} Participants</span>
-                  </li>
-                </ul>
-                <p className="text-xs text-muted">Organized by: {ev.organizer}</p>
-              </div>
 
-              <button
-                type="button"
-                onClick={() => toggleJoin(ev.id)}
-                className={cn(
-                  "button min-h-11 w-full rounded-full text-sm font-semibold transition-colors",
-                  isJoined
-                    ? "border border-accent/50 bg-accent/15 text-accent"
-                    : "bg-accent text-on-brand hover:bg-brand-strong",
-                )}
-              >
-                {isJoined ? "Joined ✓" : "Join Event"}
-              </button>
-            </Card>
+                <button
+                  type="button"
+                  onClick={() => toggleJoin(ev.id)}
+                  className={cn(
+                    "button min-h-11 w-full rounded-full text-sm font-semibold transition-colors",
+                    isJoined
+                      ? "border border-accent/50 bg-accent/15 text-accent"
+                      : "bg-accent text-on-brand hover:bg-brand-strong",
+                  )}
+                >
+                  {isJoined ? "Joined ✓" : "Join Event"}
+                </button>
+              </Card>
+            </div>
           );
         })}
       </div>
