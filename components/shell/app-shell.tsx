@@ -7,6 +7,7 @@ import { BrandLogo } from "@/components/ui/brand-logo";
 
 import { BrowserDrawer, BrowserMenuProvider, TabBar, TopNav } from "./nav-links";
 import { PushNotifierLoader } from "./push-notifier-loader";
+import { ScrollGlassBar } from "./scroll-glass-bar";
 import { TopRightIcons } from "./top-right-icons";
 
 /**
@@ -24,9 +25,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
+      <header className="sticky top-0 z-30 px-4 pt-3 sm:px-8">
         <BrowserMenuProvider>
-          <div className="@container flex h-16 w-full items-center gap-2 rounded-full border border-white/20 bg-background/75 pr-2 pl-4 shadow-lift backdrop-blur-xl backdrop-saturate-150 lg:pl-5">
+          <ScrollGlassBar>
             <Link href="/dashboard" aria-label="IIUC Connect" className="wordmark flex items-center">
               <BrandLogo className="h-11 w-auto sm:h-12" />
             </Link>
@@ -42,7 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </Suspense>
               }
             />
-          </div>
+          </ScrollGlassBar>
           <Suspense fallback={null}>
             <BrowserDrawer />
           </Suspense>
@@ -51,7 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main
         id="main"
-        className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 py-6 pb-28 sm:px-6 sm:py-10 md:pb-12 lg:px-6"
+        className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-6 pb-28 sm:px-6 sm:py-10 md:pb-12 lg:px-8"
       >
         {children}
       </main>

@@ -49,7 +49,7 @@ export function SiteHeader() {
         </Link>
         <nav aria-label="Main" className="flex items-center">
           <Link
-            href="/sign-up"
+            href="/sign-in"
             className="group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/30 bg-white/10 px-6 text-sm font-semibold tracking-wide text-white no-underline shadow-[inset_0_1px_1px_rgba(255,255,255,0.28),0_8px_24px_rgba(0,0,0,0.25)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 hover:scale-[1.03] hover:border-leaf/60 hover:bg-white/20 hover:no-underline"
           >
             <span>Member Portal</span>

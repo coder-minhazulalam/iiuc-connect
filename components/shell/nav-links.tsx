@@ -11,7 +11,6 @@ type Item = { href: string; label: string; tab: string; icon: IconName; match: s
 
 const mobileItems: Item[] = [
   { href: "/Network", label: "Network", tab: "Network", icon: "users", match: ["/Network", "/directory", "/members"] },
-  { href: "/Community", label: "Community", tab: "Community", icon: "calendar", match: ["/Community"] },
   { href: "/CareerHub", label: "CareerHub", tab: "CareerHub", icon: "briefcase", match: ["/CareerHub", "/jobs"] },
   { href: "/campusLife", label: "CampusLife", tab: "CampusLife", icon: "shield-check", match: ["/campusLife", "/events"] },
 ];
@@ -23,13 +22,6 @@ const browseRoutes = [
     desc: "Verified alumni & students",
     icon: "users" as IconName,
     match: ["/Network", "/directory", "/members"],
-  },
-  {
-    href: "/Community",
-    label: "Community",
-    desc: "Batch groups & campus events",
-    icon: "calendar" as IconName,
-    match: ["/Community"],
   },
   {
     href: "/CareerHub",
@@ -90,7 +82,7 @@ export function BrowserMenuProvider({ children }: { children: ReactNode }) {
 
   return (
     <BrowserMenuContext.Provider value={{ open, setOpen }}>
-      <div ref={headerRef} className="mx-auto flex w-full max-w-7xl flex-col">
+      <div ref={headerRef} className="mx-auto flex w-full max-w-6xl flex-col">
         {children}
       </div>
     </BrowserMenuContext.Provider>
@@ -126,6 +118,29 @@ export function TopNav({ className }: { className?: string }) {
         />
       </button>
 
+      <div className={cn("flex items-center gap-1 overflow-hidden transition-[max-width,opacity] duration-500 ease-[cubic-bezier(.16,1,.3,1)]", open ? "max-w-[32rem] opacity-100" : "pointer-events-none max-w-0 opacity-0")}>
+        {browseRoutes.map((route, idx) => {
+          const active = isActive(pathname, route.match);
+          return (
+            <Link
+              key={route.href}
+              href={route.href}
+              tabIndex={open ? 0 : -1}
+              onClick={() => setOpen?.(false)}
+              style={{ transitionDelay: open ? `${idx * 45}ms` : "0ms" }}
+              className={cn(
+                "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold no-underline transition-all duration-500 ease-[cubic-bezier(.16,1,.3,1)]",
+                open ? "translate-x-0 scale-100 opacity-100" : "-translate-x-3 scale-95 opacity-0",
+                active ? "border-accent/60 bg-accent/15 text-white" : "border-white/10 text-muted hover:border-white/25 hover:bg-white/10 hover:text-white",
+              )}
+            >
+              <Icon name={route.icon} className="size-3.5 text-accent" />
+              {route.label}
+            </Link>
+          );
+        })}
+      </div>
+
       <Link
         href="/about"
         aria-current={isAbout ? "page" : undefined}
@@ -140,57 +155,9 @@ export function TopNav({ className }: { className?: string }) {
   );
 }
 
-/** Push-down animated single-line 4-route glassmorphism drawer inside the header (no banner overlap). */
+/** Responsive Explore panel: a right-side drawer on desktop and bottom sheet on mobile. */
 export function BrowserDrawer() {
-  const pathname = usePathname();
-  const ctx = useContext(BrowserMenuContext);
-  const open = ctx?.open ?? false;
-  const setOpen = ctx?.setOpen;
-
-  return (
-    <div
-      id="browser-routes-menu"
-      aria-hidden={!open}
-      className={cn(
-        "hidden md:grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out",
-        open ? "mt-3 grid-rows-[1fr] opacity-100" : "pointer-events-none mt-0 grid-rows-[0fr] opacity-0",
-      )}
-    >
-      <div className="overflow-hidden">
-        <div className="mx-auto max-w-2xl rounded-3xl border border-white/20 bg-forest-deep/85 p-3 shadow-lift backdrop-blur-2xl backdrop-saturate-150">
-          <div className="grid grid-cols-2 gap-3">
-            {browseRoutes.map((route, idx) => {
-              const active = isActive(pathname, route.match);
-              return (
-                <Link
-                  key={route.href}
-                  href={route.href}
-                  tabIndex={open ? 0 : -1}
-                  onClick={() => setOpen?.(false)}
-                  style={{ transitionDelay: open ? `${idx * 45}ms` : "0ms" }}
-                  className={cn(
-                    "group flex flex-col gap-1.5 rounded-2xl border p-4 no-underline transition-all duration-300",
-                    open ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0",
-                    active
-                      ? "border-accent/60 bg-accent/15 text-white"
-                      : "border-white/10 bg-white/5 text-white hover:border-white/25 hover:bg-white/10",
-                  )}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="flex size-8 items-center justify-center rounded-xl bg-accent/20 text-accent transition-transform duration-200 group-hover:scale-110">
-                      <Icon name={route.icon} className="size-4" />
-                    </span>
-                    <span className="text-sm font-bold tracking-tight">{route.label}</span>
-                  </div>
-                  <p className="text-xs text-muted">{route.desc}</p>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  return null;
 }
 
 /** Fixed bottom tab bar below md: 4 main routes (Network, Community, CareerHub, CampusLife). */
@@ -221,7 +188,7 @@ export function TabBar() {
         !visible && "nav-hidden",
       )}
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-4 gap-1 @max-[19rem]:grid-cols-2">
+      <ul className="mx-auto grid max-w-lg grid-cols-3 gap-1">
         {mobileItems.map((item) => {
           const active = isActive(pathname, item.match);
           return (

@@ -428,15 +428,6 @@ async function AccountStatus() {
                       {reports?.count ?? 0}
                     </span>
                   </Link>
-                  <Link
-                    href="/admin/suspended"
-                    className="inline-flex min-h-9 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-white/90 no-underline transition-colors hover:border-emerald-500/40 hover:bg-white/10"
-                  >
-                    <span>Suspended members</span>
-                    <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[11px] font-bold tabular-nums">
-                      {suspended?.count ?? 0}
-                    </span>
-                  </Link>
                 </div>
               </div>
             </div>

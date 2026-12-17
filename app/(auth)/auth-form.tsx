@@ -186,7 +186,8 @@ export function AuthForm({ mode, next, notice }: AuthFormProps) {
               : "Sign in"}
         </button>
 
-        <p className="border-t border-border pt-4 text-center text-sm leading-7 text-muted">
+        <div aria-hidden="true" className="auth-form-divider" />
+        <p className="text-center text-sm leading-7 text-muted">
           {isSignUp ? (
             <>
               Already have an account? <Link href="/sign-in">Sign in</Link>
